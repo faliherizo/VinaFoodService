@@ -4,13 +4,6 @@
 
 # audit
 audit.infrastructure.isolement.adaptateur.InspectionIsolementAdaptateur
-audit.infrastructure.persistance.adaptateur.ConsultationLectureAdaptateur
-audit.infrastructure.persistance.adaptateur.ConsultationSensibleRepositoryAdaptateur
-audit.infrastructure.persistance.adaptateur.JournalConfigurationLectureAdaptateur
-audit.infrastructure.persistance.adaptateur.TracesSaisiesAdaptateur
-audit.infrastructure.persistance.depot.TeteJournalConfigurationDepot
-audit.infrastructure.publication.adaptateur.ActiviteConsultationsAdaptateur
-audit.infrastructure.publication.adaptateur.SaisiesPublieesAdaptateur
 
 # cout
 
@@ -34,12 +27,6 @@ finance.infrastructure.persistance.adaptateur.TauxChangeAdaptateur
 finance.infrastructure.persistance.adaptateur.TransfertRepositoryAdaptateur
 
 # incident
-
-# integration
-integration.infrastructure.persistance.adaptateur.ConnecteurComptablePersistanceAdaptateur
-integration.infrastructure.persistance.adaptateur.ConnecteursPersistanceAdaptateur
-integration.infrastructure.persistance.adaptateur.EchangesComptablesPersistanceAdaptateur
-integration.infrastructure.persistance.adaptateur.EchangesPersistanceAdaptateur
 
 # inventaire
 inventaire.infrastructure.persistance.adaptateur.CongelationRepositoryAdaptateur
@@ -66,15 +53,6 @@ portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur
 
 # recette
 
-# referentiel
-referentiel.infrastructure.persistance.adaptateur.CatalogueLectureAdaptateur
-referentiel.infrastructure.persistance.adaptateur.CatalogueRepositoryAdaptateur
-referentiel.infrastructure.persistance.adaptateur.CorrespondanceRepositoryAdaptateur
-referentiel.infrastructure.persistance.adaptateur.TypeIdentifiantLectureAdaptateur
-referentiel.infrastructure.persistance.adaptateur.TypeIdentifiantRepositoryAdaptateur
-referentiel.infrastructure.persistance.adaptateur.ValeurCatalogueRepositoryAdaptateur
-referentiel.infrastructure.persistance.mappeur.TypeIdentifiantLigneMappeur
-
 # retention
 retention.infrastructure.persistance.adaptateur.ArchivageAdaptateur
 retention.infrastructure.persistance.adaptateur.ArchiveLectureAdaptateur
@@ -82,9 +60,3 @@ retention.infrastructure.persistance.adaptateur.DestructionAdaptateur
 retention.infrastructure.persistance.depot.DureesRetentionDepot
 
 # synchronisation
-
-# tarification
-tarification.infrastructure.persistance.adaptateur.ParametresTarificationRepositoryAdaptateur
-tarification.infrastructure.persistance.adaptateur.PrixEnVigueurAdaptateur
-tarification.infrastructure.publication.adaptateur.PrixConvenusPubliesAdaptateur
-

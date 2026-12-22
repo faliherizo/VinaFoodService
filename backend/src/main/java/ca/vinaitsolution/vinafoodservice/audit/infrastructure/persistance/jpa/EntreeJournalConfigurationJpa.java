@@ -75,4 +75,16 @@ public class EntreeJournalConfigurationJpa {
         this.empreintePrecedente = suite.empreintePrecedente();
         this.empreinte = suite.empreinte();
     }
+
+    public Cle cle() {
+        return cle;
+    }
+
+    public Champs champs() {
+        return new Champs(horodatage, acteur, domaine, famille);
+    }
+
+    public Suite suite() {
+        return new Suite(objet, version, contenu, empreintePrecedente, empreinte);
+    }
 }

@@ -4,15 +4,14 @@ import ca.vinaitsolution.vinafoodservice.audit.application.port.SaisiesPubliees;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.SaisiePublieeVue;
 import ca.vinaitsolution.vinafoodservice.audit.domaine.valeur.TraceSaisie;
 import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.adaptateur.TracesSaisiesAdaptateur;
-import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.sql.TracesSaisiesSql;
+import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.jpa.TraceSaisieJpa;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,16 +19,24 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Saisies tracées de plusieurs sites, publiées aux autres modules en une requête (VF-31, VF-34b, EF-62) ; un site mal formé ne rend rien. */
+/**
+ * Saisies tracées de plusieurs sites, publiées aux autres modules en une requête HQL (VF-31, VF-34b, EF-62) : par site, de la plus
+ * ancienne à la plus récente ; une de plus que la borne signale le dépassement. Un site mal formé ne rend rien.
+ */
 @Component
 public class SaisiesPublieesAdaptateur implements SaisiesPubliees {
 
-    private final JdbcClient jdbc;
+    static final String PUBLIEES = """
+            select t from TraceSaisieJpa t where t.locataireId = :locataire and t.siteId in :sites and t.saisieLe >= :depuis
+              and t.saisieLe < :avant
+            order by t.siteId, t.saisieLe, t.id""";
+
+    private final EntityManager entites;
     private final PorteeLocataire portee;
     private final TracesSaisiesAdaptateur traces;
 
-    public SaisiesPublieesAdaptateur(JdbcClient jdbc, PorteeLocataire portee, TracesSaisiesAdaptateur traces) {
-        this.jdbc = jdbc;
+    public SaisiesPublieesAdaptateur(EntityManager entites, PorteeLocataire portee, TracesSaisiesAdaptateur traces) {
+        this.entites = entites;
         this.portee = portee;
         this.traces = traces;
     }
@@ -43,9 +50,10 @@ public class SaisiesPublieesAdaptateur implements SaisiesPubliees {
             return Map.of();
         }
         portee.appliquer(locataire);
-        Map<String, List<SaisiePublieeVue>> parSite = jdbc.sql(TracesSaisiesSql.PUBLIEES).param("locataire", locataire.valeur())
-                .param("sites", sites).param("depuis", Timestamp.from(fenetre.depuis())).param("avant", Timestamp.from(fenetre.jusqua()))
-                .param("limite", SAISIES_MAX * sites.size() + 1).query(traces.ligne()).list().stream()
+        Map<String, List<SaisiePublieeVue>> parSite = entites.createQuery(PUBLIEES, TraceSaisieJpa.class)
+                .setParameter("locataire", locataire.valeur()).setParameter("sites", sites).setParameter("depuis", fenetre.depuis())
+                .setParameter("avant", fenetre.jusqua()).setMaxResults(SAISIES_MAX * sites.size() + 1).getResultList().stream()
+                .map(traces::trace)
                 .collect(Collectors.groupingBy(trace -> trace.repere().site().orElseThrow().toString(), LinkedHashMap::new,
                         Collectors.mapping(SaisiesPublieesAdaptateur::vue, Collectors.toList())));
         if (parSite.values().stream().anyMatch(saisies -> saisies.size() > SAISIES_MAX)) {

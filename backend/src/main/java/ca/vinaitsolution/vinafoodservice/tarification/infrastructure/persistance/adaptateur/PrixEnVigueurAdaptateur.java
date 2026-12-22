@@ -5,28 +5,24 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ArticleId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Montant;
-import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.sql.TarificationSql;
-import jakarta.persistence.EntityManager;
+import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.PrixDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Prix en vigueur des articles à une date, lus dans l'historique en ajout seul ({@link TarificationSql#PRIX_EN_VIGUEUR}). */
+/** Prix en vigueur des articles à une date, lus en une requête dans l'historique en ajout seul ({@link PrixDepot#enVigueur}). */
 @Component
 public class PrixEnVigueurAdaptateur implements PrixEnVigueur {
 
-    private final EntityManager entites;
+    private final PrixDepot depot;
     private final PorteeLocataire portee;
 
-    public PrixEnVigueurAdaptateur(EntityManager entites, PorteeLocataire portee) {
-        this.entites = entites;
+    public PrixEnVigueurAdaptateur(PrixDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -37,12 +33,7 @@ public class PrixEnVigueurAdaptateur implements PrixEnVigueur {
             return Map.of();
         }
         portee.appliquer(locataire);
-        @SuppressWarnings("unchecked")
-        List<Object[]> lignes = entites.createNativeQuery(TarificationSql.PRIX_EN_VIGUEUR)
-                .setParameter("locataire", locataire.valeur())
-                .setParameter("articles", articles.stream().map(ArticleId::valeur).toList())
-                .setParameter("jour", jour).getResultList();
-        return lignes.stream().collect(Collectors.toMap(ligne -> new ArticleId((UUID) ligne[0]),
-                ligne -> new Montant((BigDecimal) ligne[1])));
+        return depot.enVigueur(locataire.valeur(), articles.stream().map(ArticleId::valeur).toList(), jour).stream()
+                .collect(Collectors.toMap(prix -> new ArticleId(prix.articleId()), prix -> new Montant(prix.montant())));
     }
 }

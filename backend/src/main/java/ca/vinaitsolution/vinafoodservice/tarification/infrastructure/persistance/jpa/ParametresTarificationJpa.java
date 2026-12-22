@@ -32,7 +32,19 @@ public class ParametresTarificationJpa {
     @Column(name = "modifie_le", nullable = false)
     private Instant modifieLe;
 
+    /** Version, auteur et instant de la dernière écriture. */
+    public record Suivi(long version, String par, Instant le) {
+    }
+
     protected ParametresTarificationJpa() {
+    }
+
+    public ParametresTarificationJpa(UUID locataireId, int seuilVariation, Suivi suivi) {
+        this.locataireId = locataireId;
+        this.seuilVariation = seuilVariation;
+        this.version = suivi.version();
+        this.modifiePar = suivi.par();
+        this.modifieLe = suivi.le();
     }
 
     public UUID locataireId() {

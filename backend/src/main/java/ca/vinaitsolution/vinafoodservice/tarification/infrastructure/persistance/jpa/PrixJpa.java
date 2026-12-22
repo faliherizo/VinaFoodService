@@ -58,6 +58,10 @@ public class PrixJpa {
     @Column(name = "cree_le", nullable = false, updatable = false)
     private Instant creeLe;
 
+    /** Rang d'ajout, attribué par la base (identité) : départage deux prix entrés en vigueur le même jour. */
+    @Column(insertable = false, updatable = false)
+    private Long rang;
+
     /** Clé composée : tenant et identifiant. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }

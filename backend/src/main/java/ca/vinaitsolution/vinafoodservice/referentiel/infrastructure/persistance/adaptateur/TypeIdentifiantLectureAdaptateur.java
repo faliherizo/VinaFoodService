@@ -5,10 +5,10 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.TypeIdentifiantVue;
-import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantLigneMappeur;
+import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.persistance.depot.TypeIdentifiantDepot;
+import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantJpaMappeur;
 import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantVueMappeur;
-import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.persistance.sql.TypeIdentifiantSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +18,12 @@ import java.util.List;
 @Repository
 public class TypeIdentifiantLectureAdaptateur implements TypeIdentifiantLecture {
 
-    private final JdbcClient jdbc;
+    private final TypeIdentifiantDepot depot;
     private final PorteeLocataire portee;
-    private final TypeIdentifiantLigneMappeur lignes;
+    private final TypeIdentifiantJpaMappeur lignes;
 
-    public TypeIdentifiantLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee,
-                                            TypeIdentifiantLigneMappeur lignes) {
-        this.jdbc = jdbc;
+    public TypeIdentifiantLectureAdaptateur(TypeIdentifiantDepot depot, PorteeLocataire portee, TypeIdentifiantJpaMappeur lignes) {
+        this.depot = depot;
         this.portee = portee;
         this.lignes = lignes;
     }
@@ -34,11 +33,7 @@ public class TypeIdentifiantLectureAdaptateur implements TypeIdentifiantLecture 
     @Transactional(readOnly = true)
     public List<TypeIdentifiantVue> lister(LocataireId locataire, boolean actifsSeulement) {
         portee.appliquer(locataire);
-        return jdbc.sql(TypeIdentifiantSql.LISTE)
-                .param("locataire", locataire.valeur()).param("actifsSeulement", actifsSeulement)
-                .param("limite", ReferentielBorne.MAXIMUM)
-                .query(lignes).list().stream()
-                .map(TypeIdentifiantVueMappeur::vue)
-                .toList();
+        return depot.lister(locataire.valeur(), actifsSeulement, Limit.of(ReferentielBorne.MAXIMUM)).stream()
+                .map(lignes::enregistrement).map(TypeIdentifiantVueMappeur::vue).toList();
     }
 }

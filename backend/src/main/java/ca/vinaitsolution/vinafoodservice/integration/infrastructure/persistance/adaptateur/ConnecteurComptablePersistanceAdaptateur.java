@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationCo
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ReservationFile;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ConnecteurComptable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CorrespondanceEnConflit;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CorrespondancesTropNombreuses;
@@ -32,13 +33,14 @@ import java.util.Optional;
 /**
  * Connecteur financier, santé, planification et correspondances en JPA (VF-27, ADR 0009), dans la portée du tenant. Le réglage est
  * relu sous verrou de ligne avant d'être remplacé sur la version lue ; la réservation des chargements saute le connecteur qu'une autre
- * instance tient déjà ({@code FOR UPDATE SKIP LOCKED}). Une correspondance est unique par code et par objet interne, dans chaque nature.
+ * instance tient déjà ({@link ReservationFile}). Une correspondance est unique par code et par objet interne, dans chaque nature.
  */
 @Repository
 public class ConnecteurComptablePersistanceAdaptateur implements ConnecteurComptableRepository, CorrespondanceRepository {
 
+    /** Le connecteur actif du tenant, sauté si une autre instance le tient ({@link ReservationFile}). */
     static final String RESERVER = """
-            SELECT * FROM integration.connecteur_comptable WHERE locataire_id = :locataire AND actif FOR UPDATE SKIP LOCKED""";
+            select c from ConnecteurComptableJpa c where c.locataireId = :locataire and c.actif = true""";
     private static final String CORRESPONDANCES = """
             select c from CorrespondanceComptableJpa c where c.locataireId = :locataire order by c.type, c.code""";
     private static final String NOMBRE = "select count(c) from CorrespondanceComptableJpa c where c.locataireId = :locataire";
@@ -102,11 +104,11 @@ public class ConnecteurComptablePersistanceAdaptateur implements ConnecteurCompt
 
     @Override
     @Transactional
-    @SuppressWarnings("unchecked")
     public List<TypeChargement> reserverChargements(LocataireId locataire, Instant maintenant, Duration bail) {
         portee.appliquer(locataire);
-        List<ConnecteurComptableJpa> tenus = entites.createNativeQuery(RESERVER, ConnecteurComptableJpa.class)
-                .setParameter("locataire", locataire.valeur()).getResultList();
+        List<ConnecteurComptableJpa> tenus = entites.createQuery(RESERVER, ConnecteurComptableJpa.class)
+                .setParameter("locataire", locataire.valeur()).setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .setHint(ReservationFile.DELAI_VERROU, ReservationFile.SAUTER_TENUES).getResultList();
         if (tenus.isEmpty()) {
             return List.of();
         }

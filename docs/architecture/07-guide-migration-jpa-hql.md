@@ -39,6 +39,7 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 | `FOR UPDATE SKIP LOCKED` | `@Lock(PESSIMISTIC_WRITE)` et `@QueryHints` de `ReservationFile` | Une seule racine dans le `from` : remplacer une jointure par `not exists`, sinon les deux tables sont verrouillées |
 | `pg_advisory_xact_lock(hashtextextended(cle, 0))` | `VerrouTransactionnel.prendre(CleVerrou…)` | Garder le texte de la clé (déploiement progressif) |
 | `UPDATE … WHERE version = :lue` | `update X x set … where … and x.revision.version = :lue` | `clearAutomatically = true` : la relecture qui nomme l'auteur du conflit doit voir la base, pas la session |
+| `starts_with(x, :p)` (préfixe) | `x like :motif escape '!'`, motif = préfixe dont `!`, `%` et `_` sont échappés par `!`, suivi de `%` | Échapper `!` en premier. Sans échappement, `_` et `%` d'une valeur saisie deviennent des jokers (VF-66, famille du journal de configuration) |
 | `EXISTS (SELECT 1 …)` | `existsBy…` dérivé | |
 | Jointure entre tables sans association | `from A a join B b on b.locataireId = a.locataireId and b.id = a.bId` | Toujours joindre aussi sur le tenant |
 
