@@ -10276,6 +10276,35 @@
         "tags" : [ "avis-non-lus-controller" ]
       }
     },
+    "/api/v1/pilotage/alertes/avis/non-lus/flux" : {
+      "get" : {
+        "operationId" : "suivreMesAvisAlertesNonLus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisNonLusReponse"
+                }
+              }
+            },
+            "description" : "Événements « non-lus » de donnée {\"nonLus\": n}, commentaires de battement"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Limite de flux atteinte (pilotage.avis.flux-sature), Retry-After"
+          }
+        },
+        "summary" : "Flux du nombre de mes avis d'alertes non lus, poussé à chaque avis émis ou lu (EF-47)",
+        "tags" : [ "flux-avis-non-lus-controller" ]
+      }
+    },
     "/api/v1/pilotage/alertes/avis/plafond-courriels" : {
       "get" : {
         "operationId" : "lirePlafondCourrielsAvis",

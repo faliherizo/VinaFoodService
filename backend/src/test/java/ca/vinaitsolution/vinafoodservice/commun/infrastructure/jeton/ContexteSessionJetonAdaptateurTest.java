@@ -14,7 +14,10 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Instant d'authentification de la session en cours, base de la durée absolue reconduite au renouvellement (VM-02b, A3). */
+/**
+ * Instant d'authentification de la session en cours, base de la durée absolue reconduite au renouvellement (VM-02b, A3) ; expiration
+ * du jeton, qui borne les flux de la session (VF-77).
+ */
 class ContexteSessionJetonAdaptateurTest {
 
     private static final Instant AUTHENTIFIE_LE = Instant.parse("2026-11-27T07:00:00Z");
@@ -32,6 +35,31 @@ class ContexteSessionJetonAdaptateurTest {
 
     private static Jwt.Builder jeton() {
         return Jwt.withTokenValue("x").header("alg", "RS256").subject("jtremblay");
+    }
+
+    @Test
+    void doitLireLExpirationDuJeton() {
+        // Arrange
+        Instant expiration = AUTHENTIFIE_LE.plusSeconds(300);
+        ouvrir(jeton().expiresAt(expiration));
+
+        // Act
+        Optional<Instant> expireLe = contexte.expireLe();
+
+        // Assert
+        assertThat(expireLe).contains(expiration);
+    }
+
+    @Test
+    void doitNeRienRendreSansExpiration() {
+        // Arrange
+        ouvrir(jeton());
+
+        // Act
+        Optional<Instant> expireLe = contexte.expireLe();
+
+        // Assert
+        assertThat(expireLe).isEmpty();
     }
 
     @Test

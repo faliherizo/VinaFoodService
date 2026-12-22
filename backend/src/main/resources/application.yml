@@ -210,6 +210,11 @@ vinafood:
     avis-alertes:
       active: ${VINAFOOD_AVIS_ALERTES_ACTIVE:true}
       intervalle: ${VINAFOOD_AVIS_ALERTES_INTERVALLE:PT15M}
+    # VF-77 (ADR 0194) : flux du compteur des avis non lus, par instance. Battement sous les 60 s d'inactivité de nginx et de l'ALB.
+    flux-avis:
+      battement: ${VINAFOOD_FLUX_AVIS_BATTEMENT:PT25S}
+      par-personne: ${VINAFOOD_FLUX_AVIS_PAR_PERSONNE:5}
+      par-instance: ${VINAFOOD_FLUX_AVIS_PAR_INSTANCE:1000}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}

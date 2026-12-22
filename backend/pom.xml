@@ -149,10 +149,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Portée de compilation pour la seule écoute LISTEN / NOTIFY (PGConnection, ADR 0194) : AccesAuxDonneesTest confine
+             org.postgresql aux paquets de dialecte. -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>

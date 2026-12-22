@@ -40,10 +40,15 @@ class AccesAuxDonneesTest {
             // ADR 0031) ; inspection du catalogue ; export qui parcourt le catalogue sous la RLS (ADR 0016). Lot 5 de l'ADR 0189 (VF-74).
             ArchitectureTest.RACINE + ".retention.infrastructure.persistance.dialecte.postgresql.adaptateur",
             ArchitectureTest.RACINE + ".audit.infrastructure.isolement.dialecte.postgresql.adaptateur",
-            ArchitectureTest.RACINE + ".portabilite.infrastructure.archive.dialecte.postgresql.adaptateur");
-    /** Le nom d'un type couvre ses types imbriqués ({@code JdbcClient$StatementSpec}). */
+            ArchitectureTest.RACINE + ".portabilite.infrastructure.archive.dialecte.postgresql.adaptateur",
+            // Diffusion entre instances : LISTEN / NOTIFY sur une connexion dédiée, que HQL ne sait pas dire (ADR 0194, VF-77).
+            ArchitectureTest.RACINE + ".commun.infrastructure.diffusion.dialecte.postgresql.adaptateur");
+    /**
+     * Le nom d'un type couvre ses types imbriqués ({@code JdbcClient$StatementSpec}). Le pilote de PostgreSQL, compilé pour l'écoute
+     * {@code LISTEN} / {@code NOTIFY} (ADR 0194), n'est employé que dans les paquets de dialecte.
+     */
     private static final List<String> ACCES_JDBC = List.of("org.springframework.jdbc.core.", "javax.sql.", "java.sql.Connection",
-            "java.sql.Statement", "java.sql.PreparedStatement");
+            "java.sql.Statement", "java.sql.PreparedStatement", "org.postgresql.");
 
     @ArchTest
     static void accesDirectAuSgbdReserveAuxDialectesEtALaListeAMigrer(JavaClasses classes) {

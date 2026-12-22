@@ -18,7 +18,8 @@ import java.util.Set;
  * lecture, et chaque détecteur la lecture de sa source sur le site ; leur traitement est vérifié site par site, leurs paramètres
  * exigent leur configuration sur tout le tenant. Chacun gère son abonnement aux alertes et lit ses seuls avis (VF-50, ADR 0178) ;
  * les abonnements des rôles exigent la configuration des alertes. Le compteur de mes avis non lus suit la même règle (VF-56), comme
- * le canal de mes avis (VF-59) ; le plafond des courriels d'avis exige la configuration des alertes.
+ * le canal de mes avis (VF-59) et le flux de ce compteur (VF-77, ADR 0194) ; le plafond des courriels d'avis exige la configuration
+ * des alertes.
  */
 @Component
 public class ReglesAccesPilotage implements ReglesAcces {
@@ -45,6 +46,7 @@ public class ReglesAccesPilotage implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, TABLEAU, ALERTES).authenticated()
                 .requestMatchers(HttpMethod.POST, ALERTES + "/accuses").authenticated()
                 .requestMatchers(HttpMethod.GET, ALERTES + "/abonnements/moi", ALERTES + "/avis", ALERTES + "/avis/non-lus").authenticated()
+                .requestMatchers(HttpMethod.GET, ALERTES + "/avis/non-lus/flux").authenticated()
                 .requestMatchers(HttpMethod.PUT, ALERTES + "/abonnements/moi").authenticated()
                 .requestMatchers(HttpMethod.POST, ALERTES + "/avis/*/lecture").authenticated()
                 .requestMatchers(HttpMethod.GET, ALERTES + "/avis/canal").authenticated()

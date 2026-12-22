@@ -20,4 +20,7 @@ public interface ContexteSession {
 
     /** Méthodes ({@code amr}) et contextes ({@code acrs}) d'authentification vérifiés de la session (ADR 0111). */
     Set<String> preuves();
+
+    /** Expiration du jeton de la requête ({@code exp}), si le jeton la porte : borne les flux ouverts par la session (ADR 0194). */
+    Optional<Instant> expireLe();
 }
