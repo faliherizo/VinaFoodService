@@ -1,22 +1,3 @@
 # ADR 0189 — classes qui accèdent encore directement au SGBD (JdbcClient, JdbcTemplate, requête native), par module.
 # Liste à cliquet (AccesAuxDonneesTest) : elle ne fait que raccourcir. Retirer la ligne d'une classe migrée ; n'en ajouter aucune.
 # Marche à suivre : docs/architecture/07-guide-migration-jpa-hql.md
-
-# finance
-finance.infrastructure.persistance.adaptateur.BudgetRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.BudgetsLectureAdaptateur
-finance.infrastructure.persistance.adaptateur.ControlePrixLectureAdaptateur
-finance.infrastructure.persistance.adaptateur.DemandeAjustementRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.EcrituresLectureAdaptateur
-finance.infrastructure.persistance.adaptateur.FactureRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.ImputationsEnEchecAdaptateur
-finance.infrastructure.persistance.adaptateur.JournalRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.NumerosDemandeRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.NumerosTransfertRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.ParametresBudgetRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.ParametresControleRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.ParametresFinanceRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.PiecesJointesAdaptateur
-finance.infrastructure.persistance.adaptateur.PrevisionnelRepositoryAdaptateur
-finance.infrastructure.persistance.adaptateur.TauxChangeAdaptateur
-finance.infrastructure.persistance.adaptateur.TransfertRepositoryAdaptateur

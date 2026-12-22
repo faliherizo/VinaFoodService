@@ -5,15 +5,20 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetDetailVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Budget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.BudgetId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
@@ -26,7 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Lignes natives des budgets → agrégat {@link Budget} et vues de lecture. */
+/** Tuples HQL des budgets → agrégat {@link Budget} et vues de lecture. */
 public final class BudgetsPersistanceMappeur {
 
     private BudgetsPersistanceMappeur() {
@@ -40,6 +45,39 @@ public final class BudgetsPersistanceMappeur {
         Revision revision = new Revision(new VersionAgregat(((Number) entete[7]).longValue()), Optional.of(new Acteur((String) entete[8])),
                 (Instant) entete[9]);
         return new Budget(new Budget.Identite(new BudgetId((UUID) entete[0]), locataire), affectation, revisions(revisions), revision);
+    }
+
+    /** Seuils et révision des paramètres (avertissement, critique, version, modifiés par, le). */
+    public static ParametresBudget parametres(LocataireId locataire, Object[] colonnes) {
+        return new ParametresBudget(locataire, new SeuilsBudget((BigDecimal) colonnes[0], (BigDecimal) colonnes[1]),
+                new Revision(new VersionAgregat(((Number) colonnes[2]).longValue()), Optional.of(new Acteur((String) colonnes[3])),
+                        (Instant) colonnes[4]));
+    }
+
+    /**
+     * Ligne de la page des budgets (id, site, prestataire, nom, exercice, devise, révision courante, version, approuvée, montant
+     * annuel, dernière révision approuvée, période du, au) ; le nom du site est ajouté par l'application.
+     */
+    public static BudgetVue ligne(Object[] colonnes) {
+        boolean estApprouve = (Boolean) colonnes[8];
+        return new BudgetVue((UUID) colonnes[0], new BudgetVue.Lieu((UUID) colonnes[1], "", (UUID) colonnes[2], (String) colonnes[3],
+                periode(colonnes[11], colonnes[12])), ((Number) colonnes[4]).intValue(),
+                (estApprouve ? EtatBudget.APPROUVE : EtatBudget.BROUILLON).name(), new BudgetVue.Revisions(((Number) colonnes[6]).intValue(),
+                Optional.ofNullable((Number) colonnes[10]).map(Number::intValue)), (BigDecimal) colonnes[9], ((String) colonnes[5]).strip(),
+                ((Number) colonnes[7]).longValue());
+    }
+
+    /**
+     * Budget de l'exercice à partir de ses lignes (id, site, prestataire, nom, approuvé, mois, montant, période du, au) : une par
+     * mois de la dernière révision approuvée, une seule sans mois ni montant s'il n'y en a aucune.
+     */
+    public static BudgetExerciceVue exercice(List<Object[]> lignes) {
+        Object[] premiere = lignes.getFirst();
+        Optional<RepartitionBudget> approuve = Optional.of(lignes).filter(toutes -> premiere[5] != null)
+                .map(toutes -> new RepartitionBudget(toutes.stream().map(ligne -> (BigDecimal) ligne[6]).toList()));
+        return new BudgetExerciceVue((UUID) premiere[0], (UUID) premiere[1], new PrestataireSiteFinanceVue((UUID) premiere[1],
+                (UUID) premiere[2], (String) premiere[3]), Boolean.TRUE.equals(premiere[4]) ? EtatBudget.APPROUVE : EtatBudget.BROUILLON,
+                approuve, periode(premiere[7], premiere[8]));
     }
 
     /** Période de service lue en base (colonnes {@code DATE}). */

@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresFinanc
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresFinanceRepository;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.ParametresFinanceDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.FinancePersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.FinanceSql;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
@@ -17,11 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Paramètres financiers du tenant, écrits sur la version lue (ADR 0040) : insertion sur la version 0 (sans effet si la ligne
- * existe), sinon mise à jour conditionnelle ; 0 ligne écrite ⇒ la révision courante nomme son auteur.
+ * Paramètres financiers du tenant (HQL, ADR 0189), écrits sur la version lue (ADR 0040) : insertion sur la version 0 (sans effet si la
+ * ligne existe), sinon mise à jour conditionnelle ; 0 ligne écrite ⇒ la révision courante nomme son auteur.
  */
 @Repository
 public class ParametresFinanceRepositoryAdaptateur implements ParametresFinanceRepository {
+
+    private static final String INSERTION = """
+            insert into ParametresFinanceJpa (locataireId, seuilApprobation, deviseTenue, version, modifiePar, modifieLe)
+            values (:locataire, :seuil, :devise, :version, :par, :le) on conflict (locataireId) do nothing""";
+    private static final String MISE_A_JOUR = """
+            update ParametresFinanceJpa p set p.seuilApprobation = :seuil, p.deviseTenue = :devise, p.version = :version,
+                   p.modifiePar = :par, p.modifieLe = :le
+            where p.locataireId = :locataire and p.version = :versionLue""";
 
     private final ParametresFinanceDepot depot;
     private final EntityManager entites;
@@ -45,7 +52,7 @@ public class ParametresFinanceRepositoryAdaptateur implements ParametresFinanceR
     public void enregistrer(ParametresFinance parametres, VersionAgregat versionLue) {
         portee.appliquer(parametres.locataire());
         boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? FinanceSql.INSERTION_PARAMETRES : FinanceSql.MISE_A_JOUR_PARAMETRES);
+        Query ecriture = entites.createQuery(estPremiere ? INSERTION : MISE_A_JOUR);
         if (!estPremiere) {
             ecriture.setParameter("versionLue", versionLue.numero());
         }
