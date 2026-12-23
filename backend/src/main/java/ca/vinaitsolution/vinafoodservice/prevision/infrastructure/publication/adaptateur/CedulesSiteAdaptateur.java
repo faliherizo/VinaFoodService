@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.prevision.infrastructure.publication.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.CedulesSite;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.ContingentPresentVue;
@@ -15,9 +16,11 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -49,12 +52,31 @@ public class CedulesSiteAdaptateur implements CedulesSite {
 
     @Override
     public List<JourPresenceVue> presences(LocataireId locataire, String siteId, LocalDate du, LocalDate au) {
-        return site(siteId).map(site -> {
-            Map<ContingentId, Contingent> connus = connus(locataire);
-            PresencesSite presences = new PresencesSite(cedules.duSite(locataire, site));
-            return du.datesUntil(au.plusDays(1)).map(jour -> new JourPresenceVue(jour, presences.presentes(jour).stream()
-                    .map(Cedule::contingent).filter(connus::containsKey).map(id -> present(connus.get(id))).toList())).toList();
-        }).orElse(List.of());
+        return site(siteId).map(site -> jours(new PresencesSite(cedules.duSite(locataire, site)), connus(locataire), du, au))
+                .orElse(List.of());
+    }
+
+    @Override
+    @LectureComposeeBornee(borne = "≤ 200 sites ; contingents et cédules du tenant (plafonds de 200 et 1 000) lus une fois")
+    public Map<String, List<JourPresenceVue>> presencesDesSites(LocataireId locataire, Set<String> sites, LocalDate du, LocalDate au) {
+        Map<SiteId, String> lus = new LinkedHashMap<>();
+        sites.forEach(texte -> site(texte).ifPresent(site -> lus.put(site, texte)));
+        if (lus.isEmpty()) {
+            return Map.of();
+        }
+        Map<ContingentId, Contingent> connus = connus(locataire);
+        Map<SiteId, List<Cedule>> parSite = cedules.desSites(locataire, lus.keySet()).stream()
+                .collect(Collectors.groupingBy(Cedule::site));
+        Map<String, List<JourPresenceVue>> presences = new LinkedHashMap<>();
+        lus.forEach((site, texte) -> presences.put(texte, jours(new PresencesSite(parSite.getOrDefault(site, List.of())), connus,
+                du, au)));
+        return presences;
+    }
+
+    private static List<JourPresenceVue> jours(PresencesSite presences, Map<ContingentId, Contingent> connus, LocalDate du,
+                                               LocalDate au) {
+        return du.datesUntil(au.plusDays(1)).map(jour -> new JourPresenceVue(jour, presences.presentes(jour).stream()
+                .map(Cedule::contingent).filter(connus::containsKey).map(id -> present(connus.get(id))).toList())).toList();
     }
 
     private Map<ContingentId, Contingent> connus(LocataireId locataire) {

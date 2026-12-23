@@ -24,12 +24,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Faits d'un rapport sur un ensemble de sites (ADR 0128) : pertes en vigueur de chaque période, ou portions servies chiffrées site par
- * site aux jours de référence — version de A aux prix de A pour tous les mets, puis, en comparaison, version de B aux prix de A et
+ * Faits d'un rapport sur un ensemble de sites (ADR 0128) : pertes en vigueur de chaque période, ou portions servies chiffrées pour tous
+ * les sites à la fois (VF-81) aux jours de référence — version de A aux prix de A pour tous les mets, puis, en comparaison, version de B aux prix de A et
  * aux prix de B pour les mets servis en B. Toute lecture qui dépasse sa borne est refusée, jamais tronquée. Les portions servies
  * des repas dont la production est exclue des calculs (VF-39, ADR 0167) sont écartées, et leur nombre publié. Les rapports comptables
  * (achats, valeur d'inventaire, coût par convive, VF-51) sont confiés au calcul inscrit pour leur type (registre, ADR 0179).
@@ -133,28 +134,40 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, 
                 .forEach(mets -> servis.merge(origine(mets), new Servi(mets.portions(), BigDecimal.ZERO, mets.nom()), Servi::plus));
         parametres.b().ifPresent(periode -> borne(production.servis(locataire, new CriteresFenetre(lus.sites(), periode, lus.b())))
                 .forEach(mets -> servis.merge(origine(mets), new Servi(BigDecimal.ZERO, mets.portions(), mets.nom()), Servi::plus)));
+        return chiffrer(locataire, servis, jours);
+    }
+
+    /**
+     * Chiffre les mets servis de tous les sites en trois lectures au plus (VF-81, ADR 0163) : version de A aux prix de A pour tous les
+     * mets, puis, s'il y a des mets servis en B, version de B aux prix de A et aux prix de B pour ceux-là. Les faits sont rendus
+     * site par site, dans l'ordre de première lecture.
+     */
+    private List<FaitRapport> chiffrer(LocataireId locataire, Map<FaitRapport.Origine, Servi> servis, Jours jours) {
+        Map<UUID, Set<UUID>> tous = recettes(servis, servi -> true);
+        Map<UUID, Set<UUID>> servisEnB = recettes(servis, servi -> servi.b().signum() > 0);
+        Map<UUID, Map<UUID, CoutUnitaire>> aa = tous.isEmpty() ? Map.of()
+                : couts.couts(locataire, new CoutsPilotage.Demande(jours.a(), jours.a(), tous));
+        Map<UUID, Map<UUID, CoutUnitaire>> ba = jours.b().filter(jour -> !servisEnB.isEmpty())
+                .map(jour -> couts.couts(locataire, new CoutsPilotage.Demande(jour, jours.a(), servisEnB))).orElse(Map.of());
+        Map<UUID, Map<UUID, CoutUnitaire>> bb = jours.b().filter(jour -> !servisEnB.isEmpty())
+                .map(jour -> couts.couts(locataire, new CoutsPilotage.Demande(jour, jour, servisEnB))).orElse(Map.of());
         return servis.entrySet().stream()
-                .collect(Collectors.groupingBy(entree -> entree.getKey().siteId(), LinkedHashMap::new,
-                        Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (premier, second) -> premier, LinkedHashMap::new)))
-                .entrySet().stream().flatMap(site -> chiffrer(locataire, site.getKey(), site.getValue(), jours).stream()).toList();
+                .collect(Collectors.groupingBy(entree -> entree.getKey().siteId(), LinkedHashMap::new, Collectors.toList()))
+                .values().stream().flatMap(List::stream)
+                .map(entree -> new FaitRapport(entree.getKey(), entree.getValue().nom(), new FaitServi(entree.getValue().a(),
+                        entree.getValue().b(), new CoutsUnitaires(cout(aa, entree.getKey()), cout(ba, entree.getKey()),
+                        cout(bb, entree.getKey()))).contribution())).toList();
     }
 
-    private List<FaitRapport> chiffrer(LocataireId locataire, UUID site, Map<FaitRapport.Origine, Servi> servis, Jours jours) {
-        Set<UUID> tous = servis.keySet().stream().map(FaitRapport.Origine::objetId).collect(Collectors.toSet());
-        Set<UUID> servisEnB = servis.entrySet().stream().filter(entree -> entree.getValue().b().signum() > 0)
-                .map(entree -> entree.getKey().objetId()).collect(Collectors.toSet());
-        Map<UUID, CoutUnitaire> aa = couts.couts(locataire, new CoutsPilotage.Demande(site, jours.a(), jours.a(), tous));
-        Map<UUID, CoutUnitaire> ba = jours.b().filter(jour -> !servisEnB.isEmpty())
-                .map(jour -> couts.couts(locataire, new CoutsPilotage.Demande(site, jour, jours.a(), servisEnB))).orElse(Map.of());
-        Map<UUID, CoutUnitaire> bb = jours.b().filter(jour -> !servisEnB.isEmpty())
-                .map(jour -> couts.couts(locataire, new CoutsPilotage.Demande(site, jour, jour, servisEnB))).orElse(Map.of());
-        return servis.entrySet().stream().map(entree -> new FaitRapport(entree.getKey(), entree.getValue().nom(),
-                new FaitServi(entree.getValue().a(), entree.getValue().b(), new CoutsUnitaires(cout(aa, entree.getKey()),
-                        cout(ba, entree.getKey()), cout(bb, entree.getKey()))).contribution())).toList();
+    /** Recettes des mets retenus, regroupées par site. */
+    private static Map<UUID, Set<UUID>> recettes(Map<FaitRapport.Origine, Servi> servis, Predicate<Servi> retenu) {
+        return servis.entrySet().stream().filter(entree -> retenu.test(entree.getValue())).map(Map.Entry::getKey)
+                .collect(Collectors.groupingBy(FaitRapport.Origine::siteId, LinkedHashMap::new,
+                        Collectors.mapping(FaitRapport.Origine::objetId, Collectors.toSet())));
     }
 
-    private static Optional<CoutUnitaire> cout(Map<UUID, CoutUnitaire> couts, FaitRapport.Origine origine) {
-        return Optional.ofNullable(couts.get(origine.objetId()));
+    private static Optional<CoutUnitaire> cout(Map<UUID, Map<UUID, CoutUnitaire>> couts, FaitRapport.Origine origine) {
+        return Optional.ofNullable(couts.getOrDefault(origine.siteId(), Map.of()).get(origine.objetId()));
     }
 
     private static FaitRapport.Origine origine(MetsServiVue mets) {

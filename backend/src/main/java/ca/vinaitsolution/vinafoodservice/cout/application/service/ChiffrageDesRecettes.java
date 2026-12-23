@@ -15,18 +15,21 @@ import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * Chiffre des recettes au site et à la date (ADR 0116) : les fournisseurs du site, les denrées, les offres et les bornes sont lus
- * une fois pour toutes les recettes, puis chaque recette est chiffrée par le domaine. Partagé par l'écran du coût (une page) et le
- * port publié {@link ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsPublies} (des recettes nommées).
+ * une fois pour toutes les recettes, puis chaque recette est chiffrée par le domaine. Partagé par l'écran du coût (une page), le
+ * port publié {@link ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsPublies} (des recettes nommées) et le port publié
+ * {@link ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsHistoriques} (plusieurs sites à la fois).
  */
 public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul) {
 
@@ -44,16 +47,35 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
         return chiffrerCompositions(locataire, site, jour, sources.compositions().desRecettes(locataire, recettes));
     }
 
-    /**
-     * Chiffre des compositions déjà lues (VF-24 : version en vigueur à une autre date que celle des prix) au site et à la date des
-     * prix.
-     */
-    public List<CoutRecetteVue> chiffrerCompositions(LocataireId locataire, SiteId site, LocalDate jour, List<CompositionVue> compositions) {
+    /** Chiffre des compositions déjà lues au site et à la date des prix. */
+    private List<CoutRecetteVue> chiffrerCompositions(LocataireId locataire, SiteId site, LocalDate jour, List<CompositionVue> compositions) {
         if (compositions.isEmpty()) {
             return List.of();
         }
         Chiffrage chiffrage = preparer(locataire, compositions, sources.fournisseurs().fournisseurs(locataire, site, jour), jour);
         return compositions.stream().map(composition -> chiffrage.chiffrer(composition, calcul)).toList();
+    }
+
+    /**
+     * Chiffre, site par site, des compositions déjà lues aux prix du jour, chaque site sur les offres de ses seuls fournisseurs (VF-81,
+     * ADR 0163) : denrées, offres de l'union des fournisseurs et bornes sont lues une fois pour tous les sites. Un site sans
+     * composition rend une liste vide.
+     */
+    public Map<SiteId, List<CoutRecetteVue>> chiffrerSites(LocataireId locataire, LocalDate jour, Map<SiteId, Set<FournisseurId>> fournisseurs,
+                                                          Map<SiteId, List<CompositionVue>> compositions) {
+        List<CompositionVue> toutes = compositions.values().stream().flatMap(List::stream).distinct().toList();
+        if (toutes.isEmpty()) {
+            return compositions.keySet().stream().collect(Collectors.toMap(Function.identity(), site -> List.of()));
+        }
+        List<FournisseurSiteVue> tous = fournisseurs.values().stream().flatMap(Set::stream).distinct()
+                .map(fournisseur -> new FournisseurSiteVue(fournisseur.valeur(), Optional.empty())).toList();
+        Chiffrage commun = preparer(locataire, toutes, tous, jour);
+        Map<SiteId, List<CoutRecetteVue>> parSite = new LinkedHashMap<>();
+        compositions.forEach((site, duSite) -> {
+            Chiffrage chiffrage = commun.auxFournisseurs(fournisseurs.getOrDefault(site, Set.of()));
+            parSite.put(site, duSite.stream().map(composition -> chiffrage.chiffrer(composition, calcul)).toList());
+        });
+        return parSite;
     }
 
     /** Denrées, offres des fournisseurs du site, noms des fournisseurs et bornes du tenant pour ces compositions. */

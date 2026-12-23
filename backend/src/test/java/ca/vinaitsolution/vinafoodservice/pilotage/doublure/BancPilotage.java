@@ -82,11 +82,12 @@ public final class BancPilotage {
         }
 
         @Override
-        public Map<UUID, CoutUnitaire> couts(LocataireId locataire, Demande demande) {
+        public Map<UUID, Map<UUID, CoutUnitaire>> couts(LocataireId locataire, Demande demande) {
             demandes.add(demande);
-            Map<UUID, CoutUnitaire> rendus = new HashMap<>();
-            demande.recettes().forEach(recette -> Optional.ofNullable(fixes.get(List.of(demande.site(), demande.jourVersion(),
-                    demande.jourPrix(), recette))).ifPresent(cout -> rendus.put(recette, cout)));
+            Map<UUID, Map<UUID, CoutUnitaire>> rendus = new HashMap<>();
+            demande.recettes().forEach((site, recettes) -> recettes.forEach(recette -> Optional.ofNullable(fixes.get(List.of(site,
+                    demande.jourVersion(), demande.jourPrix(), recette))).ifPresent(cout -> rendus.computeIfAbsent(site,
+                    cle -> new HashMap<>()).put(recette, cout))));
             return rendus;
         }
     }

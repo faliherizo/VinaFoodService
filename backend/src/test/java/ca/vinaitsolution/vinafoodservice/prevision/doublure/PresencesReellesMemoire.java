@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Doublure en mémoire des présences réelles (VF-16) : une par repas, la saisie d'un repas déjà saisi le corrige. */
 public final class PresencesReellesMemoire implements PresenceReelleRepository {
@@ -37,5 +38,10 @@ public final class PresencesReellesMemoire implements PresenceReelleRepository {
         return presences.stream().filter(presence -> presence.locataire().equals(locataire) && presence.repas().site().equals(site)
                         && !presence.repas().jour().isBefore(du) && !presence.repas().jour().isAfter(au))
                 .sorted(Comparator.comparing(presence -> presence.repas().jour())).toList();
+    }
+
+    @Override
+    public List<PresenceReelle> desSites(LocataireId locataire, Set<SiteId> sites, LocalDate du, LocalDate au) {
+        return sites.stream().flatMap(site -> duSite(locataire, site, du, au).stream()).toList();
     }
 }

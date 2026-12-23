@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionna
 import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.ListerTypesPrevisionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.PrevoirPresencesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.EnvironnementPrevision;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.PrevisionSite;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.SiteLisible;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.SourcesPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.ContingentPresentVue;
@@ -55,6 +56,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -87,6 +89,12 @@ class PrevisionRequetesTest {
         public List<JourPresenceVue> presences(LocataireId locataire, String siteId, LocalDate du, LocalDate au) {
             return du.datesUntil(au.plusDays(1)).map(jour -> new JourPresenceVue(jour,
                     List.of(new ContingentPresentVue(UUID.randomUUID(), "Équipe A", EFFECTIF)))).toList();
+        }
+
+        @Override
+        public Map<String, List<JourPresenceVue>> presencesDesSites(LocataireId locataire, Set<String> sites, LocalDate du,
+                                                                    LocalDate au) {
+            return sites.stream().collect(Collectors.toMap(site -> site, site -> presences(locataire, site, du, au)));
         }
     };
 
@@ -122,6 +130,50 @@ class PrevisionRequetesTest {
         LocalDate debut = LocalDate.parse(premier);
         debut.datesUntil(debut.plusDays(jours)).forEach(jour -> presences.enregistrer(PrevisionFabrique.presence(locataire,
                 new PresenceReelle.Repas(camp, jour, new TypeRepasId(DINER)), nombre)));
+    }
+
+    private PrevisionSite prevision() {
+        return new PrevisionSite(new SourcesPrevision(CEDULES, presences, facteurs, parametres, exclusions), types,
+                new PolitiquesPrevision(List.of(new PolitiquePrevisionContingents(), new PolitiquePrevisionCorrectionEcarts())), horloge);
+    }
+
+    @Test
+    void doitPrevoirPlusieursSitesEnUneFoisCommeChacunSeul() {
+        // Arrange
+        SiteId chantier = PrevisionFabrique.site();
+        reels("2026-11-05", 10, 120);
+        facteurs.ajouter(PrevisionFabrique.facteur(locataire, chantier, NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-20", "2026-11-20", -40)));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, camp.valeur(), LocalDate.parse("2026-11-06"),
+                DINER));
+        LocalDate jour = LocalDate.parse("2026-11-20");
+
+        // Act
+        Map<SiteId, PrevisionPresencesVue> ensemble = prevision().prevoirSites(new PrevisionSite.Sites(locataire, Set.of(camp, chantier),
+                jour, jour));
+
+        // Assert
+        assertThat(ensemble).containsOnlyKeys(camp, chantier);
+        assertThat(ensemble.get(camp)).isEqualTo(prevision().prevoir(new PrevoirPresencesRequete(locataire, camp, jour, jour)));
+        assertThat(ensemble.get(chantier)).isEqualTo(prevision().prevoir(new PrevoirPresencesRequete(locataire, chantier, jour, jour)));
+        assertThat(ensemble.get(camp).lignes()).singleElement().satisfies(ligne -> assertThat(ligne.prevision().valeur()).isEqualTo(120));
+        assertThat(ensemble.get(chantier).lignes()).singleElement()
+                .satisfies(ligne -> assertThat(ligne.prevision().valeur()).isNotEqualTo(120));
+    }
+
+    @Test
+    void doitSignalerAChaqueSiteQuAucunTypeDeRepasNEstDesigne() {
+        // Arrange
+        types = (tenant, role) -> Optional.empty();
+        SiteId chantier = PrevisionFabrique.site();
+
+        // Act
+        Map<SiteId, PrevisionPresencesVue> ensemble = prevision().prevoirSites(new PrevisionSite.Sites(locataire, Set.of(camp, chantier),
+                LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-16")));
+
+        // Assert
+        assertThat(ensemble).containsOnlyKeys(camp, chantier)
+                .allSatisfy((site, prevue) -> assertThat(prevue.typesRepasDesignes()).isFalse());
     }
 
     @Test

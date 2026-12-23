@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /** Cédules du tenant (ADR 0009) : ajout seul, dans la portée du tenant. */
 @Repository
@@ -57,6 +58,17 @@ public class CeduleRepositoryAdaptateur implements CeduleRepository {
         portee.appliquer(locataire);
         return depot.findFirst1000ByLocataireIdAndSiteIdOrderByPremiereArriveeAscIdAsc(locataire.valeur(), site.valeur()).stream()
                 .map(PrevisionPersistanceMappeur::cedule).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Cedule> desSites(LocataireId locataire, Set<SiteId> sites) {
+        if (sites.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return depot.findFirst1000ByLocataireIdAndSiteIdInOrderByPremiereArriveeAscIdAsc(locataire.valeur(),
+                sites.stream().map(SiteId::valeur).toList()).stream().map(PrevisionPersistanceMappeur::cedule).toList();
     }
 
     @Override

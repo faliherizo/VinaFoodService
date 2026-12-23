@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresFenetre;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterRapportRequete;
@@ -35,6 +36,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -180,6 +182,10 @@ class RapportsPilotageTest {
         assertThat(rapport.explication().referenceA()).isEqualTo(FIN_OCTOBRE);
         assertThat(rapport.explication().referenceB()).contains(FIN_NOVEMBRE);
         assertThat(rapport.explication().lacunes().metsNonChiffres()).isZero();
+        assertThat(banc.couts.demandes).extracting(CoutsPilotage.Demande::recettes).containsExactly(
+                Map.of(banc.camp, Set.of(poulet), banc.cafeteria, Set.of(pouding)),
+                Map.of(banc.camp, Set.of(poulet), banc.cafeteria, Set.of(pouding)),
+                Map.of(banc.camp, Set.of(poulet), banc.cafeteria, Set.of(pouding)));
     }
 
     @Test

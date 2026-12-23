@@ -15,12 +15,15 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Port publié des cédules d'un site (VF-07a, CA-4), sur doublures : présences et rotations calculées par le domaine. */
+/** Port publié des cédules d'un site (VF-07a, CA-4) et de plusieurs sites (VF-81), sur doublures : présences et rotations calculées par le domaine. */
 class CedulesSiteAdaptateurTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -101,6 +104,39 @@ class CedulesSiteAdaptateurTest {
         // Act
         List<JourPresenceVue> presences = adaptateur.presences(locataire, "pas-un-uuid", LocalDate.parse("2026-11-01"),
                 LocalDate.parse("2026-11-03"));
+
+        // Assert
+        assertThat(presences).isEmpty();
+    }
+
+    @Test
+    void doitRendreEnUneFoisLesPresencesDeChaqueSiteBienFormeCommeSiteParSite() {
+        // Arrange
+        SiteId chantier = PrevisionFabrique.site();
+        SiteId sansCedule = PrevisionFabrique.site();
+        memoire.ajouter(construction);
+        memoire.ajouter(PrevisionFabrique.cedule(construction, camp, "1-1", "2026-11-02"));
+        memoire.ajouter(PrevisionFabrique.cedule(construction, chantier, "1-1", "2026-11-01"));
+        Set<String> sites = new HashSet<>(Set.of(camp.valeur().toString(), chantier.valeur().toString(), sansCedule.valeur().toString(),
+                "pas-un-uuid"));
+        sites.add(null);
+        LocalDate du = LocalDate.parse("2026-11-01");
+        LocalDate au = LocalDate.parse("2026-11-03");
+
+        // Act
+        Map<String, List<JourPresenceVue>> presences = adaptateur.presencesDesSites(locataire, sites, du, au);
+
+        // Assert
+        assertThat(presences).containsOnlyKeys(camp.valeur().toString(), chantier.valeur().toString(), sansCedule.valeur().toString());
+        presences.forEach((site, jours) -> assertThat(jours).isEqualTo(adaptateur.presences(locataire, site, du, au)));
+        assertThat(presences.get(chantier.valeur().toString()).getFirst().contingents()).hasSize(1);
+    }
+
+    @Test
+    void doitNeRienLirePourDesSitesTousIllisibles() {
+        // Act
+        Map<String, List<JourPresenceVue>> presences = adaptateur.presencesDesSites(locataire, Set.of("pas-un-uuid"),
+                LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-03"));
 
         // Assert
         assertThat(presences).isEmpty();

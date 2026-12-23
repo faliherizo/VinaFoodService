@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsDateesCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsHistoriques;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.DenreesCout;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.FournisseursDesSites;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.FournisseursSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.service.ChiffrageDesRecettes;
@@ -12,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutPublieVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.DenreeCoutVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.FournisseurSiteVue;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.exception.DemandeDeCoutTropVaste;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.politique.PolitiqueOffreLaMoinsChere;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.service.CalculCoutRecette;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.ArticleId;
@@ -42,8 +44,13 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-/** Coûts datés publiés (VF-24, ADR 0128) : version en vigueur à un jour, prix à un autre ; demandes découpées par lots. */
+/**
+ * Coûts datés publiés (VF-24, ADR 0128) : version en vigueur à un jour, prix à un autre ; demandes découpées par lots ; tous les sites
+ * chiffrés en une lecture de chaque source, chacun sur ses fournisseurs (VF-81).
+ */
 class CoutsHistoriquesTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(new UUID(0xD4, 1));
@@ -56,9 +63,17 @@ class CoutsHistoriquesTest {
     private static final LocalDate PRIX = LocalDate.of(2026, 11, 30);
     private static final Clock TORONTO = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneId.of("America/Toronto"));
 
+    private static final UUID AILLEURS = new UUID(0xD4, 7);
+
     private final List<LocalDate> joursDesPrix = new ArrayList<>();
+    private final List<Set<SiteId>> sitesDesFournisseurs = new ArrayList<>();
     private final ChiffrageDesRecettes chiffrage = new ChiffrageDesRecettes(sources(), locataire -> List.of(),
             new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()));
+    /** Nord dessert le site ; aucun fournisseur ne dessert « ailleurs ». */
+    private final FournisseursDesSites fournisseurs = (locataire, sites, jour) -> {
+        sitesDesFournisseurs.add(sites);
+        return sites.contains(new SiteId(SITE)) ? Map.of(new SiteId(SITE), Set.of(new FournisseurId(NORD))) : Map.of();
+    };
 
     @Test
     void doitChiffrerLaVersionDateeAuxPrixDUnAutreJour() {
@@ -68,10 +83,10 @@ class CoutsHistoriquesTest {
             joursDesVersions.add(jour);
             return List.of(saute());
         };
-        CoutsHistoriques couts = new CoutsHistoriquesAdaptateur(compositions, chiffrage);
+        CoutsHistoriques couts = new CoutsHistoriquesAdaptateur(compositions, fournisseurs, chiffrage);
 
         // Act
-        List<CoutPublieVue> chiffres = couts.couts(LOCATAIRE, new CoutsHistoriques.Demande(SITE, VERSION, PRIX, Set.of(SAUTE)));
+        List<CoutPublieVue> chiffres = couts.coutsDesSites(LOCATAIRE, demande(Map.of(SITE, Set.of(SAUTE)))).get(SITE);
 
         // Assert
         assertThat(chiffres).singleElement().satisfies(cout -> {
@@ -83,16 +98,47 @@ class CoutsHistoriquesTest {
     }
 
     @Test
-    void doitRendreRienSansRecetteNiComposition() {
+    void doitChiffrerTousLesSitesEnUneLectureDeChaqueSourceChacunSurSesFournisseurs() {
         // Arrange
-        CoutsHistoriques couts = new CoutsHistoriquesAdaptateur((locataire, recettes, jour) -> List.of(), chiffrage);
+        List<Set<UUID>> lectures = new ArrayList<>();
+        CompositionsDateesCout compositions = (locataire, recettes, jour) -> {
+            lectures.add(recettes);
+            return List.of(saute());
+        };
+        CoutsHistoriques couts = new CoutsHistoriquesAdaptateur(compositions, fournisseurs, chiffrage);
 
         // Act
-        List<CoutPublieVue> sansRecette = couts.couts(LOCATAIRE, new CoutsHistoriques.Demande(SITE, VERSION, PRIX, Set.of()));
+        Map<UUID, List<CoutPublieVue>> chiffres = couts.coutsDesSites(LOCATAIRE, demande(Map.of(SITE, Set.of(SAUTE),
+                AILLEURS, Set.of(SAUTE, new UUID(0xD4, 8)))));
 
         // Assert
-        assertThat(sansRecette).isEmpty();
-        assertThat(couts.couts(LOCATAIRE, new CoutsHistoriques.Demande(SITE, VERSION, PRIX, Set.of(SAUTE)))).isEmpty();
+        assertThat(chiffres).containsOnlyKeys(SITE, AILLEURS);
+        assertThat(chiffres.get(SITE)).singleElement().satisfies(cout -> {
+            assertThat(cout.coutParPortion()).isEqualByComparingTo("0.75");
+            assertThat(cout.estPartiel()).isFalse();
+        });
+        assertThat(chiffres.get(AILLEURS)).singleElement().satisfies(cout -> {
+            assertThat(cout.recetteId()).isEqualTo(SAUTE);
+            assertThat(cout.estPartiel()).isTrue();
+        });
+        assertThat(lectures).containsExactly(Set.of(SAUTE, new UUID(0xD4, 8)));
+        assertThat(sitesDesFournisseurs).containsExactly(Set.of(new SiteId(SITE), new SiteId(AILLEURS)));
+        assertThat(joursDesPrix).containsExactly(PRIX);
+    }
+
+    @Test
+    void doitRendreUneListeVideAChaqueSiteSansRecetteNiComposition() {
+        // Arrange
+        CoutsHistoriques couts = new CoutsHistoriquesAdaptateur((locataire, recettes, jour) -> List.of(), fournisseurs, chiffrage);
+
+        // Act
+        Map<UUID, List<CoutPublieVue>> sansRecette = couts.coutsDesSites(LOCATAIRE, demande(Map.of(SITE, Set.of(), AILLEURS, Set.of())));
+
+        // Assert
+        assertThat(sansRecette).isEqualTo(Map.of(SITE, List.of(), AILLEURS, List.of()));
+        assertThat(couts.coutsDesSites(LOCATAIRE, demande(Map.of(SITE, Set.of(SAUTE))))).isEqualTo(Map.of(SITE, List.of()));
+        assertThat(couts.coutsDesSites(LOCATAIRE, demande(Map.of()))).isEmpty();
+        assertThat(sitesDesFournisseurs).containsExactly(Set.of(new SiteId(SITE)));
         assertThat(chiffrage.chiffrer(LOCATAIRE, new SiteId(SITE), PRIX, Set.of())).isEmpty();
         assertThat(chiffrage.chiffrer(LOCATAIRE, new SiteId(SITE), PRIX, Set.of(SAUTE))).isEmpty();
         assertThat(joursDesPrix).isEmpty();
@@ -135,6 +181,27 @@ class CoutsHistoriquesTest {
 
         // Assert
         assertThat(lues).singleElement().satisfies(composition -> assertThat(composition.version()).isEqualTo(1));
+    }
+
+    @Test
+    void doitRefuserPlusDeCinqCentsRecettesDistinctesOuDeDeuxCentsSites() {
+        // Arrange
+        Set<UUID> cinqCents = IntStream.range(0, 500).mapToObj(rang -> new UUID(0xD6, rang)).collect(Collectors.toSet());
+        Map<UUID, Set<UUID>> deuxCentUnSites = IntStream.range(0, 201).boxed()
+                .collect(Collectors.toMap(rang -> new UUID(0xD7, rang), rang -> Set.of()));
+
+        // Act
+        CoutsHistoriques.DemandeSites admise = demande(Map.of(SITE, cinqCents, AILLEURS, cinqCents));
+
+        // Assert
+        assertThat(admise.toutes()).hasSize(500);
+        assertThatExceptionOfType(DemandeDeCoutTropVaste.class).isThrownBy(() -> demande(Map.of(SITE, cinqCents,
+                AILLEURS, Set.of(SAUTE))));
+        assertThatIllegalArgumentException().isThrownBy(() -> demande(deuxCentUnSites));
+    }
+
+    private static CoutsHistoriques.DemandeSites demande(Map<UUID, Set<UUID>> recettes) {
+        return new CoutsHistoriques.DemandeSites(VERSION, PRIX, recettes);
     }
 
     private static CompositionVue saute() {

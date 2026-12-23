@@ -15,12 +15,14 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContextePrevis
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.FacteurExplicatif;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Observation;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Recommandation;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SourceFacteur;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypeRepasId;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +32,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Calcul de la prévision d'une période (VF-16) sur les données chargées une fois : effectif des contingents présents par jour
+ * Calcul de la prévision d'une période (VF-16) sur les données chargées une fois, pour tous les sites demandés (VF-81) : effectif des contingents présents par jour
  * depuis le début de la fenêtre d'historique, présences réelles du site, facteurs déclarés de la période. Une présence réelle exclue
  * des calculs par le traitement d'une anomalie (VF-39) reste affichée comme constat, mais n'entre pas dans l'historique : la
  * prévision publie combien elle en a écarté.
@@ -73,19 +75,34 @@ public final class CalculPrevisions {
         }
     }
 
-    public static CalculPrevisions charger(SourcesPrevision sources, PrevoirPresencesRequete requete,
-                                    ParametresPrevision.Reglage reglage, Horloge horloge) {
-        LocalDate premiereFin = requete.du().isAfter(horloge.aujourdhui()) ? horloge.aujourdhui().plusDays(1) : requete.du();
+    /**
+     * Calculs de plusieurs sites sur la même période, leurs données lues une fois pour tous (VF-81, ADR 0163) : cédules, présences
+     * réelles, exclusions et facteurs des sites en une lecture chacune, puis réparties site par site. Chaque site demandé a son calcul,
+     * vide de données s'il n'en a aucune.
+     */
+    public static Map<SiteId, CalculPrevisions> chargerSites(SourcesPrevision sources, PrevisionSite.Sites demande,
+                                                             ParametresPrevision.Reglage reglage, Horloge horloge) {
+        LocalDate aujourdhui = horloge.aujourdhui();
+        LocalDate premiereFin = demande.du().isAfter(aujourdhui) ? aujourdhui.plusDays(1) : demande.du();
         LocalDate debut = premiereFin.minusDays(reglage.fenetre().valeur());
-        Map<LocalDate, Integer> prevus = sources.cedules().presences(requete.locataire(), requete.site().valeur().toString(), debut,
-                requete.au()).stream().collect(Collectors.toMap(JourPresenceVue::jour, CalculPrevisions::effectif));
-        Map<PresenceReelle.Repas, Integer> reels = sources.presences().duSite(requete.locataire(), requete.site(), debut,
-                requete.au()).stream().collect(Collectors.toMap(PresenceReelle::repas, presence -> presence.nombre().valeur()));
-        LocalDate dernierObserve = requete.au().isBefore(horloge.aujourdhui()) ? requete.au() : horloge.aujourdhui();
-        ExclusionsRepas exclusions = ExclusionsRepas.lire(sources.exclusions(), new ExclusionsRepas.Cible(requete.locataire(),
-                requete.site()), debut, dernierObserve);
-        return new CalculPrevisions(requete, reglage, horloge.aujourdhui(), new Donnees(prevus, reels,
-                sources.facteurs().duSite(requete.locataire(), requete.site(), requete.du(), requete.au()), exclusions));
+        LocalDate dernierObserve = demande.au().isBefore(aujourdhui) ? demande.au() : aujourdhui;
+        Map<String, List<JourPresenceVue>> cedules = sources.cedules().presencesDesSites(demande.locataire(),
+                demande.sites().stream().map(site -> site.valeur().toString()).collect(Collectors.toSet()), debut, demande.au());
+        Map<SiteId, List<PresenceReelle>> reels = sources.presences().desSites(demande.locataire(), demande.sites(), debut,
+                demande.au()).stream().collect(Collectors.groupingBy(presence -> presence.repas().site()));
+        Map<SiteId, ExclusionsRepas> exclusions = ExclusionsRepas.lireSites(sources.exclusions(),
+                new ExclusionsRepas.Cibles(demande.locataire(), demande.sites()), debut, dernierObserve);
+        Map<SiteId, List<FacteurPrevision>> facteurs = sources.facteurs().desSites(demande.locataire(), demande.sites(), demande.du(),
+                demande.au()).stream().collect(Collectors.groupingBy(FacteurPrevision::site));
+        Map<SiteId, CalculPrevisions> calculs = new LinkedHashMap<>();
+        demande.sites().forEach(site -> calculs.put(site, new CalculPrevisions(new PrevoirPresencesRequete(demande.locataire(), site,
+                demande.du(), demande.au()), reglage, aujourdhui, new Donnees(
+                cedules.getOrDefault(site.valeur().toString(), List.of()).stream()
+                        .collect(Collectors.toMap(JourPresenceVue::jour, CalculPrevisions::effectif)),
+                reels.getOrDefault(site, List.of()).stream()
+                        .collect(Collectors.toMap(PresenceReelle::repas, presence -> presence.nombre().valeur())),
+                facteurs.getOrDefault(site, List.of()), exclusions.getOrDefault(site, ExclusionsRepas.aucune())))));
+        return calculs;
     }
 
     public List<PrevisionPresencesVue.Ligne> lignes(PolitiquePrevision strategie, List<TypePrevisionVue> repas) {

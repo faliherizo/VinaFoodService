@@ -15,6 +15,6 @@ import java.util.UUID;
  */
 public interface PresencesPilotage {
 
-    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, la prévision d'un seul jour")
+    @LectureComposeeBornee(borne = "≤ 200 sites ; la prévision d'un seul jour, chaque source lue une fois pour tous les sites")
     List<DecompteSitePilotageVue> presences(LocataireId locataire, Set<UUID> sites, LocalDate jour);
 }
