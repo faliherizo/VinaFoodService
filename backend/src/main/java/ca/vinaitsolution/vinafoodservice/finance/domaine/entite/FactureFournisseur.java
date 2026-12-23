@@ -126,7 +126,7 @@ public record FactureFournisseur(FactureId id, LocataireId locataire, Entete ent
         return List.copyOf(erreurs);
     }
 
-    /** Qui saisit, quand, le jour de la saisie dans le fuseau du tenant et les lignes saisies. */
+    /** Qui saisit, quand, le jour de la saisie (jour UTC, ADR 0147) et les lignes saisies. */
     public record Saisie(Acte par, LocalDate aujourdhui, List<LigneSaisie> lignes) {
 
         public Saisie {
