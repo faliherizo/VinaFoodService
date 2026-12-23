@@ -159,6 +159,29 @@ class ProfilsCompositionTest {
     }
 
     @Test
+    void doitLireUneDemandeSansContenuCommeUnProfilVide() {
+        // Act
+        ContenuProfilCommande demande = new ContenuProfilCommande(null, null, null, null);
+
+        // Assert
+        assertThat(demande).isEqualTo(new ContenuProfilCommande("", Optional.empty(), List.of(), List.of()));
+    }
+
+    @Test
+    void doitRefuserAuRemplacementUnRoleDejaRattacheAUnAutreProfil() {
+        // Arrange
+        ProfilCompositionId terrain = creer("Terrain", 1, chef, "PRESENCES_PREVUES");
+        creer("Direction", 2, direction, "BUDGET");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> modification.traiter(new ModifierProfilCompositionCommande(
+                        locataire, terrain, VersionAgregat.INITIALE, contenu("Terrain", 1, List.of(chef.toString(), direction.toString()),
+                        List.of("ALERTES")), ADMIN)))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("roles[1]", ProfilCompositionValidation.ROLE_DEJA_RATTACHE));
+    }
+
+    @Test
     void doitRefuserUnProfilDeTrop() {
         // Arrange
         IntStream.range(0, ProfilComposition.MAXIMUM).forEach(rang -> creation.traiter(new CreerProfilCompositionCommande(locataire,

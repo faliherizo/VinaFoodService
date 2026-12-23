@@ -65,7 +65,8 @@ public class StockagePhotosObjetAdaptateur implements StockagePhotos {
     private void retirerLot(List<ObjectIdentifier> cles) {
         DeleteObjectsResponse reponse = client.deleteObjects(retrait -> retrait.bucket(seau)
                 .delete(Delete.builder().objects(cles).quiet(true).build()));
-        if (reponse.hasErrors() && !reponse.errors().isEmpty()) {
+        // errors() rend une liste vide, jamais null, quand la réponse n'en porte aucune.
+        if (!reponse.errors().isEmpty()) {
             throw S3Exception.builder().message(reponse.errors().size() + " photographies non retirées, première cause : "
                     + reponse.errors().getFirst().code()).build();
         }

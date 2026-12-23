@@ -88,6 +88,15 @@ class ParametresSynchronisationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserUnCorpsNul() throws Exception {
+        // Act
+        ResultActions corpsNul = envoyer(put(PARAMETRES).header(HttpHeaders.IF_MATCH, "\"0\""), administratrice, "null");
+
+        // Assert
+        corpsNul.andExpect(status().isBadRequest());
+    }
+
+    @Test
     void doitExigerIfMatch() throws Exception {
         // Act
         ResultActions sansVersion = envoyer(put(PARAMETRES), administratrice, "{\"dureeHorsLigneHeures\": 24}");

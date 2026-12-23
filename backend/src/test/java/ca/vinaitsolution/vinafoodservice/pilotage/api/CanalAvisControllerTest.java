@@ -177,6 +177,15 @@ class CanalAvisControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserParChampUnPlafondSansCorps() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(put(PLAFOND).header(HttpHeaders.AUTHORIZATION, configurateur));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[*].champ", contains("plafondQuotidien")));
+    }
+
+    @Test
     void doitRefuserLaLectureDuPlafondSansPermission() throws Exception {
         // Act
         ResultActions reponse = lire(PLAFOND, lecteur);

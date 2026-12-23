@@ -82,9 +82,9 @@ public class ParametresSynchronisationController {
                                                                   String siCorrespond,
                                                                   @RequestBody ParametresSynchronisationDemande demande) {
         VersionAgregat versionLue = VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond));
-        Integer duree = demande == null ? null : demande.dureeHorsLigneHeures();
-        long nouvelle = remplacement.traiter(new RemplacerParametresSynchronisationCommande(contexte.locataireId(), versionLue, duree,
-                utilisateur.acteur())).version();
+        // Corps exigé (@RequestBody) : Spring refuse un corps absent avant l'appel, la demande n'est jamais nulle ici.
+        long nouvelle = remplacement.traiter(new RemplacerParametresSynchronisationCommande(contexte.locataireId(), versionLue,
+                demande.dureeHorsLigneHeures(), utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(nouvelle))).build();
     }
 

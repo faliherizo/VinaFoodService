@@ -4,6 +4,8 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.lang.reflect.Proxy;
@@ -66,5 +68,29 @@ class InterceptionConfigurationAdaptateurTest {
 
         // Assert
         assertThat(contenu).containsExactly(Map.entry("octets", "4 octets"), Map.entry("texteRemplacement", "Sauté dressé"));
+    }
+
+    @Test
+    void doitJournaliserLaSeuleTailleDUnNoeudBinaire() {
+        // Arrange
+        ObjectNode commande = JsonNodeFactory.instance.objectNode().put("photo", new byte[]{1, 2});
+
+        // Act
+        var contenu = InterceptionConfigurationAdaptateur.contenu(commande);
+
+        // Assert
+        assertThat(contenu).containsExactly(Map.entry("photo", "2 octets"));
+    }
+
+    @Test
+    void doitJournaliserLeTexteDUnObjetEmbarqueQuiNEstPasBinaire() {
+        // Arrange
+        ObjectNode commande = JsonNodeFactory.instance.objectNode().putPOJO("libelle", "Sauté dressé");
+
+        // Act
+        var contenu = InterceptionConfigurationAdaptateur.contenu(commande);
+
+        // Assert
+        assertThat(contenu).containsExactly(Map.entry("libelle", "Sauté dressé"));
     }
 }

@@ -48,10 +48,9 @@ public class CatalogueModules {
         return permissionsParModule.keySet();
     }
 
+    /** Premier segment sous la racine : toute règle d'accès vit dans {@code <racine>.<module>.infrastructure.securite}. */
     private static String module(ReglesAcces regle) {
-        String paquet = ClassUtils.getUserClass(regle).getPackageName();
-        String reste = paquet.startsWith(RACINE) ? paquet.substring(RACINE.length()) : paquet;
-        int point = reste.indexOf('.');
-        return point < 0 ? reste : reste.substring(0, point);
+        String reste = ClassUtils.getUserClass(regle).getPackageName().substring(RACINE.length());
+        return reste.substring(0, reste.indexOf('.'));
     }
 }

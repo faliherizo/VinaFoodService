@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.catalogue.infrastructure;
 
+import ca.vinaitsolution.vinafoodservice.catalogue.application.port.ArticlesConditionnes;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireArticles;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleConditionneVue;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleRepertorieVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
@@ -22,10 +24,33 @@ class RepertoireArticlesAdaptateurTest extends IntegrationPostgres {
     @Autowired
     private RepertoireArticles articles;
 
+    @Autowired
+    private ArticlesConditionnes conditionnes;
+
     @Test
     void doitNeRienRendreSansCodeDemande() {
         // Act
         List<ArticleRepertorieVue> trouves = articles.articlesActifs(new LocataireId(UUID.randomUUID()), UUID.randomUUID().toString(),
+                Set.of());
+
+        // Assert
+        assertThat(trouves).isEmpty();
+    }
+
+    @Test
+    void doitNeRienConditionnerSansFournisseur() {
+        // Act
+        List<ArticleConditionneVue> trouves = conditionnes.articlesDesDenrees(new LocataireId(UUID.randomUUID()), Set.of(),
+                Set.of(UUID.randomUUID()));
+
+        // Assert
+        assertThat(trouves).isEmpty();
+    }
+
+    @Test
+    void doitNeRienConditionnerSansDenree() {
+        // Act
+        List<ArticleConditionneVue> trouves = conditionnes.articlesDesDenrees(new LocataireId(UUID.randomUUID()), Set.of(UUID.randomUUID()),
                 Set.of());
 
         // Assert

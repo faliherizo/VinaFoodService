@@ -49,6 +49,8 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
     private static final String FILTRE_ETAT = " and c.etat = :etat";
     private static final String FILTRE_RATTACHE = " and c.fournisseurId = :rattache and c.etat = 'ENVOYEE'";
     private static final String ORDRE = " order by c.prepareLe desc, c.id asc";
+    /** Bilan d'une commande sans ligne lue (aucune ne l'est : une commande a toujours une ligne) : 0 ligne, 0,00 $. */
+    private static final Object[] SANS_LIGNE = {null, 0L, BigDecimal.ZERO};
 
     private final CommandeDepot commandes;
     private final LigneCommandeDepot lignes;
@@ -74,13 +76,12 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
         List<CommandeJpa> page = requete.lier(entites.createQuery("select c " + requete.jpql() + ORDRE,
                 CommandeJpa.class)).setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         Map<UUID, Object[]> bilans = bilans(locataire, page);
-        return new Page<>(page.stream().map(ligne -> vue(ligne, bilans.get(ligne.id()))).toList(), pagination.page(),
+        return new Page<>(page.stream().map(ligne -> vue(ligne, bilans.getOrDefault(ligne.id(), SANS_LIGNE))).toList(), pagination.page(),
                 pagination.taille(), total);
     }
 
     private static CommandeVue vue(CommandeJpa ligne, Object[] bilan) {
-        return bilan == null ? ApprovisionnementPersistanceMappeur.vue(ligne, 0, BigDecimal.ZERO.setScale(2))
-                : ApprovisionnementPersistanceMappeur.vue(ligne, ((Number) bilan[1]).intValue(), ((BigDecimal) bilan[2]).setScale(2));
+        return ApprovisionnementPersistanceMappeur.vue(ligne, ((Number) bilan[1]).intValue(), ((BigDecimal) bilan[2]).setScale(2));
     }
 
     private Map<UUID, Object[]> bilans(LocataireId locataire, List<CommandeJpa> page) {

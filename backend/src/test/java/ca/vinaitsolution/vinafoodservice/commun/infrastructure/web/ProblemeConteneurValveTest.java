@@ -35,6 +35,24 @@ class ProblemeConteneurValveTest {
         assertThat(associe).isEqualTo("commun.erreur-interne");
     }
 
+    @Test
+    void doitDonnerLaRaisonHttpCommeTitreDeRepli() {
+        // Act
+        String raison = ProblemeConteneurValve.raison(HttpStatus.URI_TOO_LONG);
+
+        // Assert
+        assertThat(raison).isEqualTo("URI Too Long");
+    }
+
+    @Test
+    void doitNeDonnerAucunTitreDeRepliAUnStatutInconnu() {
+        // Act
+        String raison = ProblemeConteneurValve.raison(null);
+
+        // Assert
+        assertThat(raison).isEmpty();
+    }
+
     private static Response reponse(int statut) {
         org.apache.coyote.Response coyote = new org.apache.coyote.Response();
         coyote.setStatus(statut);
@@ -48,6 +66,19 @@ class ProblemeConteneurValveTest {
     void doitNeRienRendreSansErreur() {
         // Arrange
         Response reponse = reponse(200);
+
+        // Act
+        valve.report(null, reponse, null);
+
+        // Assert
+        assertThat(reponse.getContentType()).isNull();
+    }
+
+    @Test
+    void doitNeRienRendreUneErreurDejaRendue() {
+        // Arrange
+        Response reponse = reponse(400);
+        reponse.setErrorReported();
 
         // Act
         valve.report(null, reponse, null);

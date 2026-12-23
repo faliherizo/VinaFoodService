@@ -45,14 +45,15 @@ public class ModifierGroupeProvisionneGestionnaire {
     }
 
     private void appliquer(ModifierGroupeProvisionneCommande commande, GroupeProvisionne groupe, Operation operation) {
-        switch (operation.nature()) {
-            case AJOUTER_MEMBRES -> groupe.ajouterMembres(membres.verifier(commande.locataire(), operation.membres()));
-            case RETIRER_MEMBRES -> groupe.retirerMembres(operation.membres().stream().map(UtilisateurId::new).toList());
-            case REMPLACER_MEMBRES -> groupe.remplacerMembres(membres.verifier(commande.locataire(), operation.membres()));
-            case RENOMMER -> groupe.decrire(new GroupeProvisionne.Description(new NomGroupe(operation.valeur()),
+        Runnable application = switch (operation.nature()) {
+            case AJOUTER_MEMBRES -> () -> groupe.ajouterMembres(membres.verifier(commande.locataire(), operation.membres()));
+            case RETIRER_MEMBRES -> () -> groupe.retirerMembres(operation.membres().stream().map(UtilisateurId::new).toList());
+            case REMPLACER_MEMBRES -> () -> groupe.remplacerMembres(membres.verifier(commande.locataire(), operation.membres()));
+            case RENOMMER -> () -> groupe.decrire(new GroupeProvisionne.Description(new NomGroupe(operation.valeur()),
                     groupe.description().identifiantExterne()));
-            case CHANGER_IDENTIFIANT_EXTERNE -> groupe.decrire(new GroupeProvisionne.Description(groupe.description().nom(),
+            case CHANGER_IDENTIFIANT_EXTERNE -> () -> groupe.decrire(new GroupeProvisionne.Description(groupe.description().nom(),
                     Optional.ofNullable(operation.valeur()).map(IdentifiantExterneScim::new)));
-        }
+        };
+        application.run();
     }
 }

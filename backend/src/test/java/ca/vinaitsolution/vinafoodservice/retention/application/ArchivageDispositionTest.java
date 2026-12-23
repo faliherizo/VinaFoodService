@@ -130,6 +130,21 @@ class ArchivageDispositionTest {
     }
 
     @Test
+    void doitBornerLaDestructionAVingtLotsEtLaisserLArriereAUneNouvelleDemande() {
+        // Arrange
+        definir(Map.of("EVENEMENTS_SECURITE", 365), Map.of("EVENEMENTS_SECURITE", 3650));
+        DispositionId demande = demander("EVENEMENTS_SECURITE");
+        archivage.rendre(0, 20_500);
+
+        // Act
+        int volume = approbation().traiter(new ApprouverDispositionCommande(locataire, demande.valeur(), APPROBATRICE));
+
+        // Assert
+        assertThat(volume).isEqualTo(20_000);
+        assertThat(archivage.demandes()).hasSize(20);
+    }
+
+    @Test
     void doitApprouverSansConsignerUneDispositionSansArchiveEchue() {
         // Arrange
         definir(Map.of("EVENEMENTS_SECURITE", 365), Map.of("EVENEMENTS_SECURITE", 3650));

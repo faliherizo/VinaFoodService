@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -103,6 +104,24 @@ class InventaireHorsLigneTest extends IntegrationPostgres {
         synchroniser(tablette, "SORTIE_CONGELATION", "sortie", sortie(congele, "4", Instant.now()))
                 .andExpect(jsonPath("$.resultats[0].statut").value("APPLIQUEE"));
         inventaire.envoyer(get(paquet), tablette, "").andExpect(jsonPath("$.congelation.auCongelateur[0].restantes").value(6.0));
+    }
+
+    @Test
+    void doitTaireALaTabletteUneDenreeAuCongelateur() throws Exception {
+        // Arrange
+        scenario.entreeEnLot("10", aujourdhui.plusDays(3), Optional.empty(), horloge.maintenant().minus(1, ChronoUnit.HOURS));
+        String site = ScenarioInventaire.INVENTAIRE + "/sites/" + inventaire.site;
+        String lot = JsonPath.read(inventaire.envoyer(get(site + "/lots")).andReturn().getResponse().getContentAsString(),
+                "$.elements[0].id");
+        inventaire.envoyer(post(site + "/congelations"), "{\"denreeId\": \"" + inventaire.farine + "\", \"lotId\": \"" + lot
+                + "\", \"quantite\": 4, \"uniteId\": \"" + inventaire.kg + "\", \"dureeId\": \"" + scenario.troisMois
+                + "\", \"lieuId\": \"" + scenario.congelateur + "\"}").andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = inventaire.envoyer(get(paquet), tablette, "");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.congelation.auCongelateur", hasSize(0)));
     }
 
     @Test

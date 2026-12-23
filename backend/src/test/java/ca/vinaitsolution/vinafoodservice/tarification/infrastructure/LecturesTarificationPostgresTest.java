@@ -1,9 +1,17 @@
 package ca.vinaitsolution.vinafoodservice.tarification.infrastructure;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
+import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import ca.vinaitsolution.vinafoodservice.tarification.application.critere.CriteresContrats;
+import ca.vinaitsolution.vinafoodservice.tarification.application.critere.CriteresListesPrix;
+import ca.vinaitsolution.vinafoodservice.tarification.application.port.ContratLecture;
+import ca.vinaitsolution.vinafoodservice.tarification.application.port.ListePrixLecture;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixConvenusPublies;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
+import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue;
+import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.PrixConvenuPublieVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.Contrat;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.LignePrix;
@@ -64,6 +72,12 @@ class LecturesTarificationPostgresTest extends IntegrationPostgres {
 
     @Autowired
     private ContratRepository contrats;
+
+    @Autowired
+    private ContratLecture lectureContrats;
+
+    @Autowired
+    private ListePrixLecture lectureListes;
 
     @Autowired
     private EntityManagerFactory fabrique;
@@ -211,6 +225,34 @@ class LecturesTarificationPostgresTest extends IntegrationPostgres {
 
         // Assert
         assertThat(prix).isEmpty();
+    }
+
+    @Test
+    void doitNeRendreAucunContratAUnPerimetreSansSite() {
+        // Arrange
+        convenir(contrat("EN-COURS", LocalDate.of(2025, 1, 1), site), "10");
+
+        // Act
+        Page<ContratVue> page = lectureContrats.contrats(locataire, new CriteresContrats(Optional.empty(), JOUR, Optional.of(Set.of())),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).isEmpty();
+    }
+
+    @Test
+    void doitNeRendreAucuneListeDePrixAUnPerimetreSansFournisseurSansInterrogerLaBase() {
+        // Arrange
+        listes.ajouter(liste(TarificationFabrique.AUJOURDHUI, "11"));
+        mesures.clear();
+
+        // Act
+        Page<ListePrixVue> page = lectureListes.listes(locataire, new CriteresListesPrix(Optional.empty(), false, Optional.of(Set.of())),
+                new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).isEmpty();
+        assertThat(mesures.getPrepareStatementCount()).isZero();
     }
 
     /** Deux listes au même jour (11 puis 12,25), une plus ancienne et une future. */

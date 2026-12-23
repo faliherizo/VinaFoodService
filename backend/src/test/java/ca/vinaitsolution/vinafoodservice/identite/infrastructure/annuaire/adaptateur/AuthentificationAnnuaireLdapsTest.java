@@ -376,6 +376,19 @@ class AuthentificationAnnuaireLdapsTest {
                 new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE)));
     }
 
+    /** Base des groupes absente de l'annuaire (noSuchObject) : configuration à corriger, jamais une personne « sans groupe ». */
+    @Test
+    void doitSignalerIndisponibleUneBaseDesGroupesAbsenteDeLAnnuaire() {
+        // Arrange
+        ParametresAnnuaire.Configuration baseGroupesAbsente = new ParametresAnnuaire.Configuration(configuration().url(),
+                new ParametresAnnuaire.Recherche(new NomDistinctif("dc=demo,dc=local"), new AttributAnnuaire("uid"),
+                        new NomDistinctif("ou=inexistante,dc=demo,dc=local")), configuration().compteService(), configuration().autorite());
+
+        // Act & Assert
+        assertThatExceptionOfType(AnnuaireIndisponible.class).isThrownBy(() -> adaptateur().authentifier(TENANT, baseGroupesAbsente,
+                new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE)));
+    }
+
     @Test
     void doitEcarterUnNomRenduParLAnnuaireQueLaPlateformeNeSaitPasComparer() {
         // Act

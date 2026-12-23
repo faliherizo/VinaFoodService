@@ -71,4 +71,13 @@ class ConfigurationAnnuaireTest {
         assertThat(new ProprietesAnnuaire(null, null, null, null, null, null, null).reseauxPermis()).isEqualTo(List.of());
         assertThat(new ProprietesAnnuaire(null, null, List.of(1636), null, null, null, null).portsPermis()).containsExactly(1636);
     }
+
+    @Test
+    void doitPermettreLesPortsLdapsParDefautQuandLaListeDesPortsEstVide() {
+        // Act
+        ProprietesAnnuaire proprietes = new ProprietesAnnuaire(null, null, List.of(), null, null, null, null);
+
+        // Assert
+        assertThat(proprietes.portsPermis()).containsExactly(636, 3269);
+    }
 }

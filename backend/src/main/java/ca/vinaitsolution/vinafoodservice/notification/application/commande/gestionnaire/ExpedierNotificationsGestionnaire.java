@@ -41,12 +41,14 @@ public class ExpedierNotificationsGestionnaire {
 
     private void expedier(Notification notification) {
         Notification.Identite identite = notification.identite();
-        switch (expediteur.expedier(redaction.rediger(identite.type().name(), identite.type().chemin(), identite.destinataire().valeur(),
-                notification.langue().map(LangueCourriel::etiquette)))) {
-            case ENVOYE -> notification.envoyee(horloge.maintenant());
-            case ECHEC_PASSAGER -> notification.echouee(ECHEC_PASSAGER, horloge.maintenant());
-            case CANAL_NON_CONFIGURE -> notification.abandonnee(CANAL_NON_CONFIGURE, horloge.maintenant());
-        }
+        // Expression switch exhaustive : un résultat ajouté au port ne compile plus tant qu'il n'est pas consigné ici.
+        Runnable consignation = switch (expediteur.expedier(redaction.rediger(identite.type().name(), identite.type().chemin(),
+                identite.destinataire().valeur(), notification.langue().map(LangueCourriel::etiquette)))) {
+            case ENVOYE -> () -> notification.envoyee(horloge.maintenant());
+            case ECHEC_PASSAGER -> () -> notification.echouee(ECHEC_PASSAGER, horloge.maintenant());
+            case CANAL_NON_CONFIGURE -> () -> notification.abandonnee(CANAL_NON_CONFIGURE, horloge.maintenant());
+        };
+        consignation.run();
         notifications.mettreAJour(notification);
     }
 }

@@ -112,6 +112,42 @@ class ContexteSessionJetonAdaptateurTest {
     }
 
     @Test
+    void doitReconnaitreLeSecondFacteurParmiLesMethodesVerifiees() {
+        // Arrange
+        ouvrir(jeton().claim(RevendicationsJeton.METHODES_VERIFIEES, List.of("pwd", RevendicationsJeton.AMR_SECOND_FACTEUR)));
+
+        // Act
+        boolean avecSecondFacteur = contexte.avecSecondFacteur();
+
+        // Assert
+        assertThat(avecSecondFacteur).isTrue();
+    }
+
+    @Test
+    void doitRefuserLeSecondFacteurQuandSeulLeMotDePasseEstVerifie() {
+        // Arrange
+        ouvrir(jeton().claim(RevendicationsJeton.METHODES_VERIFIEES, List.of("pwd")));
+
+        // Act
+        boolean avecSecondFacteur = contexte.avecSecondFacteur();
+
+        // Assert
+        assertThat(avecSecondFacteur).isFalse();
+    }
+
+    @Test
+    void doitRefuserLeSecondFacteurSansMethodeVerifiee() {
+        // Arrange
+        ouvrir(jeton());
+
+        // Act
+        boolean avecSecondFacteur = contexte.avecSecondFacteur();
+
+        // Assert
+        assertThat(avecSecondFacteur).isFalse();
+    }
+
+    @Test
     void doitNeRienProuverSansRevendication() {
         // Arrange
         ouvrir(jeton());

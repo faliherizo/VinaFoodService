@@ -280,6 +280,53 @@ class CommandesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRendreIntrouvableLeBonDUneCommandeInconnue() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + UUID.randomUUID() + "/bon"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRendreLeBonEnFrancaisPlutotQueRefuserUneLangueNonOfferte() throws Exception {
+        // Arrange
+        String commande = envoyee();
+
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + commande + "/bon").param("langue", "es-MX"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
+    }
+
+    @Test
+    void doitRendreIntrouvableAuFournisseurLeBonEnvoyeAUnConcurrent() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        String concurrent = rattache(jeu.cout.sud);
+
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + commande), concurrent);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRendreIntrouvablesLesBesoinsDUnSiteHorsPortee() throws Exception {
+        // Arrange
+        String limitee = Jetons.porteurLimite(jeu.locataire(), UUID.randomUUID(), "approvisionnement.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(RACINE + "/sites/" + jeu.cout.site + "/besoins").param("du", jour(0)).param("au", jour(0)),
+                limitee);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
     void doitRefuserLaValidationParLAuteurDeLaSoumission() throws Exception {
         // Arrange
         String polyvalente = Jetons.porteur(jeu.locataire(), "approvisionnement.lire", "approvisionnement.ecrire", "approvisionnement.valider");

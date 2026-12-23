@@ -57,6 +57,15 @@ class DatesPlausiblesTest {
         assertThat(lues).containsEntry("jour", null);
     }
 
+    @Test
+    void doitLireUneDateVideCommeAbsenteSansLaBorner() {
+        // Act
+        LocalDate jour = lecteur.readValue("\"\"", LocalDate.class);
+
+        // Assert
+        assertThat(jour).isNull();
+    }
+
     @ParameterizedTest
     @CsvSource({"'\"+999999999-12-31\"',java.time.LocalDate", "'\"-999999999-01-01T00:00:00\"',java.time.LocalDateTime",
         "'\"+100000-01-01T00:00:00Z\"',java.time.Instant"})

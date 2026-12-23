@@ -79,6 +79,8 @@ final class ConnexionLocaleBanc {
     int calculsSousVerrou;
     /** Ce qu'une autre requête fait pendant la vérification d'un mot de passe (concurrence simulée). */
     Runnable pendantLaVerification = () -> { };
+    /** Ce qu'une autre requête fait pendant le hachage d'un nouveau mot de passe (concurrence simulée). */
+    Runnable pendantLeHachage = () -> { };
     final GenerateurJetonReinitialisationFactice generateur = new GenerateurJetonReinitialisationFactice();
     final CodesLocatairesFixes codes = new CodesLocatairesFixes().inscrire(ORGANISATION.valeur(), TENANT, true);
 
@@ -125,6 +127,7 @@ final class ConnexionLocaleBanc {
         @Override
         public EmpreinteMotDePasse hacher(MotDePasse motDePasse) {
             noter();
+            pendantLeHachage.run();
             return hachage.hacher(motDePasse);
         }
 

@@ -84,10 +84,9 @@ public class CanauxCourrielAvisAdaptateur implements CanauxCourrielAvisRepositor
 
     private static CanalCourrielAvisJpa jpa(CanalCourrielAvis canal) {
         CanalCourrielAvis.Etat etat = canal.etat();
-        Optional<CanalCourrielAvis.Consentement> consentement = etat.consentement();
-        CanalCourrielAvisJpa.Consentement colonnes = new CanalCourrielAvisJpa.Consentement(
-                consentement.map(CanalCourrielAvis.Consentement::le).orElse(null), consentement.map(donne -> donne.langue().etiquette()).orElse(null),
-                consentement.map(CanalCourrielAvis.Consentement::finalite).orElse(null));
+        // Sans consentement, aucun composant : colonnes nulles, relues par Hibernate comme un composant absent.
+        CanalCourrielAvisJpa.Consentement colonnes = etat.consentement()
+                .map(donne -> new CanalCourrielAvisJpa.Consentement(donne.le(), donne.langue().etiquette(), donne.finalite())).orElse(null);
         return new CanalCourrielAvisJpa(new CanalCourrielAvisJpa.Cle(canal.locataire().valeur(), canal.id()), canal.destinataire(),
                 new CanalCourrielAvisJpa.Etat(colonnes, etat.retireLe().orElse(null),
                         new CanalCourrielAvisJpa.Envois(etat.envois().debut().orElse(null), etat.envois().nombre())));
@@ -95,7 +94,7 @@ public class CanauxCourrielAvisAdaptateur implements CanauxCourrielAvisRepositor
 
     private static CanalCourrielAvis domaine(CanalCourrielAvisJpa ligne) {
         CanalCourrielAvisJpa.Consentement consentement = ligne.consentement();
-        Optional<CanalCourrielAvis.Consentement> donne = Optional.ofNullable(consentement).filter(colonnes -> colonnes.consentiLe() != null)
+        Optional<CanalCourrielAvis.Consentement> donne = Optional.ofNullable(consentement)
                 .map(colonnes -> new CanalCourrielAvis.Consentement(colonnes.consentiLe(),
                         LangueAvis.parEtiquette(colonnes.langue()).orElse(LangueAvis.DEFAUT), colonnes.finalite()));
         CanalCourrielAvisJpa.Envois envois = ligne.envois();

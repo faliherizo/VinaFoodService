@@ -53,7 +53,7 @@ public class StockageBinairesObjetAdaptateur implements StockageBinaires {
     private void retirerLot(List<ObjectIdentifier> cles) {
         DeleteObjectsResponse reponse = client.deleteObjects(retrait -> retrait.bucket(seau)
                 .delete(Delete.builder().objects(cles).quiet(true).build()));
-        if (reponse.hasErrors() && !reponse.errors().isEmpty()) {
+        if (!reponse.errors().isEmpty()) {
             throw S3Exception.builder().message(reponse.errors().size() + " binaires non retirés, première cause : "
                     + reponse.errors().getFirst().code()).build();
         }

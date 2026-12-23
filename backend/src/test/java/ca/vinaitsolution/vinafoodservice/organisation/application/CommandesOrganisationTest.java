@@ -60,8 +60,10 @@ class CommandesOrganisationTest {
             Map.of("fr-CA", "Chantier"), false);
     private static final TypeStructureVue FROID = new TypeStructureVue(UUID.randomUUID(), "REFRIGERE",
             Map.of("fr-CA", "Réfrigéré"), true);
+    private static final TypeStructureVue CONGELE_RETIRE = new TypeStructureVue(UUID.randomUUID(), "CONGELE",
+            Map.of("fr-CA", "Congelé"), false);
     private static final TypesStructure TYPES = (tenant, usage) -> usage == UsageCatalogue.TYPES_SITE
-            ? List.of(CAMP, CHANTIER_RETIRE) : List.of(FROID);
+            ? List.of(CAMP, CHANTIER_RETIRE) : List.of(FROID, CONGELE_RETIRE);
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final InstallationRepositoryMemoire memoire = new InstallationRepositoryMemoire();
@@ -236,6 +238,18 @@ class CommandesOrganisationTest {
         // Arrange
         OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, site(), "FROID", "Chambre froide",
                 Optional.of(new TypeLieuId(CAMP.id())));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("typeId", "organisation.lieu-stockage.type-inconnu"));
+    }
+
+    @Test
+    void doitRefuserUnTypeDeLieuRetireDuCatalogue() {
+        // Arrange
+        OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, site(), "CONG", "Congélateur",
+                Optional.of(new TypeLieuId(CONGELE_RETIRE.id())));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(commande))

@@ -68,6 +68,35 @@ class ConnexionLocaleDemarrageTest {
     }
 
     @Test
+    void doitDemarrerSansAdressePubliqueEnDeveloppement() {
+        // Arrange
+        ConfigurationConnexionLocale configuration = configuration();
+        MockEnvironment developpement = new MockEnvironment();
+        developpement.setActiveProfiles("local");
+
+        // Act
+        Object envoi = configuration.envoiLienReinitialisation(NON_CONFIGURE, new StaticMessageSource(), ProprietesConnexionLocale.avecAdresse(""),
+                developpement);
+
+        // Assert
+        assertThat(envoi).isInstanceOf(EnvoiLienReinitialisationAdaptateur.class);
+    }
+
+    @Test
+    void doitDemarrerHorsDuDeveloppementAvecUneAdressePublique() {
+        // Arrange
+        ConfigurationConnexionLocale configuration = configuration();
+        MockEnvironment production = new MockEnvironment();
+
+        // Act
+        Object envoi = configuration.envoiLienReinitialisation(NON_CONFIGURE, new StaticMessageSource(),
+                ProprietesConnexionLocale.avecAdresse("https://vinafood.example"), production);
+
+        // Assert
+        assertThat(envoi).isInstanceOf(EnvoiLienReinitialisationAdaptateur.class);
+    }
+
+    @Test
     void doitConsignerUnEnvoiEchoueSansAdresseNiJeton() {
         // Arrange
         StaticMessageSource messages = new StaticMessageSource();

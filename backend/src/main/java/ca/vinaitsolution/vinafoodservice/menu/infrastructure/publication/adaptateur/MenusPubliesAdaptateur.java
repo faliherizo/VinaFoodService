@@ -18,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -52,17 +51,15 @@ public class MenusPubliesAdaptateur implements MenusPublies {
                 locataire.valeur(), identifiant.get(), EtatCycle.APPROUVE.name(), au);
         Map<UUID, Map<Integer, List<MenuPublieVue.Repas>>> composes = new HashMap<>();
         return du.datesUntil(au.plusDays(1)).flatMap(jour -> approuves.stream().filter(cycle -> !cycle.debut().isAfter(jour)).findFirst()
-                .flatMap(cycle -> menu(locataire, cycle, jour, composes)).stream()).toList();
+                .map(cycle -> menu(locataire, cycle, jour, composes)).stream()).toList();
     }
 
-    private Optional<MenuPublieVue> menu(LocataireId locataire, CycleMenusJpa cycle, LocalDate jour,
-                                         Map<UUID, Map<Integer, List<MenuPublieVue.Repas>>> composes) {
-        OptionalInt jourCycle = new DureeCycle(cycle.dureeJours()).jourDuCycle(cycle.debut(), jour);
-        if (jourCycle.isEmpty()) {
-            return Optional.empty();
-        }
+    /** Menu du jour d'un cycle commencé au plus tard ce jour-là (choisi ainsi par l'appelant) : son jour du cycle existe toujours. */
+    private MenuPublieVue menu(LocataireId locataire, CycleMenusJpa cycle, LocalDate jour,
+                               Map<UUID, Map<Integer, List<MenuPublieVue.Repas>>> composes) {
+        int jourCycle = new DureeCycle(cycle.dureeJours()).jourDuCycle(cycle.debut(), jour).orElseThrow();
         Map<Integer, List<MenuPublieVue.Repas>> parJour = composes.computeIfAbsent(cycle.id(), id -> repasDuCycle(locataire, id));
-        return Optional.of(new MenuPublieVue(jour, cycle.id(), jourCycle.getAsInt(), parJour.getOrDefault(jourCycle.getAsInt(), List.of())));
+        return new MenuPublieVue(jour, cycle.id(), jourCycle, parJour.getOrDefault(jourCycle, List.of()));
     }
 
     private Map<Integer, List<MenuPublieVue.Repas>> repasDuCycle(LocataireId locataire, UUID cycle) {

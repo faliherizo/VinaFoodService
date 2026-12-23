@@ -110,6 +110,34 @@ class JournalApplicationTest {
     }
 
     @Test
+    void doitListerDepuisUnDebutSansFin() {
+        // Arrange
+        journaliser("a.b.c", "o", Map.of());
+        CriteresJournal ouverte = new CriteresJournal(Optional.empty(), Optional.empty(), Optional.empty(), JOUR, Optional.empty());
+
+        // Act
+        Page<EntreeJournalVue> page = new ListerJournalGestionnaire(memoire).traiter(new ListerJournalRequete(locataire, ouverte,
+                new Pagination(1, 20)));
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    void doitListerJusquAUneFinSansDebut() {
+        // Arrange
+        journaliser("a.b.c", "o", Map.of());
+        CriteresJournal ouverte = new CriteresJournal(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), JOUR);
+
+        // Act
+        Page<EntreeJournalVue> page = new ListerJournalGestionnaire(memoire).traiter(new ListerJournalRequete(locataire, ouverte,
+                new Pagination(1, 20)));
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
     void doitRefuserUneFinAvantLeDebut() {
         // Arrange
         CriteresJournal inversee = new CriteresJournal(Optional.empty(), Optional.empty(), Optional.empty(), JOUR,
@@ -202,6 +230,18 @@ class JournalApplicationTest {
                 .isNotEqualTo(new FichierJournalVue(fichier.nom(), "JSON", fichier.contenu()))
                 .isNotEqualTo(new FichierJournalVue(fichier.nom(), "CSV", new byte[0])).isNotEqualTo("fichier");
         assertThat(fichier.toString()).isEqualTo("FichierJournalVue[journal-configuration-2026-11-12_2026-11-12, CSV, 6 octets]");
+    }
+
+    @Test
+    void doitExporterToutesLesPagesDeLaPeriode() {
+        // Arrange
+        IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+
+        // Act
+        FichierJournalVue fichier = exporteur().traiter(new ExporterJournalCommande(locataire, JOUR, JOUR, Optional.of("csv")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo((Pagination.TAILLE_MAXIMALE + 1) + ";true");
     }
 
     @Test
