@@ -212,9 +212,12 @@ export const VF01C = {
   libelles: {
     action: texte(vf01c.libelles.action, "libelles.action"), champ: texte(vf01c.libelles.champ, "libelles.champ"),
     enregistrer: texte(vf01c.libelles.enregistrer, "libelles.enregistrer"), actuelle: texte(vf01c.libelles.actuelle, "libelles.actuelle"),
+    mettreFin: texte(vf01c.libelles.mettreFin, "libelles.mettreFin"),
+    optionDonneurOrdre: texte(vf01c.libelles.optionDonneurOrdre, "libelles.optionDonneurOrdre"),
     option: texte(vf01c.libelles.option, "libelles.option"), region: texte(vf01c.libelles.region, "libelles.region"),
   },
-  attendus: { donneurOrdre: texte(vf01c.attendus.donneurOrdre, "attendus.donneurOrdre"), nature: texte(vf01c.attendus.nature, "attendus.nature") },
+  attendus: { donneurOrdre: texte(vf01c.attendus.donneurOrdre, "attendus.donneurOrdre"), aucun: texte(vf01c.attendus.aucun, "attendus.aucun"),
+    nature: texte(vf01c.attendus.nature, "attendus.nature") },
 };
 
 export interface ValeurGabarit { readonly cas: string; readonly gabaritCode: string; readonly libelle: string }

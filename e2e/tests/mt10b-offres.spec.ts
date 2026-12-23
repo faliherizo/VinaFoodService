@@ -22,6 +22,10 @@ async function tenantAvecAdministrateur(request: APIRequestContext): Promise<str
   const utilisateurId = ((await utilisateur.json()) as { id: string }).id;
   const attribution = await request.post(`${ACCES}/utilisateurs/${utilisateurId}/attributions`, { headers: administrateur(tenant), data: { roleId } });
   expect(attribution.status()).toBe(201);
+  // Rattachement explicite au donneur d'ordre (ADR 0201) : sans lui, le rôle n'ouvre rien.
+  const rattachement = await request.put(`${ACCES}/utilisateurs/${utilisateurId}/organisation`, { headers: administrateur(tenant),
+    data: { donneurOrdre: true } });
+  expect(rattachement.status()).toBe(204);
   return tenant;
 }
 

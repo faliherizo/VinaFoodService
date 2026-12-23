@@ -387,12 +387,7 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     /** Jeton d'une personne rattachée au fournisseur donné (VF-46) : lecture du contrôle et réponse aux demandes émises à son nom. */
     private String rattache(UUID fournisseur) {
         String[] permissions = {"finance.controle.lire", "finance.controle.repondre"};
-        String jeton = Jetons.porteur(jeu.locataire, permissions);
-        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
-                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s "
-                        + "ON CONFLICT (locataire_id, utilisateur_id) DO UPDATE SET partenaire_id = :p")
-                .param("l", jeu.locataire).param("p", fournisseur).param("s", Jetons.sujet(permissions)).update();
-        return jeton;
+        return Jetons.porteurRattache(jeu.locataire, fournisseur, permissions);
     }
 
     private String emise() throws Exception {

@@ -20,7 +20,8 @@
     "nomAffiche": "Cheffe E2E"
   },
   "attendus": {
-    "donneurOrdre": "Organisation actuelle : le donneur d'ordre (aucune organisation partenaire)",
+    "donneurOrdre": "Rattachement en vigueur : le donneur d'ordre",
+    "aucun": "Aucun rattachement en vigueur : cet utilisateur n'a aucun accès.",
     "nature": "prestataire"
   },
   "affectation": {
@@ -28,9 +29,11 @@
   },
   "libelles": {
     "action": "Organisation de {nom}",
-    "champ": "Organisation",
-    "enregistrer": "Enregistrer l'organisation",
-    "actuelle": "Organisation actuelle : {organisation}",
+    "champ": "Rattachement",
+    "enregistrer": "Enregistrer le rattachement",
+    "mettreFin": "Mettre fin au rattachement",
+    "optionDonneurOrdre": "le donneur d'ordre",
+    "actuelle": "Rattachement en vigueur : {organisation}",
     "option": "{code} — {nom} ({nature})",
     "region": "Utilisateurs"
   }

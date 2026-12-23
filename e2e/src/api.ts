@@ -138,20 +138,29 @@ export function creerPartenaire(api: APIRequestContext, tenant: string,
   return creer(api, tenant, "/api/v1/organisations-partenaires", partenaire);
 }
 
-/** Inscrit un utilisateur doté d'un rôle neuf sur tout le tenant (Arrange) et renvoie son identifiant. */
+/**
+ * Inscrit un utilisateur doté d'un rôle neuf sur tout le tenant et rattaché au donneur d'ordre (Arrange) et renvoie son identifiant :
+ * sans rattachement explicite, il n'aurait aucun accès (ADR 0201).
+ */
 export async function inscrireAvecRole(api: APIRequestContext, tenant: string,
   inscription: { readonly sujet: string; readonly nomAffiche: string; readonly role: { readonly code: string; readonly nom: string;
     readonly permissions: readonly string[] } }): Promise<string> {
   const role = await creer(api, tenant, "/api/v1/acces/roles", inscription.role);
   const utilisateur = await creer(api, tenant, "/api/v1/acces/utilisateurs", { sujet: inscription.sujet, nomAffiche: inscription.nomAffiche });
   await creer(api, tenant, `/api/v1/acces/utilisateurs/${utilisateur}/attributions`, { roleId: role });
+  await rattacher(api, tenant, utilisateur, { donneurOrdre: true });
   return utilisateur;
 }
 
 /** Rattache un utilisateur à une organisation partenaire par l'API (Arrange, VF-01c). */
-export async function rattacherOrganisation(api: APIRequestContext, tenant: string, utilisateur: string, partenaire: string): Promise<void> {
+export function rattacherOrganisation(api: APIRequestContext, tenant: string, utilisateur: string, partenaire: string): Promise<void> {
+  return rattacher(api, tenant, utilisateur, { partenaireId: partenaire });
+}
+
+async function rattacher(api: APIRequestContext, tenant: string, utilisateur: string,
+  cible: { readonly donneurOrdre: true } | { readonly partenaireId: string }): Promise<void> {
   const reponse = await api.put(`${ADRESSE_API}/api/v1/acces/utilisateurs/${utilisateur}/organisation`,
-    { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { partenaireId: partenaire } });
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: cible });
   if (reponse.status() !== 204) throw new Error(`Rattachement refusé : ${String(reponse.status())} ${await reponse.text()}`);
 }
 

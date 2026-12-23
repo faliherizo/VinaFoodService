@@ -1,14 +1,14 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { AccesGateway } from "../../application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
-  ParametresSession, Role,
+  Attribution, CibleRattachement, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, RattachementUtilisateur, Role,
   SaisieParametresSession,
 } from "../../domaine/modele/Acces";
 import type {
   AttributionDto, IdentifiantCreeDto, OrganisationRattachableDto, OrganisationUtilisateurDto, PageUtilisateursDto, ParametresSessionDto,
 } from "../dto/AccesDto";
-import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
+import { versAttribution, versDemandeAttribution, versDemandeRattachement, versRattachement } from "../mappeur/mappeurAcces";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ACCES = "/api/v1/acces";
@@ -92,12 +92,12 @@ export class AccesGatewayHttp implements AccesGateway {
       .map(({ id, code, nom, nature }) => ({ id, code, nom, nature }));
   }
 
-  async lireOrganisation(id: string): Promise<string | null> {
-    return (await this.http.lire<OrganisationUtilisateurDto>(`${utilisateur(id)}/organisation`)).partenaireId ?? null;
+  async lireOrganisation(id: string): Promise<RattachementUtilisateur> {
+    return versRattachement(await this.http.lire<OrganisationUtilisateurDto>(`${utilisateur(id)}/organisation`));
   }
 
-  async definirOrganisation(id: string, organisation: string): Promise<void> {
-    await this.http.remplacer<unknown>(`${utilisateur(id)}/organisation`, { partenaireId: organisation });
+  async definirOrganisation(id: string, cible: CibleRattachement): Promise<void> {
+    await this.http.remplacer<unknown>(`${utilisateur(id)}/organisation`, versDemandeRattachement(cible));
   }
 
   retirerOrganisation(id: string): Promise<void> {

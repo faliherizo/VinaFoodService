@@ -30,7 +30,18 @@ export interface OrganisationRattachableDto {
   readonly numeroExterne: string | null;
 }
 
-/** partenaireId nul : l'utilisateur relève du donneur d'ordre (VF-01c). */
-export interface OrganisationUtilisateurDto {
+/** Période d'appartenance telle que la publie l'API (ADR 0201). */
+export interface PeriodeAppartenanceDto {
+  readonly rattachement: "DONNEUR_ORDRE" | "ORGANISATION_PARTENAIRE";
   readonly partenaireId?: string | null;
+  readonly debut: string;
+  readonly fin?: string | null;
+}
+
+/** Rattachement en vigueur (AUCUN : aucun accès) et historique daté (VF-01c, ADR 0201). */
+export interface OrganisationUtilisateurDto {
+  readonly rattachement: "DONNEUR_ORDRE" | "ORGANISATION_PARTENAIRE" | "AUCUN";
+  readonly partenaireId?: string | null;
+  readonly depuis?: string | null;
+  readonly periodes: readonly PeriodeAppartenanceDto[];
 }

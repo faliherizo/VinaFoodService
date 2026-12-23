@@ -67,9 +67,9 @@ async function attribuer(api: APIRequestContext, utilisateur: string, roleId: st
 async function rattacher(api: APIRequestContext, utilisateur: string, organisation: string): Promise<void> {
   const chemin = `${ACCES}/utilisateurs/${utilisateur}/organisation`;
   const partenaire = PARTENAIRES[organisation];
-  const reponse = partenaire === undefined ? await appeler(api, { methode: "DELETE", chemin })
-    : await appeler(api, { methode: "PUT", chemin, corps: { partenaireId: partenaire } });
-  if (reponse.status() >= 300 && reponse.status() !== 404) throw new Error(`${chemin} : ${String(reponse.status())}`);
+  // Le donneur d'ordre est un rattachement explicite (ADR 0201) : sans rattachement, l'utilisateur n'a aucun accès.
+  const reponse = await appeler(api, { methode: "PUT", chemin, corps: partenaire === undefined ? { donneurOrdre: true } : { partenaireId: partenaire } });
+  if (reponse.status() >= 300) throw new Error(`${chemin} : ${String(reponse.status())}`);
 }
 
 async function installer(api: APIRequestContext, code: string): Promise<string> {

@@ -30,6 +30,22 @@ export interface OrganisationRattachable {
   readonly nature: string;
 }
 
+/** Organisation pour laquelle un utilisateur travaille : le donneur d'ordre, désigné explicitement, ou un partenaire (ADR 0201). */
+export type CibleRattachement = { readonly nature: "DONNEUR_ORDRE" } | { readonly nature: "ORGANISATION_PARTENAIRE"; readonly partenaireId: string };
+
+/** Période d'appartenance datée par le serveur : début inclus, fin exclue ; sans fin, elle est en cours. */
+export interface PeriodeRattachement {
+  readonly cible: CibleRattachement;
+  readonly debut: string;
+  readonly fin: string | null;
+}
+
+/** Rattachement en vigueur aujourd'hui (null : aucun, donc aucun accès) et historique, la période la plus récente d'abord. */
+export interface RattachementUtilisateur {
+  readonly enVigueur: PeriodeRattachement | null;
+  readonly periodes: readonly PeriodeRattachement[];
+}
+
 /** Installation proposée comme portée d'une attribution. */
 export interface InstallationPortee {
   readonly id: string;

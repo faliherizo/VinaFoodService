@@ -24995,6 +24995,9 @@
       "OrganisationUtilisateurDemande" : {
         "type" : "object",
         "properties" : {
+          "donneurOrdre" : {
+            "type" : "boolean"
+          },
           "partenaireId" : {
             "type" : "string",
             "format" : "uuid"
@@ -25004,9 +25007,22 @@
       "OrganisationUtilisateurReponse" : {
         "type" : "object",
         "properties" : {
+          "depuis" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "partenaireId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "periodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Periode"
+            }
+          },
+          "rattachement" : {
+            "type" : "string"
           }
         }
       },
@@ -27548,6 +27564,26 @@
           },
           "coutScenario" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "Periode" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "partenaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rattachement" : {
+            "type" : "string"
           }
         }
       },

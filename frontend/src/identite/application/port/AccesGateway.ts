@@ -1,6 +1,6 @@
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
-  ParametresSession, Role,
+  Attribution, CibleRattachement, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, RattachementUtilisateur, Role,
   SaisieParametresSession,
 } from "../../domaine/modele/Acces";
 
@@ -29,9 +29,10 @@ export interface AccesGateway {
   listerInstallations(): Promise<readonly InstallationPortee[]>;
   /** Organisations partenaires du tenant, proposées au rattachement (VF-01c). */
   listerOrganisations(): Promise<readonly OrganisationRattachable[]>;
-  /** Organisation partenaire de l'utilisateur ; null : il relève du donneur d'ordre. */
-  lireOrganisation(utilisateur: string): Promise<string | null>;
-  definirOrganisation(utilisateur: string, organisation: string): Promise<void>;
-  /** Sans effet s'il n'était rattaché à aucune organisation. */
+  /** Rattachement en vigueur de l'utilisateur et son historique daté (ADR 0201). */
+  lireOrganisation(utilisateur: string): Promise<RattachementUtilisateur>;
+  /** Rattache au donneur d'ordre ou à une organisation partenaire, à compter d'aujourd'hui (date du serveur). */
+  definirOrganisation(utilisateur: string, cible: CibleRattachement): Promise<void>;
+  /** Met fin au rattachement aujourd'hui : l'utilisateur n'a plus aucun accès. Sans effet s'il n'en avait aucun. */
   retirerOrganisation(utilisateur: string): Promise<void>;
 }

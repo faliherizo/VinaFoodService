@@ -25,22 +25,30 @@
 
 ### `identite.appartenance_organisation`
 
-- Créée par le changeset `vinafood:identite:vf01c-appartenance-organisation`
+- Créée par le changeset `vinafood:identite:vf01c-appartenance-organisation` — VF-01c
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : DELETE, INSERT, SELECT, UPDATE (partenaire_id, modifie_le)
+- Droits du rôle applicatif : DELETE, INSERT, SELECT, UPDATE (fin, donneur_ordre), UPDATE (partenaire_id, modifie_le)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
 | `locataire_id` | UUID | oui |  |
 | `utilisateur_id` | UUID | oui |  |
-| `partenaire_id` | UUID | oui |  |
+| `partenaire_id` | UUID | non |  |
 | `modifie_le` | TIMESTAMPTZ | oui | now() |
+| `id` | UUID | oui | gen_random_uuid() |
+| `donneur_ordre` | BOOLEAN | oui | false |
+| `debut` | DATE | oui | CURRENT_DATE |
+| `fin` | DATE | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
-| `appartenance_organisation_pk` | clé primaire | `PRIMARY KEY (locataire_id, utilisateur_id)` |
 | `appartenance_organisation_utilisateur_fk` | clé étrangère | `FOREIGN KEY (locataire_id, utilisateur_id) REFERENCES identite.utilisateur (locataire_id, id)` |
+| `appartenance_organisation_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `appartenance_organisation_cible_ck` | vérification | `CHECK ((donneur_ordre AND partenaire_id IS NULL) OR (NOT donneur_ordre AND partenaire_id IS NOT NULL))` |
+| `appartenance_organisation_periode_ck` | vérification | `CHECK (fin IS NULL OR fin > debut)` |
+
+Index : `appartenance_organisation_en_cours_uk` unique (locataire_id, utilisateur_id) WHERE fin IS NULL ; `appartenance_organisation_utilisateur_ix` (locataire_id, utilisateur_id, debut DESC)
 
 ### `identite.attribution`
 

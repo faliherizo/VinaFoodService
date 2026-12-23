@@ -1,7 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, OrganisationRattachable, PageUtilisateurs, ParametresSession, Role,
+  Attribution, IdentiteExterne, InstallationPortee, OrganisationRattachable, PageUtilisateurs, ParametresSession, RattachementUtilisateur, Role,
 } from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
@@ -57,7 +57,7 @@ export function useOrganisationsRattachables(): UseQueryResult<readonly Organisa
 }
 
 /** null : l'utilisateur relève du donneur d'ordre. */
-export function useOrganisationUtilisateur(utilisateur: string): UseQueryResult<string | null> {
+export function useOrganisationUtilisateur(utilisateur: string): UseQueryResult<RattachementUtilisateur> {
   const gateway = useAccesGateway();
   const session = useSession();
   return useQuery({ queryKey: clesIdentite.organisationUtilisateur(session.locataire(), utilisateur),

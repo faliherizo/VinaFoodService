@@ -14,8 +14,8 @@ import java.util.stream.Stream;
 /**
  * Permissions d'un utilisateur pour la requête en cours (MT-07, ADR 0007) : celles détenues sur tout le tenant, et celles
  * détenues seulement sur certaines installations ; et son rattachement, exclusif : non résolu tant que son appartenance n'a pas été
- * lue, aucune organisation partenaire (donneur d'ordre, posé une fois l'appartenance lue), un fournisseur (ADR 0139) ou un
- * prestataire (ADR 0195), résolu en base à chaque requête comme le reste, jamais lu du jeton.
+ * lue, sans appartenance en vigueur (aucun accès), le donneur d'ordre (appartenance positive, ADR 0201), un fournisseur (ADR 0139)
+ * ou un prestataire (ADR 0195), résolu en base à chaque requête comme le reste, jamais lu du jeton.
  */
 public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Rattachement rattachement) {
 
@@ -26,8 +26,12 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
         record NonResolu() implements Rattachement {
         }
 
-        /** Appartenance lue, aucune organisation partenaire : le donneur d'ordre. */
-        record Aucun() implements Rattachement {
+        /** Appartenance lue, aucune en vigueur ce jour (jamais rattaché, rattachement terminé ou pas encore commencé) : aucun accès. */
+        record SansAppartenance() implements Rattachement {
+        }
+
+        /** Appartenance en vigueur au donneur d'ordre, positive (ADR 0201) : seul rattachement qui ouvre le site entier. */
+        record DonneurDOrdre() implements Rattachement {
         }
 
         /** Organisation partenaire de nature fournisseur. */
@@ -89,9 +93,14 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
                         .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))), rattachement);
     }
 
-    /** Mêmes permissions, l'appartenance étant lue et vide : l'utilisateur n'appartient à aucune organisation partenaire. */
+    /** Mêmes permissions, l'utilisateur ayant une appartenance en vigueur au donneur d'ordre (ADR 0201) ; jamais par défaut. */
     public PermissionsEffectivesVue duDonneurDOrdre() {
-        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Aucun());
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.DonneurDOrdre());
+    }
+
+    /** Aucune permission : l'appartenance a été lue et aucune n'est en vigueur ce jour (échec fermé, ADR 0201). */
+    public static PermissionsEffectivesVue sansAppartenance() {
+        return new PermissionsEffectivesVue(Set.of(), Map.of(), new Rattachement.SansAppartenance());
     }
 
     /** Mêmes permissions, l'utilisateur étant rattaché à ce fournisseur (organisation partenaire de nature fournisseur). */
@@ -104,20 +113,21 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
         return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Prestataire(organisation));
     }
 
-    /** Fournisseur auquel l'utilisateur est rattaché (ADR 0139) ; vide pour le donneur d'ordre et pour un prestataire. */
+    /** Fournisseur auquel l'utilisateur est rattaché (ADR 0139) ; vide pour tout autre rattachement. */
     public Optional<UUID> fournisseur() {
         return rattachement instanceof Rattachement.Fournisseur(UUID organisation) ? Optional.of(organisation) : Optional.empty();
     }
 
     /**
-     * Part du budget qu'il lit (ADR 0195) : le site entier pour le donneur d'ordre (appartenance lue et vide), la part de son
-     * prestataire, aucune pour un fournisseur ou une appartenance non résolue.
+     * Part du budget qu'il lit (ADR 0195, 0201) : le site entier pour le seul donneur d'ordre (appartenance positive en vigueur), la
+     * part de son prestataire, aucune pour un fournisseur, sans appartenance en vigueur ou une appartenance non résolue.
      */
     public PartBudget partBudget() {
         return switch (rattachement) {
-            case Rattachement.Aucun aucun -> new PartBudget.SiteEntier();
+            case Rattachement.DonneurDOrdre donneurDOrdre -> new PartBudget.SiteEntier();
             case Rattachement.Prestataire(UUID organisation) -> new PartBudget.DuPrestataire(organisation);
             case Rattachement.Fournisseur fournisseur -> new PartBudget.Aucune();
+            case Rattachement.SansAppartenance sansAppartenance -> new PartBudget.Aucune();
             case Rattachement.NonResolu nonResolu -> new PartBudget.Aucune();
         };
     }

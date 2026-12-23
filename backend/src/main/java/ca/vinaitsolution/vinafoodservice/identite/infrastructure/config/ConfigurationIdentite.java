@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.identite.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PlafondLicences;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.AttribuerRoleGestionnaire;
@@ -32,6 +33,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ConfigurationIdentite {
+
+    /** Jour de l'horloge : datation et résolution des appartenances (ADR 0201). */
+    private final Horloge horloge;
+
+    public ConfigurationIdentite(Horloge horloge) {
+        this.horloge = horloge;
+    }
 
     @Bean
     CreerRoleGestionnaire creerRoleGestionnaire(PermissionsConnues permissions, RoleRepository roles,
@@ -93,25 +101,28 @@ public class ConfigurationIdentite {
     ResoudrePermissionsGestionnaire resoudrePermissionsGestionnaire(AccesLecture lecture, RegistreLocataires registre,
                                                                     AppartenanceOrganisationLecture appartenances,
                                                                     OrganisationsPartenaires organisations) {
-        return new ResoudrePermissionsGestionnaire(lecture, registre, appartenances, organisations);
+        return new ResoudrePermissionsGestionnaire(lecture, registre,
+                new ResoudrePermissionsGestionnaire.Appartenances(appartenances, organisations, horloge));
     }
 
     @Bean
     DefinirOrganisationUtilisateurGestionnaire definirOrganisationUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
                                                                                           AppartenanceOrganisationRepository appartenances,
-                                                                                          OrganisationsPartenaires organisations) {
-        return new DefinirOrganisationUtilisateurGestionnaire(utilisateurs, appartenances, organisations);
+                                                                                          OrganisationsPartenaires organisations,
+                                                                                          GenerateurIdentifiant generateur) {
+        return new DefinirOrganisationUtilisateurGestionnaire(utilisateurs, appartenances, organisations,
+                new DefinirOrganisationUtilisateurGestionnaire.Services(generateur, horloge));
     }
 
     @Bean
     RetirerOrganisationUtilisateurGestionnaire retirerOrganisationUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
                                                                                           AppartenanceOrganisationRepository appartenances) {
-        return new RetirerOrganisationUtilisateurGestionnaire(utilisateurs, appartenances);
+        return new RetirerOrganisationUtilisateurGestionnaire(utilisateurs, appartenances, horloge);
     }
 
     @Bean
     LireOrganisationUtilisateurGestionnaire lireOrganisationUtilisateurGestionnaire(AccesLecture utilisateurs,
                                                                                     AppartenanceOrganisationLecture appartenances) {
-        return new LireOrganisationUtilisateurGestionnaire(utilisateurs, appartenances);
+        return new LireOrganisationUtilisateurGestionnaire(utilisateurs, appartenances, horloge);
     }
 }
