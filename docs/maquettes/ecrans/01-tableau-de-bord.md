@@ -112,7 +112,9 @@ La livraison VF-52 sert la composition par profil et le budget (EF-60, EF-51,
 
 La livraison VF-56 ajoute au bandeau de chaque écran le compteur des avis d'alertes non lus (EF-47,
 [ADR 0184](../../adr/0184-conservation-et-compteur-des-avis-d-alertes.md)). Le générateur des maquettes le montre sur le
-bandeau portable.
+bandeau portable ; depuis VF-84, aussi sur les bandeaux tablette (« 2 avis non lus », « Aide », « Déconnexion » à droite du titre)
+et téléphone (même rangée, passée sous le titre : bandeau de 112 px sur deux lignes). Le nombre est poussé par le serveur
+(VF-77, [ADR 0194](../../adr/0194-compteur-des-avis-pousse-par-flux-sse-et-diffusion-postgresql.md)) : rien ne change à l'écran.
 
 | Maquette | Livraison | Motif |
 |---|---|---|
