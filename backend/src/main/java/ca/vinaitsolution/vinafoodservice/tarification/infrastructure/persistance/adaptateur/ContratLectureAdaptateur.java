@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.critere.Criter
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ContratLecture;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratDetailVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.FournisseursVisiblesTropNombreux;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
@@ -101,9 +102,13 @@ public class ContratLectureAdaptateur implements ContratLecture {
             return Set.of();
         }
         portee.appliquer(locataire);
-        return entites.createQuery(DESSERVANT, UUID.class).setParameter("locataire", locataire.valeur()).setParameter("jour", aujourdhui)
-                .setParameter("sites", sites.stream().map(SiteId::valeur).collect(Collectors.toSet())).getResultStream()
-                .map(FournisseurId::new).collect(Collectors.toSet());
+        List<UUID> lus = entites.createQuery(DESSERVANT, UUID.class).setParameter("locataire", locataire.valeur())
+                .setParameter("jour", aujourdhui).setParameter("sites", sites.stream().map(SiteId::valeur).collect(Collectors.toSet()))
+                .setMaxResults(ReferentielBorne.MAXIMUM + 1).getResultList();
+        if (lus.size() > ReferentielBorne.MAXIMUM) {
+            throw new FournisseursVisiblesTropNombreux();
+        }
+        return lus.stream().map(FournisseurId::new).collect(Collectors.toSet());
     }
 
     @Override

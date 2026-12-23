@@ -17,7 +17,14 @@ public interface CeduleRepository {
     /** @throws ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.CeduleDejaDefinie même contingent, site et première arrivée */
     void ajouter(Cedule cedule);
 
-    /** Cédules de ces contingents, par première arrivée ; complètes (plafond de {@value #LIMITE} par tenant). */
+    /** Nombre maximal de contingents demandés à {@link #desContingents} (VF-87 : la liste devient une liste {@code IN}). */
+    int CONTINGENTS_MAX = 200;
+
+    /**
+     * Cédules de ces contingents, par première arrivée ; complètes (plafond de {@value #LIMITE} par tenant).
+     *
+     * @throws IllegalArgumentException au-delà de {@value #CONTINGENTS_MAX} contingents
+     */
     List<Cedule> desContingents(LocataireId locataire, Collection<ContingentId> contingents);
 
     /** Cédules d'un site, tous contingents, par première arrivée ; complètes (plafond de {@value #LIMITE} par tenant). */

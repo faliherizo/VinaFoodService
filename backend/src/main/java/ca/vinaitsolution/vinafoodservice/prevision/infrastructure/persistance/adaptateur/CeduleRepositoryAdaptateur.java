@@ -47,6 +47,9 @@ public class CeduleRepositoryAdaptateur implements CeduleRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Cedule> desContingents(LocataireId locataire, Collection<ContingentId> contingents) {
+        if (contingents.size() > CONTINGENTS_MAX) {
+            throw new IllegalArgumentException("Au plus " + CONTINGENTS_MAX + " contingents par lecture");
+        }
         portee.appliquer(locataire);
         return depot.findFirst1000ByLocataireIdAndContingentIdInOrderByPremiereArriveeAscIdAsc(locataire.valeur(),
                 contingents.stream().map(ContingentId::valeur).toList()).stream().map(PrevisionPersistanceMappeur::cedule).toList();

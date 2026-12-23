@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.DecoupageParLots;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.critere.CriteresMouvements;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.BilanLuVue;
@@ -210,8 +211,9 @@ public class MouvementRepositoryAdaptateur implements MouvementRepository, Mouve
             return List.of();
         }
         portee.appliquer(locataire);
-        return duSite(SOMMES + " and m.denreeId in (:denrees)" + GROUPE_DENREE, locataire, site)
-                .setParameter("denrees", denrees.stream().map(DenreeId::valeur).toList()).getResultList().stream()
+        return DecoupageParLots.lots(denrees.stream().map(DenreeId::valeur).toList()).stream()
+                .flatMap(lot -> duSite(SOMMES + " and m.denreeId in (:denrees)" + GROUPE_DENREE, locataire, site)
+                        .setParameter("denrees", lot).getResultList().stream())
                 .map(ligne -> positionVue(ligne, 0)).toList();
     }
 

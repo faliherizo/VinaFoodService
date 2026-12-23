@@ -457,6 +457,7 @@
       "tarification.prix-convenu.tolerance-invalide": "Enter a tolerance from 0 to 100%, at most 2 decimals.",
       "tarification.prix.montant-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
       "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant.",
+      "tarification.portee.fournisseurs-trop-nombreux": "The current contracts of your sites involve more than 200 suppliers: contact support.",
       "recette.mets.nom-invalide": "Enter a dish name of 2 to 120 characters, without control characters.",
       "recette.mets.deja-existant": "A recipe already has this dish name: open it to propose a new version.",
       "recette.type-plat.inconnu": "Choose a dish type in effect.",

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.DecoupageParLots;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ArticleId;
@@ -14,7 +15,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Prix en vigueur des articles à une date, lus en une requête dans l'historique en ajout seul ({@link PrixDepot#enVigueur}). */
+/**
+ * Prix en vigueur des articles à une date, lus dans l'historique en ajout seul ({@link PrixDepot#enVigueur}) par lots de
+ * {@value DecoupageParLots#TAILLE} articles (VF-87) : un article n'est que dans un lot, les prix des lots se fusionnent sans collision.
+ */
 @Component
 public class PrixEnVigueurAdaptateur implements PrixEnVigueur {
 
@@ -33,7 +37,8 @@ public class PrixEnVigueurAdaptateur implements PrixEnVigueur {
             return Map.of();
         }
         portee.appliquer(locataire);
-        return depot.enVigueur(locataire.valeur(), articles.stream().map(ArticleId::valeur).toList(), jour).stream()
+        return DecoupageParLots.lots(articles.stream().map(ArticleId::valeur).toList()).stream()
+                .flatMap(lot -> depot.enVigueur(locataire.valeur(), lot, jour).stream())
                 .collect(Collectors.toMap(prix -> new ArticleId(prix.articleId()), prix -> new Montant(prix.montant())));
     }
 }

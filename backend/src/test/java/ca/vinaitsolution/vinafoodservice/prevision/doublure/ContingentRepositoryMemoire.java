@@ -66,6 +66,9 @@ public final class ContingentRepositoryMemoire implements ContingentRepository, 
 
     @Override
     public List<Cedule> desContingents(LocataireId locataire, Collection<ContingentId> contingents) {
+        if (contingents.size() > CeduleRepository.CONTINGENTS_MAX) {
+            throw new IllegalArgumentException("Au plus " + CeduleRepository.CONTINGENTS_MAX + " contingents par lecture");
+        }
         return trier(cedules.stream().filter(cedule -> cedule.locataire().equals(locataire)
                 && contingents.contains(cedule.contingent())).toList());
     }

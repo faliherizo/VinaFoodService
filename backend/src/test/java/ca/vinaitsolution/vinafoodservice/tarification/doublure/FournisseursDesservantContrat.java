@@ -1,7 +1,9 @@
 package ca.vinaitsolution.vinafoodservice.tarification.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ContratLecture;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.FournisseursVisiblesTropNombreux;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import org.junit.jupiter.api.Test;
@@ -10,8 +12,10 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Contrat de {@link ContratLecture#fournisseursDesservant} (VF-03b, CA-8) et de {@link ContratLecture#fournisseursParSite} (VF-81),
@@ -107,6 +111,33 @@ public interface FournisseursDesservantContrat {
     }
 
     @Test
+    default void doitServirDeuxCentsFournisseursVisibles() {
+        // Arrange
+        Fixture f = new Fixture();
+        inscrireFournisseurs(f, ReferentielBorne.MAXIMUM);
+
+        // Act
+        Set<FournisseurId> fournisseurs = contrats().fournisseursDesservant(f.locataire(), Set.of(f.site()), AUJOURDHUI);
+
+        // Assert
+        assertThat(fournisseurs).hasSize(ReferentielBorne.MAXIMUM);
+    }
+
+    /** VF-87 : le résultat devient une liste {@code IN} des listes de prix ; au-delà de la borne, refus plutôt que troncature. */
+    @Test
+    default void doitRefuserPlusDeDeuxCentsFournisseursVisibles() {
+        // Arrange
+        Fixture f = new Fixture();
+        inscrireFournisseurs(f, ReferentielBorne.MAXIMUM + 1);
+        Set<SiteId> sites = Set.of(f.site());
+
+        // Act & Assert
+        assertThatExceptionOfType(FournisseursVisiblesTropNombreux.class)
+                .isThrownBy(() -> contrats().fournisseursDesservant(f.locataire(), sites, AUJOURDHUI))
+                .satisfies(refus -> assertThat(refus.code()).isEqualTo(FournisseursVisiblesTropNombreux.CODE));
+    }
+
+    @Test
     default void doitRegrouperParSiteLesFournisseursDesContratsEnCoursDeTousLesSitesDemandes() {
         // Arrange
         Fixture f = new Fixture();
@@ -139,6 +170,11 @@ public interface FournisseursDesservantContrat {
 
         // Assert
         assertThat(parSite).isEmpty();
+    }
+
+    /** Inscrit {@code nombre} fournisseurs distincts dont un contrat en cours dessert le site de la fixture. */
+    private void inscrireFournisseurs(Fixture f, int nombre) {
+        IntStream.range(0, nombre).forEach(rang -> inscrire(f.locataire(), new FournisseurId(UUID.randomUUID()), AUJOURDHUI, f.site()));
     }
 
     /** Un tenant, un fournisseur et un site neufs. */

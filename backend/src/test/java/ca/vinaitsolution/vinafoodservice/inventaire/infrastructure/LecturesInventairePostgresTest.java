@@ -70,11 +70,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -236,6 +238,24 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
             assertThat(vue.denreeId()).isEqualTo(sucre.valeur());
             assertThat(vue.valeur()).isEqualByComparingTo("6");
         });
+    }
+
+    /** VF-87 : 2 502 denrées demandées, lues en trois lots de 1 000 au plus ; mêmes positions qu'une lecture en un lot. */
+    @Test
+    void doitLireLesPositionsDesDenreesParLotsCommeEnUneFois() {
+        // Arrange
+        ecrire(site, farine, new Ligne(NatureMouvement.ENTREE, "10", "2"), T0);
+        ecrire(site, sucre, new Ligne(NatureMouvement.ENTREE, "4", "1.5"), T0);
+        Set<DenreeId> demandees = new HashSet<>(Set.of(farine, sucre));
+        IntStream.range(0, 2_500).forEach(rang -> demandees.add(InventaireFabrique.denree()));
+        List<PositionVue> enUneFois = lectureMouvements.positionsDesDenrees(locataire, site, Set.of(farine, sucre));
+
+        // Act
+        List<PositionVue> parLots = lectureMouvements.positionsDesDenrees(locataire, site, demandees);
+
+        // Assert
+        assertThat(enUneFois).hasSize(2);
+        assertThat(parLots).containsExactlyInAnyOrderElementsOf(enUneFois);
     }
 
     @Test

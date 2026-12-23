@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.CeduleDejaD
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.NomContingentDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.CeduleRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ContingentRepository;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContingentId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 import org.junit.jupiter.api.Test;
 
@@ -14,9 +15,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Contrat des ports d'écriture du module prevision, exécuté contre la doublure et contre PostgreSQL (LSP). */
 public interface ContingentRepositoryContrat {
@@ -149,6 +153,37 @@ public interface ContingentRepositoryContrat {
 
         // Act
         List<Cedule> relues = cedules().desContingents(locataire, List.of(demande.id()));
+
+        // Assert
+        assertThat(relues).containsExactly(retenue);
+    }
+
+    /** VF-87 : la liste des contingents devient une liste {@code IN} ; au-delà de la borne, refus avant toute requête. */
+    @Test
+    default void doitRefuserPlusDeDeuxCentsContingents() {
+        // Arrange
+        List<ContingentId> demandes = IntStream.rangeClosed(0, CeduleRepository.CONTINGENTS_MAX)
+                .mapToObj(rang -> new ContingentId(UUID.randomUUID())).toList();
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+        // Act & Assert (l'adaptateur @Repository traduit l'IllegalArgumentException en InvalidDataAccessApiUsageException)
+        assertThatThrownBy(() -> cedules().desContingents(locataire, demandes)).isInstanceOf(RuntimeException.class)
+                .hasMessage("Au plus " + CeduleRepository.CONTINGENTS_MAX + " contingents par lecture");
+    }
+
+    @Test
+    default void doitRelireLesCedulesDeDeuxCentsContingents() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Contingent demande = PrevisionFabrique.contingent(locataire, "Équipe A", 120);
+        contingents().ajouter(demande);
+        Cedule retenue = PrevisionFabrique.cedule(demande, PrevisionFabrique.site(), "14-7", "2026-11-02");
+        cedules().ajouter(retenue);
+        List<ContingentId> demandes = Stream.concat(Stream.of(demande.id()), IntStream.range(1, CeduleRepository.CONTINGENTS_MAX)
+                .mapToObj(rang -> new ContingentId(UUID.randomUUID()))).toList();
+
+        // Act
+        List<Cedule> relues = cedules().desContingents(locataire, demandes);
 
         // Assert
         assertThat(relues).containsExactly(retenue);

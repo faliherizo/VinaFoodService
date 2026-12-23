@@ -457,6 +457,7 @@
       "tarification.prix-convenu.tolerance-invalide": "Saisissez une tolérance de 0 à 100 %, à 2 décimales au plus.",
       "tarification.prix.montant-invalide": "Saisissez un prix positif, d'au plus 1 000 000 et 4 décimales.",
       "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant.",
+      "tarification.portee.fournisseurs-trop-nombreux": "Les contrats en cours de vos sites comptent plus de 200 fournisseurs : communiquez avec le soutien.",
       "recette.mets.nom-invalide": "Saisissez un nom de mets de 2 à 120 caractères, sans caractère de contrôle.",
       "recette.mets.deja-existant": "Une recette porte déjà ce nom de mets : ouvrez-la pour en proposer une nouvelle version.",
       "recette.type-plat.inconnu": "Choisissez un type de plat en vigueur.",
