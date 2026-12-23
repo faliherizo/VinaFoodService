@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -40,9 +41,13 @@ public final class ExtractionScenarios {
         return String.join("\n", lignes);
     }
 
-    /** Extrait chaque {@code .md} du répertoire des scénarios en {@code .feature} dans le répertoire cible (recréé). */
+    /**
+     * Extrait chaque {@code .md} du répertoire des scénarios en {@code .feature} dans le répertoire cible, recréé : il est vidé
+     * d'abord, pour qu'une fonctionnalité dont le Markdown a été renommé, retiré ou vidé de ses blocs ne soit plus jouée.
+     */
     public static List<Path> extraire(Path scenarios, Path cible) {
         try (Stream<Path> fichiers = Files.walk(scenarios)) {
+            vider(cible);
             Files.createDirectories(cible);
             List<Path> produits = new ArrayList<>();
             for (Path markdown : fichiers.filter(chemin -> chemin.toString().endsWith(".md")).sorted().toList()) {
@@ -56,6 +61,18 @@ public final class ExtractionScenarios {
             return produits;
         } catch (IOException erreur) {
             throw new UncheckedIOException(erreur);
+        }
+    }
+
+    /** Supprime le répertoire cible et tout ce qu'il contient, s'il existe. */
+    private static void vider(Path cible) throws IOException {
+        if (!Files.exists(cible)) {
+            return;
+        }
+        try (Stream<Path> contenu = Files.walk(cible)) {
+            for (Path chemin : contenu.sorted(Comparator.reverseOrder()).toList()) {
+                Files.delete(chemin);
+            }
         }
     }
 }
