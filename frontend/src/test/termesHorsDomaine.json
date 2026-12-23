@@ -19,7 +19,10 @@
     "difficile\\b",
     "complication",
     "alerte de porteur",
-    "carrier alert"
+    "carrier alert",
+    "pathog",
+    "\\bSIL-P\\b",
+    "eclinibase"
   ],
   "exceptions": {}
 }

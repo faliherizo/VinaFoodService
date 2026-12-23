@@ -82,7 +82,8 @@ resource "aws_iam_role_policy" "tache_api_documents" {
   })
 }
 
-# Clés des identifiants patient (ProprietesChiffrement) : exactement 32 octets en Base64, sinon l'API refuse de démarrer.
+# Clés maîtresses de chiffrement et d'empreinte de la plateforme (ProprietesChiffrement) : exactement 32 octets en Base64,
+# sinon l'API refuse de démarrer.
 # Tirées à la création, jamais affichées ; les perdre rend les identifiants chiffrés illisibles — le secret est sauvegardé
 # avec le compte, et sa suppression attend 30 jours.
 resource "random_bytes" "cle_maitresse" {

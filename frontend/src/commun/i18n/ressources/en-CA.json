@@ -1093,7 +1093,7 @@
       "titre": "Mappings of {{code}}",
       "aucune": "No mapping in this catalogue.",
       "systemeSource": "Source system",
-      "aideSysteme": "Uppercase (e.g. SIL-P, ECLINIBASE).",
+      "aideSysteme": "Uppercase (e.g. FOURN-A, COMPTA).",
       "codeSource": "Source code",
       "aideCodeSource": "As sent by the system (case matters).",
       "cible": "Catalogue value",

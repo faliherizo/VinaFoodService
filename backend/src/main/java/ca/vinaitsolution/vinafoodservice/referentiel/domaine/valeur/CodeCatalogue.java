@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code choisi par le tenant pour un catalogue (ex. {@code pathogene}) ; aucun code n'est attendu par le logiciel. */
+/** Code choisi par le tenant pour un catalogue (ex. {@code famille-aliments}) ; aucun code n'est attendu par le logiciel. */
 public record CodeCatalogue(String valeur) {
 
     static final String INVALIDE = "referentiel.catalogue.code-invalide";

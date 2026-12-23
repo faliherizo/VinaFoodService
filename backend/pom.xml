@@ -14,7 +14,7 @@
     <artifactId>vinafood-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>Plateforme VinaFoodService — API</name>
-    <description>Prévention et contrôle des infections, SaaS multi-tenant (Vina IT Solution inc.), monolithe modulaire</description>
+    <description>Gestion des services alimentaires, SaaS multi-tenant (Vina IT Solution inc.), monolithe modulaire</description>
 
     <properties>
         <java.version>25</java.version>

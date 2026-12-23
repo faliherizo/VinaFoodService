@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Système émetteur d'un code (ex. {@code SIL-P}) ; deviendra la référence au connecteur avec ST-01. */
+/** Système émetteur d'un code (ex. {@code FOURN-A}, le système d'un fournisseur). */
 public record SystemeSource(String valeur) {
 
     static final String INVALIDE = "referentiel.correspondance.systeme-invalide";

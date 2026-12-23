@@ -1093,7 +1093,7 @@
       "titre": "Correspondances de {{code}}",
       "aucune": "Aucune correspondance dans ce catalogue.",
       "systemeSource": "Système source",
-      "aideSysteme": "Majuscules (ex. SIL-P, ECLINIBASE).",
+      "aideSysteme": "Majuscules (ex. FOURN-A, COMPTA).",
       "codeSource": "Code source",
       "aideCodeSource": "Tel qu'émis par le système (la casse compte).",
       "cible": "Valeur du catalogue",
