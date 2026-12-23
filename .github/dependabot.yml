@@ -45,8 +45,10 @@ updates:
     commit-message: { prefix: "Dépendances (actions)" }
     groups:
       actions-mineures:
+        applies-to: version-updates
         update-types: [minor, patch]
       actions-majeures:
+        applies-to: version-updates
         update-types: [major]
 
   - package-ecosystem: docker
@@ -57,8 +59,10 @@ updates:
     commit-message: { prefix: "Dépendances (images)" }
     groups:
       images-de-base-mineures:
+        applies-to: version-updates
         update-types: [minor, patch]
       images-de-base-majeures:
+        applies-to: version-updates
         update-types: [major]
 
   - package-ecosystem: docker-compose
@@ -69,8 +73,10 @@ updates:
     commit-message: { prefix: "Dépendances (compose)" }
     groups:
       compose-mineures:
+        applies-to: version-updates
         update-types: [minor, patch]
       compose-majeures:
+        applies-to: version-updates
         update-types: [major]
 
   - package-ecosystem: terraform
@@ -81,6 +87,8 @@ updates:
     commit-message: { prefix: "Dépendances (Terraform)" }
     groups:
       fournisseurs-mineures:
+        applies-to: version-updates
         update-types: [minor, patch]
       fournisseurs-majeures:
+        applies-to: version-updates
         update-types: [major]
