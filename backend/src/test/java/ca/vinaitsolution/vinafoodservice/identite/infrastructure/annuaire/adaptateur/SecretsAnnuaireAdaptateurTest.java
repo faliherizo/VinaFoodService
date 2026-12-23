@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,7 +27,7 @@ class SecretsAnnuaireAdaptateurTest {
     }
 
     @Test
-    void doitRemettreLeSecretDuTenantQuandLeCoffreLeFournit() {
+    void doitTenirPourConfigureUnTenantDontLeCoffreFournitLeSecret() {
         // Arrange
         SecretsAnnuaireAdaptateur secrets = new SecretsAnnuaireAdaptateur(Map.of(TENANT.valeur(), "secret-du-compte"));
 
@@ -35,6 +36,17 @@ class SecretsAnnuaireAdaptateurTest {
 
         // Assert
         assertThat(configure).isTrue();
-        assertThat(secrets.secret(TENANT)).contains("secret-du-compte");
+    }
+
+    @Test
+    void doitRemettreLeSecretDuTenantQuandLeCoffreLeFournit() {
+        // Arrange
+        SecretsAnnuaireAdaptateur secrets = new SecretsAnnuaireAdaptateur(Map.of(TENANT.valeur(), "secret-du-compte"));
+
+        // Act
+        Optional<String> secret = secrets.secret(TENANT);
+
+        // Assert
+        assertThat(secret).contains("secret-du-compte");
     }
 }

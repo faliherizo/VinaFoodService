@@ -4,6 +4,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.Approvisionn
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -298,6 +302,14 @@ class CommandesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
+        assertThat(texte(reponse.andReturn().getResponse().getContentAsByteArray())).contains("Bon de commande")
+                .doesNotContain("Purchase order");
+    }
+
+    private static String texte(byte[] octets) throws IOException {
+        try (PDDocument pdf = Loader.loadPDF(octets)) {
+            return new PDFTextStripper().getText(pdf);
+        }
     }
 
     @Test
