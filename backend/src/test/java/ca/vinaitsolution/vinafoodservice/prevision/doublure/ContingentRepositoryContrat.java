@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -108,6 +109,30 @@ public interface ContingentRepositoryContrat {
 
         // Assert
         assertThat(relues).containsExactly(automne, hiver);
+    }
+
+    @Test
+    default void doitRelireEnUneFoisLesCedulesDesSitesDemandesDansLeSeulTenant() {
+        // Arrange
+        Contingent contingent = PrevisionFabrique.contingent(new LocataireId(UUID.randomUUID()), "Équipe A", 120);
+        contingents().ajouter(contingent);
+        SiteId camp = PrevisionFabrique.site();
+        SiteId chantier = PrevisionFabrique.site();
+        Cedule hiver = PrevisionFabrique.cedule(contingent, camp, "14-7", "2027-01-04");
+        Cedule automne = PrevisionFabrique.cedule(contingent, chantier, "21-7", "2026-11-02");
+        cedules().ajouter(hiver);
+        cedules().ajouter(automne);
+        cedules().ajouter(PrevisionFabrique.cedule(contingent, PrevisionFabrique.site(), "7-7", "2026-11-02"));
+        Contingent voisin = PrevisionFabrique.contingent(new LocataireId(UUID.randomUUID()), "Équipe B", 10);
+        contingents().ajouter(voisin);
+        cedules().ajouter(PrevisionFabrique.cedule(voisin, camp, "7-7", "2026-11-09"));
+
+        // Act
+        List<Cedule> relues = cedules().desSites(contingent.locataire(), Set.of(camp, chantier));
+
+        // Assert
+        assertThat(relues).containsExactly(automne, hiver);
+        assertThat(cedules().desSites(contingent.locataire(), Set.of())).isEmpty();
     }
 
     @Test

@@ -17,6 +17,12 @@ public interface TarifsPublies {
     /** Fournisseurs des contrats non échus au jour qui desservent ce site (UUID textuel) ; vide si aucun. */
     Set<UUID> fournisseursDesservant(LocataireId locataire, String site, LocalDate jour);
 
+    /**
+     * Fournisseurs des contrats non échus au jour, regroupés par site desservi (UUID), pour tous les sites demandés (UUID textuels) en
+     * une lecture (VF-81) ; un site mal formé est ignoré, un site qu'aucun contrat ne dessert est absent.
+     */
+    Map<UUID, Set<UUID>> fournisseursDesservantParSite(LocataireId locataire, Set<String> sites, LocalDate jour);
+
     /** Prix par unité de commande de chaque article qui a un prix en vigueur au jour ; un article sans prix est absent. */
     Map<UUID, BigDecimal> prixEnVigueur(LocataireId locataire, Set<UUID> articles, LocalDate jour);
 }

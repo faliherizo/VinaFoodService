@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Facteurs de prévision du tenant (ADR 0009) : ajout et retrait, dans la portée du tenant. */
 @Repository
@@ -58,6 +59,17 @@ public class FacteurRepositoryAdaptateur implements FacteurRepository {
         portee.appliquer(locataire);
         return depot.findFirst1000ByLocataireIdAndSiteIdAndDuLessThanEqualAndAuGreaterThanEqualOrderByDuAscIdAsc(locataire.valeur(),
                 site.valeur(), au, du).stream().map(PresencesFacteursPersistanceMappeur::facteur).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FacteurPrevision> desSites(LocataireId locataire, Set<SiteId> sites, LocalDate du, LocalDate au) {
+        if (sites.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return depot.findFirst1000ByLocataireIdAndSiteIdInAndDuLessThanEqualAndAuGreaterThanEqualOrderByDuAscIdAsc(locataire.valeur(),
+                sites.stream().map(SiteId::valeur).toList(), au, du).stream().map(PresencesFacteursPersistanceMappeur::facteur).toList();
     }
 
     @Override

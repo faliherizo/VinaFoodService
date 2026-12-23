@@ -45,6 +45,9 @@ public class ContratLectureAdaptateur implements ContratLecture {
     private static final String DESSERVANT = "select distinct c.fournisseurId from ContratJpa c where c.locataireId = :locataire"
             + " and c.fin >= :jour and exists (select 1 from SiteContratJpa s where s.locataireId = c.locataireId"
             + " and s.contratId = c.id and s.siteId in :sites)";
+    private static final String PAR_SITE = "select distinct s.siteId, c.fournisseurId from ContratJpa c join SiteContratJpa s"
+            + " on s.locataireId = c.locataireId and s.contratId = c.id"
+            + " where c.locataireId = :locataire and c.fin >= :jour and s.siteId in :sites";
     private static final String PAGE = "select c" + FILTRES + " order by c.debut desc, c.numero";
     private static final String TOTAL = "select count(c)" + FILTRES;
     private static final String NOMBRES = "select p.contratId, count(p) from PrixConvenuJpa p where p.locataireId = :locataire"
@@ -101,6 +104,20 @@ public class ContratLectureAdaptateur implements ContratLecture {
         return entites.createQuery(DESSERVANT, UUID.class).setParameter("locataire", locataire.valeur()).setParameter("jour", aujourdhui)
                 .setParameter("sites", sites.stream().map(SiteId::valeur).collect(Collectors.toSet())).getResultStream()
                 .map(FournisseurId::new).collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @ReferentielBorne
+    public Map<SiteId, Set<FournisseurId>> fournisseursParSite(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui) {
+        if (sites.isEmpty()) {
+            return Map.of();
+        }
+        portee.appliquer(locataire);
+        return entites.createQuery(PAR_SITE, Object[].class).setParameter("locataire", locataire.valeur()).setParameter("jour", aujourdhui)
+                .setParameter("sites", sites.stream().map(SiteId::valeur).collect(Collectors.toSet())).getResultList().stream()
+                .collect(Collectors.groupingBy(ligne -> new SiteId((UUID) ligne[0]),
+                        Collectors.mapping(ligne -> new FournisseurId((UUID) ligne[1]), Collectors.toSet())));
     }
 
     private Map<UUID, List<UUID>> sites(LocataireId locataire, List<UUID> contrats) {

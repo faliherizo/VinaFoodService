@@ -69,6 +69,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -102,6 +103,12 @@ class QuantitesApplicationTest {
         public List<JourPresenceVue> presences(LocataireId locataire, String siteId, LocalDate du, LocalDate au) {
             return du.datesUntil(au.plusDays(1)).map(jour -> new JourPresenceVue(jour, List.of(new ContingentPresentVue(EQUIPE,
                     "Équipe A", 40)))).toList();
+        }
+
+        @Override
+        public Map<String, List<JourPresenceVue>> presencesDesSites(LocataireId locataire, Set<String> sites, LocalDate du,
+                                                                    LocalDate au) {
+            return sites.stream().collect(Collectors.toMap(site -> site, site -> presences(locataire, site, du, au)));
         }
     };
 

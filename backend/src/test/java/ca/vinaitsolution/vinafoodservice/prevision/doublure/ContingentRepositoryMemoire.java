@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Doublure des deux ports d'écriture ; mêmes garanties que les adaptateurs JPA (suite de contrat). */
 public final class ContingentRepositoryMemoire implements ContingentRepository, CeduleRepository {
@@ -72,6 +73,11 @@ public final class ContingentRepositoryMemoire implements ContingentRepository, 
     @Override
     public List<Cedule> duSite(LocataireId locataire, SiteId site) {
         return trier(cedules.stream().filter(cedule -> cedule.locataire().equals(locataire) && cedule.site().equals(site)).toList());
+    }
+
+    @Override
+    public List<Cedule> desSites(LocataireId locataire, Set<SiteId> sites) {
+        return trier(cedules.stream().filter(cedule -> cedule.locataire().equals(locataire) && sites.contains(cedule.site())).toList());
     }
 
     private static List<Cedule> trier(List<Cedule> retenues) {

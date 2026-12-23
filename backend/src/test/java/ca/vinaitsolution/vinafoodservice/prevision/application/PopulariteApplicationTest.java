@@ -92,6 +92,12 @@ class PopulariteApplicationTest {
             return du.datesUntil(au.plusDays(1)).filter(jour -> !jour.equals(SANS_EQUIPE)).map(jour -> new JourPresenceVue(jour,
                     List.of(new ContingentPresentVue(EQUIPE, "Équipe A", 40)))).toList();
         }
+
+        @Override
+        public Map<String, List<JourPresenceVue>> presencesDesSites(LocataireId locataire, Set<String> sites, LocalDate du,
+                                                                    LocalDate au) {
+            return sites.stream().collect(Collectors.toMap(site -> site, site -> presences(locataire, site, du, au)));
+        }
     };
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());

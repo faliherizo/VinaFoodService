@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -58,6 +59,31 @@ public final class ExclusionsRepas {
         Set<DonneeExclueVue> lues = Set.copyOf(exclusions.exclues(cible.locataire(),
                 new DonneesExclues.Demande(Set.of(cible.site().valeur()), du, au)));
         return new ExclusionsRepas(repas(lues, DonneeExclueVue.Nature.PRESENCE), repas(lues, DonneeExclueVue.Nature.PRODUCTION));
+    }
+
+    /** Tenant et sites lus. */
+    public record Cibles(LocataireId locataire, Set<SiteId> sites) {
+
+        public Cibles {
+            Objects.requireNonNull(locataire, "locataire");
+            sites = Set.copyOf(sites);
+        }
+    }
+
+    /**
+     * Exclusions de chacun de ces sites sur la période, bornes incluses, lues en une fois (VF-81) ; un site sans exclusion est absent,
+     * aucune lecture pour une période vide ou sans site.
+     */
+    public static Map<SiteId, ExclusionsRepas> lireSites(DonneesExclues exclusions, Cibles cibles, LocalDate du, LocalDate au) {
+        if (au.isBefore(du) || cibles.sites().isEmpty()) {
+            return Map.of();
+        }
+        return exclusions.exclues(cibles.locataire(), new DonneesExclues.Demande(cibles.sites().stream().map(SiteId::valeur)
+                        .collect(Collectors.toSet()), du, au)).stream()
+                .collect(Collectors.groupingBy(donnee -> new SiteId(donnee.site()), Collectors.toSet())).entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, entree -> new ExclusionsRepas(
+                        repas(entree.getValue(), DonneeExclueVue.Nature.PRESENCE),
+                        repas(entree.getValue(), DonneeExclueVue.Nature.PRODUCTION))));
     }
 
     private static Set<Repas> repas(Set<DonneeExclueVue> lues, DonneeExclueVue.Nature nature) {

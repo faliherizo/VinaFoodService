@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Fournisseur
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,4 +30,11 @@ public interface ContratLecture {
      */
     @ReferentielBorne
     Set<FournisseurId> fournisseursDesservant(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui);
+
+    /**
+     * Fournisseurs des contrats non échus au jour, regroupés par site desservi, pour tous les sites demandés en une lecture (VF-81,
+     * ADR 0163) ; un site qu'aucun contrat ne dessert est absent.
+     */
+    @ReferentielBorne
+    Map<SiteId, Set<FournisseurId>> fournisseursParSite(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui);
 }

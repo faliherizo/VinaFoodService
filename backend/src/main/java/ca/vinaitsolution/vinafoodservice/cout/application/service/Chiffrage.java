@@ -16,9 +16,11 @@ import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Offre;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
 import java.math.RoundingMode;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Ce qu'une page de recettes a lu des autres modules — denrées, offres au site, noms des fournisseurs, bornes du tenant — et qui
@@ -34,6 +36,21 @@ public record Chiffrage(Map<DenreeId, DenreeCoutVue> denrees, Map<DenreeId, List
         offres = Map.copyOf(offres);
         fournisseurs = Map.copyOf(fournisseurs);
         bornes = Map.copyOf(bornes);
+    }
+
+    /**
+     * Le même chiffrage, réduit aux offres de ces fournisseurs : ceux d'un site quand les offres ont été lues une fois pour les
+     * fournisseurs de plusieurs sites (VF-81). Une denrée sans offre retenue est absente, comme d'une lecture au seul site.
+     */
+    public Chiffrage auxFournisseurs(Set<FournisseurId> retenus) {
+        Map<DenreeId, List<Offre>> reduites = new HashMap<>();
+        offres.forEach((denree, lues) -> {
+            List<Offre> gardees = lues.stream().filter(offre -> retenus.contains(offre.fournisseur())).toList();
+            if (!gardees.isEmpty()) {
+                reduites.put(denree, gardees);
+            }
+        });
+        return new Chiffrage(denrees, reduites, fournisseurs, bornes);
     }
 
     public CoutRecetteVue chiffrer(CompositionVue composition, CalculCoutRecette calcul) {

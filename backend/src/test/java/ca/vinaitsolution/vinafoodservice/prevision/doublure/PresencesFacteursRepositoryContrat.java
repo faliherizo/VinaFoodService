@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -125,6 +126,33 @@ public interface PresencesFacteursRepositoryContrat {
     }
 
     @Test
+    default void doitListerEnUneFoisLesPresencesDesSitesDemandesSurLaPeriode() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        SiteId camp = PrevisionFabrique.site();
+        SiteId chantier = PrevisionFabrique.site();
+        TypeRepasId souper = new TypeRepasId(UUID.randomUUID());
+        PresenceReelle onze = PrevisionFabrique.presence(locataire, repas(camp, "2026-11-11", souper), 150);
+        PresenceReelle dix = PrevisionFabrique.presence(locataire, repas(camp, "2026-11-10", souper), 148);
+        PresenceReelle auChantier = PrevisionFabrique.presence(locataire, repas(chantier, "2026-11-10", souper), 30);
+        presences().enregistrer(onze);
+        presences().enregistrer(dix);
+        presences().enregistrer(auChantier);
+        presences().enregistrer(PrevisionFabrique.presence(locataire, repas(camp, "2026-11-12", souper), 151));
+        presences().enregistrer(PrevisionFabrique.presence(locataire, repas(PrevisionFabrique.site(), "2026-11-10", souper), 20));
+        presences().enregistrer(PrevisionFabrique.presence(new LocataireId(UUID.randomUUID()), repas(chantier, "2026-11-11", souper), 9));
+
+        // Act
+        List<PresenceReelle> listees = presences().desSites(locataire, Set.of(camp, chantier), LocalDate.parse("2026-11-10"),
+                LocalDate.parse("2026-11-11"));
+
+        // Assert
+        assertThat(listees).containsExactlyInAnyOrder(dix, onze, auChantier);
+        assertThat(listees.stream().filter(presence -> presence.repas().site().equals(camp)).toList()).containsExactly(dix, onze);
+        assertThat(presences().desSites(locataire, Set.of(), LocalDate.parse("2026-11-10"), LocalDate.parse("2026-11-11"))).isEmpty();
+    }
+
+    @Test
     default void doitRelireEtRetirerUnFacteurDansSonTenant() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -179,6 +207,38 @@ public interface PresencesFacteursRepositoryContrat {
 
         // Assert
         assertThat(listes).containsExactly(arret, visite);
+    }
+
+    @Test
+    default void doitListerEnUneFoisLesFacteursDesSitesQuiChevauchentLaPeriode() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        SiteId camp = PrevisionFabrique.site();
+        SiteId chantier = PrevisionFabrique.site();
+        FacteurPrevision visite = PrevisionFabrique.facteur(locataire, camp, NatureFacteur.EVENEMENT,
+                new PrevisionFabrique.Periode("2026-11-20", "2026-11-20", 10));
+        FacteurPrevision arret = PrevisionFabrique.facteur(locataire, camp, NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-01", "2026-11-17", -40));
+        FacteurPrevision auChantier = PrevisionFabrique.facteur(locataire, chantier, NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-18", "2026-11-18", 5));
+        facteurs().ajouter(visite);
+        facteurs().ajouter(arret);
+        facteurs().ajouter(auChantier);
+        facteurs().ajouter(PrevisionFabrique.facteur(locataire, chantier, NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-21", "2026-11-30", 5)));
+        facteurs().ajouter(PrevisionFabrique.facteur(locataire, PrevisionFabrique.site(), NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-17", "2026-11-17", 5)));
+        facteurs().ajouter(PrevisionFabrique.facteur(new LocataireId(UUID.randomUUID()), camp, NatureFacteur.TRAVAUX,
+                new PrevisionFabrique.Periode("2026-11-17", "2026-11-17", 5)));
+
+        // Act
+        List<FacteurPrevision> listes = facteurs().desSites(locataire, Set.of(camp, chantier), LocalDate.parse("2026-11-17"),
+                LocalDate.parse("2026-11-20"));
+
+        // Assert
+        assertThat(listes).containsExactlyInAnyOrder(arret, visite, auChantier);
+        assertThat(listes.stream().filter(facteur -> facteur.site().equals(camp)).toList()).containsExactly(arret, visite);
+        assertThat(facteurs().desSites(locataire, Set.of(), LocalDate.parse("2026-11-17"), LocalDate.parse("2026-11-20"))).isEmpty();
     }
 
     @Test

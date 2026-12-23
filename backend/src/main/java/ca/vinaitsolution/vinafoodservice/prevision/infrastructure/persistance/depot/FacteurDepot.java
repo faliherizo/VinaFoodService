@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.jp
 import org.springframework.data.repository.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,6 +19,12 @@ public interface FacteurDepot extends Repository<FacteurJpa, UUID> {
                                                                                                              UUID siteId,
                                                                                                              LocalDate au,
                                                                                                              LocalDate du);
+
+    /** Facteurs de ces sites qui chevauchent [du, au] (VF-81). */
+    List<FacteurJpa> findFirst1000ByLocataireIdAndSiteIdInAndDuLessThanEqualAndAuGreaterThanEqualOrderByDuAscIdAsc(UUID locataireId,
+                                                                                                               Collection<UUID> sites,
+                                                                                                               LocalDate au,
+                                                                                                               LocalDate du);
 
     long countByLocataireId(UUID locataireId);
 

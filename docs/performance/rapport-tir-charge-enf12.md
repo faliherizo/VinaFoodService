@@ -275,3 +275,15 @@ Détail : [`perf/rapports/2026-12-06_vf34b/verdict.md`](../../perf/rapports/2026
 Le tir est court (300 s) et pris sous une charge du poste plus faible que celui de VF-34 : le tir de recette complet (50 puis
 100 utilisateurs, 720 s) se rejoue en fin de série.
 
+## 10. Suite VF-81 : présences prévues et coûts lus pour tous les sites
+
+[VF-81](../stories/VF-81.md) retire les deux termes que le §9 laissait proportionnels au nombre de sites :
+
+| Lecture (instructions préparées par Hibernate, dans une transaction en lecture seule) | 1 site | 3 sites | 22 sites |
+|---|---:|---:|---:|
+| Présences prévues du tableau de bord, avant → après | 8 → 8 | 22 → 8 | 155 → 8 |
+| Une lecture de coûts du rapport, avant → après | 15 → 13 | 28 → 13 | non mesuré |
+
+Mesures d'essai d'intégration (PostgreSQL 17, Testcontainers), sans tir JMeter : le tir de recette complet `vf34-charge` n'a pas été
+rejoué (poste partagé et chargé). Le calcul asynchrone matérialisé (ADR 0163, option 4) reste différé faute de mesure qui l'exige.
+

@@ -19,6 +19,9 @@ public interface CeduleDepot extends Repository<CeduleJpa, UUID> {
 
     List<CeduleJpa> findFirst1000ByLocataireIdAndSiteIdOrderByPremiereArriveeAscIdAsc(UUID locataireId, UUID siteId);
 
+    /** Cédules de ces sites (VF-81). */
+    List<CeduleJpa> findFirst1000ByLocataireIdAndSiteIdInOrderByPremiereArriveeAscIdAsc(UUID locataireId, Collection<UUID> sites);
+
     long countByLocataireId(UUID locataireId);
 
     /** Cédules des sites commencées au plus tard à cette date, avec l'effectif de leur contingent, en une requête (VF-51). */

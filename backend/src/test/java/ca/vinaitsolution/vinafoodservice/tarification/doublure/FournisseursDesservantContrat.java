@@ -7,13 +7,15 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Contrat de {@link ContratLecture#fournisseursDesservant} (VF-03b, CA-8), exécuté contre chaque implémentation : fournisseurs des
+ * Contrat de {@link ContratLecture#fournisseursDesservant} (VF-03b, CA-8) et de {@link ContratLecture#fournisseursParSite} (VF-81),
+ * exécuté contre chaque implémentation : fournisseurs des
  * contrats dont la fin n'est pas passée au jour donné et qui desservent un des sites, dans le seul tenant demandé.
  */
 public interface FournisseursDesservantContrat {
@@ -102,6 +104,41 @@ public interface FournisseursDesservantContrat {
 
         // Assert
         assertThat(fournisseurs).isEmpty();
+    }
+
+    @Test
+    default void doitRegrouperParSiteLesFournisseursDesContratsEnCoursDeTousLesSitesDemandes() {
+        // Arrange
+        Fixture f = new Fixture();
+        SiteId chantier = new SiteId(UUID.randomUUID());
+        SiteId nonDemande = new SiteId(UUID.randomUUID());
+        FournisseurId second = new FournisseurId(UUID.randomUUID());
+        inscrire(f.locataire(), f.fournisseur(), AUJOURDHUI, f.site());
+        inscrire(f.locataire(), second, AUJOURDHUI.plusYears(1), f.site());
+        inscrire(f.locataire(), second, AUJOURDHUI, chantier);
+        inscrire(f.locataire(), f.fournisseur(), AUJOURDHUI.minusDays(1), chantier);
+        inscrire(f.locataire(), f.fournisseur(), AUJOURDHUI, nonDemande);
+        inscrire(new LocataireId(UUID.randomUUID()), f.fournisseur(), AUJOURDHUI, chantier);
+
+        // Act
+        Map<SiteId, Set<FournisseurId>> parSite = contrats().fournisseursParSite(f.locataire(),
+                Set.of(f.site(), chantier, new SiteId(UUID.randomUUID())), AUJOURDHUI);
+
+        // Assert
+        assertThat(parSite).isEqualTo(Map.of(f.site(), Set.of(f.fournisseur(), second), chantier, Set.of(second)));
+    }
+
+    @Test
+    default void doitNeRienRegrouperSansSite() {
+        // Arrange
+        Fixture f = new Fixture();
+        inscrire(f.locataire(), f.fournisseur(), AUJOURDHUI, f.site());
+
+        // Act
+        Map<SiteId, Set<FournisseurId>> parSite = contrats().fournisseursParSite(f.locataire(), Set.of(), AUJOURDHUI);
+
+        // Assert
+        assertThat(parSite).isEmpty();
     }
 
     /** Un tenant, un fournisseur et un site neufs. */

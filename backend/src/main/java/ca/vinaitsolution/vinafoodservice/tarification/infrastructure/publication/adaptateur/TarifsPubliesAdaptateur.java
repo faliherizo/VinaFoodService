@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -35,8 +36,28 @@ public class TarifsPubliesAdaptateur implements TarifsPublies {
     }
 
     @Override
+    public Map<UUID, Set<UUID>> fournisseursDesservantParSite(LocataireId locataire, Set<String> sites, LocalDate jour) {
+        Set<SiteId> lus = sites.stream().flatMap(site -> site(site).stream()).collect(Collectors.toSet());
+        return contrats.fournisseursParSite(locataire, lus, jour).entrySet().stream().collect(Collectors.toMap(
+                entree -> entree.getKey().valeur(),
+                entree -> entree.getValue().stream().map(FournisseurId::valeur).collect(Collectors.toSet())));
+    }
+
+    @Override
     public Map<UUID, BigDecimal> prixEnVigueur(LocataireId locataire, Set<UUID> articles, LocalDate jour) {
         return prix.prix(locataire, articles.stream().map(ArticleId::new).collect(Collectors.toSet()), jour).entrySet().stream()
                 .collect(Collectors.toMap(entree -> entree.getKey().valeur(), entree -> entree.getValue().valeur()));
+    }
+
+    /** Un identifiant absent ou mal formé ne désigne aucun site : ignoré, jamais une exception. */
+    private static Optional<SiteId> site(String texte) {
+        if (texte == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new SiteId(UUID.fromString(texte)));
+        } catch (IllegalArgumentException malForme) {
+            return Optional.empty();
+        }
     }
 }

@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -99,6 +100,14 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
         appels.add(List.of("desservant", tenant, sites, aujourdhui));
         return dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant) && !desserte.fin().isBefore(aujourdhui)
                 && sites.contains(desserte.site())).map(Desserte::fournisseur).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Map<SiteId, Set<FournisseurId>> fournisseursParSite(LocataireId tenant, Set<SiteId> sites, LocalDate aujourdhui) {
+        appels.add(List.of("parSite", tenant, sites, aujourdhui));
+        return dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant) && !desserte.fin().isBefore(aujourdhui)
+                && sites.contains(desserte.site())).collect(Collectors.groupingBy(Desserte::site,
+                Collectors.mapping(Desserte::fournisseur, Collectors.toSet())));
     }
 
     List<List<Object>> appels() {

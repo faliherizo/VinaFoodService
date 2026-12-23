@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,6 +48,48 @@ class ExclusionsRepasTest {
         // Assert
         assertThat(exclusions).isSameAs(ExclusionsRepas.aucune());
         assertThat(exclusions.presenceExclue(JOUR, diner)).isFalse();
+        assertThat(donnees.demandes).isEmpty();
+    }
+
+    @Test
+    void doitLireEnUneFoisLesExclusionsDeChaqueSiteSansMelangerLesSites() {
+        // Arrange
+        SiteId chantier = new SiteId(UUID.randomUUID());
+        SiteId sansExclusion = new SiteId(UUID.randomUUID());
+        donnees.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, chantier.valeur(), JOUR, diner));
+
+        // Act
+        Map<SiteId, ExclusionsRepas> parSite = ExclusionsRepas.lireSites(donnees, new ExclusionsRepas.Cibles(locataire,
+                Set.of(site, chantier, sansExclusion)), JOUR, JOUR);
+
+        // Assert
+        assertThat(parSite).containsOnlyKeys(site, chantier);
+        assertThat(List.of(parSite.get(site).presenceExclue(JOUR, diner), parSite.get(site).productionExclue(JOUR, diner),
+                parSite.get(chantier).presenceExclue(JOUR, diner), parSite.get(chantier).productionExclue(JOUR, diner)))
+                .containsExactly(true, false, false, true);
+        assertThat(donnees.demandes).singleElement().satisfies(demande -> assertThat(demande.sites())
+                .containsExactlyInAnyOrder(site.valeur(), chantier.valeur(), sansExclusion.valeur()));
+    }
+
+    @Test
+    void doitNeRienLirePourDesSitesSurUnePeriodeInversee() {
+        // Act
+        Map<SiteId, ExclusionsRepas> periodeVide = ExclusionsRepas.lireSites(donnees, new ExclusionsRepas.Cibles(locataire,
+                Set.of(site)), JOUR, JOUR.minusDays(1));
+
+        // Assert
+        assertThat(periodeVide).isEmpty();
+        assertThat(donnees.demandes).isEmpty();
+    }
+
+    @Test
+    void doitNeRienLireSansSite() {
+        // Act
+        Map<SiteId, ExclusionsRepas> sansSite = ExclusionsRepas.lireSites(donnees, new ExclusionsRepas.Cibles(locataire, Set.of()),
+                JOUR, JOUR);
+
+        // Assert
+        assertThat(sansSite).isEmpty();
         assertThat(donnees.demandes).isEmpty();
     }
 }
