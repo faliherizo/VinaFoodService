@@ -10,16 +10,17 @@
 - EF-10 — VF-06
 - EF-11 — VF-08
 - EF-12 — VF-06
-- EF-13 — VF-24
-- EF-14 — VF-24
-- EF-15 — VF-24
-- EF-16 — VF-24
+- EF-13 — VF-24, VF-80
+- EF-14 — VF-24, VF-80
+- EF-15 — VF-24, VF-80
+- EF-16 — VF-24, VF-80
 - EF-18 — VF-08
 - EF-20 — VF-08
 - EF-21 — VF-08
 - EF-22 — VF-08
 - EF-27 — VF-08
 - EF-28 — VF-20
+- EF-47 — VF-80
 
 ## Écrans
 
