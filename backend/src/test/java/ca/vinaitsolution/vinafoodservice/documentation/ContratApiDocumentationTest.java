@@ -20,7 +20,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -37,6 +39,7 @@ class ContratApiDocumentationTest extends IntegrationPostgres {
     private static final Path ENGAGEMENTS = Path.of("..", "docs", "performance", "sli-slo-sla.md");
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String RACINE = "ca.vinaitsolution.vinafoodservice";
+    private static final Pattern CITATION = Pattern.compile("`([^`]+)`");
 
     /** Deux réponses d'essai dont les types imbriqués portent le même nom simple : le cas que le contrat doit refuser. */
     private record ReponseA(List<Valeur> valeurs) {
@@ -86,6 +89,33 @@ class ContratApiDocumentationTest extends IntegrationPostgres {
         // Assert
         assertThat(operations).isNotEmpty()
                 .allSatisfy(operation -> assertThat(engagements).contains("`" + operation + "`"));
+    }
+
+    @Test
+    void doitNEngagerAuSloQueDesOperationsDuContrat() throws Exception {
+        // Arrange
+        String engagements = Files.readString(ENGAGEMENTS, StandardCharsets.UTF_8);
+        Set<String> operations = new TreeSet<>(operations(JSON.readTree(contratProduit())));
+
+        // Act
+        List<String> engagees = operationsEngagees(engagements);
+
+        // Assert
+        assertThat(engagees).isNotEmpty().allSatisfy(operation -> assertThat(operations).contains(operation));
+    }
+
+    @Test
+    void doitLireLaPremiereCelluleDesLignesDuParagrapheDesEngagements() {
+        // Arrange
+        String document = String.join("\n", "## 2. Classes", "| `GET /api/v1/hors-paragraphe` | L1 |",
+                "## 3. Engagements", "| Opération | Classe |", "|---|---|", "| `GET /api/v1/a` | L1 | note `x` |",
+                "| `POST /api/v1/b` · `POST /api/v1/c` (plafond) | E1 |", "| Dépistage | E1 |", "## 4. Volume", "| `GET /api/v1/apres` | L1 |");
+
+        // Act
+        List<String> engagees = operationsEngagees(document);
+
+        // Assert
+        assertThat(engagees).containsExactly("GET /api/v1/a", "POST /api/v1/b", "POST /api/v1/c", "Dépistage");
     }
 
     @Test
@@ -169,6 +199,26 @@ class ContratApiDocumentationTest extends IntegrationPostgres {
         contrat.get("paths").properties().forEach(chemin -> chemin.getValue().propertyNames()
                 .forEach(methode -> operations.add(methode.toUpperCase() + " " + chemin.getKey())));
         return operations;
+    }
+
+    /**
+     * Opérations citées dans la première cellule de chaque ligne de données du paragraphe 3 (« Engagements par opération ») : une
+     * ligne qui n'engage pas une opération du contrat (opération retirée, traitement interne) y est refusée.
+     */
+    static List<String> operationsEngagees(String document) {
+        int debut = document.indexOf("\n## 3.");
+        int fin = document.indexOf("\n## 4.", debut + 1);
+        return document.substring(debut, fin < 0 ? document.length() : fin).lines()
+                .filter(ligne -> ligne.startsWith("| ") && !ligne.startsWith("| Opération"))
+                .map(ligne -> ligne.substring(2, ligne.indexOf(" |", 1)))
+                .flatMap(ContratApiDocumentationTest::operationsDeLaCellule)
+                .toList();
+    }
+
+    /** Opérations citées entre accents graves dans une cellule ; à défaut, la cellule entière (qui n'engage alors rien). */
+    private static Stream<String> operationsDeLaCellule(String cellule) {
+        List<String> citees = CITATION.matcher(cellule).results().map(citation -> citation.group(1)).toList();
+        return citees.isEmpty() ? Stream.of(cellule.strip()) : citees.stream();
     }
 
     private static void regenererSiDemande(String produit) throws IOException {
