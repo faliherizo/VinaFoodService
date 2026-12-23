@@ -33,6 +33,18 @@ class PolicesEtCoupurePdfTest {
     }
 
     @Test
+    void doitRemplacerUnCaractereQueLaSeulePoliceGrasseNeSaitPasRendre() {
+        // Arrange
+        PolicesPdf polices = new PolicesPdf(HELVETICA, new PDType1Font(Standard14Fonts.FontName.ZAPF_DINGBATS));
+
+        // Act
+        String affichable = polices.affichable("A");
+
+        // Assert
+        assertThat(affichable).isEqualTo(PolicesPdf.REMPLACEMENT);
+    }
+
+    @Test
     void doitSignalerUneLargeurIllisibleParLaPolice() {
         // Arrange
         PDType1Font illisible = new PDType1Font(Standard14Fonts.FontName.HELVETICA) {

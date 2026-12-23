@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.commun.infrastructure.web;
 
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -21,6 +22,19 @@ class TexteSansCaractereNulTest {
 
         // Assert
         assertThat(valeurs).containsEntry("nom", "Tremblay").containsEntry("note", null);
+    }
+
+    @Test
+    void doitLaisserAbsentUnTexteQueLeLecteurRameneANul() {
+        // Arrange
+        JsonMapper tolerant = JsonMapper.builder().addModule(TexteSansCaractereNul.module())
+                .enable(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT).build();
+
+        // Act
+        String texte = tolerant.readValue("[]", String.class);
+
+        // Assert
+        assertThat(texte).isNull();
     }
 
     @Test

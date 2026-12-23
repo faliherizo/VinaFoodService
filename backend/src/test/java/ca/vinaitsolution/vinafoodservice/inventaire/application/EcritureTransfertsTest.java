@@ -282,6 +282,23 @@ class EcritureTransfertsTest {
     }
 
     @Test
+    void doitRetournerALEmetteurUneLigneSortieSansLotSansToucherAuxLots() {
+        // Arrange
+        Lot lot = loter("L-1", LocalDate.of(2027, 3, 1), "6");
+        UUID transfert = UUID.randomUUID();
+        EcritureTransferts.Jambe retour = new EcritureTransferts.Jambe(locataire, camp, provenance(transfert),
+                List.of(new EcritureTransferts.Ligne(farine, q("2"), Optional.of(q("1.80")), List.of())));
+
+        // Act
+        List<EcritureTransferts.Ecrit> ecrits = ecriture.retourner(retour);
+
+        // Assert
+        assertThat(ecrits).singleElement().satisfies(ecrit -> assertThat(ecrit.lots()).isEmpty());
+        assertThat(journal.position(locataire, camp, farine).quantite()).isEqualByComparingTo("27");
+        assertThat(lots.restant(locataire, lot.id())).isEqualByComparingTo("6");
+    }
+
+    @Test
     void doitRefuserDeRestituerUnLotDUnAutreSite() {
         // Arrange
         Lot ailleurs = loterAu(cafeteria);

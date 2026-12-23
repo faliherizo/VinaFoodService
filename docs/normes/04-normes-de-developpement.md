@@ -261,6 +261,7 @@ it("affiche le résumé d’erreurs et y place le focus quand le NIV est invalid
 | Lignes, agrégé du projet | **≥ 96 %** | JaCoCo `BUNDLE` · Vitest v8 |
 | Branches, agrégé | ≥ 92 % | JaCoCo · Vitest v8 |
 | **Lignes, chaque classe / chaque fichier** | **≥ 96 %** | JaCoCo `CLASS` · Vitest `perFile: true` |
+| **Branches, chaque classe / chaque fichier** | **≥ 92 %** | JaCoCo `CLASS` (depuis VF-79) · Vitest `perFile: true` |
 | Paquets `domaine` | 100 % lignes et branches | JaCoCo (règle par paquet) |
 | Cliquet | la couverture ne baisse jamais, même au-dessus du seuil | CI (comparaison au rapport de la branche principale) |
 | Mutation | MSI ≥ 80 % global, ≥ 90 % domaine | PIT · Stryker |

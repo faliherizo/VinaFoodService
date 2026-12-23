@@ -309,6 +309,29 @@ class PopulariteApplicationTest {
     }
 
     @Test
+    void doitNeCompterPourChaqueRepasPublieQueLesRepasEcartesDeSaFenetre() {
+        // Arrange
+        new RemplacerParametresPopulariteGestionnaire(parametres, horloge).traiter(new RemplacerParametresPopulariteCommande(locataire,
+                VersionAgregat.INITIALE, new RemplacerParametresPopulariteCommande.Reglage("parts-observees", 28, 91, 1),
+                PrevisionFabrique.AUTEUR));
+        portions.ajouter(locataire, camp, new PortionServieVue(LocalDate.of(2026, 9, 1), diner, saute, BigDecimal.TEN));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, camp.valeur(), LocalDate.of(2026, 9, 1),
+                diner.valeur()));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, camp.valeur(), LocalDate.of(2026, 11, 10),
+                diner.valeur()));
+        Set<UUID> offerts = Set.of(casserole.valeur(), dessert.valeur());
+        PopularitesPubliees.Demande demande = new PopularitesPubliees.Demande(camp.valeur(), List.of(
+                new PopularitesPubliees.Repas(LocalDate.of(2026, 9, 2), diner.valeur(), offerts),
+                new PopularitesPubliees.Repas(LocalDate.of(2026, 11, 14), diner.valeur(), offerts)));
+
+        // Act
+        List<PopulariteVue> lues = new PopularitesPublieesAdaptateur(estimations()).popularites(locataire, demande);
+
+        // Assert
+        assertThat(lues).extracting(popularite -> facteurs(popularite).get("EXCLUSIONS")).containsExactly(List.of("1"), List.of("1"));
+    }
+
+    @Test
     void doitNeRienPublierSansRepasDemande() {
         // Arrange
         PopularitesPublieesAdaptateur publiees = new PopularitesPublieesAdaptateur(estimations());

@@ -46,7 +46,7 @@ public class ProblemeConteneurValve extends ErrorReportValve {
         HttpStatus statut = HttpStatus.resolve(reponse.getStatus());
         String code = code(statut);
         Locale langue = langues.resolveLocale(requete);
-        String titre = messages.getMessage(code, null, statut == null ? "" : statut.getReasonPhrase(), langue);
+        String titre = messages.getMessage(code, null, raison(statut), langue);
         byte[] corps = json.writeValueAsString(new Probleme(PREFIXE_TYPE + code, titre, reponse.getStatus(), code))
                 .getBytes(StandardCharsets.UTF_8);
         reponse.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
@@ -69,6 +69,11 @@ public class ProblemeConteneurValve extends ErrorReportValve {
         AtomicBoolean ecriturePermise = new AtomicBoolean(false);
         reponse.getCoyoteResponse().action(ActionCode.IS_IO_ALLOWED, ecriturePermise);
         return ecriturePermise.get();
+    }
+
+    /** Titre de repli quand le code n'a pas de message : la raison HTTP du statut, aucune pour un statut inconnu. */
+    static String raison(HttpStatus statut) {
+        return statut == null ? "" : statut.getReasonPhrase();
     }
 
     static String code(HttpStatus statut) {

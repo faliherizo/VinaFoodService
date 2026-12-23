@@ -30,6 +30,7 @@ public final class AuthentificationAnnuaireFactice implements AuthentificationAn
     private boolean estEnPanne;
     private int liaisons;
     private int sondes;
+    private Runnable pendantLaLiaison = () -> { };
 
     /** La personne de cet identifiant, son mot de passe et ses groupes (noms distinctifs). */
     public AuthentificationAnnuaireFactice inscrire(String identifiant, String motDePasse, String... groupes) {
@@ -46,6 +47,11 @@ public final class AuthentificationAnnuaireFactice implements AuthentificationAn
     /** Retire ou ajoute des groupes : ceux-ci remplacent les groupes de la personne. */
     public void changerGroupes(String identifiant, String... groupes) {
         personnes.computeIfPresent(identifiant, (cle, personne) -> new Personne(personne.motDePasse(), Set.of(groupes)));
+    }
+
+    /** Ce qu'une autre requête fait pendant la liaison (concurrence simulée). */
+    public void pendantLaLiaison(Runnable action) {
+        pendantLaLiaison = action;
     }
 
     public void tomberEnPanne() {
@@ -76,6 +82,7 @@ public final class AuthentificationAnnuaireFactice implements AuthentificationAn
     public Optional<PersonneAnnuaireVue> authentifier(LocataireId locataire, ParametresAnnuaire.Configuration configuration,
                                                       SujetUtilisateur identifiant, MotDePasse motDePasse) {
         liaisons++;
+        pendantLaLiaison.run();
         if (estEnPanne) {
             throw new AnnuaireIndisponible();
         }

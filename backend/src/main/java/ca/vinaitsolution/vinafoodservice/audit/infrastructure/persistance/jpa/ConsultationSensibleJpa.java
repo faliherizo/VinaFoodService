@@ -55,17 +55,6 @@ public class ConsultationSensibleJpa {
     protected ConsultationSensibleJpa() {
     }
 
-    public ConsultationSensibleJpa(Cle cle, String acteur, Detail detail, Instant horodatage) {
-        this.locataireId = cle.locataireId();
-        this.id = cle.id();
-        this.acteur = acteur;
-        this.nature = detail.nature();
-        this.personneId = detail.personneId();
-        this.elementId = detail.elementId();
-        this.motif = detail.motif();
-        this.horodatage = horodatage;
-    }
-
     public Cle cle() {
         return new Cle(locataireId, id);
     }

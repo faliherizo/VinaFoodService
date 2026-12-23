@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -53,6 +54,20 @@ class PreuvesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitIgnorerUnActeurFaitDEspacesSeulement() throws Exception {
+        // Arrange
+        consigner(locataire, "admin-1", "Vérification d'identité");
+        consigner(locataire, "admin-2", null);
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/audit/consultations").param("acteur", "  ")
+                .header(HttpHeaders.AUTHORIZATION, responsable));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
     void doitAttesterUnIsolementConforme() throws Exception {
         // Act
         ResultActions reponse = lire(responsable, "/api/v1/audit/isolement");
@@ -76,6 +91,23 @@ class PreuvesControllerTest extends IntegrationPostgres {
         assertThat(entrees(reponse.andReturn().getResponse().getContentAsByteArray())).containsExactly("journal-configuration.csv",
                 "consultations-sensibles.csv", "attestation-isolement.json", "manifeste.json");
         lire(responsable, "/api/v1/audit/configuration?famille=audit.journal").andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitVerserAuDossierLesConsultationsDeToutesLesPages() throws Exception {
+        // Arrange
+        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, horodatage) "
+                + "SELECT :l, gen_random_uuid(), 'admin-1', 'DEMASQUAGE_IDENTIFIANT', gen_random_uuid(), gen_random_uuid(), now() "
+                + "FROM generate_series(1, 101)").param("l", locataire).update();
+
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/audit/preuves").header(HttpHeaders.AUTHORIZATION, responsable)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"debut\": \"" + aujourdhui + "\", \"fin\": \"" + aujourdhui + "\"}"));
+
+        // Assert
+        reponse.andExpect(status().isOk());
+        assertThat(piece(reponse.andReturn().getResponse().getContentAsByteArray(), "consultations-sensibles.csv").split("\r\n"))
+                .hasSize(1 + 101);
     }
 
     @Test
@@ -116,6 +148,17 @@ class PreuvesControllerTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, motif, horodatage) "
                 + "VALUES (:l, :id, :a, 'DEMASQUAGE_IDENTIFIANT', :p, :e, :m, now())").param("l", tenant).param("id", UUID.randomUUID())
                 .param("a", acteur).param("p", UUID.randomUUID()).param("e", UUID.randomUUID()).param("m", motif).update();
+    }
+
+    private static String piece(byte[] zip, String nom) throws Exception {
+        try (ZipInputStream flux = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            for (ZipEntry entree = flux.getNextEntry(); entree != null; entree = flux.getNextEntry()) {
+                if (entree.getName().equals(nom)) {
+                    return new String(flux.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+        }
+        return "";
     }
 
     private static List<String> entrees(byte[] zip) throws Exception {

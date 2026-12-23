@@ -6,9 +6,13 @@ import ca.vinaitsolution.vinafoodservice.identite.application.commande.OuvrirSes
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.RenouvelerSessionLocaleCommande;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.SessionLocaleCommande;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.VerifierSecondFacteurCommande;
+import ca.vinaitsolution.vinafoodservice.identite.application.requete.LireModesConnexionRequete;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.IssueConnexionVue;
+import ca.vinaitsolution.vinafoodservice.identite.application.vue.ModesConnexionVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.SessionLocaleVue;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.CompteAnnuaire;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.DefiSecondFacteur;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ParametresConnexionLocale;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Role;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AnnuaireIndisponible;
@@ -115,6 +119,26 @@ class ConnexionAnnuaireTest {
         assertThat(pendantLeDelai).isInstanceOf(ConnexionRefusee.class);
         assertThat(banc.ad.liaisons()).isEqualTo(5);
         assertThat(banc.hachage.factices()).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserSansLeCompterLeBonMotDePasseQuandUnEssaiConcurrentImposeLeDelai() {
+        // Arrange
+        banc.annuaireActifAvecCuisinier("jtremblay");
+        IntStream.range(0, 4).forEach(rang -> catchThrowable(() -> ouvrir("jtremblay", "Mauvais-1", INTERNE)));
+        Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
+        banc.ad.pendantLaLiaison(() -> {
+            CompteAnnuaire concurrent = banc.comptes.chargerPourModification(TENANT, utilisateur.id()).orElseThrow();
+            concurrent.enregistrerEchec(banc.horloge.maintenant());
+            banc.comptes.enregistrer(concurrent);
+        });
+
+        // Act
+        Throwable refus = catchThrowable(() -> ouvrir("jtremblay", BON, INTERNE));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ConnexionRefusee.class);
+        assertThat(banc.comptes.charger(TENANT, utilisateur.id())).get().extracting(compte -> compte.etat().echecs()).isEqualTo(5);
     }
 
     @Test
@@ -474,6 +498,19 @@ class ConnexionAnnuaireTest {
         // Assert
         assertThat(modes.locale()).isTrue();
         assertThat(modes.annuaire()).isFalse();
+    }
+
+    @Test
+    void doitAnnoncerLesDeuxModesQuandLaConnexionLocaleEtLAnnuaireSontActifs() {
+        // Arrange
+        banc.locale.enregistrer(new ParametresConnexionLocale(TENANT, true, 3, 15, 15, 8));
+        banc.annuaire.enregistrer(AnnuaireFabrique.actif(TENANT), VersionAgregat.INITIALE);
+
+        // Act
+        Optional<ModesConnexionVue> modes = banc.modes().traiter(new LireModesConnexionRequete(ORGANISATION));
+
+        // Assert
+        assertThat(modes).contains(new ModesConnexionVue(true, true));
     }
 
     @Test

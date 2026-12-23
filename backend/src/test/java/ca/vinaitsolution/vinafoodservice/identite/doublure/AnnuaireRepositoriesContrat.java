@@ -106,6 +106,20 @@ public interface AnnuaireRepositoriesContrat {
     }
 
     @Test
+    default void doitRefuserLaPremiereConfigurationSurUneVersionJamaisLueEtLaisserLAnnuaireNonConfigure() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ParametresAnnuaire actif = AnnuaireFabrique.actif(locataire);
+
+        // Act
+        Throwable conflit = catchThrowable(() -> parametres().enregistrer(actif, new VersionAgregat(3)));
+
+        // Assert
+        assertThat(conflit).isInstanceOf(ModificationConcurrente.class);
+        assertThat(parametres().charger(locataire).configuration()).isEmpty();
+    }
+
+    @Test
     default void doitAjouterLireEtRetirerLesCorrespondancesDuTenantSeulement() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

@@ -2,7 +2,6 @@ package ca.vinaitsolution.vinafoodservice.commun.infrastructure.web;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
-import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -27,7 +26,6 @@ public class ConvertisseursWeb implements WebMvcConfigurer {
     }
 
     static boolean estYaml(HttpMessageConverter<?> convertisseur) {
-        return convertisseur.getSupportedMediaTypes().stream().anyMatch(type -> type.getSubtype().contains("yaml")
-                && !MediaType.ALL.equals(type));
+        return convertisseur.getSupportedMediaTypes().stream().anyMatch(type -> type.getSubtype().contains("yaml"));
     }
 }

@@ -338,6 +338,18 @@ class ConnexionLocaleTest {
     }
 
     @Test
+    void doitRefuserUnLienConsommeParUneAutreRequetePendantLeHachage() {
+        // Arrange
+        Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
+        demanderLien("jtremblay");
+        banc.pendantLeHachage = () -> banc.locale.consommer(banc.locale.duCompte(TENANT, utilisateur.id()).orElseThrow());
+
+        // Act & Assert
+        assertThatExceptionOfType(LienReinitialisationInvalide.class)
+                .isThrownBy(() -> banc.definition().traiter(definition(banc.jetonNumero(1), NOUVEAU)));
+    }
+
+    @Test
     void doitOuvrirLeCompteLocalEtEnvoyerUnLienDeDefinition() {
         // Arrange
         banc.activer();

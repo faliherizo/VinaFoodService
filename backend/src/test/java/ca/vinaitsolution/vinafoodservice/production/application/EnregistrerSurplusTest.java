@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.production.application.commande.Enregis
 import ca.vinaitsolution.vinafoodservice.production.application.commande.EnregistrerSurplusCommande;
 import ca.vinaitsolution.vinafoodservice.production.application.commande.RemplacerParametresProductionCommande;
 import ca.vinaitsolution.vinafoodservice.production.application.commande.gestionnaire.RemplacerParametresProductionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.production.application.port.ReferencesProduction;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusVue;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.VersionParametresVue;
 import ca.vinaitsolution.vinafoodservice.production.domaine.evenement.SurplusDisponible;
@@ -71,6 +72,32 @@ class EnregistrerSurplusTest {
                     assertThat(surplus.productionId()).isEmpty();
                     assertThat(surplus.conservation().utiliserAuPlusTard()).isEqualTo(JOUR);
                 });
+    }
+
+    @Test
+    void doitNeRattacherAucuneProductionDUnAutreMetsDuMemeRepas() {
+        // Arrange
+        produire(banc.diner);
+
+        // Act
+        banc.surplus().traiter(commande(JOUR, banc.pouding.valeur(), "4", Optional.empty()));
+
+        // Assert
+        assertThat(banc.registres.surplus(banc.locataire, banc.camp, JOUR, new Pagination(1, 20)).elements()).singleElement()
+                .satisfies(surplus -> assertThat(surplus.productionId()).isEmpty());
+    }
+
+    @Test
+    void doitNeRattacherAucuneProductionDuMemeMetsAUnAutreRepas() {
+        // Arrange
+        produire(banc.sources.designer(ReferencesProduction.ROLE_REPAS, "SOUPER", true));
+
+        // Act
+        banc.surplus().traiter(commande(JOUR, banc.poulet.valeur(), "4", Optional.empty()));
+
+        // Assert
+        assertThat(banc.registres.surplus(banc.locataire, banc.camp, JOUR, new Pagination(1, 20)).elements()).singleElement()
+                .satisfies(surplus -> assertThat(surplus.productionId()).isEmpty());
     }
 
     @Test
@@ -169,6 +196,13 @@ class EnregistrerSurplusTest {
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class)
                 .isThrownBy(() -> new RemplacerParametresProductionGestionnaire(banc.registres, banc.horloge).traiter(commande));
+    }
+
+    private void produire(UUID typeRepas) {
+        banc.production().traiter(new EnregistrerProductionCommande(banc.locataire, new EnregistrerProductionCommande.Repas(
+                Optional.of(banc.camp.valeur()), Optional.of(JOUR), Optional.of(typeRepas)),
+                List.of(new EnregistrerProductionCommande.Ligne(Optional.of(banc.poulet.valeur()), new BigDecimal("60"),
+                        new BigDecimal("62"), new BigDecimal("50"), null)), CHEF));
     }
 
     private EnregistrerSurplusCommande commande(LocalDate jour, UUID recette, String portions, Optional<LocalDate> limite) {

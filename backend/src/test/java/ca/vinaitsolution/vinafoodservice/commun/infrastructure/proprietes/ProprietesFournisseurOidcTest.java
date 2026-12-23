@@ -49,4 +49,13 @@ class ProprietesFournisseurOidcTest {
         // Assert
         assertThat(proprietes.estConfigure()).isFalse();
     }
+
+    @Test
+    void doitRefuserUnEmetteurSansAdresseDeCles() {
+        // Act
+        ProprietesFournisseurOidc proprietes = new ProprietesFournisseurOidc(List.of("http://a/oidc/realms/r"), null, null);
+
+        // Assert
+        assertThat(proprietes.estConfigure()).isFalse();
+    }
 }

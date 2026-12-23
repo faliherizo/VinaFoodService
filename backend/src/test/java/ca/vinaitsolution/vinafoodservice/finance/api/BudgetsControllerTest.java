@@ -330,6 +330,34 @@ class BudgetsControllerTest extends IntegrationPostgres {
         assertThat(consommations).isEmpty();
     }
 
+    @Test
+    void doitNePasPublierLaConsommationDUnBudgetSaisiMaisNonApprouve() throws Exception {
+        // Arrange
+        envoyer(post(BUDGETS), gestion, budget(EXERCICE, "10")).andExpect(status().isCreated());
+
+        // Act
+        List<ConsommationBudgetPublieeVue> consommations = consommationsPubliees.consommations(locataire, Set.of(jeu.site),
+                LocalDate.of(2026, 12, 15), new PartBudget.SiteEntier());
+
+        // Assert
+        assertThat(consommations).isEmpty();
+    }
+
+    @Test
+    void doitNePasPublierLaConsommationDUnSiteNonDemande() throws Exception {
+        // Arrange
+        String id = idCree(envoyer(post(BUDGETS), gestion, budget(EXERCICE, "10")));
+        envoyer(post(BUDGETS + "/" + id + "/approbation").header(HttpHeaders.IF_MATCH, "\"0\""), approbation)
+                .andExpect(status().isNoContent());
+
+        // Act
+        List<ConsommationBudgetPublieeVue> consommations = consommationsPubliees.consommations(locataire, Set.of(jeu.autreSite),
+                LocalDate.of(2026, 12, 15), new PartBudget.SiteEntier());
+
+        // Assert
+        assertThat(consommations).isEmpty();
+    }
+
     /** Commande envoyée, reçue et facturée, charge interne, crédit et charge émis, puis débours de 100 $ sur la facture. */
     private void imputerUnAchatFactureEtDebourse() throws Exception {
         UUID commande = commande();

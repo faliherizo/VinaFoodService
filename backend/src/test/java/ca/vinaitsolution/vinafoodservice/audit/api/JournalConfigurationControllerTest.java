@@ -67,6 +67,18 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitIgnorerUnFiltreFaitDEspacesSeulement() throws Exception {
+        // Arrange
+        valeur(catalogue("programme"), "SARM");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(JOURNAL).param("famille", "  ").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
     void doitNeRienJournaliserPourUneCommandeRefuseeEtToutAnnulerSiLeJournalRefuse() throws Exception {
         // Arrange
         catalogue("programme");

@@ -397,6 +397,12 @@
                                             <value>COVEREDRATIO</value>
                                             <minimum>0.96</minimum>
                                         </limit>
+                                        <!-- Branches par classe (VF-79) : une classe sans branche n'est pas comptée. -->
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.92</minimum>
+                                        </limit>
                                     </limits>
                                 </rule>
                                 <rule>

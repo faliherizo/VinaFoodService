@@ -4,6 +4,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.Approvisionn
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -277,6 +281,61 @@ class CommandesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("approvisionnement.commande.bon-indisponible"));
+    }
+
+    @Test
+    void doitRendreIntrouvableLeBonDUneCommandeInconnue() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + UUID.randomUUID() + "/bon"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRendreLeBonEnFrancaisPlutotQueRefuserUneLangueNonOfferte() throws Exception {
+        // Arrange
+        String commande = envoyee();
+
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + commande + "/bon").param("langue", "es-MX"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
+        assertThat(texte(reponse.andReturn().getResponse().getContentAsByteArray())).contains("Bon de commande")
+                .doesNotContain("Purchase order");
+    }
+
+    private static String texte(byte[] octets) throws IOException {
+        try (PDDocument pdf = Loader.loadPDF(octets)) {
+            return new PDFTextStripper().getText(pdf);
+        }
+    }
+
+    @Test
+    void doitRendreIntrouvableAuFournisseurLeBonEnvoyeAUnConcurrent() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        String concurrent = rattache(jeu.cout.sud);
+
+        // Act
+        ResultActions reponse = envoyer(get(COMMANDES + "/" + commande), concurrent);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRendreIntrouvablesLesBesoinsDUnSiteHorsPortee() throws Exception {
+        // Arrange
+        String limitee = Jetons.porteurLimite(jeu.locataire(), UUID.randomUUID(), "approvisionnement.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(RACINE + "/sites/" + jeu.cout.site + "/besoins").param("du", jour(0)).param("au", jour(0)),
+                limitee);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test

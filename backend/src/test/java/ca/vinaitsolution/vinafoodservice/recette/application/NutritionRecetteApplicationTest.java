@@ -227,6 +227,23 @@ class NutritionRecetteApplicationTest {
     }
 
     @Test
+    void doitCalculerUneVersionSansIngredientSansLireLeCatalogue() {
+        // Arrange
+        Recette brouillon = RecetteFabrique.nouvelle("Brouillon sans ingrédient");
+        recettes.ajouter(brouillon);
+        designerLeGramme();
+
+        // Act
+        NutritionVersionVue vue = nutrition(RecetteDoublures.Portee.complete())
+                .traiter(new LireNutritionVersionRequete(brouillon.locataire(), brouillon.id(), 1, Substitutions.AUCUNE)).orElseThrow();
+
+        // Assert
+        assertThat(vue.uniteMasseDesignee()).isTrue();
+        assertThat(vue.exclus()).isEmpty();
+        assertThat(denrees.lectures()).isZero();
+    }
+
+    @Test
     void doitSuivreLaVarianteChoisieSansCreerDeRecette() {
         // Arrange
         recettes.ajouter(gabarit);

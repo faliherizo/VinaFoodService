@@ -80,6 +80,17 @@ class ProfilODataGestionnairesTest {
     }
 
     @Test
+    void doitLireUneSaisieSansCollectionsNiChampsCommeDesCorrespondancesVides() {
+        // Act
+        RemplacerProfilODataCommande.Saisie saisie = new RemplacerProfilODataCommande.Saisie(null, null, Optional.empty(),
+                Optional.empty());
+
+        // Assert
+        assertThat(saisie.collections()).isEmpty();
+        assertThat(saisie.champs()).isEmpty();
+    }
+
+    @Test
     void doitRemplacerLeProfilEtLeRelire() {
         // Arrange
         Map<String, String> collections = new HashMap<>(saisieParDefaut().collections());
