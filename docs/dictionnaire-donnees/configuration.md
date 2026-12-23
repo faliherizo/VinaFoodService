@@ -6,7 +6,8 @@
 
 ## Exigences servies
 
-- EF-47 — VF-56
+- EF-43 — VF-84
+- EF-47 — VF-56, VF-84
 - EF-51 — VF-52
 - EF-52 — VF-52
 - EF-53 — VF-52
