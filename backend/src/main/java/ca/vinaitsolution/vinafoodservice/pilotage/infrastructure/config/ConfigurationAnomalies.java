@@ -18,7 +18,9 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SaisiesPilota
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SitesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TraitementsAnomaliesLecture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TypesRepasPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.AnomaliesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AuteursAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
@@ -109,6 +111,11 @@ public class ConfigurationAnomalies {
     @Bean
     AnomaliesGestionnaire anomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge, LectureUniquePilotage lecture) {
         return new AnomaliesGestionnaire(calcul, horloge, lecture);
+    }
+
+    @Bean
+    ExporterAnomaliesGestionnaire exporterAnomaliesGestionnaire(AnomaliesGestionnaire anomaliesGestionnaire, RenduAnomalies rendu) {
+        return new ExporterAnomaliesGestionnaire(anomaliesGestionnaire, rendu);
     }
 
     @Bean

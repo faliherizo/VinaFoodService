@@ -110,7 +110,7 @@ class ActiviteAccesPostgresTest extends IntegrationPostgres implements ActiviteA
 
         // Assert
         assertThat(annotees).containsExactlyInAnyOrder("audit.journal-configuration", "audit.dossier-preuves", "portabilite.export-complet",
-                "finance.controle-prix-csv", "pilotage.rapport-couts-csv", "pilotage.rapport-couts-pdf");
+                "finance.controle-prix-csv", "pilotage.rapport-couts-csv", "pilotage.rapport-couts-pdf", "pilotage.anomalies-csv");
     }
 
     @Test

@@ -1301,7 +1301,7 @@ exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marq
 
 /**
  * VF-31 — anomalies de saisie (EF-63) et journal d'audit des saisies (EF-62) : les listes dépendent de l'instant, seuls les onglets,
- * les filtres et un refus de période sont éprouvés ; rien n'est écrit.
+ * les filtres, un refus de période et l'export CSV des anomalies filtrées (VF-83) sont éprouvés ; rien n'est écrit.
  */
 export const VF31 = textes(vf31, "vf31");
 exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/administration/saisies",

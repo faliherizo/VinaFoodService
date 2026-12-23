@@ -115,6 +115,25 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitArchiverEnFamilleAuditLesTracesEchuesDuJournalDesSaisiesPuisEnDisposer() {
+        // Arrange
+        trace(locataire, "2024-01-10T10:00:00Z");
+        trace(locataire, "2026-01-10T10:00:00Z");
+        trace(autre, "2024-01-10T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(1);
+        assertThat(compter("audit.trace_saisie", locataire)).isEqualTo(1);
+        assertThat(compter("audit.trace_saisie", autre)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("JOURNAL_SAISIES"), new Pagination(1, 20)).elements())
+                .singleElement().satisfies(document -> assertThat(document.famille()).isEqualTo("AUDIT"));
+        assertThat(archivage.disposer(new LocataireId(locataire), "JOURNAL_SAISIES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
+    }
+
+    @Test
     void doitDetruireLesArchivesEchuesDeLaCategorieSeulement() {
         // Arrange
         evenement(locataire, "2024-01-10T08:00:00Z", "2024-01-20T10:00:00Z");
@@ -183,6 +202,13 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
                 + "VALUES (:l, :id, 'jtremblay', :cle, 'DATE_LIMITE', :site, CAST(:e AS timestamptz))").param("l", tenant)
                 .param("id", UUID.randomUUID()).param("cle", "DATE_LIMITE:" + UUID.randomUUID()).param("site", UUID.randomUUID())
                 .param("e", emisLe).update();
+    }
+
+    private void trace(UUID tenant, String saisieLe) {
+        proprietaire().sql("INSERT INTO audit.trace_saisie (locataire_id, id, nature, objet, site_id, jour, valeur, contenu, auteur, saisie_le) "
+                + "VALUES (:l, :id, 'prevision.presence-reelle', :o, :s, DATE '2024-01-09', 143, '{}'::jsonb, 'jtremblay', "
+                + "CAST(:le AS timestamptz))").param("l", tenant).param("id", UUID.randomUUID()).param("o", "objet-" + UUID.randomUUID())
+                .param("s", UUID.randomUUID()).param("le", saisieLe).update();
     }
 
     private void acces(UUID tenant, String horodatage) {

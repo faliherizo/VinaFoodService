@@ -61,3 +61,9 @@ les écarts justifiés ci-dessous font foi.
 |---|---|---|
 | Annotation 1 : seuils de détection, données du tenant (sans écran) | Quatrième onglet **Seuils des anomalies** (`/administration/anomalies/seuils`), offert sous `pilotage.anomalies.configurer` : un groupe par type (activation, seuil, fenêtre s'il en a une, bornes), « Enregistrer les seuils » | Les seuils étaient réglables par l'API seulement ; l'onglet les rend administrables à côté des anomalies qu'ils produisent ([ADR 0167](../../adr/0167-exclusion-effective-des-donnees-et-controles-de-coherence.md)). |
 | Types : corrections répétées, écart hors norme, saisie incohérente, exclue des calculs | S'ajoutent servi supérieur au produit, perte supérieure au stock, réception supérieure à la commande, prix reçu hors intervalle, modification après clôture ; « Corriger la donnée » mène à l'inventaire (pertes) ou aux réceptions | Contrôles de cohérence entre données demandés par EF-63. |
+
+## Écarts de la livraison VF-83
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| « Exporter » à côté des filtres | Bouton **« Exporter en CSV »** sous les filtres : toutes les anomalies des filtres de l'adresse (site, type, état, premier jour), toutes pages ; « Export des anomalies en préparation… » annoncé, refus affiché (plus de 5 000 anomalies : 422) | Format et colonnes : hypothèse de travail sur Q-39 ([VF-83](../../stories/VF-83.md)) ; CSV neutralisé du socle, comme les autres exports ; l'export est consigné au journal des accès (ADR 0196). |

@@ -13,10 +13,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
@@ -36,6 +39,7 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
 
     private static final String ANOMALIES = "/api/v1/pilotage/anomalies";
     private static final String PARAMETRES = ANOMALIES + "/parametres";
+    private static final String EXPORT = ANOMALIES + "/export.csv";
     private static final String SAISIES = "/api/v1/audit/saisies";
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
 
@@ -115,6 +119,39 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements", hasSize(1)))
                 .andExpect(jsonPath("$.elements[0].auteur.nom").isNotEmpty())
                 .andExpect(jsonPath("$.elements[0].auteur.roles", hasSize(0)));
+    }
+
+    @Test
+    void doitExporterEnCsvLesAnomaliesDeLaListeSansNommerLAuteurEtConsignerLExport() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp).header(HttpHeaders.ACCEPT_LANGUAGE, "fr-CA"), chef);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8"))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        containsString("anomalies-" + horloge.aujourdhui().minusDays(13) + ".csv")));
+        String csv = reponse.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(csv).contains("Premier jour examiné;" + horloge.aujourdhui().minusDays(13), "Site;Camp Lac-Vert",
+                        "Anomalies exportées;1", ";Corrections répétées;À examiner;Camp Lac-Vert;Présence réelle;DINER;" + hier,
+                        "Valeurs successives : 143 → 310 → 145 → 310", "Rôles des auteurs : Rôle de test")
+                .doesNotContain("test-");
+        assertThat(proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES' "
+                + "AND detail = 'pilotage.anomalies-csv'").param("l", locataire).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserLExportHorsPorteeInvalideOuSansPermissionSansLeConsigner() throws Exception {
+        // Act
+        ResultActions horsPortee = envoyer(get(EXPORT).param("siteId", camp), Jetons.porteur(UUID.randomUUID(), "pilotage.anomalies.lire"));
+
+        // Assert
+        horsPortee.andExpect(status().isNotFound());
+        envoyer(get(EXPORT).param("type", "METEO"), chef).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("type"));
+        envoyer(get(EXPORT), Jetons.porteur(locataire, "pilotage.lire")).andExpect(status().isForbidden());
+        assertThat(proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES'")
+                .param("l", locataire).query(Long.class).single()).isZero();
     }
 
     @Test

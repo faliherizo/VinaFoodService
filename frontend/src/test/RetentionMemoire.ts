@@ -9,7 +9,8 @@ const CATEGORIES: readonly CategorieRetention[] = [
   { nom: "NOTIFICATIONS", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
   { nom: "CONSULTATIONS_SENSIBLES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 },
   { nom: "JOURNAL_ACCES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 },
-  { nom: "AVIS_ALERTES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 7, maximum: 730 }];
+  { nom: "AVIS_ALERTES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 7, maximum: 730 },
+  { nom: "JOURNAL_SAISIES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 }];
 const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
 
 /** Une page de la liste, comme l'API (20 par page). */

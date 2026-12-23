@@ -148,4 +148,35 @@ class RetentionDomaineTest {
         assertThat(CategorieRetention.AVIS_ALERTES.admet(731)).isFalse();
         assertThat(politique.archive(CategorieRetention.AVIS_ALERTES)).isFalse();
     }
+
+    @Test
+    void doitBornerLeJournalDesSaisiesEntreUnEtDixAnsEtLeGarderDeuxAnsSansDureeDuTenant() {
+        // Arrange
+        DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.JOURNAL_SAISIES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(730)));
+        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(364)).isFalse();
+        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(365)).isTrue();
+        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(3650)).isTrue();
+        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(3651)).isFalse();
+        assertThat(politique.archive(CategorieRetention.JOURNAL_SAISIES)).isFalse();
+    }
+
+    @Test
+    void doitPrefererALaDureeParDefautDuJournalDesSaisiesCelleDuTenant() {
+        // Arrange
+        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.JOURNAL_SAISIES, 1095),
+                Map.of(CategorieRetention.JOURNAL_SAISIES, 365));
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.JOURNAL_SAISIES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(1095)));
+        assertThat(politique.archive(CategorieRetention.JOURNAL_SAISIES)).isTrue();
+    }
 }

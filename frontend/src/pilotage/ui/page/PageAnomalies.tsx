@@ -5,6 +5,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useAnomalies } from "../../application/cas-utilisation/useAnomalies";
 import type { Anomalie, FiltresAnomalies } from "../../domaine/modele/Anomalie";
 import { ANOMALIES_PAR_PAGE, filtresAnomalies, versAdresseAnomalies } from "../../domaine/regle/anomalies";
+import { ExportAnomalies } from "../composant/ExportAnomalies";
 import { FiltresListeAnomalies } from "../composant/FiltresListeAnomalies";
 import { TableauAnomalies } from "../composant/TableauAnomalies";
 import { useFormatsAnomalies, type FormatsAnomalies } from "../composant/useFormatsAnomalies";
@@ -34,7 +35,8 @@ function useAdresseAnomalies() {
 
 /**
  * Anomalies de saisie (VF-31 ; EF-63, maquette 24) : liste paginée de la plus grave à la moins grave, filtres par type, site, état
- * et premier jour (dans l'adresse), examen d'une anomalie (facteurs, analyses faussées, correction, historique) et décision.
+ * et premier jour (dans l'adresse), examen d'une anomalie (facteurs, analyses faussées, correction, historique) et décision ; export
+ * CSV de toutes les anomalies filtrées (VF-83).
  */
 export function PageAnomalies() {
   const formats = useFormatsAnomalies();
@@ -48,6 +50,7 @@ export function PageAnomalies() {
       <h1>{t("pilotage.anomalies.titre")}</h1>
       <p>{t("pilotage.anomalies.explication")}</p>
       <FiltresListeAnomalies filtres={filtres} sites={donnees?.sites ?? []} formats={formats} onChanger={(changement) => { naviguer(changement, 1); }} />
+      <ExportAnomalies filtres={filtres} formats={formats} />
       {anomalies.isPending && <p role="status">{t("commun.chargement")}</p>}
       {anomalies.isError && <AlerteErreur erreur={anomalies.error} />}
       {donnees !== undefined && (

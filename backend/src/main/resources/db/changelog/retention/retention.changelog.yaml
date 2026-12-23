@@ -23,3 +23,6 @@ databaseChangeLog:
   - include:
       file: schema-008-avis-alertes.sql
       relativeToChangelogFile: true
+  - include:
+      file: schema-009-journal-saisies.sql
+      relativeToChangelogFile: true

@@ -51,11 +51,13 @@ class RetentionControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(administrateur, POLITIQUE).andExpect(jsonPath("$.durees.NOTIFICATIONS").value(90))
-                .andExpect(jsonPath("$.durees.JOURNAL_ACCES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(5)))
+                .andExpect(jsonPath("$.durees.JOURNAL_ACCES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(6)))
                 .andExpect(jsonPath("$.categories[0].nom").value("EVENEMENTS_SECURITE")).andExpect(jsonPath("$.categories[0].famille").value("SECURITE"))
                 .andExpect(jsonPath("$.categories[0].estProtegee").value(true)).andExpect(jsonPath("$.categories[2].minimum").value(365))
                 .andExpect(jsonPath("$.categories[3].nom").value("JOURNAL_ACCES")).andExpect(jsonPath("$.categories[3].famille").value("AUDIT"))
                 .andExpect(jsonPath("$.categories[4].nom").value("AVIS_ALERTES")).andExpect(jsonPath("$.categories[4].minimum").value(7))
+                .andExpect(jsonPath("$.categories[5].nom").value("JOURNAL_SAISIES")).andExpect(jsonPath("$.categories[5].famille").value("AUDIT"))
+                .andExpect(jsonPath("$.categories[5].minimum").value(365)).andExpect(jsonPath("$.categories[5].maximum").value(3650))
                 .andExpect(jsonPath("$.archivageMinimum").value(30));
         lire(administrateur, "/api/v1/audit/configuration?famille=retention.politique").andExpect(jsonPath("$.total").value(1));
         lire(Jetons.porteur(UUID.randomUUID(), "retention.administrer"), POLITIQUE).andExpect(jsonPath("$.durees").isEmpty());
@@ -93,6 +95,40 @@ class RetentionControllerTest extends IntegrationPostgres {
         assertThat(compterAvis(locataire)).isEqualTo(1);
         envoyer(administrateur, "{\"durees\": {\"AVIS_ALERTES\": 6}}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erreurs[0].champ").value("durees.AVIS_ALERTES"));
+    }
+
+    @Test
+    void doitPurgerSansDureeFixeeLesTracesDuJournalDesSaisiesDePlusDeDeuxAnsDuSeulTenant() throws Exception {
+        // Arrange
+        UUID autre = UUID.randomUUID();
+        trace(locataire, 731);
+        trace(locataire, 729);
+        trace(autre, 731);
+
+        // Act
+        transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
+
+        // Assert
+        lire(administrateur, "/api/v1/retention/purges").andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].categorie").value("JOURNAL_SAISIES"))
+                .andExpect(jsonPath("$.elements[0].famille").value("AUDIT")).andExpect(jsonPath("$.elements[0].detruites").value(1));
+        assertThat(compterTraces(locataire)).isEqualTo(1);
+        assertThat(compterTraces(autre)).isEqualTo(1);
+    }
+
+    @Test
+    void doitGarderLeJournalDesSaisiesSelonLaDureeDuTenantDansSesBornes() throws Exception {
+        // Arrange
+        envoyer(administrateur, "{\"durees\": {\"JOURNAL_SAISIES\": 1095}}").andExpect(status().isNoContent());
+        trace(locataire, 800);
+
+        // Act
+        transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
+
+        // Assert
+        assertThat(compterTraces(locataire)).isEqualTo(1);
+        envoyer(administrateur, "{\"durees\": {\"JOURNAL_SAISIES\": 364}}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("durees.JOURNAL_SAISIES"));
     }
 
     @Test
@@ -213,6 +249,18 @@ class RetentionControllerTest extends IntegrationPostgres {
 
     private long compterAvis(UUID tenant) {
         return proprietaire().sql("SELECT count(*) FROM pilotage.avis_alerte WHERE locataire_id = :l").param("l", tenant)
+                .query(Long.class).single();
+    }
+
+    private void trace(UUID tenant, int jours) {
+        proprietaire().sql("INSERT INTO audit.trace_saisie (locataire_id, id, nature, objet, site_id, jour, valeur, contenu, auteur, saisie_le) "
+                + "VALUES (:l, :id, 'prevision.presence-reelle', :o, :s, current_date, 143, '{}'::jsonb, 'jtremblay', "
+                + "now() - make_interval(days => :j))").param("l", tenant).param("id", UUID.randomUUID()).param("o", "objet-" + UUID.randomUUID())
+                .param("s", UUID.randomUUID()).param("j", jours).update();
+    }
+
+    private long compterTraces(UUID tenant) {
+        return proprietaire().sql("SELECT count(*) FROM audit.trace_saisie WHERE locataire_id = :l").param("l", tenant)
                 .query(Long.class).single();
     }
 

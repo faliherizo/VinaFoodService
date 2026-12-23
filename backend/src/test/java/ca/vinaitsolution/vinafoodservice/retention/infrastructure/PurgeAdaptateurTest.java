@@ -109,6 +109,34 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireParLotsLesTracesEchuesDuJournalDesSaisiesDuSeulTenant() {
+        // Arrange
+        trace(locataire, "2024-06-01T00:00:00Z");
+        trace(locataire, "2024-06-02T00:00:00Z");
+        trace(locataire, "2026-10-02T00:00:00Z");
+        trace(autre, "2024-06-01T00:00:00Z");
+
+        // Act
+        int premierLot = destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1);
+
+        // Assert
+        assertThat(premierLot).isEqualTo(1);
+        assertThat(destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(proprietaire().sql("SELECT saisie_le FROM audit.trace_saisie WHERE locataire_id = :l").param("l", locataire)
+                .query(java.time.OffsetDateTime.class).single().toInstant()).isEqualTo(Instant.parse("2026-10-02T00:00:00Z"));
+        assertThat(compter("audit.trace_saisie", autre)).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserAuRoleApplicatifToutDeleteDirectDuJournalDesSaisies() {
+        // Act & Assert
+        assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> transaction.executeWithoutResult(etat -> {
+            portee.appliquer(new LocataireId(locataire));
+            applicatif.sql("DELETE FROM audit.trace_saisie").update();
+        }));
+    }
+
+    @Test
     void doitRefuserAuRoleApplicatifToutDeleteDirectDesAvisDAlertes() {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> transaction.executeWithoutResult(etat -> {
@@ -195,6 +223,13 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
                 + "CASE WHEN :lu THEN CAST(:e AS timestamptz) END)").param("l", tenant).param("id", UUID.randomUUID())
                 .param("cle", "DATE_LIMITE:" + UUID.randomUUID()).param("site", UUID.randomUUID()).param("e", emisLe).param("lu", estLu)
                 .update();
+    }
+
+    private void trace(UUID tenant, String saisieLe) {
+        proprietaire().sql("INSERT INTO audit.trace_saisie (locataire_id, id, nature, objet, site_id, jour, valeur, contenu, auteur, saisie_le) "
+                + "VALUES (:l, :id, 'prevision.presence-reelle', :o, :s, DATE '2024-05-31', 143, '{}'::jsonb, 'jtremblay', "
+                + "CAST(:le AS timestamptz))").param("l", tenant).param("id", UUID.randomUUID()).param("o", "objet-" + UUID.randomUUID())
+                .param("s", UUID.randomUUID()).param("le", saisieLe).update();
     }
 
     private long compter(String table, UUID tenant) {

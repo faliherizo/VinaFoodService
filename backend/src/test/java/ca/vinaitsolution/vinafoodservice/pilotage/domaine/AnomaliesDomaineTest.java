@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.domaine;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -9,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.entite.ParametresAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.AnomalieIntrouvable;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.ExportAnomaliesTropVaste;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.ParametresAnomaliesHorsPortee;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.politique.PolitiqueCorrectionsRepetees;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.politique.PolitiqueEcartRobuste;
@@ -367,6 +369,16 @@ class AnomaliesDomaineTest {
 
     private static TraitementAnomalie traitement(EtatAnomalie decision, Optional<String> motif) {
         return new TraitementAnomalie(UUID.randomUUID(), new TraitementAnomalie.Cible("cle", CAMP), decision, motif, PILOTE, LE);
+    }
+
+    @Test
+    void doitRefuserParSonCodeUnExportDAnomaliesTropVaste() {
+        // Act
+        ExportAnomaliesTropVaste refus = new ExportAnomaliesTropVaste();
+
+        // Assert
+        assertThat(refus.code()).isEqualTo("pilotage.anomalies.export-trop-vaste");
+        assertThat(refus).isInstanceOf(RegleMetierViolee.class);
     }
 
     private static List<BigDecimal> nombres(int... valeurs) {

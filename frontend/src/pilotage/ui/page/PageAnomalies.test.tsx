@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
@@ -92,6 +92,50 @@ describe("PageAnomalies", () => {
     expect(routeur.state.location.search).toBe("?site=s-camp&type=MODIFICATION_TARDIVE&etat=JUSTIFIEE&depuis=2026-11-20");
     expect(pilotage.demandesAnomalies.at(-1)?.filtres).toEqual({ siteId: "s-camp", type: "MODIFICATION_TARDIVE", etat: "JUSTIFIEE",
       depuis: "2026-11-20" });
+  });
+
+  it("exporte en CSV toutes les anomalies des filtres de l'adresse, sans violation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const creer = vi.spyOn(URL, "createObjectURL");
+    const { container, pilotage } = rendre("/administration/anomalies?site=s-camp&type=MODIFICATION_TARDIVE&etat=JUSTIFIEE");
+    await screen.findByRole("table");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+
+    // Assert
+    await waitFor(() => { expect(creer).toHaveBeenCalledTimes(1); });
+    expect(pilotage.exportsAnomalies).toEqual([{ siteId: "s-camp", type: "MODIFICATION_TARDIVE", etat: "JUSTIFIEE", depuis: "" }]);
+    expect(await violations(container)).toEqual([]);
+    creer.mockRestore();
+  });
+
+  it("annonce l'export en préparation, bouton suspendu", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre("/administration/anomalies", { exportAnomaliesSuspendu: true });
+    await screen.findByRole("table");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+
+    // Assert
+    expect(await screen.findByText("Export des anomalies en préparation…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Exporter en CSV" })).toBeDisabled();
+  });
+
+  it("affiche le refus d'un export trop vaste", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre("/administration/anomalies", { refusExportAnomalies: new ErreurApi(422, "pilotage.anomalies.export-trop-vaste") });
+    await screen.findByRole("table");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("L'export compte plus de 5 000 anomalies");
   });
 
   it("garde deux filtres choisis avant que la page n'ait rendu le premier", async () => {

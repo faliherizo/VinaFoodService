@@ -15,8 +15,8 @@ import java.util.Set;
  * utilisateur authentifié du tenant : chaque indicateur y exige les permissions de lecture de sa source, site par site (ADR 0141) ;
  * de même, chaque type d'alerte n'est calculé que sur les sites où sa source est lisible, et seule une alerte lisible s'accuse
  * (ADR 0149). Les paramètres des alertes exigent leur configuration. Les anomalies de saisie (VF-31, ADR 0155) exigent leur
- * lecture, et chaque détecteur la lecture de sa source sur le site ; leur traitement est vérifié site par site, leurs paramètres
- * exigent leur configuration sur tout le tenant. Chacun gère son abonnement aux alertes et lit ses seuls avis (VF-50, ADR 0178) ;
+ * lecture, comme leur export (VF-83), et chaque détecteur la lecture de sa source sur le site ; leur traitement est vérifié site
+ * par site, leurs paramètres exigent leur configuration sur tout le tenant. Chacun gère son abonnement aux alertes et lit ses seuls avis (VF-50, ADR 0178) ;
  * les abonnements des rôles exigent la configuration des alertes. Le compteur de mes avis non lus suit la même règle (VF-56), comme
  * le canal de mes avis (VF-59) et le flux de ce compteur (VF-77, ADR 0194) ; le plafond des courriels d'avis exige la configuration
  * des alertes.
@@ -57,7 +57,7 @@ public class ReglesAccesPilotage implements ReglesAcces {
                 .requestMatchers(HttpMethod.PUT, ALERTES + "/abonnements/roles/*").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.GET, ALERTES + "/parametres", ALERTES + "/denrees").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.PUT, ALERTES + "/parametres").hasAuthority(CONFIGURER_ALERTES)
-                .requestMatchers(HttpMethod.GET, ANOMALIES).hasAuthority(LIRE_ANOMALIES)
+                .requestMatchers(HttpMethod.GET, ANOMALIES, ANOMALIES + "/export.csv").hasAuthority(LIRE_ANOMALIES)
                 .requestMatchers(HttpMethod.POST, ANOMALIES + "/traitements").hasAuthority(TRAITER_ANOMALIES)
                 .requestMatchers(HttpMethod.GET, ANOMALIES + "/parametres").hasAuthority(CONFIGURER_ANOMALIES)
                 .requestMatchers(HttpMethod.PUT, ANOMALIES + "/parametres").hasAuthority(CONFIGURER_ANOMALIES)

@@ -845,6 +845,7 @@
       "pilotage.anomalie.motif-trop-long": "Le motif compte au plus 500 caractères.",
       "pilotage.anomalies.actif-requis": "Indiquez si le détecteur est activé.",
       "pilotage.anomalies.depuis-invalide": "Choisissez un jour d'au plus 30 jours en arrière, et pas dans le futur.",
+      "pilotage.anomalies.export-trop-vaste": "L'export compte plus de 5 000 anomalies : choisissez un site, un type, un état ou un premier jour plus récent.",
       "pilotage.anomalies.fenetre-invalide": "Saisissez une fenêtre entière dans les bornes indiquées.",
       "pilotage.anomalies.montant-invalide": "Saisissez un montant entier dans les bornes indiquées.",
       "pilotage.anomalies.hors-portee": "Les seuils de détection valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
@@ -2119,7 +2120,7 @@
     "titre": "Conservation et archivage",
     "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf le journal des accès, conservé 2 ans, et les avis d'alertes, conservés 90 jours, tant que vous ne fixez pas leur durée.",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf les journaux des accès et des saisies, conservés 2 ans, et les avis d'alertes, conservés 90 jours, tant que vous ne fixez pas leur durée.",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
@@ -2128,7 +2129,8 @@
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
       "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
-      "AVIS_ALERTES": "Avis d'alertes, lus ou non"
+      "AVIS_ALERTES": "Avis d'alertes, lus ou non",
+      "JOURNAL_SAISIES": "Journal des saisies (présences, production, comptes d'inventaire)"
     },
     "registre": {
       "titre": "Registre des opérations",
@@ -6574,6 +6576,8 @@
       "indisponibles_one": "Un détecteur est indisponible : ses anomalies ne sont pas affichées.",
       "indisponibles_other": "{{count}} détecteurs sont indisponibles : leurs anomalies ne sont pas affichées.",
       "legende": "Anomalies, de la plus grave à la moins grave",
+      "exporter": "Exporter en CSV",
+      "exportEnCours": "Export des anomalies en préparation…",
       "colonne": {
         "type": "Type",
         "objet": "Donnée",

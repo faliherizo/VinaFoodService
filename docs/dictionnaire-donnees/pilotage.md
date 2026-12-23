@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-11 table(s), 27 opération(s) d'API.
+11 table(s), 28 opération(s) d'API.
 
 ## Exigences servies
 
@@ -307,6 +307,7 @@ Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `
 | GET | `/api/v1/pilotage/alertes/parametres` | `lireParametresAlertes` |
 | PUT | `/api/v1/pilotage/alertes/parametres` | `remplacerParametresAlertes` |
 | GET | `/api/v1/pilotage/anomalies` | `listerAnomaliesPilotage` |
+| GET | `/api/v1/pilotage/anomalies/export.csv` | `exporterAnomaliesCsv` |
 | GET | `/api/v1/pilotage/anomalies/parametres` | `lireParametresAnomalies` |
 | PUT | `/api/v1/pilotage/anomalies/parametres` | `remplacerParametresAnomalies` |
 | POST | `/api/v1/pilotage/anomalies/traitements` | `traiterAnomaliePilotage` |

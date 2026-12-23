@@ -845,6 +845,7 @@
       "pilotage.anomalie.motif-trop-long": "The reason has at most 500 characters.",
       "pilotage.anomalies.actif-requis": "State whether the detector is on.",
       "pilotage.anomalies.depuis-invalide": "Choose a day at most 30 days back, and not in the future.",
+      "pilotage.anomalies.export-trop-vaste": "The export holds more than 5,000 anomalies: choose a site, a type, a status or a later first day.",
       "pilotage.anomalies.fenetre-invalide": "Enter a whole-number window within the stated bounds.",
       "pilotage.anomalies.montant-invalide": "Enter a whole amount within the stated bounds.",
       "pilotage.anomalies.hors-portee": "Detection thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
@@ -2119,7 +2120,7 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years, and alert notices, kept 90 days, until you set their period.",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the access and data entry logs, kept 2 years, and alert notices, kept 90 days, until you set their period.",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
@@ -2128,7 +2129,8 @@
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
       "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
-      "AVIS_ALERTES": "Alert notices, read or unread"
+      "AVIS_ALERTES": "Alert notices, read or unread",
+      "JOURNAL_SAISIES": "Data entry log (attendance, production, inventory counts)"
     },
     "registre": {
       "titre": "Operations register",
@@ -6574,6 +6576,8 @@
       "indisponibles_one": "One detector is unavailable: its anomalies are not shown.",
       "indisponibles_other": "{{count}} detectors are unavailable: their anomalies are not shown.",
       "legende": "Anomalies, from most to least severe",
+      "exporter": "Export as CSV",
+      "exportEnCours": "Preparing the anomalies export…",
       "colonne": {
         "type": "Type",
         "objet": "Data",

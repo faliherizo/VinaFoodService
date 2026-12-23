@@ -41,6 +41,14 @@ function requete(parametres: Readonly<Record<string, string>>): string {
   return new URLSearchParams(parametres).toString();
 }
 
+/** Filtres des anomalies non vides, dans l'ordre de l'adresse ; la liste y ajoute sa page et sa taille, l'export non (VF-83). */
+function rechercheAnomalies(
+  { siteId, type, etat, depuis, page, taille }: FiltresAnomalies & { readonly page?: string; readonly taille?: string },
+): string {
+  return requete(Object.fromEntries(Object.entries({ siteId, type, etat, depuis, page, taille })
+    .filter((entree): entree is [string, string] => entree[1] !== undefined && entree[1] !== "")));
+}
+
 export class PilotageGatewayHttp implements PilotageGateway {
   constructor(private readonly http: ClientHttp) {}
 
@@ -144,9 +152,13 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
 
   async anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies> {
-    const recherche = requete(Object.fromEntries(Object.entries({ siteId: filtres.siteId, type: filtres.type, etat: filtres.etat,
-      depuis: filtres.depuis, page: String(page), taille: String(taille) }).filter(([, valeur]) => valeur !== "")));
+    const recherche = rechercheAnomalies({ ...filtres, page: String(page), taille: String(taille) });
     return versPageAnomalies(await this.http.lire<AnomaliesDto>(`${ANOMALIES}?${recherche}`));
+  }
+
+  exporterAnomalies(filtres: FiltresAnomalies): Promise<FichierTelecharge> {
+    const recherche = rechercheAnomalies(filtres);
+    return this.http.telecharger(`${ANOMALIES}/export.csv${recherche === "" ? "" : `?${recherche}`}`);
   }
 
   async traiterAnomalie(traitement: TraitementAnomalie): Promise<void> {

@@ -1345,7 +1345,7 @@ VF14 = plan("VF-14 — alertes métier : liste calculée à la lecture sur les s
 
 ANOMALIES_VF31 = "/api/v1/pilotage/anomalies"
 SAISIES_VF31 = "/api/v1/audit/saisies"
-VF31 = plan("VF-31 — anomalies de saisie calculées à la lecture (cinq détecteurs sur les sites de la portée), filtres, traitement en "
+VF31 = plan("VF-31 — anomalies de saisie calculées à la lecture (cinq détecteurs sur les sites de la portée), filtres, export CSV (VF-83), traitement en "
             "ajout seul, paramètres lus et remplacés sur la version lue, journal d'audit des saisies (jeu « volume »)", [
     groupe("Conseillers (anomalies de tous les sites, d'un site, d'un type ; journal des saisies)", "${__P(fils,10)}", "${__P(duree,120)}",
            requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?page=1&taille=20", "200",
@@ -1353,6 +1353,8 @@ VF31 = plan("VF-31 — anomalies de saisie calculées à la lecture (cinq détec
                    + extraire("siteVf31", "$.anomalies.elements[0].site.id"))
            + requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?siteId=" + SITE_VF11 + "&page=1&taille=20", "200")
            + requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?type=CORRECTIONS_REPETEES&page=1&taille=20", "200")
+           # VF-83 : export CSV des anomalies ouvertes de tous les sites (toutes les pages ; 422 au-delà de 5 000 anomalies).
+           + requete("GET /api/v1/pilotage/anomalies/export.csv", ANOMALIES_VF31 + "/export.csv", "200")
            + requete("GET /api/v1/audit/saisies", SAISIES_VF31 + "?nature=prevision.presence-reelle&page=1&taille=20", "200",
                      enfants=contenu_attendu('"elements"'))
            # Traitement en ajout seul (ADR 0155) : 204 sur la première anomalie lue ; 404 si le jeu n'en rend aucune ce jour-là.

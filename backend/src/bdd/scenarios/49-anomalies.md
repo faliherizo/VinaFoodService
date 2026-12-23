@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-62 (traçabilité des actions, modifications et validations), EF-63 (contrôles de cohérence, signalement des anomalies qui faussent analyses et recommandations) — [VF-31](../../../docs/stories/VF-31.md) | [`anomalies.json`](../resources/donnees/anomalies.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-62 (traçabilité des actions, modifications et validations), EF-63 (contrôles de cohérence, signalement des anomalies qui faussent analyses et recommandations) — [VF-31](../../../docs/stories/VF-31.md) ; export CSV des anomalies, conservation du journal des saisies (EF-63, EF-62, ENF-05) — [VF-83](../../../docs/stories/VF-83.md) | [`anomalies.json`](../resources/donnees/anomalies.json) | `EtapesRequetes`, `EtapesCommunes`, `EtapesJournalSaisies`, `EtapesAvisAlertes` (purge) |
 
 **Ce que le client attend.** Une donnée de terrain saisie puis corrigée à répétition, hors de son historique, contradictoire ou
 modifiée tard fausse la prévision, les quantités recommandées et les rapports. La conseillère en alimentation voit, pour les sites
@@ -135,4 +135,58 @@ Fonctionnalité: Anomalies de saisie et journal d'audit des saisies
   Scénario: EF-63 — La conseillère lit les anomalies mais ne règle pas les seuils
     Quand « conseillère en alimentation » effectue « les paramètres des anomalies » du jeu « anomalies »
     Alors la réponse a le statut 403
+```
+
+## Export des anomalies (EF-63, VF-83)
+
+La liste filtrée se remet en CSV : mêmes filtres et même portée qu'à l'écran, toutes les pages, une ligne par anomalie avec ses
+facteurs (l'auteur réduit à ses rôles) et ce qu'elle peut fausser.
+
+```gherkin
+  Scénario: EF-63 — Les anomalies du camp s'exportent en CSV, facteurs compris
+    Quand « conseillère en alimentation » effectue « l'export des anomalies du camp » du jeu « anomalies »
+    Alors la réponse a le statut 200
+    Et l'en-tête « Content-Type » vaut « text/csv;charset=UTF-8 »
+    Et la réponse contient « Site;Camp du lac »
+    Et la réponse contient « Corrections répétées;À examiner;Camp du lac;Présence réelle;Dîner;${aujourdhui-1} »
+    Et la réponse contient « Valeurs successives : 143 → 310 → 145 → 310 »
+
+  Scénario: EF-63 — Sans la lecture des anomalies, l'export est refusé
+    Quand « commis de cuisine » effectue « l'export des anomalies du camp » du jeu « anomalies »
+    Alors la réponse a le statut 403
+```
+
+## Conservation du journal des saisies (EF-62, ENF-05, VF-83)
+
+Le journal des saisies nomme l'auteur de chaque saisie par son sujet : il ne grossit pas sans fin. Tant que le tenant n'a pas fixé
+sa durée, une trace est conservée deux ans (de un à dix ans au choix du tenant), puis détruite par la purge planifiée de la
+rétention. La purge, tâche planifiée coupée en essai, est appelée pour le tenant du scénario ; l'âge d'une trace n'est publié par
+aucune route : l'étape « les saisies tracées du tenant ont été faites il y a … jours » recule leur instant.
+
+```gherkin
+  Scénario: ENF-05 — Sans durée fixée, une saisie tracée depuis plus de deux ans est détruite par la purge
+    Étant donné les saisies tracées du tenant ont été faites il y a « 731 » jours
+    Quand le passage de la purge de conservation a lieu
+    Et « pilote » effectue « le journal des saisies des présences » du jeu « anomalies »
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 0 »
+
+  Scénario: EF-62 — Une saisie tracée récente reste au journal après la purge
+    Quand le passage de la purge de conservation a lieu
+    Et « pilote » effectue « le journal des saisies des présences » du jeu « anomalies »
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 4 »
+
+  Scénario: ENF-05 — La durée fixée par le tenant prévaut sur les deux ans
+    Étant donné « pilote » a effectué « la conservation du journal des saisies pendant trois ans » du jeu « anomalies »
+    Et les saisies tracées du tenant ont été faites il y a « 731 » jours
+    Quand le passage de la purge de conservation a lieu
+    Et « pilote » effectue « le journal des saisies des présences » du jeu « anomalies »
+    Alors la réponse a le statut 200
+    Et le champ « $.total » vaut « 4 »
+
+  Scénario: ENF-05 — Une durée de moins d'un an est refusée sur son champ
+    Quand « pilote » effectue « la conservation du journal des saisies pendant six mois » du jeu « anomalies »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « durees.JOURNAL_SAISIES » avec le code « retention.duree-hors-bornes »
 ```
