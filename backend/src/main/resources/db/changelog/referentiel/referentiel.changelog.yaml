@@ -23,3 +23,6 @@ databaseChangeLog:
   - include:
       file: vestiges-sante.sql
       relativeToChangelogFile: true
+  - include:
+      file: volume-vf78-catalogue-articles.sql
+      relativeToChangelogFile: true
