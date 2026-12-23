@@ -316,7 +316,7 @@ Opérations d'API qui la nomment : `POST /api/v1/acces/utilisateurs/{id}/invitat
 |---|---|---|
 | `journal_acces_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 
-Index : `journal_acces_horodatage_ix` (locataire_id, horodatage DESC)
+Index : `journal_acces_horodatage_ix` (locataire_id, horodatage DESC) ; `journal_acces_sujet_ix` (locataire_id, sujet, horodatage DESC) WHERE sujet IS NOT NULL
 
 Opérations d'API qui la nomment : `GET /api/v1/acces/journal-acces`
 

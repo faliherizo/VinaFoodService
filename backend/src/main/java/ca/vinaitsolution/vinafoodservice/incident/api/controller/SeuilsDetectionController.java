@@ -39,7 +39,7 @@ public class SeuilsDetectionController {
     static final String CHEMIN = "/api/v1/securite/seuils";
     /** Type des réponses d'erreur (RFC 9457). */
     private static final String PROBLEME = "application/problem+json";
-    private static final SeuilsReponse.Bornes BORNES = new SeuilsReponse.Bornes(RegleDetection.SEUIL_MAXIMUM,
+    private static final SeuilsReponse.BornesDetection BORNES = new SeuilsReponse.BornesDetection(RegleDetection.SEUIL_MAXIMUM,
             RegleDetection.FENETRE_MINIMALE.toMinutes(), RegleDetection.FENETRE_MAXIMALE.toMinutes());
 
     private final ContexteLocataire contexte;

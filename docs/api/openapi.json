@@ -17827,7 +17827,18 @@
           }
         }
       },
-      "Bornes" : {
+      "BornesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "borneBasse" : {
+            "type" : "number"
+          },
+          "borneHaute" : {
+            "type" : "number"
+          }
+        }
+      },
+      "BornesDetection" : {
         "type" : "object",
         "properties" : {
           "fenetreMaximaleMinutes" : {
@@ -17841,17 +17852,6 @@
           "seuilMaximum" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "BornesDemande" : {
-        "type" : "object",
-        "properties" : {
-          "borneBasse" : {
-            "type" : "number"
-          },
-          "borneHaute" : {
-            "type" : "number"
           }
         }
       },
@@ -21121,7 +21121,7 @@
             "format" : "date-time"
           },
           "facteurs" : {
-            "$ref" : "#/components/schemas/Facteurs"
+            "$ref" : "#/components/schemas/FacteursDetection"
           },
           "id" : {
             "type" : "string",
@@ -21383,23 +21383,6 @@
           }
         }
       },
-      "Facteurs" : {
-        "type" : "object",
-        "properties" : {
-          "fenetreMinutes" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "nombre" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "seuil" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }
-      },
       "FacteursAjustementReponse" : {
         "type" : "object",
         "properties" : {
@@ -21423,6 +21406,23 @@
           },
           "sourcePrix" : {
             "type" : "string"
+          }
+        }
+      },
+      "FacteursDetection" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -31017,7 +31017,7 @@
         "type" : "object",
         "properties" : {
           "bornes" : {
-            "$ref" : "#/components/schemas/Bornes"
+            "$ref" : "#/components/schemas/BornesDetection"
           },
           "echecsAuthentification" : {
             "$ref" : "#/components/schemas/RegleDetectionAppliquee"

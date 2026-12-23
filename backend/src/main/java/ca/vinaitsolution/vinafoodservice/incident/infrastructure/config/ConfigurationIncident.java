@@ -51,15 +51,15 @@ public class ConfigurationIncident {
 
     /**
      * Un seul fil de détection par instance, file bornée : la détection ne prend jamais plus d'une connexion du pool, et une rafale de
-     * refus ne retarde aucune requête. Fermé avec le contexte (détections en cours achevées).
+     * refus ne retarde aucune requête. Arrêté par l'adaptateur avec le contexte : les signaux en file sont abandonnés, sans reprise.
      */
-    @Bean(destroyMethod = "shutdown")
+    @Bean(destroyMethod = "")
     ExecutorService executeurDetection() {
         return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(FILE_DETECTION),
                 Thread.ofVirtual().name("detection-acces-", 0).factory(), new ThreadPoolExecutor.AbortPolicy());
     }
 
-    @Bean
+    @Bean(destroyMethod = "arreter")
     DetectionDiffereeAdaptateur detectionDiffereeAdaptateur(PlatformTransactionManager transactions, VerrouTransactionnel verrou,
                                                             DetecterAccesAnormalGestionnaire detection) {
         return new DetectionDiffereeAdaptateur(executeurDetection(), transactions, verrou, detection);

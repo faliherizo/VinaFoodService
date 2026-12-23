@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinafoodservice.incident.domaine.port.ParametresDetecti
 class IncidentMemoireTest implements IncidentRegistresContrat {
 
     private final EvenementSecuriteMemoire memoire = new EvenementSecuriteMemoire();
-    private final SeuilsDetectionMemoire seuils = new SeuilsDetectionMemoire();
+    private final ParametresDetectionMemoire seuils = new ParametresDetectionMemoire();
 
     @Override
     public EvenementSecuriteRepository evenements() {

@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Règles en mémoire, même contrat que l'adaptateur JPA : écriture conditionnelle sur la version lue (copies). */
-public final class SeuilsDetectionMemoire implements ParametresDetectionRepository {
+public final class ParametresDetectionMemoire implements ParametresDetectionRepository {
 
     private final Map<LocataireId, ParametresDetection> parametres = new HashMap<>();
 
     @Override
     public Optional<ParametresDetection> charger(LocataireId locataire) {
-        return Optional.ofNullable(parametres.get(locataire)).map(SeuilsDetectionMemoire::copie);
+        return Optional.ofNullable(parametres.get(locataire)).map(ParametresDetectionMemoire::copie);
     }
 
     @Override

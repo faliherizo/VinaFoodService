@@ -1,5 +1,6 @@
 import type { SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { formaterNombre } from "../../../commun/domaine/regle/formatsLocaux";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { useRemplacerSeuils } from "../../application/cas-utilisation/useIncident";
@@ -20,7 +21,7 @@ const regleSaisie = (donnees: FormData, genre: Genre): RegleDetection => ({ seui
  * des accès ; celles du tenant, ou à défaut celles de la plateforme. Remplacées sur la version lue (ADR 0040).
  */
 export function SeuilsDetection({ seuils }: { readonly seuils: Seuils }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const remplacer = useRemplacerSeuils();
   const enregistrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
@@ -39,10 +40,11 @@ export function SeuilsDetection({ seuils }: { readonly seuils: Seuils }) {
           <fieldset key={genre}>
             <legend>{t(`incident.seuils.${genre}.titre`)}</legend>
             <ChampFormulaire libelle={t(`incident.seuils.${genre}.seuil`)} nom={`${genre}.seuil`} erreur={remplacer.error}
-              valeurInitiale={String(seuils[genre].seuil)} aide={t(`incident.seuils.${genre}.aideSeuil`, { maximum: bornes.seuilMaximum })} />
+              valeurInitiale={String(seuils[genre].seuil)} aide={t(`incident.seuils.${genre}.aideSeuil`, { maximum: formaterNombre(bornes.seuilMaximum, i18n.language) })} />
             <ChampFormulaire libelle={t(`incident.seuils.${genre}.fenetre`)} nom={`${genre}.fenetreMinutes`} erreur={remplacer.error}
               valeurInitiale={String(seuils[genre].fenetreMinutes)}
-              aide={t("incident.seuils.aideFenetre", { minimum: bornes.fenetreMinimaleMinutes, maximum: bornes.fenetreMaximaleMinutes })} />
+              aide={t("incident.seuils.aideFenetre", { minimum: formaterNombre(bornes.fenetreMinimaleMinutes, i18n.language),
+                maximum: formaterNombre(bornes.fenetreMaximaleMinutes, i18n.language) })} />
           </fieldset>
         ))}
         <button type="submit" className="principal" disabled={remplacer.isPending}>{t("incident.seuils.enregistrer")}</button>

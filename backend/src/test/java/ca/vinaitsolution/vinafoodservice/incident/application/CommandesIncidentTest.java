@@ -37,7 +37,7 @@ import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.EvenementSecuri
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.RegleDetection;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.EvenementSecuriteMemoire;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentFabrique;
-import ca.vinaitsolution.vinafoodservice.incident.doublure.SeuilsDetectionMemoire;
+import ca.vinaitsolution.vinafoodservice.incident.doublure.ParametresDetectionMemoire;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -65,7 +65,7 @@ class CommandesIncidentTest {
     private static final Acteur RSSI = new Acteur("rssi");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final EvenementSecuriteMemoire evenements = new EvenementSecuriteMemoire();
-    private final SeuilsDetectionMemoire seuils = new SeuilsDetectionMemoire();
+    private final ParametresDetectionMemoire seuils = new ParametresDetectionMemoire();
     private final List<EvenementDomaine> publies = new ArrayList<>();
     private final List<Instant> depuis = new ArrayList<>();
     private ActiviteAcces.Constat constat = new ActiviteAcces.Constat(4, Optional.of(MAINTENANT.minusSeconds(600)));

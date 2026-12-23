@@ -14,7 +14,8 @@ import java.util.Optional;
 
 /**
  * Activité d'un sujet lue au journal des accès (ADR 0196) en une requête HQL, sous la portée du tenant ; se joint à la transaction
- * de la détection. L'index {@code (locataire_id, horodatage)} borne la lecture à la fenêtre (24 heures au plus).
+ * de la détection. L'index partiel {@code journal_acces_sujet_ix (locataire_id, sujet,
+ * horodatage DESC)} sert la lecture : tenant et sujet par égalité, fenêtre (24 heures au plus) par intervalle.
  */
 @Component
 public class ActiviteAccesAdaptateur implements ActiviteAcces {

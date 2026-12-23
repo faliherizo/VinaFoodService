@@ -53,7 +53,7 @@ public class EvenementsSecuriteController {
     static EvenementSecuriteReponse reponse(EvenementSecuriteVue vue) {
         var r = vue.rubriques();
         return new EvenementSecuriteReponse(vue.id(), vue.nature(), vue.acteurEnCause(), vue.signaleLe(), vue.statut(), vue.facteurs()
-                .map(f -> new EvenementSecuriteReponse.Facteurs(f.nombre(), f.seuil(), f.fenetreMinutes())).orElse(null), new RubriquesDemande(
+                .map(f -> new EvenementSecuriteReponse.FacteursDetection(f.nombre(), f.seuil(), f.fenetreMinutes())).orElse(null), new RubriquesDemande(
                 r.renseignementsVises(), r.circonstances(), r.periodeDebut(), r.periodeFin(), r.priseConnaissance(), r.personnesConcernees(),
                 r.personnesAuQuebec(), r.mesures()), vue.rapport().map(rapport -> new RapportDemande(rapport.causes(), rapport.actions(),
                 rapport.mesuresPreventives())).orElse(null), vue.closLe().orElse(null));

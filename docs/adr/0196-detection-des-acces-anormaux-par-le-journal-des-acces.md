@@ -66,9 +66,13 @@ permettrait de les énumérer) ; elle ne doit jamais devenir un moyen de verroui
 2. **Publication.** L'entrée surveillée publie, dans sa transaction propre, `ActiviteAccesConsignee(tenant, sujet, genre)`
    (`commun.domaine.evenement`). Le comptage est le port commun `ActiviteAcces` (`commun.application.port`, publié par `identite`
    comme `StocksInventaire` l'est par `inventaire`) : une requête HQL `count`/`min` sur le tenant, le sujet, les natures du genre et
-   la fenêtre.
+   la fenêtre. L'index partiel `journal_acces_sujet_ix (locataire_id, sujet, horodatage DESC) WHERE sujet IS NOT NULL` sert cette
+   lecture : le tenant et le sujet par égalité, la fenêtre par intervalle ; seule la nature reste à filtrer (plan relevé sous la RLS
+   et le rôle applicatif, fiche VF-76).
 3. **Détection différée.** `incident` écoute l'événement **après la validation** de l'entrée et confie la détection à un exécuteur
-   d'un seul fil, à file bornée (10 000) ; file pleine, le signal est abandonné et journalisé (type, tenant ; aucun sujet). La
+   d'un seul fil, à file bornée (10 000) ; file pleine, le signal est abandonné : un avertissement au premier abandon (genre, tenant ; aucun sujet), puis un résumé
+   (nombre) quand la file reprend. À l'arrêt de l'instance, la détection en cours est interrompue et les signaux en file sont perdus,
+   sans reprise, en un seul message qui donne leur nombre. La
    réponse de connexion ou d'export ne dépend donc ni du temps, ni de l'issue de la détection. La détection s'exécute dans sa propre
    transaction, sous le verrou transactionnel `(tenant, genre, sujet)` : un seul événement par sujet, par genre et par fenêtre,
    même entre instances.
@@ -99,8 +103,16 @@ permettrait de les énumérer) ; elle ne doit jamais devenir un moyen de verroui
 - (−) Les échecs chez Keycloak ou Entra ID ne sont pas vus : le tenant qui délègue l'authentification surveille les journaux de
   connexion de son fournisseur (hypothèse de travail consignée).
 - (−) Un export est compté à son autorisation, pas à la fin du téléchargement (l'export complet est diffusé en flux).
-- (−) Détection asynchrone : l'événement suit le signal de quelques millisecondes ; un arrêt de l'instance peut perdre les signaux
-  en file (le journal des accès les garde ; aucune reprise rétroactive).
+- (−) Détection asynchrone : l'événement suit le signal de quelques millisecondes ; à l'arrêt de l'instance, les signaux en file
+  sont perdus, sans reprise (le journal des accès garde leurs entrées ; aucune reprise rétroactive).
+- (−) Angle mort : les refus opposés pendant le délai progressif du compte local (ADR 0039) ne sont pas comptés comme échecs.
+- (−) Angle mort : les téléchargements unitaires ne sont pas des exports — bon de commande PDF, pièce jointe d'une demande, photo de
+  recette, gabarit de reprise vide, rapport d'un lot de reprise déposé par l'utilisateur, préfactures de la plateforme (hors tenant).
+  Leur répétition n'est pas détectée. Chacun figure, avec son motif, dans la liste d'exclusion de l'essai qui relève les routes.
+- (−) Si l'écriture au journal échoue après un export réussi, le fichier est remis quand même (pas de 500 pour un fichier déjà
+  produit) ; l'échec est journalisé sans le sujet, et cet export échappe à la détection.
 - (−) Les refus 403 répétés et la pulvérisation de mots de passe sur des comptes inconnus ne sont pas détectés ; une troisième
   source s'ajouterait comme un genre de plus, sans changer le reste.
-- Pour ajouter une route d'export : l'annoter `@ExportDonnees("module.export")` ; un essai d'intégration relève les routes annotées et les compare à la liste attendue.
+- Pour ajouter une route d'export : l'annoter `@ExportDonnees("module.export")` ; un essai d'intégration relève les routes annotées
+  et les compare à la liste attendue. Essai inverse : toute route qui remet un fichier (`byte[]`, flux, `Resource`) est annotée ou
+  figure, avec son motif, dans la liste d'exclusion.

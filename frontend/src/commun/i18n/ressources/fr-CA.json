@@ -2456,7 +2456,7 @@
   },
   "incident": {
     "titre": "Événements de sécurité",
-    "explication": "La plateforme détecte les accès inhabituels aux renseignements personnels et vous en avise immédiatement. Suivez chaque événement jusqu'à son rapport post-événement, comme le prévoit le contrat (10.15.04).",
+    "explication": "La plateforme surveille, au journal des accès, les échecs d'authentification répétés d'un compte et les exports massifs d'une personne, et vous en avise immédiatement. Suivez chaque événement jusqu'à son rapport post-événement, comme le prévoit le contrat (10.15.04).",
     "seuils": {
       "titre": "Détection d'accès anormal",
       "plateforme": "Règles de la plateforme : fixez les vôtres selon la politique de votre organisation.",

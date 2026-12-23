@@ -2,10 +2,10 @@
 
 --changeset vinafood:incident:002-detection-journal-acces
 -- ADR 0196 : la détection lit le journal des accès (échecs d'authentification, exports) au lieu des démasquages. Les seuils de
--- démasquages enregistrés n'ont pas d'équivalent : ils sont effacés, le tenant retrouve les règles de la plateforme à la version 0.
+-- démasquages enregistrés n'ont pas d'équivalent : ils sont effacés (TRUNCATE, hors RLS forcée), le tenant retrouve les règles de la plateforme à la version 0.
 -- Deux règles par tenant, versionnées (ADR 0040) ; facteurs publiés avec chaque événement (ADR 0104), nuls pour les événements
 -- déjà consignés.
-DELETE FROM incident.seuils_detection;
+TRUNCATE incident.seuils_detection;
 ALTER TABLE incident.seuils_detection DROP CONSTRAINT seuils_detection_seuil_ck;
 ALTER TABLE incident.seuils_detection DROP CONSTRAINT seuils_detection_fenetre_ck;
 ALTER TABLE incident.seuils_detection RENAME COLUMN seuil TO echecs_seuil;
@@ -33,7 +33,7 @@ CREATE INDEX evenement_securite_ouverts_ix ON incident.evenement_securite (locat
 --rollback DROP INDEX incident.evenement_securite_ouverts_ix;
 --rollback CREATE INDEX evenement_securite_ouverts_ix ON incident.evenement_securite (locataire_id, acteur_en_cause, signale_le) WHERE clos_le IS NULL;
 --rollback ALTER TABLE incident.evenement_securite DROP CONSTRAINT evenement_securite_facteurs_ck, DROP COLUMN nombre_constate, DROP COLUMN seuil_applique, DROP COLUMN fenetre_minutes;
---rollback DELETE FROM incident.seuils_detection;
+--rollback TRUNCATE incident.seuils_detection;
 --rollback ALTER TABLE incident.seuils_detection DROP CONSTRAINT seuils_detection_echecs_seuil_ck, DROP CONSTRAINT seuils_detection_echecs_fenetre_ck, DROP CONSTRAINT seuils_detection_exports_seuil_ck, DROP CONSTRAINT seuils_detection_exports_fenetre_ck, DROP CONSTRAINT seuils_detection_version_ck, DROP COLUMN exports_seuil, DROP COLUMN exports_fenetre_minutes, DROP COLUMN version, DROP COLUMN modifie_par, DROP COLUMN modifie_le;
 --rollback ALTER TABLE incident.seuils_detection RENAME COLUMN echecs_seuil TO seuil;
 --rollback ALTER TABLE incident.seuils_detection RENAME COLUMN echecs_fenetre_minutes TO fenetre_minutes;

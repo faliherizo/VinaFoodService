@@ -30,23 +30,45 @@ describe("PageSecurite", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("remplace les deux règles du tenant sur la version lue après avoir signalé chaque champ hors bornes (VF-76)", async () => {
+  it("présente les deux règles avec leurs bornes mises en forme (VF-76)", async () => {
+    // Act
+    rendreRoute("/administration/securite", { incident: new IncidentMemoire() });
+
+    // Assert
+    expect(await screen.findByRole("group", { name: "Échecs d'authentification d'un même compte" }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getAllByText("Période glissante de 1 à 1 440 minutes.")).toHaveLength(2);
+  });
+
+  it("signale chaque champ hors bornes sans remplacer les règles (VF-76)", async () => {
     // Arrange
     const incident = new IncidentMemoire();
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/securite", { incident });
     const echecs = await screen.findByLabelText("Nombre d'échecs", {}, { timeout: 5000 });
     const fenetreExports = screen.getByLabelText("Fenêtre des exports (minutes)");
-    expect(screen.getByRole("group", { name: "Échecs d'authentification d'un même compte" })).toBeInTheDocument();
-    expect(screen.getAllByText("Période glissante de 1 à 1440 minutes.")).toHaveLength(2);
     await utilisateur.clear(echecs);
     await utilisateur.clear(fenetreExports);
     await utilisateur.type(fenetreExports, "2000");
+
+    // Act
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer les règles" }));
+
+    // Assert
     expect(await screen.findByText("Indiquez un seuil de 1 à 1 000.")).toBeInTheDocument();
     expect(screen.getByText("Indiquez une fenêtre de 1 à 1 440 minutes.")).toBeInTheDocument();
     expect(echecs).toHaveAttribute("aria-invalid", "true");
+    expect(incident.seuilsFixes.version).toBe(0);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("remplace les deux règles du tenant sur la version lue (VF-76)", async () => {
+    // Arrange
+    const incident = new IncidentMemoire();
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/securite", { incident });
+    const echecs = await screen.findByLabelText("Nombre d'échecs", {}, { timeout: 5000 });
+    const fenetreExports = screen.getByLabelText("Fenêtre des exports (minutes)");
+    await utilisateur.clear(echecs);
     await utilisateur.type(echecs, "5");
     await utilisateur.clear(fenetreExports);
     await utilisateur.type(fenetreExports, "120");

@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.incident.infrastructure.evenement;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.ActiviteAccesConsignee;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.DetecterAccesAnormalCommande;
-import ca.vinaitsolution.vinafoodservice.incident.infrastructure.transaction.adaptateur.DetectionDiffereeAdaptateur;
+import ca.vinaitsolution.vinafoodservice.incident.application.port.DetectionDifferee;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -14,9 +14,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 public class ActiviteAccesConsigneeEcouteur {
 
-    private final DetectionDiffereeAdaptateur detection;
+    private final DetectionDifferee detection;
 
-    public ActiviteAccesConsigneeEcouteur(DetectionDiffereeAdaptateur detection) {
+    public ActiviteAccesConsigneeEcouteur(DetectionDifferee detection) {
         this.detection = detection;
     }
 
