@@ -7,6 +7,7 @@
 | Site | Lieu de service : camp, résidence en territoire éloigné, cafétéria, cuisine centrale | `Installation` (API `/api/v1/installations`) |
 | Implantation | Situation d'un site : période d'activité, fuseau horaire, région et capacité | `Implantation` |
 | Fuseau horaire | Zone IANA du site (ex. `America/Toronto`) où s'expriment heures de service et livraisons ; jamais un décalage fixe | `FuseauHoraire` |
+| Jour civil de la plateforme | Date civile dans le fuseau de l'horloge de l'application (`vinafood.fuseau-horaire`, America/Toronto) : « aujourd'hui » du serveur, jour de référence des rapports de coûts, version de recette en vigueur, bornes de journée des rapports comptables (ADR 0179, 0198). À distinguer du **fuseau horaire** du site (heures de service, inventaire, menu du jour) et du **jour du relevé** (date civile du tenant) | `Horloge.aujourdhui()`, `Clock.getZone()` |
 | Capacité | Nombre de couverts servis par repas dans un site (1 à 100 000) | `Capacite` |
 | Lieu de stockage | Réserve sèche, chambre froide, congélateur d'un site | `LieuStockage` (`organisation`), `inventaire` |
 | Catalogue désigné | Catalogue du tenant choisi pour un usage (types de site, types de lieu de stockage…) ; le logiciel n'en connaît aucun nom (ADR 0005) | `UsageCatalogue`, `ParametresOrganisation` |

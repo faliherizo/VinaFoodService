@@ -1,6 +1,8 @@
 # ADR 0128 — Rapports de coûts calculés à la lecture, attribution séquentielle des variations, périodicités du domaine
 
 - **Statut :** Accepté · **Date :** 2026-12-06 · **Story :** [VF-24](../stories/VF-24.md) · **Exigences :** EF-13, EF-14, EF-15, EF-16
+- **Corrigé par :** [ADR 0198](0198-version-de-recette-en-vigueur-au-jour-civil-de-la-plateforme.md) (instant de la version en
+  vigueur : minuit du lendemain dans le fuseau de la plateforme, plus en UTC)
 - **S'appuie sur :** [ADR 0003](0003-cqrs-sans-event-sourcing.md) (CQRS), [ADR 0005](0005-configuration-dynamique-par-catalogues.md)
   (référentiels du tenant), ADR 0028 et 0054 du socle (PDF/A balisé), [ADR 0101](0101-portee-d-organisation-donneur-prestataire-fournisseur.md)
   (portée d'organisation), [ADR 0104](0104-recommandations-explicables-par-strategies.md) (facteurs publiés),

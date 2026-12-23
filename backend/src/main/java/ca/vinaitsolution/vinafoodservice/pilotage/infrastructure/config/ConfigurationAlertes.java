@@ -40,6 +40,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.dep
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
 import java.util.List;
 
 /**
@@ -48,6 +49,13 @@ import java.util.List;
  */
 @Configuration
 public class ConfigurationAlertes {
+
+    /** Horloge de la plateforme : son fuseau date les instants publiés en facteurs (ADR 0198). */
+    private final Clock clock;
+
+    public ConfigurationAlertes(Clock clock) {
+        this.clock = clock;
+    }
 
     /** Ports des contrôles qui ne relèvent pas des stocks : anomalies des registres (VF-39) et consommation des budgets (VF-41). */
     record PortsControles(CalculAnomalies anomalies, BudgetsPilotage budgets) {
@@ -63,7 +71,7 @@ public class ConfigurationAlertes {
     List<SourceAlertes> sourcesAlertes(InventaireAlertesPilotage inventaire, SurplusPilotage surplus, ProductionPilotage production,
                                        PortsControles controles) {
         return List.of(new SourceLotsPrioritaires(inventaire), new SourceLotsPerimes(inventaire), new SourceCongelations(inventaire),
-                new SourceSurplus(surplus), new SourceStocksCritiques(inventaire), new SourceEcartsInventaire(inventaire),
+                new SourceSurplus(surplus), new SourceStocksCritiques(inventaire), new SourceEcartsInventaire(inventaire, clock.getZone()),
                 new SourcePertes(production), new SourceAnomalies(controles.anomalies()), new SourceBudgets(controles.budgets()));
     }
 

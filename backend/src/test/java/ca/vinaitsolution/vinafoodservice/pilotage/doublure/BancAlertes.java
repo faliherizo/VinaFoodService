@@ -34,6 +34,7 @@ import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -52,6 +53,7 @@ import java.util.function.Predicate;
 public final class BancAlertes {
 
     public static final LocalDate AUJOURDHUI = LocalDate.of(2026, 12, 5);
+    public static final ZoneId FUSEAU = ZoneId.of("America/Toronto");
     public static final Acteur CHEF = new Acteur("chef");
 
     public final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -156,7 +158,7 @@ public final class BancAlertes {
         };
         List<SourceAlertes> sources = List.of(new SourceLotsPrioritaires(inventaire), new SourceLotsPerimes(inventaire),
                 new SourceCongelations(inventaire), new SourceSurplus(lecteurSurplus), new SourceStocksCritiques(inventaire),
-                new SourceEcartsInventaire(inventaire), new SourcePertes(production));
+                new SourceEcartsInventaire(inventaire, FUSEAU), new SourcePertes(production));
         return new CalculAlertes(new LecturesAlertes(locataire -> sites(), parametres, locataire -> Map.of(kg, "KG"), accuses),
                 portee(), sources, horloge);
     }

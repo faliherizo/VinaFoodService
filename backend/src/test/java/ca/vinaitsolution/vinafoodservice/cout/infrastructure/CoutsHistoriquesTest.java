@@ -28,8 +28,10 @@ import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRece
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +54,7 @@ class CoutsHistoriquesTest {
     private static final UUID SAUTE = new UUID(0xD4, 6);
     private static final LocalDate VERSION = LocalDate.of(2026, 10, 31);
     private static final LocalDate PRIX = LocalDate.of(2026, 11, 30);
+    private static final Clock TORONTO = Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneId.of("America/Toronto"));
 
     private final List<LocalDate> joursDesPrix = new ArrayList<>();
     private final ChiffrageDesRecettes chiffrage = new ChiffrageDesRecettes(sources(), locataire -> List.of(),
@@ -96,7 +99,7 @@ class CoutsHistoriquesTest {
     }
 
     @Test
-    void doitLireLesVersionsEnVigueurParLotsAMinuitUtcDuLendemain() {
+    void doitLireLesVersionsEnVigueurParLotsAMinuitDuLendemainDansLeFuseauDeLHorloge() {
         // Arrange
         List<Instant> instants = new ArrayList<>();
         List<Integer> lots = new ArrayList<>();
@@ -110,12 +113,28 @@ class CoutsHistoriquesTest {
         recettes.add(SAUTE);
 
         // Act
-        List<CompositionVue> lues = new CompositionsDateesCoutAdaptateur(bottin).enVigueur(LOCATAIRE, recettes, VERSION);
+        List<CompositionVue> lues = new CompositionsDateesCoutAdaptateur(bottin, TORONTO).enVigueur(LOCATAIRE, recettes, VERSION);
 
         // Assert
         assertThat(lots).containsExactly(500, 101);
-        assertThat(instants).containsOnly(Instant.parse("2026-11-01T00:00:00Z"));
+        assertThat(instants).containsOnly(Instant.parse("2026-11-01T04:00:00Z"));
         assertThat(lues).singleElement().satisfies(composition -> assertThat(composition.version()).isEqualTo(2));
+    }
+
+    @Test
+    void doitCompterPourLeJourMemeUneVersionActiveeLeSoirHeureDeLaPlateforme() {
+        // Arrange
+        Instant activation = Instant.parse("2026-12-23T01:00:00Z");
+        CompositionsEnVigueur bottin = (locataire, recettes, instant) -> instant.isAfter(activation)
+                ? List.of(new CompositionRecetteVue(SAUTE, "Sauté", KG, 1, 10, List.of())) : List.of();
+        Clock soir = Clock.fixed(activation, ZoneId.of("America/Toronto"));
+
+        // Act
+        List<CompositionVue> lues = new CompositionsDateesCoutAdaptateur(bottin, soir)
+                .enVigueur(LOCATAIRE, Set.of(SAUTE), LocalDate.of(2026, 12, 22));
+
+        // Assert
+        assertThat(lues).singleElement().satisfies(composition -> assertThat(composition.version()).isEqualTo(1));
     }
 
     private static CompositionVue saute() {
