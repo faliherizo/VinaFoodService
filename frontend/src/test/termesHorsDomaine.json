@@ -16,7 +16,13 @@
     "health insurance",
     "renseignements? de santé",
     "health information",
-    "difficile\\b"
+    "difficile\\b",
+    "\\.COMPLICATION\\b|complications? saisies?|complications? entered",
+    "alerte de porteur",
+    "carrier alert",
+    "\\bpathogene\\b",
+    "\\bSIL-P\\b",
+    "eclinibase"
   ],
   "exceptions": {}
 }

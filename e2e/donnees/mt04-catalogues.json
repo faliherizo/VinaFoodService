@@ -1,18 +1,18 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
-  "catalogue": { "gabaritCode": "e2e-pathogene-######", "libelle": "Pathogènes (E2E)" },
+  "catalogue": { "gabaritCode": "e2e-allergene-######", "libelle": "Allergènes (E2E)" },
   "valeurs": [
-    { "cas": "SARM", "gabaritCode": "SARM-######", "libelle": "Staphylococcus aureus résistant" },
-    { "cas": "ERV", "gabaritCode": "ERV-######", "libelle": "Entérocoque résistant à la vancomycine" }
+    { "cas": "ARACH", "gabaritCode": "ARACH-######", "libelle": "Arachides" },
+    { "cas": "GLUTEN", "gabaritCode": "GLUTEN-######", "libelle": "Gluten" }
   ],
-  "correspondance": { "systemeSource": "SIL-P", "gabaritCodeSource": "MRSA-######" },
+  "correspondance": { "systemeSource": "FOURN-A", "gabaritCodeSource": "ART-######" },
   "retrait": { "date": "2026-01-01" },
   "remplacement": { "date": "2026-06-01" },
   "typeInstallation": { "gabaritCode": "TYP-######", "nom": "Site typé (E2E)", "type": "Camp de travailleurs",
     "chemin": "/administration/installations", "nouveau": "Nouveau site", "champType": "Type de site (facultatif)",
     "enregistrer": "Enregistrer le site" },
-  "donneesReference": { "libelleCatalogue": "Organismes surveillés (E2E)", "libelleValeur": "Staphylocoque doré résistant (E2E)", "ordreValeur": "7" },
+  "donneesReference": { "libelleCatalogue": "Familles d'aliments (E2E)", "libelleValeur": "Légumineuses (E2E)", "ordreValeur": "7" },
   "attendus": {
     "enVigueur": "En vigueur",
     "horsVigueur": "Hors vigueur",

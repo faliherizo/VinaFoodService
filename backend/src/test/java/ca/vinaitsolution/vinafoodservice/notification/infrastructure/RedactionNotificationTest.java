@@ -32,12 +32,12 @@ class RedactionNotificationTest {
     }
 
     @Test
-    void doitRedigerLAlertePorteurSansRenseignementPersonnel() {
+    void doitRedigerLaNouvelleAlerteSansRenseignementPersonnelNiVocabulaireDeSante() {
         // Act
         CourrielVue courriel = redaction.rediger("ALERTE_PORTEUR", "/alertes", "vinafood@exemple.ca");
 
         // Assert
-        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — nouvelle alerte de porteur / VinaFoodService — new carrier alert");
+        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — nouvelle alerte / VinaFoodService — new alert");
         assertThat(courriel.corps()).contains("https://vinafood.exemple.test/alertes").contains("aucun renseignement personnel")
                 .contains("no personal information");
     }

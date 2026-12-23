@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code stable d'une valeur, unique dans son catalogue (ex. {@code SARM}, {@code CONTACT}). */
+/** Code stable d'une valeur, unique dans son catalogue (ex. {@code ARACH}, {@code GLUTEN}). */
 public record CodeValeur(String valeur) {
 
     static final String INVALIDE = "referentiel.valeur.code-invalide";
