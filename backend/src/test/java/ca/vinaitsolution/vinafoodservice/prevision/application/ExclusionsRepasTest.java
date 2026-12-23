@@ -72,15 +72,23 @@ class ExclusionsRepasTest {
     }
 
     @Test
-    void doitNeRienLirePourDesSitesSansPeriodeOuSansSite() {
+    void doitNeRienLirePourDesSitesSurUnePeriodeInversee() {
         // Act
         Map<SiteId, ExclusionsRepas> periodeVide = ExclusionsRepas.lireSites(donnees, new ExclusionsRepas.Cibles(locataire,
                 Set.of(site)), JOUR, JOUR.minusDays(1));
+
+        // Assert
+        assertThat(periodeVide).isEmpty();
+        assertThat(donnees.demandes).isEmpty();
+    }
+
+    @Test
+    void doitNeRienLireSansSite() {
+        // Act
         Map<SiteId, ExclusionsRepas> sansSite = ExclusionsRepas.lireSites(donnees, new ExclusionsRepas.Cibles(locataire, Set.of()),
                 JOUR, JOUR);
 
         // Assert
-        assertThat(periodeVide).isEmpty();
         assertThat(sansSite).isEmpty();
         assertThat(donnees.demandes).isEmpty();
     }

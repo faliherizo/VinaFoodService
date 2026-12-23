@@ -43,8 +43,14 @@ public class PrevisionSite {
     /** Sites prévus ensemble, sur la même période (VF-81). */
     public record Sites(LocataireId locataire, Set<SiteId> sites, LocalDate du, LocalDate au) {
 
+        /** Borne de la lecture composée (ADR 0050, 0163) : les présences réelles se lisent jusqu'à 25 000 lignes par site. */
+        public static final int SITES_MAX = 200;
+
         public Sites {
             Objects.requireNonNull(locataire, "locataire");
+            if (sites.size() > SITES_MAX) {
+                throw new IllegalArgumentException("au plus " + SITES_MAX + " sites par prévision");
+            }
             sites = Set.copyOf(sites);
             Objects.requireNonNull(du, "du");
             Objects.requireNonNull(au, "au");

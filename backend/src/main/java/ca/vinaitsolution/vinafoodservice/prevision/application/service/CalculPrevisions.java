@@ -86,23 +86,31 @@ public final class CalculPrevisions {
         LocalDate premiereFin = demande.du().isAfter(aujourdhui) ? aujourdhui.plusDays(1) : demande.du();
         LocalDate debut = premiereFin.minusDays(reglage.fenetre().valeur());
         LocalDate dernierObserve = demande.au().isBefore(aujourdhui) ? demande.au() : aujourdhui;
-        Map<String, List<JourPresenceVue>> cedules = sources.cedules().presencesDesSites(demande.locataire(),
-                demande.sites().stream().map(site -> site.valeur().toString()).collect(Collectors.toSet()), debut, demande.au());
-        Map<SiteId, List<PresenceReelle>> reels = sources.presences().desSites(demande.locataire(), demande.sites(), debut,
-                demande.au()).stream().collect(Collectors.groupingBy(presence -> presence.repas().site()));
-        Map<SiteId, ExclusionsRepas> exclusions = ExclusionsRepas.lireSites(sources.exclusions(),
-                new ExclusionsRepas.Cibles(demande.locataire(), demande.sites()), debut, dernierObserve);
-        Map<SiteId, List<FacteurPrevision>> facteurs = sources.facteurs().desSites(demande.locataire(), demande.sites(), demande.du(),
-                demande.au()).stream().collect(Collectors.groupingBy(FacteurPrevision::site));
+        Lus lus = new Lus(sources.cedules().presencesDesSites(demande.locataire(),
+                demande.sites().stream().map(site -> site.valeur().toString()).collect(Collectors.toSet()), debut, demande.au()),
+                sources.presences().desSites(demande.locataire(), demande.sites(), debut, demande.au()).stream()
+                        .collect(Collectors.groupingBy(presence -> presence.repas().site())),
+                sources.facteurs().desSites(demande.locataire(), demande.sites(), demande.du(), demande.au()).stream()
+                        .collect(Collectors.groupingBy(FacteurPrevision::site)),
+                ExclusionsRepas.lireSites(sources.exclusions(), new ExclusionsRepas.Cibles(demande.locataire(), demande.sites()), debut,
+                        dernierObserve));
         Map<SiteId, CalculPrevisions> calculs = new LinkedHashMap<>();
         demande.sites().forEach(site -> calculs.put(site, new CalculPrevisions(new PrevoirPresencesRequete(demande.locataire(), site,
-                demande.du(), demande.au()), reglage, aujourdhui, new Donnees(
-                cedules.getOrDefault(site.valeur().toString(), List.of()).stream()
-                        .collect(Collectors.toMap(JourPresenceVue::jour, CalculPrevisions::effectif)),
-                reels.getOrDefault(site, List.of()).stream()
-                        .collect(Collectors.toMap(PresenceReelle::repas, presence -> presence.nombre().valeur())),
-                facteurs.getOrDefault(site, List.of()), exclusions.getOrDefault(site, ExclusionsRepas.aucune())))));
+                demande.du(), demande.au()), reglage, aujourdhui, lus.donnees(site))));
         return calculs;
+    }
+
+    /** Données des sites lues une fois pour tous, réparties ensuite site par site. */
+    private record Lus(Map<String, List<JourPresenceVue>> cedules, Map<SiteId, List<PresenceReelle>> reels,
+                       Map<SiteId, List<FacteurPrevision>> facteurs, Map<SiteId, ExclusionsRepas> exclusions) {
+
+        Donnees donnees(SiteId site) {
+            return new Donnees(cedules.getOrDefault(site.valeur().toString(), List.of()).stream()
+                    .collect(Collectors.toMap(JourPresenceVue::jour, CalculPrevisions::effectif)),
+                    reels.getOrDefault(site, List.of()).stream()
+                            .collect(Collectors.toMap(PresenceReelle::repas, presence -> presence.nombre().valeur())),
+                    facteurs.getOrDefault(site, List.of()), exclusions.getOrDefault(site, ExclusionsRepas.aucune()));
+        }
     }
 
     public List<PrevisionPresencesVue.Ligne> lignes(PolitiquePrevision strategie, List<TypePrevisionVue> repas) {

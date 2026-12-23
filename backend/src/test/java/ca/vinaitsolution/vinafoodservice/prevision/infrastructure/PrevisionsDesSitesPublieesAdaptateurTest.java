@@ -117,19 +117,42 @@ class PrevisionsDesSitesPublieesAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitNeRienRendreDUnAutreTenantNiPourUnePeriodeInvalide() {
+    void doitRendreLesSitesSansPrevisionPourUnAutreTenant() {
         // Act
         Map<String, PresencesPublieesVue> autreTenant = desSites.presencesPrevues(new LocataireId(UUID.randomUUID()), textes(sites),
                 demain, demain);
-        Map<String, PresencesPublieesVue> inversee = desSites.presencesPrevues(locataire, textes(sites), demain, demain.minusDays(1));
-        Map<String, PresencesPublieesVue> tropLongue = desSites.presencesPrevues(locataire, textes(sites), demain,
-                demain.plusDays(PrevisionsPubliees.JOURS_MAXIMUM));
 
         // Assert
         assertThat(autreTenant).containsOnlyKeys(textes(sites))
                 .allSatisfy((site, vue) -> assertThat(vue.typesRepasDesignes()).isFalse());
+    }
+
+    @Test
+    void doitNeRienRendrePourUnePeriodeInversee() {
+        // Act
+        Map<String, PresencesPublieesVue> inversee = desSites.presencesPrevues(locataire, textes(sites), demain, demain.minusDays(1));
+
+        // Assert
         assertThat(inversee).isEmpty();
+    }
+
+    @Test
+    void doitNeRienRendrePourUnePeriodeTropLongue() {
+        // Act
+        Map<String, PresencesPublieesVue> tropLongue = desSites.presencesPrevues(locataire, textes(sites), demain,
+                demain.plusDays(PrevisionsPubliees.JOURS_MAXIMUM));
+
+        // Assert
         assertThat(tropLongue).isEmpty();
+    }
+
+    @Test
+    void doitNeRienRendreQuandAucunSiteNEstBienForme() {
+        // Act
+        Map<String, PresencesPublieesVue> malFormes = desSites.presencesPrevues(locataire, Set.of("pas-un-uuid"), demain, demain);
+
+        // Assert
+        assertThat(malFormes).isEmpty();
     }
 
     @Test

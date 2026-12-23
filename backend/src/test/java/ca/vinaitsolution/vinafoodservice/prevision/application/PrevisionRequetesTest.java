@@ -57,8 +57,10 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -174,6 +176,17 @@ class PrevisionRequetesTest {
         // Assert
         assertThat(ensemble).containsOnlyKeys(camp, chantier)
                 .allSatisfy((site, prevue) -> assertThat(prevue.typesRepasDesignes()).isFalse());
+    }
+
+    @Test
+    void doitRefuserDePrevoirPlusDeDeuxCentsSitesEnUneFois() {
+        // Arrange
+        Set<SiteId> deuxCentUn = Stream.generate(PrevisionFabrique::site).limit(PrevisionSite.Sites.SITES_MAX + 1L)
+                .collect(Collectors.toSet());
+        LocalDate jour = LocalDate.parse("2026-11-16");
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new PrevisionSite.Sites(locataire, deuxCentUn, jour, jour));
     }
 
     @Test

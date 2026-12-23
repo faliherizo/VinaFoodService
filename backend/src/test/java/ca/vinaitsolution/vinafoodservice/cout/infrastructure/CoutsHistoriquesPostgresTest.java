@@ -85,18 +85,33 @@ class CoutsHistoriquesPostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRegrouperParSiteLesFournisseursEnUneLectureDansLeSeulTenant() {
+    void doitRegrouperParSiteLesFournisseursEnUneLecture() {
         // Act
         Map<SiteId, Set<FournisseurId>> lus = fournisseurs.fournisseurs(locataire, Set.of(new SiteId(jeu.site),
                 new SiteId(jeu.autreSite), new SiteId(jeu.siteSansContrat)), CoutJeuEssai.JOUR);
-        Map<SiteId, Set<FournisseurId>> autreTenant = fournisseurs.fournisseurs(new LocataireId(UUID.randomUUID()),
-                Set.of(new SiteId(jeu.site)), CoutJeuEssai.JOUR);
 
         // Assert
         assertThat(lus).isEqualTo(Map.of(new SiteId(jeu.site), Set.of(new FournisseurId(jeu.nord), new FournisseurId(jeu.sud)),
                 new SiteId(jeu.autreSite), Set.of(new FournisseurId(jeu.horsSite))));
+    }
+
+    @Test
+    void doitNeRienRendreDesFournisseursDUnAutreTenant() {
+        // Act
+        Map<SiteId, Set<FournisseurId>> autreTenant = fournisseurs.fournisseurs(new LocataireId(UUID.randomUUID()),
+                Set.of(new SiteId(jeu.site)), CoutJeuEssai.JOUR);
+
+        // Assert
         assertThat(autreTenant).isEmpty();
-        assertThat(fournisseurs.fournisseurs(locataire, Set.of(), CoutJeuEssai.JOUR)).isEmpty();
+    }
+
+    @Test
+    void doitNeRienLireSansSite() {
+        // Act
+        Map<SiteId, Set<FournisseurId>> sansSite = fournisseurs.fournisseurs(locataire, Set.of(), CoutJeuEssai.JOUR);
+
+        // Assert
+        assertThat(sansSite).isEmpty();
     }
 
     private long requetes(Supplier<Map<UUID, List<CoutPublieVue>>> lecture) {
