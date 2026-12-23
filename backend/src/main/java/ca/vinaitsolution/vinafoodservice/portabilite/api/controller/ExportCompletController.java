@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.portabilite.api.controller;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDonnees;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -40,6 +41,7 @@ public class ExportCompletController {
     }
 
     @PostMapping(produces = "application/zip")
+    @ExportDonnees("portabilite.export-complet")
     public ResponseEntity<StreamingResponseBody> exporter(@RequestBody ExportDemande demande) {
         LocataireId locataire = contexte.locataireId();
         ExportAutoriseVue autorise = autorisation.traiter(new ExporterTenantCommande(locataire, demande.motif(), utilisateur.acteur()));

@@ -146,6 +146,12 @@ public class EtapesConnexion {
         attendu(204, definir(lien(Instant.now().plus(Duration.ofMinutes(15))), "bon"));
     }
 
+    /** Sujet du compte local, tiré au hasard par scénario : retenu pour le comparer à l'acteur en cause d'un événement (VF-76). */
+    @Et("son identifiant est retenu sous {texte}")
+    public void sonIdentifiantEstRetenu(String nom) {
+        monde.retenir(nom, sujet);
+    }
+
     @Et("{int} échecs de connexion déjà consignés pour son compte")
     public void desEchecsConsignes(int echecs) {
         ContexteBdd.base().sql("UPDATE identite.compte_local SET echecs_consecutifs = :e WHERE locataire_id = :t AND utilisateur_id = :u")

@@ -386,9 +386,9 @@ exiger(mt01bis.motifSuspension.length >= 10 && mt01bis.motifDestruction.length >
 /** MT-01 bis — console de la plateforme dans l'interface : inscription, suspension, destruction à deux personnes. */
 export const MT01BIS = mt01bis;
 
-exiger(st12a.demasquages > Number(st12a.seuil), "ST-12 a : plus de démasquages que le seuil, pour franchir le seuil");
+exiger(st12a.exports > Number(st12a.seuil), "ST-12 a : plus d'exports que le seuil, pour franchir le seuil");
 
-/** ST-12 a — seuil fixé dans l'interface, démasquages répétés par l'API, événement ouvert au registre et sa fiche. */
+/** ST-12 a — règle des exports fixée dans l'interface, exports réels répétés par l'API (ADR 0196), événement ouvert au registre et sa fiche. */
 export const ST12A = { ...st12a, tenant: texte(st12a.tenant, "tenant") };
 
 exiger(mt02ter.pageProtegee.startsWith("/") && !mt02ter.pageProtegee.startsWith("/connexion"), "MT-02 ter : page protégée interne");

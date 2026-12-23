@@ -7,6 +7,21 @@ import { rendreRoute } from "../../../test/rendu";
 import { evenement } from "./PageSecurite.test";
 
 describe("PageEvenementSecurite", () => {
+  it("publie les facteurs de la détection sur la fiche (VF-76, ADR 0104)", async () => {
+    // Arrange
+    const incident = new IncidentMemoire();
+    incident.evenements = [{ ...evenement(5), nature: "ECHECS_AUTHENTIFICATION_REPETES", facteurs: { nombre: 11, seuil: 10, fenetreMinutes: 15 } }];
+
+    // Act
+    const { container } = rendreRoute("/administration/securite/e-5", { incident });
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Événement de sécurité : Échecs d'authentification répétés" },
+      { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText("Détection : 11 en 15 minutes, au-delà du seuil de 10.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("présente les six rubriques puis les complète en modale (ST-12 a, règle 4)", async () => {
     // Arrange
     const incident = new IncidentMemoire();

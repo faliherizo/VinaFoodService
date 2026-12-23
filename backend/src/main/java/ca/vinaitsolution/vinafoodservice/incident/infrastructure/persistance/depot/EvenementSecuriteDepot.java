@@ -16,6 +16,7 @@ public interface EvenementSecuriteDepot extends JpaRepository<EvenementSecuriteJ
     Page<EvenementSecuriteJpa> recents(@Param("locataire") UUID locataire, Pageable page);
 
     @Query("SELECT count(e) > 0 FROM EvenementSecuriteJpa e WHERE e.locataireId = :locataire AND e.acteurEnCause = :acteur "
-            + "AND e.closLe IS NULL AND e.signaleLe >= :depuis")
-    boolean existeOuvert(@Param("locataire") UUID locataire, @Param("acteur") String acteur, @Param("depuis") Instant depuis);
+            + "AND e.nature = :nature AND e.closLe IS NULL AND e.signaleLe >= :depuis")
+    boolean existeOuvert(@Param("locataire") UUID locataire, @Param("acteur") String acteur, @Param("nature") String nature,
+                         @Param("depuis") Instant depuis);
 }

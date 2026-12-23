@@ -2,34 +2,52 @@ import type { SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
-import { useDefinirSeuils } from "../../application/cas-utilisation/useIncident";
-import type { Seuils } from "../../domaine/modele/Incident";
+import { useRemplacerSeuils } from "../../application/cas-utilisation/useIncident";
+import type { RegleDetection, Seuils } from "../../domaine/modele/Incident";
 
 /** Nombre saisi ; une saisie vide ou non entière devient 0, refusé par le serveur sur son champ. */
 const entier = (texte: string) => (Number.isInteger(Number(texte)) && texte.trim() !== "" ? Number(texte) : 0);
 
-/** Seuils de détection d'accès anormal (ST-12 a, règle 1) : ceux du tenant, ou à défaut ceux de la plateforme. */
+type Genre = "echecsAuthentification" | "exports";
+
+const GENRES: readonly Genre[] = ["echecsAuthentification", "exports"];
+
+const regleSaisie = (donnees: FormData, genre: Genre): RegleDetection => ({ seuil: entier(valeurDuChamp(donnees, `${genre}.seuil`)),
+  fenetreMinutes: entier(valeurDuChamp(donnees, `${genre}.fenetreMinutes`)) });
+
+/**
+ * Règles de détection d'accès anormal (ADR 0196) : échecs d'authentification d'un compte et exports d'une personne, observés au journal
+ * des accès ; celles du tenant, ou à défaut celles de la plateforme. Remplacées sur la version lue (ADR 0040).
+ */
 export function SeuilsDetection({ seuils }: { readonly seuils: Seuils }) {
   const { t } = useTranslation();
-  const definir = useDefinirSeuils();
+  const remplacer = useRemplacerSeuils();
   const enregistrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const donnees = new FormData(evenement.currentTarget);
-    definir.mutate({ seuil: entier(valeurDuChamp(donnees, "seuil")), fenetreMinutes: entier(valeurDuChamp(donnees, "fenetreMinutes")) });
+    remplacer.mutate({ regles: { echecsAuthentification: regleSaisie(donnees, "echecsAuthentification"),
+      exports: regleSaisie(donnees, "exports") }, version: seuils.version });
   };
+  const { bornes } = seuils;
   return (
     <section aria-labelledby="titre-seuils">
       <h2 id="titre-seuils">{t("incident.seuils.titre")}</h2>
       <p>{t(seuils.estParDefaut ? "incident.seuils.plateforme" : "incident.seuils.propres")}</p>
-      {definir.isError && <AlerteErreur erreur={definir.error} />}
+      {remplacer.isError && <AlerteErreur erreur={remplacer.error} />}
       <form aria-labelledby="titre-seuils" onSubmit={enregistrer} noValidate>
-        <ChampFormulaire libelle={t("incident.seuils.seuil")} nom="seuil" erreur={definir.error} valeurInitiale={String(seuils.seuil)}
-          aide={t("incident.seuils.aideSeuil")} />
-        <ChampFormulaire libelle={t("incident.seuils.fenetre")} nom="fenetreMinutes" erreur={definir.error}
-          valeurInitiale={String(seuils.fenetreMinutes)} aide={t("incident.seuils.aideFenetre")} />
-        <button type="submit" className="principal" disabled={definir.isPending}>{t("incident.seuils.enregistrer")}</button>
+        {GENRES.map((genre) => (
+          <fieldset key={genre}>
+            <legend>{t(`incident.seuils.${genre}.titre`)}</legend>
+            <ChampFormulaire libelle={t(`incident.seuils.${genre}.seuil`)} nom={`${genre}.seuil`} erreur={remplacer.error}
+              valeurInitiale={String(seuils[genre].seuil)} aide={t(`incident.seuils.${genre}.aideSeuil`, { maximum: bornes.seuilMaximum })} />
+            <ChampFormulaire libelle={t(`incident.seuils.${genre}.fenetre`)} nom={`${genre}.fenetreMinutes`} erreur={remplacer.error}
+              valeurInitiale={String(seuils[genre].fenetreMinutes)}
+              aide={t("incident.seuils.aideFenetre", { minimum: bornes.fenetreMinimaleMinutes, maximum: bornes.fenetreMaximaleMinutes })} />
+          </fieldset>
+        ))}
+        <button type="submit" className="principal" disabled={remplacer.isPending}>{t("incident.seuils.enregistrer")}</button>
       </form>
-      {definir.isSuccess && <p role="status">{t("incident.seuils.enregistres")}</p>}
+      {remplacer.isSuccess && <p role="status">{t("incident.seuils.enregistres")}</p>}
     </section>
   );
 }

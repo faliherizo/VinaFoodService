@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.incident.domaine.entite;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.exception.EvenementClos;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.EvenementSecuriteId;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.FacteursDetection;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.NatureEvenement;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.RapportPostEvenement;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.Rubriques;
@@ -22,8 +23,12 @@ public final class EvenementSecurite {
     private Rubriques rubriques;
     private Optional<Cloture> cloture;
 
-    /** Identifiant, tenant, nature, acteur en cause (sujet technique), moment du signalement. */
-    public record Origine(EvenementSecuriteId id, LocataireId locataire, NatureEvenement nature, String acteurEnCause, Instant signaleLe) {
+    /**
+     * Identifiant, tenant, nature, acteur en cause (sujet technique), moment du signalement et facteurs de la détection (absents pour
+     * un événement consigné avant leur publication, ADR 0196).
+     */
+    public record Origine(EvenementSecuriteId id, LocataireId locataire, NatureEvenement nature, String acteurEnCause, Instant signaleLe,
+                          Optional<FacteursDetection> facteurs) {
 
         public Origine {
             Objects.requireNonNull(id, "id");
@@ -31,6 +36,7 @@ public final class EvenementSecurite {
             Objects.requireNonNull(nature, "nature");
             Objects.requireNonNull(acteurEnCause, "acteurEnCause");
             Objects.requireNonNull(signaleLe, "signaleLe");
+            Objects.requireNonNull(facteurs, "facteurs");
         }
     }
 

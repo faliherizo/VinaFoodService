@@ -175,7 +175,7 @@ Opérations d'API qui la nomment : `GET /api/v1/regions` ; `POST /api/v1/regions
 |---|---|---|
 | GET | `/api/v1/installations` | `lister_14` |
 | POST | `/api/v1/installations` | `creer_10` |
-| GET | `/api/v1/installations/parametres` | `lire_8` |
+| GET | `/api/v1/installations/parametres` | `lire_7` |
 | POST | `/api/v1/installations/parametres` | `designer_1` |
 | GET | `/api/v1/installations/types` | `typesSite` |
 | GET | `/api/v1/installations/types-lieux` | `typesLieux` |

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.api.controller;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDonnees;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ControleHebdomadaireDemande;
 import ca.vinaitsolution.vinafoodservice.finance.api.mappeur.FinanceApiMappeur;
@@ -41,6 +42,7 @@ public class ExportControlePrixController {
     }
 
     @GetMapping("/export.csv")
+    @ExportDonnees("finance.controle-prix-csv")
     @Operation(operationId = "exporterControlePrixCsv", summary = "Toutes les lignes contrôlées de la semaine filtrée, avec leurs facteurs, "
             + "en CSV (sans formule) ; même filtre et même portée que l'écran, en-têtes dans la langue demandée (VF-41)")
     @ApiResponse(responseCode = "200", description = "Fichier CSV", content = @Content(mediaType = "text/csv",

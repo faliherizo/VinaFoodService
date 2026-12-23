@@ -84,5 +84,5 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications` ; `GET /api/v1/no
 | Méthode | Chemin | Opération |
 |---|---|---|
 | GET | `/api/v1/notifications` | `lister_27` |
-| GET | `/api/v1/notifications/destinataires` | `lire_7` |
-| POST | `/api/v1/notifications/destinataires` | `definir_6` |
+| GET | `/api/v1/notifications/destinataires` | `lire_6` |
+| POST | `/api/v1/notifications/destinataires` | `definir_5` |

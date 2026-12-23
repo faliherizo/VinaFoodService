@@ -2,25 +2,25 @@ package ca.vinaitsolution.vinafoodservice.incident.application.requete.gestionna
 
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.LireSeuilsRequete;
 import ca.vinaitsolution.vinafoodservice.incident.application.vue.SeuilsVue;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.port.SeuilsDetectionRepository;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.SeuilsDetection;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.entite.ParametresDetection;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.port.ParametresDetectionRepository;
 
 import java.util.Optional;
 
-/** Seuils appliqués au tenant : les siens, ou ceux de la plateforme (ST-12 a, règle 1). */
+/** Règles de détection appliquées au tenant : les siennes, ou celles de la plateforme à la version 0 (ADR 0196). */
 public class LireSeuilsGestionnaire {
 
-    private final SeuilsDetectionRepository seuils;
-    private final SeuilsDetection parDefaut;
+    private final ParametresDetectionRepository parametres;
+    private final ParametresDetection.Reglages parDefaut;
 
-    public LireSeuilsGestionnaire(SeuilsDetectionRepository seuils, SeuilsDetection parDefaut) {
-        this.seuils = seuils;
+    public LireSeuilsGestionnaire(ParametresDetectionRepository parametres, ParametresDetection.Reglages parDefaut) {
+        this.parametres = parametres;
         this.parDefaut = parDefaut;
     }
 
     public Optional<SeuilsVue> traiter(LireSeuilsRequete requete) {
-        Optional<SeuilsDetection> propres = seuils.charger(requete.locataire());
-        SeuilsDetection appliques = propres.orElse(parDefaut);
-        return Optional.of(new SeuilsVue(appliques.seuil(), appliques.fenetre().toMinutes(), propres.isEmpty()));
+        Optional<ParametresDetection> propres = parametres.charger(requete.locataire());
+        ParametresDetection appliques = propres.orElseGet(() -> ParametresDetection.parDefaut(requete.locataire(), parDefaut));
+        return Optional.of(SeuilsVue.de(appliques.reglages(), appliques.revision().version().numero(), propres.isEmpty()));
     }
 }

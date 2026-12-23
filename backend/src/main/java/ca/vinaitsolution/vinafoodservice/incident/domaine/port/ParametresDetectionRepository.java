@@ -1,14 +1,20 @@
 package ca.vinaitsolution.vinafoodservice.incident.domaine.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.SeuilsDetection;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.entite.ParametresDetection;
 
 import java.util.Optional;
 
-/** Seuils de détection fixés par le tenant ; absents, ceux de la plateforme s'appliquent. */
-public interface SeuilsDetectionRepository {
+/** Règles de détection enregistrées par le tenant, versionnées (ADR 0040) ; absentes, celles de la plateforme s'appliquent. */
+public interface ParametresDetectionRepository {
 
-    Optional<SeuilsDetection> charger(LocataireId locataire);
+    Optional<ParametresDetection> charger(LocataireId locataire);
 
-    void enregistrer(LocataireId locataire, SeuilsDetection seuils);
+    /**
+     * Écrit les règles à la condition que la version enregistrée soit encore {@code versionLue} (absence = version 0).
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente sinon, en nommant l'auteur
+     */
+    void enregistrer(ParametresDetection parametres, VersionAgregat versionLue);
 }

@@ -1,5 +1,5 @@
 {
-  "_description": "Protections de l'API à l'exécution (ENF-25, ENF-27, ENF-28, ENF-29) : en-têtes exigés de toute réponse, route jamais déclarée, événement de sécurité suivi jusqu'à sa clôture. Valeurs fictives.",
+  "_description": "Protections de l'API à l'exécution (ENF-25, ENF-27, ENF-28, ENF-29) : en-têtes exigés de toute réponse, route jamais déclarée, accès anormal détecté au journal des accès (échecs de connexion réels, exports réels, ADR 0196) et suivi jusqu'à sa clôture. Valeurs fictives.",
   "entetes": {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
@@ -40,12 +40,34 @@
       "methode": "GET",
       "chemin": "/api/v1/audit/configuration/verification"
     },
-    "un seuil de trois démasquages par heure": {
-      "methode": "POST",
+    "les règles de détection": {
+      "methode": "GET",
+      "chemin": "/api/v1/securite/seuils"
+    },
+    "deux échecs par quart d'heure et deux exports par heure": {
+      "methode": "PUT",
       "chemin": "/api/v1/securite/seuils",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
       "corps": {
-        "seuil": 3,
-        "fenetreMinutes": 60
+        "echecsAuthentification": {
+          "seuil": 2,
+          "fenetreMinutes": 15
+        },
+        "exports": {
+          "seuil": 2,
+          "fenetreMinutes": 60
+        }
+      }
+    },
+    "un export du journal de configuration": {
+      "methode": "POST",
+      "chemin": "/api/v1/audit/configuration/exports",
+      "corps": {
+        "debut": "2026-11-01",
+        "fin": "2026-11-07",
+        "format": "csv"
       }
     },
     "le destinataire des avis de sécurité": {
@@ -75,23 +97,23 @@
       "methode": "POST",
       "chemin": "/api/v1/securite/evenements/${evenement}/rubriques",
       "corps": {
-        "renseignementsVises": "Identifiants de 4 dossiers",
-        "circonstances": "Session partagée",
+        "renseignementsVises": "Accès au compte visé",
+        "circonstances": "Mot de passe deviné par essais",
         "periodeDebut": "2026-11-12T20:00:00Z",
         "periodeFin": "2026-11-12T21:00:00Z",
         "priseConnaissance": "2026-11-12T21:00:00Z",
-        "personnesConcernees": 4,
-        "personnesAuQuebec": 4,
-        "mesures": "Compte suspendu"
+        "personnesConcernees": 0,
+        "personnesAuQuebec": 0,
+        "mesures": "Mot de passe réinitialisé"
       }
     },
     "la clôture de l'événement": {
       "methode": "POST",
       "chemin": "/api/v1/securite/evenements/${evenement}/cloture",
       "corps": {
-        "causes": "Session partagée",
-        "actions": "Compte suspendu",
-        "mesuresPreventives": "Verrouillage automatique"
+        "causes": "Mot de passe deviné par essais",
+        "actions": "Mot de passe réinitialisé",
+        "mesuresPreventives": "Second facteur exigé"
       }
     },
     "l'événement": {

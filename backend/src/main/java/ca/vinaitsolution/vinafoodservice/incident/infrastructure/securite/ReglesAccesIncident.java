@@ -31,7 +31,8 @@ public class ReglesAccesIncident implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, RACINE + "/seuils", RACINE + "/evenements", RACINE + "/evenements/*").hasAuthority(GERER)
-                .requestMatchers(HttpMethod.POST, RACINE + "/seuils", RACINE + "/evenements/*/rubriques", RACINE + "/evenements/*/cloture")
+                .requestMatchers(HttpMethod.PUT, RACINE + "/seuils").hasAuthority(GERER)
+                .requestMatchers(HttpMethod.POST, RACINE + "/evenements/*/rubriques", RACINE + "/evenements/*/cloture")
                 .hasAuthority(GERER);
     }
 }

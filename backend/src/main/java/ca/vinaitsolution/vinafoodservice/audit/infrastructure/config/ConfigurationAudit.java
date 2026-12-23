@@ -6,7 +6,6 @@ import ca.vinaitsolution.vinafoodservice.audit.application.port.InspectionIsolem
 import ca.vinaitsolution.vinafoodservice.audit.application.port.ConsultationLecture;
 import ca.vinaitsolution.vinafoodservice.audit.application.port.ArchivePreuves;
 import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.ProduireDossierPreuvesGestionnaire;
-import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.ConsignerConsultationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.ExporterJournalGestionnaire;
 import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.JournaliserModificationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.audit.application.port.CalculEmpreinte;
@@ -15,12 +14,10 @@ import ca.vinaitsolution.vinafoodservice.audit.application.port.JournalConfigura
 import ca.vinaitsolution.vinafoodservice.audit.application.requete.gestionnaire.LireVersionsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.audit.application.requete.gestionnaire.ListerJournalGestionnaire;
 import ca.vinaitsolution.vinafoodservice.audit.application.requete.gestionnaire.VerifierChaineGestionnaire;
-import ca.vinaitsolution.vinafoodservice.audit.domaine.port.ConsultationSensibleRepository;
 import ca.vinaitsolution.vinafoodservice.audit.domaine.port.JournalConfigurationRepository;
 import ca.vinaitsolution.vinafoodservice.audit.infrastructure.empreinte.adaptateur.EmpreinteSha256Adaptateur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
-import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -42,13 +39,6 @@ import java.util.List;
 
 @Configuration
 public class ConfigurationAudit {
-
-    @Bean
-    ConsignerConsultationGestionnaire consignerConsultationGestionnaire(ConsultationSensibleRepository journal,
-                                                                        GenerateurIdentifiant generateur,
-                                                                        Horloge horloge, PublicateurEvenements publicateur) {
-        return new ConsignerConsultationGestionnaire(journal, generateur, horloge, publicateur);
-    }
 
     @Bean
     CalculEmpreinte calculEmpreinte() {

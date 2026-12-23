@@ -240,10 +240,15 @@ logging:
   level:
     org.hibernate.orm.jdbc.error: "off"
 
-# Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
+# Détection d'accès anormaux (ADR 0196) : règles de la plateforme, remplacées par celles que fixe le tenant. Un événement s'ouvre au-delà
+# du seuil d'entrées d'un même sujet au journal des accès dans la fenêtre.
 vinafood.securite.detection:
-  seuil: ${VINAFOOD_DETECTION_SEUIL:20}
-  fenetre: ${VINAFOOD_DETECTION_FENETRE:PT1H}
+  echecs-authentification:
+    seuil: ${VINAFOOD_DETECTION_ECHECS_SEUIL:10}
+    fenetre: ${VINAFOOD_DETECTION_ECHECS_FENETRE:PT15M}
+  exports:
+    seuil: ${VINAFOOD_DETECTION_EXPORTS_SEUIL:20}
+    fenetre: ${VINAFOOD_DETECTION_EXPORTS_FENETRE:PT1H}
 
 # SLI par tenant (ST-12 b) : métriques HTTP étiquetées par tenant, seaux alignés sur les classes de SLO, exposition Prometheus réservée
 # au jeton de plateforme muni de plateforme.sli.lire (ReglesAccesTechniques).

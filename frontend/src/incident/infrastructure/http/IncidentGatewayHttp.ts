@@ -1,6 +1,6 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { IncidentGateway } from "../../application/port/IncidentGateway";
-import type { EvenementSecurite, PageEvenements, Rapport, RubriquesSaisies, Seuils } from "../../domaine/modele/Incident";
+import type { EvenementSecurite, PageEvenements, Rapport, ReglesDetection, RubriquesSaisies, Seuils } from "../../domaine/modele/Incident";
 
 const RACINE = "/api/v1/securite";
 const EVENEMENTS = `${RACINE}/evenements`;
@@ -15,8 +15,8 @@ export class IncidentGatewayHttp implements IncidentGateway {
     return this.http.lire<Seuils>(`${RACINE}/seuils`);
   }
 
-  async definirSeuils(seuil: number, fenetreMinutes: number): Promise<void> {
-    await this.http.envoyer<unknown>(`${RACINE}/seuils`, { seuil, fenetreMinutes });
+  async remplacerSeuils(regles: ReglesDetection, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${RACINE}/seuils`, regles, version);
   }
 
   lister(page: number): Promise<PageEvenements> {

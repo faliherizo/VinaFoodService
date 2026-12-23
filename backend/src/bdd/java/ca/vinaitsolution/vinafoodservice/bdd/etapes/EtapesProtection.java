@@ -1,22 +1,15 @@
 package ca.vinaitsolution.vinafoodservice.bdd.etapes;
 
-import ca.vinaitsolution.vinafoodservice.audit.application.commande.ConsignerConsultationCommande;
-import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.ConsignerConsultationGestionnaire;
-import ca.vinaitsolution.vinafoodservice.audit.domaine.valeur.NatureConsultation;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.ContexteBdd;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.JeuDeDonnees;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.Monde;
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Et;
-import io.cucumber.java.fr.Étantdonné;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.IntStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,13 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EtapesProtection {
 
     private final Monde monde;
-    private final ConsignerConsultationGestionnaire consignation;
-    private final TransactionTemplate transaction;
+    private final ExecutorService detection;
 
-    public EtapesProtection(Monde monde, ConsignerConsultationGestionnaire consignation, TransactionTemplate transaction) {
+    public EtapesProtection(Monde monde, @Qualifier("executeurDetection") ExecutorService detection) {
         this.monde = monde;
-        this.consignation = consignation;
-        this.transaction = transaction;
+        this.detection = detection;
     }
 
     @Alors("la réponse porte chaque en-tête de protection du jeu {texte}")
@@ -58,13 +49,12 @@ public class EtapesProtection {
                 .param("t", monde.locataire()).update()).isEqualTo(1);
     }
 
-    /** Aucune route du produit ne démasque aujourd'hui un identifiant : la consignation est appelée comme le ferait un tel écran. */
-    @Étantdonné("{texte} a démasqué {int} identifiants en une heure")
-    public void aDemasque(String acteur, int nombre) {
-        IntStream.range(0, nombre).forEach(rang -> transaction.executeWithoutResult(etat -> consignation.traiter(
-                new ConsignerConsultationCommande(new LocataireId(monde.locataire()),
-                        new Acteur(acteur), new ConsignerConsultationCommande.Objet(
-                        NatureConsultation.DEMASQUAGE_IDENTIFIANT, UUID.randomUUID(),
-                        UUID.randomUUID()), Optional.of("Vérification")))));
+    /**
+     * La détection suit chaque consignation hors de la requête, sur un exécuteur à un seul fil (ADR 0196) : une tâche vide confiée
+     * après les activités n'est exécutée qu'une fois leurs détections terminées. Rien n'est appelé à la place de la vraie source.
+     */
+    @Et("la détection a examiné les activités consignées")
+    public void laDetectionAExamine() throws Exception {
+        detection.submit(() -> { }).get(10, TimeUnit.SECONDS);
     }
 }

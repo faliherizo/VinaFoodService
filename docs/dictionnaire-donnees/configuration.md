@@ -130,16 +130,16 @@ Opérations d'API qui la nomment : `GET /api/v1/configuration/tableau-de-bord` ;
 | Méthode | Chemin | Opération |
 |---|---|---|
 | GET | `/api/v1/configuration/aides` | `lister_29` |
-| GET | `/api/v1/configuration/aides/{cle}` | `lire_10` |
-| POST | `/api/v1/configuration/aides/{cle}` | `definir_9` |
+| GET | `/api/v1/configuration/aides/{cle}` | `lire_9` |
+| POST | `/api/v1/configuration/aides/{cle}` | `definir_8` |
 | POST | `/api/v1/configuration/aides/{cle}/retrait` | `retirer_1` |
 | GET | `/api/v1/configuration/formulaires` | `lister_16` |
 | POST | `/api/v1/configuration/formulaires` | `creer_12` |
 | POST | `/api/v1/configuration/formulaires/{id}/brouillon` | `rediger` |
 | POST | `/api/v1/configuration/formulaires/{id}/publication` | `publier` |
-| GET | `/api/v1/configuration/session` | `lire_19` |
-| GET | `/api/v1/configuration/tableau-de-bord` | `lire_9` |
-| POST | `/api/v1/configuration/tableau-de-bord` | `definir_8` |
+| GET | `/api/v1/configuration/session` | `lire_18` |
+| GET | `/api/v1/configuration/tableau-de-bord` | `lire_8` |
+| POST | `/api/v1/configuration/tableau-de-bord` | `definir_7` |
 | POST | `/api/v1/configuration/tableau-de-bord/profils` | `creerProfilTableauDeBord` |
 | PUT | `/api/v1/configuration/tableau-de-bord/profils/{id}` | `modifierProfilTableauDeBord` |
 | POST | `/api/v1/configuration/tableau-de-bord/profils/{id}/retrait` | `retirerProfilTableauDeBord` |
