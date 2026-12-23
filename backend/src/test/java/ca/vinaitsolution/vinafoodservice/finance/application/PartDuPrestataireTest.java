@@ -7,11 +7,13 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.ApprouverBudgetCommande;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.ReviserBudgetCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.SaisirBudgetCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.SaisirPrevisionnelCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ConsulterConsommationRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.LireBudgetRequete;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.ListerComptesAPayerRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ListerBudgetsRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ListerEcrituresRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.PrevisionnelHebdomadaireRequete;
@@ -25,7 +27,9 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelHeb
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesBudgetsVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Budget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.BudgetHorsPortee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.BudgetIntrouvable;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.SiteIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
@@ -38,6 +42,7 @@ import ca.vinaitsolution.vinafoodservice.finance.doublure.BudgetsFabrique;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,7 +53,6 @@ import java.util.UUID;
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.BudgetsFabrique.EXERCICE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Part du budget du prestataire (VF-75 ; ADR 0195) : une personne rattachée à un prestataire ne voit, sur un site qu'il partage avec
@@ -102,6 +106,11 @@ class PartDuPrestataireTest {
                 NatureEcriture.COMPTE_A_PAYER, montant);
         banc.registres.inscrire(banc.locataire, List.of(ecriture));
         return ecriture;
+    }
+
+    private void saisirPrevisionnel(String semaine, String montant, String auteur) {
+        banc.saisirPrevisionnel().traiter(new SaisirPrevisionnelCommande(banc.locataire, relais, semaine, Optional.of(new BigDecimal(montant)),
+                new Acteur(auteur)));
     }
 
     private ConsommationVue consommation(Optional<UUID> prestataire) {
@@ -164,6 +173,78 @@ class PartDuPrestataireTest {
 
         // Assert
         assertThat(refus).isInstanceOf(BudgetIntrouvable.class);
+    }
+
+    @Test
+    void doitRendreIntrouvableAReviserLeBudgetDUnAutrePrestataire() {
+        // Arrange
+        Budget autre = budgetDuSortant();
+        rattacherALEntrant();
+        ReviserBudgetCommande commande = new ReviserBudgetCommande(banc.locataire, autre.id().valeur(), VersionAgregat.INITIALE,
+                semestres("4000", "0"), BudgetsFabrique.AUTEUR);
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.reviser().traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(BudgetIntrouvable.class);
+    }
+
+    @Test
+    void doitNeRienLivrerSansPartDuBudgetMemeAvecUnePorteeSurToutLeTenant() {
+        // Arrange
+        Budget budget = budgetDeLEntrant();
+        inscrire(relais, LocalDate.of(2026, 9, 1), "700");
+        banc.sansPart();
+
+        // Act
+        List<Throwable> refus = lecturesDuBudget(budget);
+
+        // Assert
+        assertThat(refus).hasSize(7).allMatch(BudgetHorsPortee.class::isInstance);
+    }
+
+    @Test
+    void doitRefuserLesLecturesDuBudgetSansPermissionsResolues() {
+        // Arrange
+        Budget budget = budgetDeLEntrant();
+        banc.sansPermissions();
+
+        // Act
+        List<Throwable> refus = lecturesDuBudget(budget);
+
+        // Assert
+        assertThat(refus).hasSize(7).allMatch(BudgetHorsPortee.class::isInstance);
+    }
+
+    @Test
+    void doitRendreIntrouvableLApprobationDuBudgetSansPermissionsResolues() {
+        // Arrange
+        Budget budget = budgetDeLEntrant();
+        banc.sansPermissions();
+        ApprouverBudgetCommande commande = new ApprouverBudgetCommande(banc.locataire, budget.id().valeur(), VersionAgregat.INITIALE,
+                BudgetsFabrique.APPROBATEUR);
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.approuver().traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(BudgetIntrouvable.class);
+    }
+
+    /** Liste, détail, journal, comptes à payer, consommation, prévisionnel et références : chacune lue sans rien attendre. */
+    private List<Throwable> lecturesDuBudget(Budget budget) {
+        ListerEcrituresRequete.Filtre exercice = new ListerEcrituresRequete.Filtre(Optional.of(2026), Optional.empty(), Optional.empty());
+        return List.of(
+                catchThrowable(() -> banc.lister().traiter(new ListerBudgetsRequete(banc.locataire, new ListerBudgetsRequete.Filtre(
+                        Optional.empty(), Optional.empty(), Optional.empty()), PREMIERE_PAGE))),
+                catchThrowable(() -> banc.lire().traiter(new LireBudgetRequete(banc.locataire, budget.id().valeur()))),
+                catchThrowable(() -> banc.ecritures().traiter(new ListerEcrituresRequete(banc.locataire, exercice, PREMIERE_PAGE))),
+                catchThrowable(() -> banc.ecritures().traiter(new ListerComptesAPayerRequete(banc.locataire, exercice, PREMIERE_PAGE))),
+                catchThrowable(() -> consommation(Optional.empty())),
+                catchThrowable(() -> banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire, Optional.of("2026-W36"),
+                        Optional.empty()))),
+                catchThrowable(() -> banc.references().traiter(new ReferencesBudgetsRequete(banc.locataire))));
     }
 
     @Test
@@ -293,14 +374,9 @@ class PartDuPrestataireTest {
     }
 
     @Test
-    void doitTaireAuPrevisionnelLaSaisieDUneSemaineHorsDeSesPeriodes() {
+    void doitNeMontrerAuPrestataireEntrantQueSaSaisieDeLaSemaineDeTransition() {
         // Arrange
-        budgetDuSortant();
-        budgetDeLEntrant();
-        banc.saisirPrevisionnel().traiter(new SaisirPrevisionnelCommande(banc.locataire, relais, "2026-W25", Optional.of(new BigDecimal("900")),
-                new Acteur("gerant-sortant")));
-        banc.saisirPrevisionnel().traiter(new SaisirPrevisionnelCommande(banc.locataire, relais, "2026-W27", Optional.of(new BigDecimal("400")),
-                new Acteur("gerant-entrant")));
+        saisirLaSemaineDeTransition();
         rattacherALEntrant();
 
         // Act
@@ -308,17 +384,65 @@ class PartDuPrestataireTest {
                 Optional.of("2026-W27"), Optional.empty()));
 
         // Assert
-        assertThat(vue.semaines()).extracting(semaine -> semaine.semaine().toString(), PrevisionnelHebdomadaireVue.SemainePrevisionnelleVue::saisi)
-                .contains(tuple("2026-W25", Optional.empty()),
-                        tuple("2026-W27", Optional.of(new BigDecimal("400.00"))));
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("400.00"));
+    }
+
+    @Test
+    void doitNeMontrerAuPrestataireSortantQueSaSaisieDeLaSemaineDeTransition() {
+        // Arrange
+        saisirLaSemaineDeTransition();
+        banc.rattacherAuPrestataire(sortant);
+
+        // Act
+        PrevisionnelHebdomadaireVue vue = banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire,
+                Optional.of("2026-W27"), Optional.empty()));
+
+        // Assert
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("900.00"));
+    }
+
+    @Test
+    void doitMontrerAuDonneurDOrdreLaDerniereSaisieDeLaSemaineDeTransition() {
+        // Arrange
+        saisirLaSemaineDeTransition();
+        banc.donneurDOrdre();
+
+        // Act
+        PrevisionnelHebdomadaireVue vue = banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire,
+                Optional.of("2026-W27"), Optional.empty()));
+
+        // Assert
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("400.00"));
+    }
+
+    /** Semaine 27 : 900 $ saisis par le gérant du prestataire sortant, puis, une minute après, 400 $ par celui de l'entrant. */
+    private void saisirLaSemaineDeTransition() {
+        banc.rattacherAuPrestataire(sortant);
+        saisirPrevisionnel("2026-W27", "900", "gerant-sortant");
+        banc.horloge.avancer(Duration.ofMinutes(1));
+        rattacherALEntrant();
+        saisirPrevisionnel("2026-W27", "400", "gerant-entrant");
+    }
+
+    @Test
+    void doitRendreIntrouvableAuPrestataireLaSaisieDUneSemaineOuIlNeDessertPasLeSite() {
+        // Arrange
+        rattacherALEntrant();
+        SaisirPrevisionnelCommande commande = new SaisirPrevisionnelCommande(banc.locataire, relais, "2026-W25",
+                Optional.of(new BigDecimal("900")), new Acteur("gerant-entrant"));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.saisirPrevisionnel().traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(SiteIntrouvable.class);
     }
 
     @Test
     void doitMontrerAuPrevisionnelSaPropreSaisieMemeSansBudget() {
         // Arrange
-        banc.saisirPrevisionnel().traiter(new SaisirPrevisionnelCommande(banc.locataire, relais, "2026-W27", Optional.of(new BigDecimal("400")),
-                new Acteur("gerant-entrant")));
         rattacherALEntrant();
+        saisirPrevisionnel("2026-W27", "400", "gerant-entrant");
 
         // Act
         PrevisionnelHebdomadaireVue vue = banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire,

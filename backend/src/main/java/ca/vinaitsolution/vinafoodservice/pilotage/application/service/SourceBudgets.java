@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
 /**
  * Consommation du budget d'un site (VF-41, EF-51 → EF-47 ; ADR 0169) : réalisé d'au moins le seuil du tenant en pourcentage au-delà
  * du budget au jour (critique au double), ou budget annuel déjà dépassé (disponible négatif, critique). Un réalisé sous le budget au
- * jour n'alerte pas. Repère : le mois, pour qu'une alerte accusée revienne le mois suivant si le dépassement persiste. Facteurs :
+ * jour n'alerte pas. Repère : le mois, pour qu'une alerte accusée revienne le mois suivant si le dépassement persiste, suivi du
+ * prestataire pour la seule part d'un prestataire (ADR 0195) : la part et le site entier sont deux mesures, chacune ses accusés. Facteurs :
  * exercice, budget annuel, budget au jour, réalisé, engagé, disponible, écart et seuil.
  */
 public record SourceBudgets(BudgetsPilotage budgets) implements SourceAlertes {
@@ -66,7 +67,8 @@ public record SourceBudgets(BudgetsPilotage budgets) implements SourceAlertes {
     private Optional<Alerte> alerte(BudgetSitePilotageVue budget, SitePilotageVue site, ContexteAlertes contexte) {
         int seuil = contexte.seuil(type());
         Optional<GraviteAlerte> gravite = gravite(budget, seuil);
-        return gravite.map(niveau -> new Alerte(new Alerte.Constat(type(), niveau, contexte.aujourdhui().format(MOIS)), site.id(),
+        String repere = contexte.aujourdhui().format(MOIS) + budget.partDe().map(prestataire -> "/" + prestataire).orElse("");
+        return gravite.map(niveau -> new Alerte(new Alerte.Constat(type(), niveau, repere), site.id(),
                 new Alerte.Objet(NatureObjetAlerte.BUDGET, budget.budgetId(), site.nom()), Optional.empty(), facteurs(budget, seuil)));
     }
 

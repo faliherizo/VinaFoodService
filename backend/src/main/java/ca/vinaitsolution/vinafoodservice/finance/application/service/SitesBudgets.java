@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.application.service;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PrestatairesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
@@ -22,10 +23,10 @@ import java.util.stream.Collectors;
  */
 public record SitesBudgets(SitesFinance sites, PrestatairesFinance prestataires) {
 
-    public List<ReferencesBudgetsVue.SiteReferenceVue> sites(LocataireId locataire, Optional<Set<SiteId>> portee, Optional<UUID> prestataire,
+    public List<ReferencesBudgetsVue.SiteReferenceVue> sites(LocataireId locataire, Optional<Set<SiteId>> portee, PartBudget part,
                                                              LocalDate jour) {
         Map<UUID, PrestataireSiteFinanceVue> parSite = prestataires.prestataires(locataire, jour).stream()
-                .filter(dessert -> prestataire.map(dessert.prestataireId()::equals).orElse(true))
+                .filter(dessert -> part.voit(dessert.prestataireId()))
                 .collect(Collectors.toMap(PrestataireSiteFinanceVue::siteId, Function.identity(), (premier, second) -> premier));
         return sites.sites(locataire).stream().filter(site -> portee.map(ids -> ids.contains(new SiteId(site.id()))).orElse(true))
                 .map(site -> new ReferencesBudgetsVue.SiteReferenceVue(site.id(), site.code(), site.nom(),

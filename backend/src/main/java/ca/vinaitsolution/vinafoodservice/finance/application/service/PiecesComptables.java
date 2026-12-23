@@ -17,7 +17,7 @@ public record PiecesComptables(BudgetsLecture budgets, EcrituresLecture ecriture
     private static final Pagination UNE = new Pagination(1, 1);
 
     public boolean existent(LocataireId locataire) {
-        return ecritures.derniereEcriture(locataire).isPresent() || budgets.budgets(locataire, new CriteresBudgets(Optional.empty(),
+        return ecritures.derniereEcriture(locataire).isPresent() || budgets.budgets(locataire, CriteresBudgets.pourControleInterne(Optional.empty(),
                 Optional.empty(), Optional.empty(), Optional.empty()), UNE).total() > 0;
     }
 }

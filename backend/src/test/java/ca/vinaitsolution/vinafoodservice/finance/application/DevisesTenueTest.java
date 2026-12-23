@@ -175,8 +175,8 @@ class DevisesTenueTest {
         budgets.saisir().traiter(budget(camp, prestataire, Optional.empty()));
 
         // Assert
-        assertThat(budgets.registres.budgets(budgets.locataire, new ca.vinaitsolution.vinafoodservice.finance.application.critere
-                .CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()), new Pagination(1, 5)).elements())
+        assertThat(budgets.registres.budgets(budgets.locataire, ca.vinaitsolution.vinafoodservice.finance.application.critere
+                .CriteresBudgets.pourControleInterne(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()), new Pagination(1, 5)).elements())
                 .singleElement().satisfies(vue -> assertThat(vue.devise()).isEqualTo("USD"));
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> budgets.saisir().traiter(cad))
                 .extracting(ValidationEchouee::erreurs).asList()
@@ -206,7 +206,7 @@ class DevisesTenueTest {
                 List.of(new InscrireEcrituresCommande.Ligne(camp, NatureEcriture.CHARGE_INTERNE, BigDecimal.TEN))));
 
         // Assert
-        Page<EcritureVue> ecritures = budgets.registres.ecritures(budgets.locataire, new CriteresEcritures(BudgetsFabrique.EXERCICE,
+        Page<EcritureVue> ecritures = budgets.registres.ecritures(budgets.locataire, CriteresEcritures.pourControleInterne(BudgetsFabrique.EXERCICE,
                 Optional.empty(), Optional.empty(), Optional.empty()), new Pagination(1, 10));
         assertThat(ecritures.elements()).hasSize(2).allSatisfy(ecriture -> {
             assertThat(ecriture.montant().devise()).isEqualTo("USD");

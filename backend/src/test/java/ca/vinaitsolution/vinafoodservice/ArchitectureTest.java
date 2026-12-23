@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureCo
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.OffreId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.PrefactureId;
@@ -83,6 +84,20 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule infrastructureSansApi = noClasses().that().resideInAPackage("..infrastructure..")
             .should().dependOnClassesThat().resideInAPackage("..api..");
+
+    // ADR 0195 — la part du budget n'a jamais de valeur par défaut (refus par défaut) : toute méthode d'interface qui la rend est
+    // abstraite, chaque implémentation la dit elle-même ; aucune n'hérite d'un vide lu comme « tout le site ».
+    @ArchTest
+    static final ArchRule partDuBudgetSansDefautOuvert = methods().that().haveRawReturnType(PartBudget.class)
+            .and().areDeclaredInClassesThat().areInterfaces()
+            .should(new ArchCondition<>("être abstraites, sans implémentation par défaut") {
+                @Override
+                public void check(JavaMethod methode, ConditionEvents evenements) {
+                    if (!methode.getModifiers().contains(JavaModifier.ABSTRACT)) {
+                        evenements.add(SimpleConditionEvent.violated(methode, methode.getFullName() + " a une implémentation par défaut"));
+                    }
+                }
+            });
 
     // Règle 4 — un module ne dépend d'un autre que par ses paquets publiés ; commun ne dépend d'aucun module.
     @ArchTest

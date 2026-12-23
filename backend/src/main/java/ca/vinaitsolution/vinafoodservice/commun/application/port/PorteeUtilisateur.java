@@ -33,13 +33,4 @@ public interface PorteeUtilisateur {
     default Optional<String> fournisseurRattache() {
         return Optional.empty();
     }
-
-    /**
-     * Prestataire (UUID de l'organisation partenaire) auquel l'utilisateur est rattaché (ADR 0195) : ses lectures du budget se limitent
-     * à la part de ce prestataire. Vide pour le donneur d'ordre et pour un fournisseur ; faute de permissions résolues, vide aussi,
-     * mais aucune installation n'est alors autorisée.
-     */
-    default Optional<UUID> prestataireRattache() {
-        return Optional.empty();
-    }
 }

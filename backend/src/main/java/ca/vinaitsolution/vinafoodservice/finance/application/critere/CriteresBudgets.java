@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.application.critere;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
@@ -9,14 +10,13 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 /**
- * Filtre d'une liste de budgets : exercice, site, état, sites de la portée (aucun : tout le tenant) et prestataire rattaché de la
- * personne (aucun : tous les prestataires ; sinon ses seuls budgets, ADR 0195).
+ * Filtre d'une liste de budgets : exercice, site, état, sites de la portée (aucun : tout le tenant) et part du budget de la
+ * personne (ADR 0195 : le site entier, les seuls budgets de son prestataire, ou aucun).
  */
 public record CriteresBudgets(Optional<Exercice> exercice, Optional<SiteId> site, Optional<EtatBudget> etat, Optional<Set<SiteId>> portee,
-                              Optional<UUID> prestataire) {
+                              PartBudget part) {
 
     public static final String ETAT_INVALIDE = "finance.budget.etat-invalide";
 
@@ -25,12 +25,16 @@ public record CriteresBudgets(Optional<Exercice> exercice, Optional<SiteId> site
         Objects.requireNonNull(site, "site");
         Objects.requireNonNull(etat, "etat");
         portee = portee.map(Set::copyOf);
-        Objects.requireNonNull(prestataire, "prestataire");
+        Objects.requireNonNull(part, "part");
     }
 
-    /** Tous les prestataires : lectures du donneur d'ordre et contrôles internes (chevauchement, import). */
-    public CriteresBudgets(Optional<Exercice> exercice, Optional<SiteId> site, Optional<EtatBudget> etat, Optional<Set<SiteId>> portee) {
-        this(exercice, site, etat, portee, Optional.empty());
+    /**
+     * Contrôle interne, jamais une lecture pour une personne : tous les budgets du site, quel qu'en soit le prestataire (chevauchement des
+     * périodes, import comptable, existence de pièces).
+     */
+    public static CriteresBudgets pourControleInterne(Optional<Exercice> exercice, Optional<SiteId> site, Optional<EtatBudget> etat,
+                                                      Optional<Set<SiteId>> portee) {
+        return new CriteresBudgets(exercice, site, etat, portee, new PartBudget.SiteEntier());
     }
 
     /** @throws ValidationEchouee sur {@code etat} si la saisie ne nomme aucun état */

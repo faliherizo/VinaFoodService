@@ -46,8 +46,7 @@ public class ResoudrePermissionsGestionnaire {
         PermissionsEffectivesVue base = attribuees.orElseGet(PermissionsEffectivesVue::aucune);
         Set<String> toutLeTenant = new HashSet<>(base.toutLeTenant());
         toutLeTenant.addAll(Set.of(LIRE, ADMINISTRER));
-        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation(), base.fournisseur(),
-                base.prestataire()));
+        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation(), base.rattachement()));
     }
 
     /**

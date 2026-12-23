@@ -1,14 +1,24 @@
 package ca.vinaitsolution.vinafoodservice.finance.api;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.BudgetRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.port.PrevisionnelRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrevisionnelSaisi;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.BudgetsFabrique;
+import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BudgetsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
@@ -25,10 +35,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,6 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -48,6 +63,8 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
 
     private static final String BUDGETS = "/api/v1/finance/budgets";
     private static final String[] LECTURE = {"finance.budget.lire"};
+    private static final String PREVISIONNEL = BUDGETS + "/previsionnel";
+    private static final String[] SAISIE_PREVISIONNEL = {"finance.budget.lire", "finance.previsionnel.saisir"};
 
     @Autowired
     private JournalRepository journal;
@@ -57,6 +74,12 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
 
     @Autowired
     private BudgetRepository budgets;
+
+    @Autowired
+    private FactureRepository factures;
+
+    @Autowired
+    private PrevisionnelRepository previsionnels;
 
     private CoutJeuEssai jeu;
     private LocataireId locataire;
@@ -164,6 +187,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
             assertThat(vue.budgetId()).hasToString(budgetEntrant);
             assertThat(vue.montants().budgetAnnuel()).isEqualByComparingTo("36000");
             assertThat(vue.montants().realise()).isEqualByComparingTo("700");
+            assertThat(vue.partDe()).contains(entrant);
         });
     }
 
@@ -184,7 +208,33 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitPublierAuPilotageLeSiteEntierSansPrestataireDansLaRequete() {
+    void doitNeRienPublierAuPilotageSansPermissionsResoluesDansLaRequete() {
+        // Act
+        List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.autreSite),
+                LocalDate.of(2026, 12, 15));
+
+        // Assert
+        assertThat(consommations).isEmpty();
+    }
+
+    @Test
+    void doitNeRienPublierAuPilotageAUnFournisseur() {
+        // Arrange
+        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).rattacheesAuFournisseur(UUID.randomUUID()));
+
+        // Act
+        List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.autreSite),
+                LocalDate.of(2026, 12, 15));
+
+        // Assert
+        assertThat(consommations).isEmpty();
+    }
+
+    @Test
+    void doitPublierAuPilotageLeSiteEntierAuDonneurDOrdre() {
+        // Arrange
+        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+
         // Act
         List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.autreSite),
                 LocalDate.of(2026, 12, 15));
@@ -193,6 +243,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
         assertThat(consommations).singleElement().satisfies(vue -> {
             assertThat(vue.montants().budgetAnnuel()).isEqualByComparingTo("54000");
             assertThat(vue.montants().realise()).isEqualByComparingTo("1000");
+            assertThat(vue.partDe()).isEmpty();
         });
     }
 
@@ -214,6 +265,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
     @Test
     void doitTaireAuPilotageLeBudgetEncoreEnBrouillon() {
         // Arrange
+        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
         budgets.ajouter(BudgetsFabrique.brouillon(locataire, new SiteId(jeu.autreSite)));
 
         // Act
@@ -223,6 +275,102 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
         // Assert
         assertThat(consommations).singleElement().satisfies(vue -> assertThat(vue.montants().budgetAnnuel())
                 .isEqualByComparingTo("54000"));
+    }
+
+    @Test
+    void doitNeListerAuPrestataireQueLesComptesAPayerDeSaPeriode() throws Exception {
+        // Arrange
+        factures.ajouter(facture("F-2026-0301", LocalDate.of(2026, 3, 2)));
+        factures.ajouter(facture("F-2026-0901", LocalDate.of(2026, 9, 1)));
+
+        // Act
+        ResultActions comptes = envoyer(get(BUDGETS + "/comptes-a-payer").param("exercice", "2026"), rattache(entrant));
+
+        // Assert
+        comptes.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].numero").value("F-2026-0901"));
+    }
+
+    @Test
+    void doitRefuserLaListeDesBudgetsAUnUtilisateurDUnFournisseur() throws Exception {
+        // Arrange
+        String jeton = rattache(partenaire("FOURNISSEUR", "FOUR", "Fournitures du Nord"), LECTURE);
+
+        // Act
+        ResultActions reponse = envoyer(get(BUDGETS).param("exercice", "2026"), jeton);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserLeDetailDUnBudgetAUnUtilisateurDUnFournisseur() throws Exception {
+        // Arrange
+        String jeton = rattache(partenaire("FOURNISSEUR", "FOUR", "Fournitures du Nord"), LECTURE);
+
+        // Act
+        ResultActions reponse = envoyer(get(BUDGETS + "/" + budgetEntrant), jeton);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserLaConsommationAUnUtilisateurDUnFournisseur() throws Exception {
+        // Arrange
+        String jeton = rattache(partenaire("FOURNISSEUR", "FOUR", "Fournitures du Nord"), LECTURE);
+
+        // Act
+        ResultActions reponse = envoyer(get(BUDGETS + "/consommation").param("exercice", "2026"), jeton);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitNeMontrerAuPrestataireEntrantQueSaSaisieDeLaSemaineDeTransition() throws Exception {
+        // Arrange
+        saisirLaSemaineDeTransition();
+
+        // Act
+        ResultActions reponse = envoyer(semaine27(), rattache(entrant, SAISIE_PREVISIONNEL));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.semaines[5].saisi").value(400.0));
+    }
+
+    @Test
+    void doitMontrerAuDonneurDOrdreLaDerniereSaisieDeLaSemaineDeTransition() throws Exception {
+        // Arrange
+        saisirLaSemaineDeTransition();
+
+        // Act
+        ResultActions reponse = envoyer(semaine27(), Jetons.porteur(jeu.locataire, LECTURE));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.semaines[5].saisi").value(900.0));
+    }
+
+    /**
+     * Semaine 27 du site partagé : 400 $ saisis par l'entrant par l'API, puis 900 $ attribués au sortant, inscrits plus tard. Le sortant
+     * ne dessert plus le site au jour : il n'a plus de portée (403) et sa saisie est inscrite par le registre.
+     */
+    private void saisirLaSemaineDeTransition() throws Exception {
+        envoyer(put(PREVISIONNEL + "/" + jeu.autreSite + "/2026-W27"), rattache(entrant, SAISIE_PREVISIONNEL), "{\"montant\": 400}")
+                .andExpect(status().isNoContent());
+        previsionnels.inscrire(locataire, new PrevisionnelSaisi(new SiteId(jeu.autreSite), SemaineIso.lire("2026-W27"),
+                new BigDecimal("900"), new Acte(new Acteur("gerant-sortant"), Instant.now().plus(Duration.ofHours(1))),
+                Optional.of(new PrestataireId(sortant))));
+    }
+
+    @Test
+    void doitRendreIntrouvableAuPrestataireLaSaisieDUneSemaineOuIlNeDessertPasLeSite() throws Exception {
+        // Act
+        ResultActions saisie = envoyer(put(PREVISIONNEL + "/" + jeu.autreSite + "/2026-W25"), rattache(entrant, SAISIE_PREVISIONNEL),
+                "{\"montant\": 900}");
+
+        // Assert
+        saisie.andExpect(status().isNotFound());
     }
 
     @Test
@@ -236,25 +384,52 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
 
     /** Jeton d'une personne rattachée à ce prestataire (appartenance en base, résolue à chaque requête par `identite`). */
     private String rattache(UUID partenaire) {
-        String jeton = Jetons.porteur(jeu.locataire, LECTURE);
+        return rattache(partenaire, LECTURE);
+    }
+
+    /** Jeton d'une personne de ces permissions, rattachée à cette organisation partenaire. */
+    private String rattache(UUID partenaire, String... permissions) {
+        String jeton = Jetons.porteur(jeu.locataire, permissions);
         proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
                         + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s "
                         + "ON CONFLICT (locataire_id, utilisateur_id) DO UPDATE SET partenaire_id = :p")
-                .param("l", jeu.locataire).param("p", partenaire).param("s", Jetons.sujet(LECTURE)).update();
+                .param("l", jeu.locataire).param("p", partenaire).param("s", Jetons.sujet(permissions)).update();
         return jeton;
     }
 
     private UUID affecter(String code, String nom, String debut, String fin) {
-        UUID partenaire = UUID.randomUUID();
-        proprietaire().sql("""
-                INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:t, :id, 'PRESTATAIRE', :code, :nom)
-                """).param("t", jeu.locataire).param("id", partenaire).param("code", code).param("nom", nom).update();
+        UUID partenaire = partenaire("PRESTATAIRE", code, nom);
         proprietaire().sql("""
                 INSERT INTO organisation.affectation_site (locataire_id, id, partenaire_id, installation_id, debut, fin)
                 VALUES (:t, :id, :p, :site, CAST(:debut AS DATE), CAST(:fin AS DATE))
                 """).param("t", jeu.locataire).param("id", UUID.randomUUID()).param("p", partenaire).param("site", jeu.autreSite)
                 .param("debut", debut).param("fin", fin).update();
         return partenaire;
+    }
+
+    private UUID partenaire(String nature, String code, String nom) {
+        UUID partenaire = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:t, :id, :nature, :code, :nom)
+                """).param("t", jeu.locataire).param("id", partenaire).param("nature", nature).param("code", code).param("nom", nom).update();
+        return partenaire;
+    }
+
+    /** La personne de la requête, pour les lectures publiées hors d'une requête HTTP. */
+    private static void sous(PermissionsEffectivesVue permissions) {
+        TestingAuthenticationToken session = new TestingAuthenticationToken("sujet", "jeton");
+        session.setDetails(permissions);
+        SecurityContextHolder.getContext().setAuthentication(session);
+    }
+
+    private MockHttpServletRequestBuilder semaine27() {
+        return get(PREVISIONNEL).param("semaine", "2026-W27").param("siteId", jeu.autreSite.toString());
+    }
+
+    private FactureFournisseur facture(String numero, LocalDate emission) {
+        return ControlePrixFabrique.facture(locataire, ControlePrixFabrique.entete(numero, emission, new ControlePrixFabrique.Destination(
+                new FournisseurId(UUID.randomUUID()), new SiteId(jeu.autreSite))), List.of(ControlePrixFabrique.ligne(
+                ControlePrixFabrique.denree(), "3", "92")));
     }
 
     private String semestres(UUID partenaire, String premier, String second) {

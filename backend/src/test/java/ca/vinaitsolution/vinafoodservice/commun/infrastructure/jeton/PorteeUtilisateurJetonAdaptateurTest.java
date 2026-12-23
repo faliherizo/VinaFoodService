@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.adaptateur.PorteeUtilisateurJetonAdaptateur;
 import org.junit.jupiter.api.AfterEach;
@@ -127,7 +128,7 @@ class PorteeUtilisateurJetonAdaptateurTest {
     }
 
     @Test
-    void doitPublierLePrestataireRattacheDesPermissionsResolues() {
+    void doitPublierLaPartDuPrestataireRattacheDesPermissionsResolues() {
         // Arrange
         UUID prestataire = UUID.randomUUID();
         TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
@@ -136,21 +137,62 @@ class PorteeUtilisateurJetonAdaptateurTest {
         SecurityContextHolder.getContext().setAuthentication(authentification);
 
         // Act
-        Optional<UUID> rattache = portee.prestataireRattache();
+        PartBudget part = portee.partBudget();
 
         // Assert
-        assertThat(rattache).contains(prestataire);
+        assertThat(part).isEqualTo(new PartBudget.DuPrestataire(prestataire));
     }
 
     @Test
-    void doitNeRattacherAucunPrestataireSansPermissionsResolues() {
+    void doitDonnerLeSiteEntierAuDonneurDOrdre() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        PartBudget part = portee.partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.SiteEntier());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartAuFournisseur() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of())
+                .rattacheesAuFournisseur(UUID.randomUUID()));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        PartBudget part = portee.partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartAvecUnJetonSansPermissionsResolues() {
         // Arrange
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("sujet", "jeton"));
 
         // Act
-        Optional<UUID> rattache = portee.prestataireRattache();
+        PartBudget part = portee.partBudget();
 
         // Assert
-        assertThat(rattache).isEmpty();
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartSansContexteDeSecurite() {
+        // Arrange
+        SecurityContextHolder.clearContext();
+
+        // Act
+        PartBudget part = portee.partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
     }
 }

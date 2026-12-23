@@ -558,7 +558,7 @@ Index : `piece_jointe_demande_ix` (locataire_id, demande_id, deposee_le)
 
 ### `finance.previsionnel_saisi`
 
-- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, EF-51, EF-53, VF-22
+- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, ADR 0195, EF-51, EF-52, EF-53, ENF-24, VF-22, VF-75
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -572,6 +572,7 @@ Index : `piece_jointe_demande_ix` (locataire_id, demande_id, deposee_le)
 | `montant` | NUMERIC(12, 2) | oui |  |
 | `saisi_par` | VARCHAR(255) | oui |  |
 | `saisi_le` | TIMESTAMPTZ | oui |  |
+| `prestataire_id` | UUID | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|

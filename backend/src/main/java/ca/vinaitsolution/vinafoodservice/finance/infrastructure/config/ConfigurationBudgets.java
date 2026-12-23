@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PartBudgetUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ApprouverBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImputerAchatGestionnaire;
@@ -51,8 +52,8 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    PorteeBudgets porteeBudgets(PorteeUtilisateur portee) {
-        return new PorteeBudgets(portee);
+    PorteeBudgets porteeBudgets(PorteeUtilisateur portee, PartBudgetUtilisateur parts) {
+        return new PorteeBudgets(portee, parts);
     }
 
     @Bean
@@ -100,7 +101,7 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    SaisirPrevisionnelGestionnaire saisirPrevisionnelGestionnaire(PrevisionnelRepository previsionnels, SitesFinance sites,
+    SaisirPrevisionnelGestionnaire saisirPrevisionnelGestionnaire(PrevisionnelRepository previsionnels, SitesBudgets sites,
                                                                   ServicesBudgets services) {
         return new SaisirPrevisionnelGestionnaire(previsionnels, sites,
                 new SaisirPrevisionnelGestionnaire.Services(services.portee(), services.horloge()));

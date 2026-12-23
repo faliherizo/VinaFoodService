@@ -74,6 +74,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -133,7 +134,8 @@ class EntitesFinancePostgresTest extends IntegrationPostgres {
                 SeuilDoubleControle.AUCUN, ReponseDemandes.LES_DEUX), ControlePrixFabrique.modification(0, AUTEUR));
         parametresControle.enregistrer(reglages, VersionAgregat.INITIALE);
         journal.inscrire(locataire, List.of(BudgetsFabrique.ecriture(locataire, site, NatureEcriture.ENGAGEMENT, "100")));
-        previsionnels.inscrire(locataire, new PrevisionnelSaisi(site, SemaineIso.de(LUNDI), new BigDecimal("60000"), new Acte(AUTEUR, LE)));
+        previsionnels.inscrire(locataire, new PrevisionnelSaisi(site, SemaineIso.de(LUNDI), new BigDecimal("60000"), new Acte(AUTEUR, LE),
+                Optional.empty()));
         FactureFournisseur facture = ControlePrixFabrique.facture(locataire, ControlePrixFabrique.entete("F-2026-0401", ControlePrixFabrique.JOUR,
                 ControlePrixFabrique.Destination.nouvelle()), List.of(ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "3", "92")));
         factures.ajouter(facture);

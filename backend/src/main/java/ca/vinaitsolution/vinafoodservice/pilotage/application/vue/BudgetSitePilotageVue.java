@@ -7,9 +7,11 @@ import java.util.UUID;
 
 /**
  * Consommation du budget approuvé d'un site au jour, vue par le pilotage (VF-41) : exercice, budget annuel, budget au jour, réalisé,
- * engagé, disponible et écart du réalisé au budget au jour en pourcentage (absent sans budget au jour).
+ * engagé, disponible et écart du réalisé au budget au jour en pourcentage (absent sans budget au jour) ; et le prestataire dont c'est
+ * la seule part (ADR 0195), vide pour le site entier : la même mesure n'est pas la même alerte selon la perspective.
  */
-public record BudgetSitePilotageVue(UUID siteId, UUID budgetId, int exercice, Montants montants, Optional<BigDecimal> ecart) {
+public record BudgetSitePilotageVue(UUID siteId, UUID budgetId, int exercice, Montants montants, Optional<BigDecimal> ecart,
+                                    Optional<UUID> partDe) {
 
     /** Montants au cent, dans la devise du site. */
     public record Montants(BigDecimal budgetAnnuel, BigDecimal budgetAuJour, BigDecimal realise, BigDecimal engage,
@@ -29,5 +31,6 @@ public record BudgetSitePilotageVue(UUID siteId, UUID budgetId, int exercice, Mo
         Objects.requireNonNull(budgetId, "budgetId");
         Objects.requireNonNull(montants, "montants");
         Objects.requireNonNull(ecart, "ecart");
+        Objects.requireNonNull(partDe, "partDe");
     }
 }

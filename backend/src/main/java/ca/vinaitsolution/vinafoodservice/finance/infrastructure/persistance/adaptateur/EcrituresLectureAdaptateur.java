@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -83,7 +84,8 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
                 select s.siteId as siteId, s.lundi as lundi, s.semaine as semaine, s.montant as montant,
                        row_number() over (partition by s.siteId, s.lundi order by s.saisiLe desc) as rang
                 from PrevisionnelSaisiJpa s
-                where s.locataireId = :locataire and s.siteId in (:sites) and s.lundi between :du and :au) p
+                where s.locataireId = :locataire and s.siteId in (:sites) and s.lundi between :du and :au
+                  and (:toutPrestataire = true or s.prestataireId = :prestataire)) p
             where p.rang = 1 order by p.siteId, p.lundi""";
 
     private final EntityManager entites;
@@ -162,8 +164,8 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
                 .setParameter("site", criteres.site().map(SiteId::valeur).orElse(BudgetsLectureAdaptateur.AUCUN))
                 .setParameter("toutePortee", criteres.portee().isEmpty())
                 .setParameter("portee", BudgetsLectureAdaptateur.ids(criteres.portee()))
-                .setParameter("toutPrestataire", criteres.prestataire().isEmpty())
-                .setParameter("prestataire", criteres.prestataire().orElse(BudgetsLectureAdaptateur.AUCUN));
+                .setParameter("toutPrestataire", BudgetsLectureAdaptateur.toutPrestataire(criteres.part()))
+                .setParameter("prestataire", BudgetsLectureAdaptateur.prestataire(criteres.part()));
     }
 
     @Override
@@ -177,11 +179,12 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
     @Override
     @Transactional(readOnly = true)
     @LectureComposeeBornee(borne = "≤ 20 sites × 6 semaines ; une requête")
-    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre) {
+    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
         portee.appliquer(locataire);
         return entites.createQuery(PREVISIONNELS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("sites", BudgetsLectureAdaptateur.ids(Optional.of(fenetre.sites()))).setParameter("du", fenetre.du())
-                .setParameter("au", fenetre.au()).getResultList().stream()
+                .setParameter("au", fenetre.au()).setParameter("toutPrestataire", BudgetsLectureAdaptateur.toutPrestataire(part))
+                .setParameter("prestataire", BudgetsLectureAdaptateur.prestataire(part)).getResultList().stream()
                 .map(colonnes -> new PrevisionnelSaisiVue((UUID) colonnes[0], SemaineIso.lire((String) colonnes[1]),
                         (BigDecimal) colonnes[2])).toList();
     }

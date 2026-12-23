@@ -129,8 +129,10 @@ public class SaisirBudgetGestionnaire {
         return devise;
     }
 
-    /** Le prestataire demandé, s'il a desservi le site pendant au moins un jour de la période. */
-    /** Le prestataire demandé, affecté au site pendant la période ; pour une personne d'un prestataire, le sien seulement (ADR 0195). */
+    /**
+     * Le prestataire demandé, s'il a desservi le site pendant au moins un jour de la période ; pour une personne d'un prestataire, le sien
+     * seulement (ADR 0195).
+     */
     private AffectationFinanceVue prestataire(SaisirBudgetCommande commande, Valeurs valeurs) {
         return commande.saisie().prestataire().filter(services.portee()::voit).flatMap(demande -> sources.prestataires().affectations(commande.locataire(),
                         valeurs.exercice()).stream()
@@ -142,7 +144,7 @@ public class SaisirBudgetGestionnaire {
 
     /** Deux budgets d'un même site et exercice, de prestataires différents, ne se chevauchent pas (ADR 0173). */
     private void verifierChevauchement(LocataireId locataire, Valeurs valeurs, UUID prestataire, PeriodeService periode) {
-        boolean chevauche = sources.budgets().budgets(locataire, new CriteresBudgets(Optional.of(valeurs.exercice()),
+        boolean chevauche = sources.budgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.of(valeurs.exercice()),
                         Optional.of(valeurs.site()), Optional.empty(), Optional.empty()), DU_SITE).elements().stream()
                 .map(BudgetVue::lieu)
                 .anyMatch(lieu -> !lieu.prestataireId().equals(prestataire) && lieu.periode().chevauche(periode));

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -105,8 +106,18 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
                 .setParameter("portee", ids(criteres.portee()))
                 .setParameter("tousEtats", criteres.etat().isEmpty())
                 .setParameter("approuve", criteres.etat().filter(EtatBudget.APPROUVE::equals).isPresent())
-                .setParameter("toutPrestataire", criteres.prestataire().isEmpty())
-                .setParameter("prestataire", criteres.prestataire().orElse(AUCUN));
+                .setParameter("toutPrestataire", toutPrestataire(criteres.part()))
+                .setParameter("prestataire", prestataire(criteres.part()));
+    }
+
+    /** Le site entier : le drapeau court-circuite le filtre par prestataire (ADR 0195). */
+    static boolean toutPrestataire(PartBudget part) {
+        return part instanceof PartBudget.SiteEntier;
+    }
+
+    /** Prestataire de la part ; pour le site entier comme pour aucune part, un identifiant qu'aucun prestataire ne porte (échec fermé). */
+    static UUID prestataire(PartBudget part) {
+        return part instanceof PartBudget.DuPrestataire(UUID organisation) ? organisation : AUCUN;
     }
 
     /** Sites de la portée en identifiants ; une portée absente ou vide donne une liste qui ne désigne aucun site. */

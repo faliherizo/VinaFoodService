@@ -1,6 +1,9 @@
 package ca.vinaitsolution.vinafoodservice.commun.application.vue;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
+
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -10,27 +13,44 @@ import java.util.stream.Stream;
 
 /**
  * Permissions d'un utilisateur pour la requête en cours (MT-07, ADR 0007) : celles détenues sur tout le tenant, et celles
- * détenues seulement sur certaines installations ; et le fournisseur (ADR 0139) ou le prestataire (ADR 0195) auquel l'utilisateur est
- * rattaché, s'il l'est, résolus en base à chaque requête comme le reste, jamais lus du jeton.
+ * détenues seulement sur certaines installations ; et son rattachement, exclusif : aucune organisation partenaire (donneur d'ordre),
+ * un fournisseur (ADR 0139) ou un prestataire (ADR 0195), résolu en base à chaque requête comme le reste, jamais lu du jeton.
  */
-public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Optional<UUID> fournisseur,
-                                       Optional<UUID> prestataire) {
+public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Rattachement rattachement) {
+
+    /** Organisation partenaire à laquelle l'utilisateur appartient : une seule, ou aucune. */
+    public sealed interface Rattachement {
+
+        /** Aucune organisation partenaire : le donneur d'ordre. */
+        record Aucun() implements Rattachement {
+        }
+
+        /** Organisation partenaire de nature fournisseur. */
+        record Fournisseur(UUID organisation) implements Rattachement {
+
+            public Fournisseur {
+                Objects.requireNonNull(organisation, "organisation");
+            }
+        }
+
+        /** Toute autre organisation partenaire : un prestataire. */
+        record Prestataire(UUID organisation) implements Rattachement {
+
+            public Prestataire {
+                Objects.requireNonNull(organisation, "organisation");
+            }
+        }
+    }
 
     public PermissionsEffectivesVue {
         toutLeTenant = Set.copyOf(toutLeTenant);
         parInstallation = Map.copyOf(parInstallation);
-        fournisseur = fournisseur == null ? Optional.empty() : fournisseur;
-        prestataire = prestataire == null ? Optional.empty() : prestataire;
+        Objects.requireNonNull(rattachement, "rattachement");
     }
 
-    /** Permissions d'un utilisateur qui n'est rattaché à aucun prestataire. */
-    public PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Optional<UUID> fournisseur) {
-        this(toutLeTenant, parInstallation, fournisseur, Optional.empty());
-    }
-
-    /** Permissions d'un utilisateur qui n'est rattaché à aucune organisation partenaire. */
+    /** Permissions d'un utilisateur qui n'appartient à aucune organisation partenaire (donneur d'ordre). */
     public PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation) {
-        this(toutLeTenant, parInstallation, Optional.empty(), Optional.empty());
+        this(toutLeTenant, parInstallation, new Rattachement.Aucun());
     }
 
     public static PermissionsEffectivesVue aucune() {
@@ -51,7 +71,7 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     public PermissionsEffectivesVue sans(Predicate<String> estRetiree) {
         return new PermissionsEffectivesVue(toutLeTenant.stream().filter(estRetiree.negate()).collect(Collectors.toSet()),
                 parInstallation.entrySet().stream().filter(entree -> !estRetiree.test(entree.getKey()))
-                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)), fournisseur, prestataire);
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)), rattachement);
     }
 
     /**
@@ -61,20 +81,34 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     public PermissionsEffectivesVue restreintesA(Set<UUID> sites) {
         return new PermissionsEffectivesVue(Set.of(), toutesPortees().stream().collect(Collectors.toMap(permission -> permission,
                 permission -> installationsAutorisees(permission).map(installations -> installations.stream()
-                        .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))), fournisseur, prestataire);
+                        .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))), rattachement);
     }
 
     /** Mêmes permissions, l'utilisateur étant rattaché à ce fournisseur (organisation partenaire de nature fournisseur). */
     public PermissionsEffectivesVue rattacheesAuFournisseur(UUID organisation) {
-        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, Optional.of(organisation), prestataire);
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Fournisseur(organisation));
+    }
+
+    /** Mêmes permissions, l'utilisateur étant rattaché à ce prestataire (toute organisation partenaire qui n'est pas un fournisseur). */
+    public PermissionsEffectivesVue rattacheesAuPrestataire(UUID organisation) {
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Prestataire(organisation));
+    }
+
+    /** Fournisseur auquel l'utilisateur est rattaché (ADR 0139) ; vide pour le donneur d'ordre et pour un prestataire. */
+    public Optional<UUID> fournisseur() {
+        return rattachement instanceof Rattachement.Fournisseur(UUID organisation) ? Optional.of(organisation) : Optional.empty();
     }
 
     /**
-     * Mêmes permissions, l'utilisateur étant rattaché à ce prestataire (toute organisation partenaire qui n'est pas un fournisseur) :
-     * les lectures du budget se limitent à sa part (ADR 0195).
+     * Part du budget qu'il lit (ADR 0195) : le site entier pour le donneur d'ordre, la part de son prestataire, aucune pour un
+     * fournisseur.
      */
-    public PermissionsEffectivesVue rattacheesAuPrestataire(UUID organisation) {
-        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, fournisseur, Optional.of(organisation));
+    public PartBudget partBudget() {
+        return switch (rattachement) {
+            case Rattachement.Aucun aucun -> new PartBudget.SiteEntier();
+            case Rattachement.Prestataire(UUID organisation) -> new PartBudget.DuPrestataire(organisation);
+            case Rattachement.Fournisseur fournisseur -> new PartBudget.Aucune();
+        };
     }
 
     /** Vide : la permission vaut pour tout le tenant ; sinon, les seules installations où elle vaut. */

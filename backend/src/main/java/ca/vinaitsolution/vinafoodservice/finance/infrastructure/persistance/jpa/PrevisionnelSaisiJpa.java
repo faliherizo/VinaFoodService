@@ -40,6 +40,9 @@ public class PrevisionnelSaisiJpa {
 
     private String saisiPar;
 
+    /** Prestataire de la personne qui a saisi (ADR 0195) ; nul pour le donneur d'ordre et les saisies antérieures. */
+    private UUID prestataireId;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID siteId, LocalDate lundi, Instant saisiLe) implements Serializable {
     }

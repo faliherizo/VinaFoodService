@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAler
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertesIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlertesPilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EcheanceAlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PositionAlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.entite.ParametresAlertes;
@@ -365,6 +366,34 @@ class AlertesPilotageTest {
             assertThat(accuse.le()).isEqualTo(banc.horloge.maintenant());
         });
         assertThat(banc.calcul().alertes(banc.locataire, Optional.empty()).alertes().getFirst().etat()).isEqualTo(EtatAlerte.VUE);
+    }
+
+    @Test
+    void doitGarderAuDonneurDOrdreSonAlerteDeBudgetQuandLePrestataireAccuseSaPart() {
+        // Arrange
+        banc.limiter("finance.budget.lire", banc.camp);
+        UUID budget = UUID.randomUUID();
+        UUID prestataire = UUID.randomUUID();
+        banc.budgets.add(depassement(budget, Optional.of(prestataire)));
+        String cleDeLaPart = banc.calculDesBudgets().alertes(banc.locataire, Optional.empty()).alertes().getFirst().alerte().cle();
+        banc.accuserDesBudgets().traiter(accuse(cleDeLaPart, banc.camp, "VUE", Optional.empty()));
+        banc.budgets.clear();
+        banc.budgets.add(depassement(budget, Optional.empty()));
+
+        // Act
+        AlerteVue duSiteEntier = banc.calculDesBudgets().alertes(banc.locataire, Optional.empty()).alertes().getFirst();
+
+        // Assert
+        assertThat(cleDeLaPart).endsWith("/" + prestataire);
+        assertThat(duSiteEntier.alerte().cle()).isNotEqualTo(cleDeLaPart);
+        assertThat(duSiteEntier.etat()).isEqualTo(EtatAlerte.NOUVELLE);
+    }
+
+    /** Budget annuel du camp déjà dépassé (critique), mesuré sur la part de ce prestataire ou sur le site entier. */
+    private BudgetSitePilotageVue depassement(UUID budget, Optional<UUID> partDe) {
+        return new BudgetSitePilotageVue(banc.camp, budget, 2026, new BudgetSitePilotageVue.Montants(new BigDecimal("1200.00"),
+                new BigDecimal("1100.00"), new BigDecimal("1300.00"), BigDecimal.ZERO, new BigDecimal("-100.00")),
+                Optional.of(new BigDecimal("18.2")), partDe);
     }
 
     @Test

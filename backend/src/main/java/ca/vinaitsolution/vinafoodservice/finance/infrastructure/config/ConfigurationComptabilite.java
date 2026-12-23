@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImporterBudgetComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImporterFactureComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImporterPaiementComptableGestionnaire;
@@ -58,7 +59,7 @@ public class ConfigurationComptabilite {
     @Bean
     ImporterBudgetComptableGestionnaire.Actions actionsImportBudgets(BudgetRepository budgets, SitesBudgets sources,
                                                                      BudgetsLecture lecture, ConfigurationBudgets.ServicesBudgets services) {
-        PorteeBudgets portee = new PorteeBudgets(TOUT_LE_TENANT);
+        PorteeBudgets portee = new PorteeBudgets(TOUT_LE_TENANT, PartBudget.SiteEntier::new);
         return new ImporterBudgetComptableGestionnaire.Actions(new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(
                 sources.sites(), sources.prestataires(), lecture), new SaisirBudgetGestionnaire.Services(portee, services.horloge(), services.identifiants(),
                 services.tenue())),

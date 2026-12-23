@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.finance.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ApprouverBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImputerAchatGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.InscrireEcrituresGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ReviserBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirPrevisionnelGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
@@ -46,7 +48,7 @@ public final class BancBudgets {
     public final SourcesBudgetsFixes sources = new SourcesBudgetsFixes();
     public final HorlogeReglable horloge = new HorlogeReglable(LE);
     private final Map<String, Optional<Set<UUID>>> portees = new HashMap<>();
-    private Optional<UUID> prestataireRattache = Optional.empty();
+    private PartBudget part = new PartBudget.SiteEntier();
     private final GenerateurIdentifiant identifiants = UUID::randomUUID;
     private final UniteDeTravailFinance unite = Supplier::get;
     private String deviseTenue = "CAD";
@@ -61,16 +63,29 @@ public final class BancBudgets {
         public Optional<String> fournisseurRattache() {
             return Optional.empty();
         }
-
-        @Override
-        public Optional<UUID> prestataireRattache() {
-            return prestataireRattache;
-        }
-    });
+    }, () -> part);
 
     /** La personne est rattachée à ce prestataire (ADR 0195) : ses lectures du budget se limitent à sa part. */
     public void rattacherAuPrestataire(UUID prestataire) {
-        prestataireRattache = Optional.of(prestataire);
+        part = new PartBudget.DuPrestataire(prestataire);
+    }
+
+    /** La personne est du donneur d'ordre : le site entier (ADR 0195). */
+    public void donneurDOrdre() {
+        part = new PartBudget.SiteEntier();
+    }
+
+    /** La personne n'a aucune part du budget : un fournisseur, ou des permissions non résolues (ADR 0195). */
+    public void sansPart() {
+        part = new PartBudget.Aucune();
+    }
+
+    /** Permissions non résolues : aucune permission ne vaut nulle part, et aucune part du budget. */
+    public void sansPermissions() {
+        for (PermissionBudget permission : PermissionBudget.values()) {
+            restreindre(permission);
+        }
+        sansPart();
     }
 
     /** Restreint la permission aux seuls sites nommés (aucun : la permission ne vaut nulle part). */
@@ -93,7 +108,8 @@ public final class BancBudgets {
     }
 
     public SaisirPrevisionnelGestionnaire saisirPrevisionnel() {
-        return new SaisirPrevisionnelGestionnaire(registres, sources, new SaisirPrevisionnelGestionnaire.Services(portee, horloge));
+        return new SaisirPrevisionnelGestionnaire(registres, new SitesBudgets(sources, sources),
+                new SaisirPrevisionnelGestionnaire.Services(portee, horloge));
     }
 
     public InscrireEcrituresGestionnaire inscrire() {
@@ -123,6 +139,10 @@ public final class BancBudgets {
 
     public ReferencesBudgetsGestionnaire references() {
         return new ReferencesBudgetsGestionnaire(new SitesBudgets(sources, sources), lectures(), new ContexteBudgets(portee, horloge, tenue));
+    }
+
+    public ReviserBudgetGestionnaire reviser() {
+        return new ReviserBudgetGestionnaire(new AccesBudgets(registres, portee), horloge);
     }
 
     public ApprouverBudgetGestionnaire approuver() {

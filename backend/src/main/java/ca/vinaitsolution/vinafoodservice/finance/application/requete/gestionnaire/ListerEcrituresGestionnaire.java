@@ -59,7 +59,7 @@ public class ListerEcrituresGestionnaire {
                 : Optional.empty();
         erreurs.verifier();
         return new CriteresEcritures(exercice.orElseThrow(), filtre.site().map(SiteId::new), nature,
-                services.portee().sites(PermissionBudget.LIRE), services.portee().prestataire());
+                services.portee().sites(PermissionBudget.LIRE), services.portee().part());
     }
 
     private static String nom(Map<UUID, String> noms, UUID site) {

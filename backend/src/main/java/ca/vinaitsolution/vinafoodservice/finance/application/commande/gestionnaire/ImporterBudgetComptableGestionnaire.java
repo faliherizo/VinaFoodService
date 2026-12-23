@@ -58,7 +58,7 @@ public class ImporterBudgetComptableGestionnaire {
         SiteId site = new SiteId(commande.site());
         actions.saisir().devise(commande.locataire(), commande.devise());
         UUID prestataire = prestataire(commande, exercice);
-        Optional<BudgetVue> existant = lectures.budgets().budgets(commande.locataire(), new CriteresBudgets(Optional.of(exercice),
+        Optional<BudgetVue> existant = lectures.budgets().budgets(commande.locataire(), CriteresBudgets.pourControleInterne(Optional.of(exercice),
                         Optional.of(site), Optional.empty(), Optional.empty()), new Pagination(1, Pagination.TAILLE_MAXIMALE)).elements().stream()
                 .filter(budget -> budget.lieu().prestataireId().equals(prestataire)).findFirst();
         if (existant.isPresent()) {

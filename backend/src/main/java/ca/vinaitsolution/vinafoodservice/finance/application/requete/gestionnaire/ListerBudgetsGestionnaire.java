@@ -37,7 +37,7 @@ public class ListerBudgetsGestionnaire {
         Optional<EtatBudget> etat = erreurs.champ(() -> CriteresBudgets.etat(filtre.etat())).flatMap(trouve -> trouve);
         erreurs.verifier();
         CriteresBudgets criteres = new CriteresBudgets(exercice, filtre.site().map(SiteId::new), etat, portee.sites(PermissionBudget.LIRE),
-                portee.prestataire());
+                portee.part());
         Map<UUID, String> noms = sites.noms(requete.locataire());
         return lecture.budgets(requete.locataire(), criteres, requete.pagination())
                 .convertir(budget -> budget.avecSiteNom(noms.getOrDefault(budget.lieu().siteId(), "")));

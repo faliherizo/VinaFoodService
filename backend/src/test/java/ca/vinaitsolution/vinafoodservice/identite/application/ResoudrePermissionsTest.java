@@ -269,11 +269,12 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
 
         // Assert
-        assertThat(permissions).get().extracting(PermissionsEffectivesVue::prestataire).isEqualTo(Optional.of(prestataire));
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(prestataire));
     }
 
     @Test
-    void doitNeRattacherAucunPrestataireAUnUtilisateurDUnFournisseur() {
+    void doitRattacherAuSeulFournisseurUnUtilisateurDUnFournisseur() {
         // Arrange
         UUID fournisseur = rattacher("j");
         organisations.inscrireFournisseur(LOCATAIRE, fournisseur);
@@ -284,11 +285,12 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
 
         // Assert
-        assertThat(permissions).get().extracting(PermissionsEffectivesVue::prestataire).isEqualTo(Optional.empty());
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Fournisseur(fournisseur));
     }
 
     @Test
-    void doitNeRattacherAucunPrestataireAUnUtilisateurDuDonneurDOrdre() {
+    void doitNeRattacherAucuneOrganisationAUnUtilisateurDuDonneurDOrdre() {
         // Arrange
         ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
                 registre(false), appartenances, organisations);
@@ -297,7 +299,8 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
 
         // Assert
-        assertThat(permissions).get().extracting(PermissionsEffectivesVue::prestataire).isEqualTo(Optional.empty());
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Aucun());
     }
 
     @Test
@@ -312,7 +315,7 @@ class ResoudrePermissionsTest {
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
-            assertThat(effectives.prestataire()).contains(disparue);
+            assertThat(effectives.rattachement()).isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(disparue));
             assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of());
         });
     }
@@ -329,6 +332,7 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
 
         // Assert
-        assertThat(permissions).get().extracting(PermissionsEffectivesVue::prestataire).isEqualTo(Optional.of(prestataire));
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(prestataire));
     }
 }

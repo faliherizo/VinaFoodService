@@ -303,7 +303,8 @@ class TableauxDeBordPilotageTest {
         banc.composition.addAll(List.of("BUDGET", "CYCLES_EN_VALIDATION"));
         banc.profilComposition = Optional.of("Direction");
         banc.budgets.add(new BudgetSitePilotageVue(banc.rapports.camp, UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(
-                montant("1200.00"), montant("1000.00"), montant("900.00"), montant("0.00"), montant("300.00")), Optional.empty()));
+                montant("1200.00"), montant("1000.00"), montant("900.00"), montant("0.00"), montant("300.00")), Optional.empty(),
+                Optional.empty()));
 
         // Act
         TableauDeBordPilotageVue tableau = lire(Optional.of("GESTIONNAIRE"), Optional.empty());
