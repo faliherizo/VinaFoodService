@@ -141,7 +141,53 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserLExportDUnSiteHorsPorteeSansLeConsigner() throws Exception {
+    void doitExporterLesSeulesAnomaliesDesSitesDeLaPorteeDUnUtilisateurDuMemeTenant() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).header(HttpHeaders.ACCEPT_LANGUAGE, "fr-CA"), limite);
+
+        // Assert
+        reponse.andExpect(status().isOk());
+        assertThat(reponse.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("Anomalies exportées;1", ";Corrections répétées;À examiner;Cafétéria Nord;Présence réelle;DINER;" + hier)
+                .doesNotContain("Camp Lac-Vert");
+    }
+
+    @Test
+    void doitRefuserCommeLaListeLExportDUnSiteDuMemeTenantHorsDeLaPortee() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp), limite);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pilotage.site.introuvable"));
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    @Test
+    void doitRefuserLaListeDesAnomaliesDUnSiteDuMemeTenantHorsDeLaPortee() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(ANOMALIES).param("siteId", camp), limite);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pilotage.site.introuvable"));
+    }
+
+    @Test
+    void doitRefuserLExportDUnSiteDUnAutreTenantSansLeConsigner() throws Exception {
         // Arrange
         UUID autre = UUID.randomUUID();
 
@@ -172,6 +218,16 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isForbidden());
         assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    /** Un second site du tenant, dont la présence d'hier au dîner est corrigée quatre fois. */
+    private String siteCorrigeQuatreFois(String code, String nom) throws Exception {
+        String site = idCree(envoyer(post("/api/v1/installations"), chef, "{\"code\": \"" + code + "\", \"nom\": \"" + nom + "\"}"));
+        for (int nombre : new int[] {80, 120, 85, 120}) {
+            envoyer(put("/api/v1/prevision/presences-reelles"), chef, "{\"siteId\": \"" + site + "\", \"jour\": \"" + hier
+                    + "\", \"typeRepasId\": \"" + diner + "\", \"nombre\": " + nombre + "}").andExpect(status().isNoContent());
+        }
+        return site;
     }
 
     private long exportsConsignes(UUID tenant) {

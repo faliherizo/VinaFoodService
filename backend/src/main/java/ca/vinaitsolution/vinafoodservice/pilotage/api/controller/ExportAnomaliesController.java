@@ -4,8 +4,6 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDon
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.ExportAnomaliesDemande;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.mappeur.PilotageMappeur;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterAnomaliesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExportVue;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,8 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Optional;
 
 /**
  * Export CSV des anomalies de saisie (VF-83, EF-63 ; hypothèse de travail sur Q-39) : mêmes filtres, même portée et même ordre que
@@ -57,9 +53,8 @@ public class ExportAnomaliesController {
     @ApiResponse(responseCode = "422", description = "Plus de 5 000 anomalies retenues", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<byte[]> exporterAnomaliesCsv(@ParameterObject @ModelAttribute ExportAnomaliesDemande demande) {
-        ExportVue fichier = export.traiter(new ExporterAnomaliesRequete(contexte.locataireId(), new AnomaliesRequete.Filtres(
-                Optional.ofNullable(demande.siteId()), Optional.ofNullable(demande.type()), Optional.ofNullable(demande.etat()),
-                Optional.ofNullable(demande.depuis())), PilotageMappeur.langue(LocaleContextHolder.getLocale())));
+        ExportVue fichier = export.traiter(PilotageMappeur.exportAnomalies(contexte.locataireId(), demande,
+                LocaleContextHolder.getLocale()));
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(fichier.typeMedia()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(fichier.nomFichier()).build().toString())
                 .body(fichier.contenu());

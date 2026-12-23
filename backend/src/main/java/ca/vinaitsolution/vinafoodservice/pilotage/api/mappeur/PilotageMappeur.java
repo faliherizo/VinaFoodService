@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.AttributionVariationRe
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.EvolutionCoutsDemande;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.EvolutionReponse;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.ExplicationReponse;
+import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.ExportAnomaliesDemande;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.LigneRapportReponse;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.PeriodeReponse;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.PointEvolutionReponse;
@@ -14,7 +15,9 @@ import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.RapportCoutsDemande;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.RapportCoutsReponse;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.ReferencesPilotageReponse;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.SitePilotageReponse;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterAnomaliesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ParametresRapportRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EvolutionVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExplicationVue;
@@ -46,6 +49,13 @@ public final class PilotageMappeur {
     /** Langue des libellés et des exports : en-CA pour l'anglais, fr-CA (référence) sinon. */
     public static String langue(Locale locale) {
         return Locale.ENGLISH.getLanguage().equals(locale.getLanguage()) ? "en-CA" : "fr-CA";
+    }
+
+    /** Export CSV des anomalies (VF-83) : les filtres de l'écran, un filtre absent valant « tous », et la langue des en-têtes. */
+    public static ExporterAnomaliesRequete exportAnomalies(LocataireId locataire, ExportAnomaliesDemande demande, Locale locale) {
+        return new ExporterAnomaliesRequete(locataire, new AnomaliesRequete.Filtres(Optional.ofNullable(demande.siteId()),
+                Optional.ofNullable(demande.type()), Optional.ofNullable(demande.etat()), Optional.ofNullable(demande.depuis())),
+                langue(locale));
     }
 
     public static ParametresRapportRequete parametres(RapportCoutsDemande demande) {

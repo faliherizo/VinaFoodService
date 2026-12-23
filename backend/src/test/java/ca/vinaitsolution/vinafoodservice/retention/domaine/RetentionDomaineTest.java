@@ -150,7 +150,7 @@ class RetentionDomaineTest {
     }
 
     @Test
-    void doitBornerLeJournalDesSaisiesEntreUnEtDixAnsEtLeGarderDeuxAnsSansDureeDuTenant() {
+    void doitGarderLeJournalDesSaisiesDeuxAnsSansArchivageSansDureeDuTenant() {
         // Arrange
         DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
 
@@ -159,11 +159,17 @@ class RetentionDomaineTest {
 
         // Assert
         assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(730)));
-        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(364)).isFalse();
-        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(365)).isTrue();
-        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(3650)).isTrue();
-        assertThat(CategorieRetention.JOURNAL_SAISIES.admet(3651)).isFalse();
         assertThat(politique.archive(CategorieRetention.JOURNAL_SAISIES)).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"364, false", "365, true", "3650, true", "3651, false"})
+    void doitBornerLaDureeDuJournalDesSaisiesEntreUnEtDixAns(int jours, boolean admise) {
+        // Act
+        boolean admet = CategorieRetention.JOURNAL_SAISIES.admet(jours);
+
+        // Assert
+        assertThat(admet).isEqualTo(admise);
     }
 
     @Test
