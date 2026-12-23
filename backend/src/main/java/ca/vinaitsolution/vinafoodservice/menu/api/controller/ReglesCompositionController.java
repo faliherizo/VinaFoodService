@@ -99,9 +99,12 @@ public class ReglesCompositionController {
                 new HashSet<>(liste(parametres.typesPlat()))), demande.severite(), demande.estActive());
     }
 
-    /** Un accord absent ({@code null}) reste absent : la validation le refuse sur {@code parametres.accords}. */
+    /**
+     * Jamais nul : un élément nul d'une liste du corps est ignoré à la lecture (écart E-09, {@code ConfigurationCommune}) ; une liste
+     * devenue vide est refusée sur {@code parametres.accords}.
+     */
     private static DefinirRegleCommande.AccordSaisi accord(AccordDemande accord) {
-        return accord == null ? null : new DefinirRegleCommande.AccordSaisi(accord.premiere(), accord.seconde());
+        return new DefinirRegleCommande.AccordSaisi(accord.premiere(), accord.seconde());
     }
 
     private static <T> List<T> liste(List<T> valeurs) {
