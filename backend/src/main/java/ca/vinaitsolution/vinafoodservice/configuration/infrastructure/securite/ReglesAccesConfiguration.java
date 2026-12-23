@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.configuration.infrastructure.securite;
 
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.SessionDuTenant;
 import ca.vinaitsolution.vinafoodservice.configuration.domaine.valeur.PermissionConfiguration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * Matrice route × permission du module configuration (MT-06 a) : la session est ouverte à tout utilisateur authentifié du tenant
- * (elle ne rend que ce qui le concerne) ; composer le tableau de bord (par défaut et par profil, VF-52) et définir les formulaires exigent {@code configuration.administrer}, publier un formulaire
+ * Matrice route × permission du module configuration (MT-06 a) : la session et l'aide d'un écran sont ouvertes à toute session du tenant
+ * (elles ne rendent que ce qui la concerne), jamais à la console de la plateforme (403, VF-84) ; composer le tableau de bord (par défaut et par profil, VF-52) et définir les formulaires exigent {@code configuration.administrer}, publier un formulaire
  * {@code configuration.formulaire.publier} (MT-06 b).
  */
 @Component
@@ -35,7 +36,7 @@ public class ReglesAccesConfiguration implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, RACINE + "/session", RACINE + "/aides/*").authenticated()
+        autorisations.requestMatchers(HttpMethod.GET, RACINE + "/session", RACINE + "/aides/*").access(SessionDuTenant::verifier)
                 .requestMatchers(HttpMethod.GET, RACINE + "/aides").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/aides/*", RACINE + "/aides/*/retrait").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, RACINE + "/tableau-de-bord").hasAuthority(ADMINISTRER)
