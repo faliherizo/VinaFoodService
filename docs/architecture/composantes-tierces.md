@@ -124,6 +124,7 @@ service tiers n'est appelé par le navigateur, hormis le fournisseur d'identité
 | Quand | Commande | Produit |
 |---|---|---|
 | **Chaque construction** (CI, flux `DevSecOps`, gabarit `_gabarit-images.yml`) | Trivy sur les deux images construites | `sbom-api.cdx.json`, `sbom-web.cdx.json` (CycloneDX), conservés en artefact avec l'analyse de vulnérabilités |
+| **Chaque publication** (poussée vers `main` ou `develop`, gabarit `_gabarit-publication.yml`, [ADR 0200](../adr/0200-images-publiees-signees-sans-cle-et-verifiees-par-empreinte.md)) | Trivy sur les images ARM64 publiées ; `cosign attest --type cyclonedx` | Nomenclature attestée sur l'empreinte de l'image dans GHCR : `cosign verify-attestation --type cyclonedx …` la rend, signée, pour l'image déployée |
 | Sur le poste, serveur | `cd backend && ./mvnw org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json -DincludeTestScope=false` | `backend/target/bom.json` (le greffon exige l'accès au dépôt Maven) |
 | Sur le poste, serveur, hors ligne | `cd backend && ./mvnw -o dependency:list -DincludeScope=runtime` | Liste des coordonnées (source de l'annexe) |
 | Sur le poste, client web | `cd frontend && npm sbom --sbom-format cyclonedx --omit dev --package-lock-only` | Nomenclature CycloneDX lue du fichier de verrouillage |
@@ -138,7 +139,7 @@ contient aussi les paquets du système de base.
 | **Affichage** | Ce document, l'annexe et les nomenclatures CycloneDX de chaque version, remis au client sur demande et à chaque version majeure |
 | **Qualité** | Versions épinglées (aucune plage) ; entrée d'une nouvelle dépendance par décision d'architecture (ADR) et revue par un pair ; analyse des vulnérabilités connues à chaque poussée (Trivy, `npm audit`, OWASP Dependency-Check), bloquante pour une vulnérabilité élevée ou critique corrigeable ; analyse des licences à l'entrée |
 | **Exploitation** | L'éditeur soutient seul la solution : une défaillance d'une bibliothèque est traitée comme un défaut de l'éditeur, selon la [procédure des sévérités](../exploitation/procedure-severites.md). L'hébergeur est soutenu par le contrat de soutien de l'éditeur |
-| **Cycle de vie** | Mise à jour mensuelle des dépendances ; correctif de sécurité selon la sévérité ; une montée de version majeure suit le même parcours qu'un changement de l'éditeur (essais, portes de qualité, notes de version) ; versions en fin de vie remplacées avant leur fin de soutien |
+| **Cycle de vie** | Mise à jour mensuelle des dépendances (Dependabot, demandes groupées par écosystème, `.github/dependabot.yml`) ; vigie quotidienne des avis et balayage hebdomadaire des images publiées (`balayage.yml`) ; correctif de sécurité selon la sévérité ; une montée de version majeure suit le même parcours qu'un changement de l'éditeur (essais, portes de qualité, notes de version) ; versions en fin de vie remplacées avant leur fin de soutien |
 | **Essais** | Les composantes ne s'activent pas séparément : le client les éprouve dans l'environnement de recette, avec la version qui ira en production |
 
 **Liquibase 5 (FSL-1.1-ALv2).** Depuis la version 5, Liquibase Community est publié sous la *Functional Source License*, qui
@@ -149,7 +150,8 @@ changesets SQL formatés.
 
 ## 7. Points ouverts
 
-- Aucune mise à jour automatisée des dépendances (Dependabot ou Renovate) n'est encore configurée.
+- ~~Aucune mise à jour automatisée des dépendances~~ : Dependabot, mensuel et groupé (`.github/dependabot.yml`, VF-82). Les images
+  d'outils lancées par `docker run` dans la CI (Trivy, gitleaks, Semgrep) restent mises à jour à la main.
 - L'analyse des licences est manuelle : l'ajouter à la porte des dépendances (refus des licences non admises).
 - Confirmation juridique de l'usage de Liquibase 5 sous FSL (§ 6).
 

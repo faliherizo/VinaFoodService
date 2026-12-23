@@ -48,12 +48,23 @@ variable "certificat_arn" {
   }
 }
 
+# Mêmes images que la racine principale, par empreinte (ADR 0200) : signature vérifiée avant la bascule.
 variable "image_api" {
-  type = string
+  type        = string
+  description = "Image de l'API, par empreinte : <registre>/<nom>@sha256:<64 hexadécimaux>"
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$", var.image_api))
+    error_message = "L'image de l'API se désigne par empreinte (…@sha256:<64 hexadécimaux>), signature vérifiée avant le déploiement (ADR 0200)."
+  }
 }
 
 variable "image_web" {
-  type = string
+  type        = string
+  description = "Image du client web (cible production), par empreinte : <registre>/<nom>@sha256:<64 hexadécimaux>"
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$", var.image_web))
+    error_message = "L'image du client web se désigne par empreinte (…@sha256:<64 hexadécimaux>), signature vérifiée avant le déploiement (ADR 0200)."
+  }
 }
 
 variable "api" {

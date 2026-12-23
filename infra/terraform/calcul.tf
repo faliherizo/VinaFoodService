@@ -17,7 +17,7 @@ resource "aws_service_discovery_http_namespace" "interne" {
 
 resource "aws_cloudwatch_log_group" "application" {
   name              = "/ecs/${local.prefixe}"
-  retention_in_days = 365
+  retention_in_days = local.conservation_journaux_jours
   kms_key_id        = aws_kms_key.principale.arn
 }
 

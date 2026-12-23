@@ -8,6 +8,8 @@ locals {
   production     = var.environnement == "production"
   port_api       = 8121
   port_web       = 8080
+  # Conservation des journaux techniques : 365 jours, comme la racine principale (INF-05, VF-82).
+  conservation_journaux_jours = 365
 }
 
 data "aws_caller_identity" "courant" {}

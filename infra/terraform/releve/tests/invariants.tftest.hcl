@@ -60,8 +60,8 @@ variables {
   environnement  = "production"
   domaine        = "vinafood.example"
   certificat_arn = "arn:aws:acm:ca-west-1:123456789012:certificate/essai"
-  image_api      = "essai/api:1"
-  image_web      = "essai/web:1"
+  image_api      = "essai/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  image_web      = "essai/web@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   oidc_emetteur  = "https://identite.example/realms/vinafood"
   oidc_cles      = "https://identite.example/realms/vinafood/certs"
 }
@@ -222,4 +222,32 @@ run "protection_de_production_en_releve" {
     condition     = aws_lb.web.enable_deletion_protection
     error_message = "Une fois basculée, la relève est la production : répartiteur protégé contre la suppression."
   }
+}
+
+# --- Journaux d'accès et images (VF-82, ADR 0200) ---
+
+run "journaux_d_acces_conserves_365_jours" {
+  command = plan
+  assert {
+    condition = alltrue([
+      one([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.expiration[0].days if r.id == "conservation-des-journaux"]) == 365,
+      aws_cloudwatch_log_group.application.retention_in_days == 365,
+    ])
+    error_message = "Journaux d'accès et de l'application de la relève : 365 jours, comme en production (INF-05)."
+  }
+  assert {
+    condition = alltrue([
+      one([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.noncurrent_version_expiration[0].noncurrent_days if r.id == "conservation-des-journaux"]) == 1,
+      anytrue([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.expiration[0].expired_object_delete_marker == true]),
+    ])
+    error_message = "Seau versionné : une version expirée ne doit pas survivre au-delà du lendemain, ni son marqueur."
+  }
+}
+
+run "image_par_etiquette_refusee" {
+  command = plan
+  variables {
+    image_api = "essai/api:1"
+  }
+  expect_failures = [var.image_api]
 }

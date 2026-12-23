@@ -1,0 +1,94 @@
+# Mises à jour automatisées des dépendances (VF-82, ENF-06). Cadence MENSUELLE (politique des composantes tierces,
+# docs/architecture/composantes-tierces.md § 6) ; demandes de fusion vers develop, comme une story ; une demande par écosystème et
+# par lot (mineures et correctifs ensemble, majeures ensemble), au plus 5 ouvertes par écosystème.
+# Les mises à jour de SÉCURITÉ (réglage « Dependabot security updates » du dépôt) arrivent hors cadence, une par avis, vers la
+# branche par défaut : avec target-branch, Dependabot n'applique pas ces réglages aux mises à jour de sécurité.
+# Chaque demande passe les mêmes portes que tout changement (CI, DevSecOps) et une revue humaine : aucune fusion automatique.
+# Hors de portée de Dependabot : les images d'outils lancées par `docker run` dans .github/actions et les gabarits (Trivy, gitleaks,
+# Semgrep), mises à jour à la main.
+version: 2
+
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (Maven)" }
+    groups:
+      maven-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      maven-majeures:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: npm
+    directories: [/frontend, /e2e, /pentest]
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (npm)" }
+    groups:
+      npm-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-majeures:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (actions)" }
+    groups:
+      actions-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      actions-majeures:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /e2e, /perf, /docker/entra-bac-a-sable]
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (images)" }
+    groups:
+      images-de-base-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      images-de-base-majeures:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (compose)" }
+    groups:
+      compose-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      compose-majeures:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: terraform
+    directories: [/infra/terraform, /infra/terraform/releve, /infra/terraform/modules/configuration_api]
+    target-branch: develop
+    schedule: { interval: monthly, time: "06:00", timezone: America/Toronto }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "Dépendances (Terraform)" }
+    groups:
+      fournisseurs-mineures:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      fournisseurs-majeures:
+        applies-to: version-updates
+        update-types: [major]

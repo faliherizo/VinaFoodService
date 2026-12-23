@@ -19,4 +19,6 @@ locals {
   prefixe_releve    = "${local.prefixe}-releve"
   zones_releve      = slice(data.aws_availability_zones.releve.names, 0, var.nombre_zones)
   emetteurs_alertes = ["cloudwatch.amazonaws.com", "backup.amazonaws.com", "events.rds.amazonaws.com"]
+  # Conservation des journaux techniques (application, flux réseau, accès) : 365 jours (INF-05, lieux des données).
+  conservation_journaux_jours = 365
 }

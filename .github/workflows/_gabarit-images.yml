@@ -29,10 +29,12 @@ jobs:
           load: true
           tags: vinafood/api:${{ inputs.etiquette }}
           cache-from: type=gha,scope=vinafood-api
+      # Cible « production » : l'image livrée (sans cible, la dernière étape du Dockerfile, « demo », serait analysée).
       - uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: frontend/Dockerfile
+          target: production
           load: true
           tags: vinafood/web:${{ inputs.etiquette }}
           cache-from: type=gha,scope=vinafood-web

@@ -98,7 +98,7 @@ resource "aws_flow_log" "vpc" {
 
 resource "aws_cloudwatch_log_group" "flux_reseau" {
   name              = "/vpc/${local.prefixe}"
-  retention_in_days = 365
+  retention_in_days = local.conservation_journaux_jours
   kms_key_id        = aws_kms_key.principale.arn
 }
 
