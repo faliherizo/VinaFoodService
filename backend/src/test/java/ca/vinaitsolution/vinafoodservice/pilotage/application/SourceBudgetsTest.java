@@ -44,7 +44,7 @@ class SourceBudgetsTest {
     private BudgetSitePilotageVue budget(SitePilotageVue site, String disponible, Optional<String> ecart) {
         return new BudgetSitePilotageVue(site.id(), UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(new BigDecimal("1200.00"),
                 new BigDecimal("1100.00"), new BigDecimal("1160.50"), new BigDecimal("40.00"), new BigDecimal(disponible)),
-                ecart.map(BigDecimal::new));
+                ecart.map(BigDecimal::new), Optional.empty());
     }
 
     private ContexteAlertes contexte(SitePilotageVue... sites) {
@@ -56,7 +56,7 @@ class SourceBudgetsTest {
         // Arrange
         BudgetSitePilotageVue vue = new BudgetSitePilotageVue(camp.id(), UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(
                 new BigDecimal("1200.00"), new BigDecimal("1100.00"), new BigDecimal("1160.50"), new BigDecimal("0"),
-                new BigDecimal("39.50")), Optional.of(new BigDecimal("5.5")));
+                new BigDecimal("39.50")), Optional.of(new BigDecimal("5.5")), Optional.empty());
         consommations.add(vue);
         SourceBudgets source = new SourceBudgets(budgets);
 
@@ -136,10 +136,15 @@ class SourceBudgetsTest {
 
         List<ThrowingCallable> donnees = List.of(
                 () -> new SourceBudgets(null),
-                () -> new BudgetSitePilotageVue(null, UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), Optional.empty()),
-                () -> new BudgetSitePilotageVue(UUID.randomUUID(), null, 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), Optional.empty()),
-                () -> new BudgetSitePilotageVue(UUID.randomUUID(), UUID.randomUUID(), 2026, null, Optional.empty()),
-                () -> new BudgetSitePilotageVue(UUID.randomUUID(), UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), null),
+                () -> new BudgetSitePilotageVue(null, UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), Optional.empty(),
+                        Optional.empty()),
+                () -> new BudgetSitePilotageVue(UUID.randomUUID(), null, 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), Optional.empty(),
+                        Optional.empty()),
+                () -> new BudgetSitePilotageVue(UUID.randomUUID(), UUID.randomUUID(), 2026, null, Optional.empty(), Optional.empty()),
+                () -> new BudgetSitePilotageVue(UUID.randomUUID(), UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un), null,
+                        Optional.empty()),
+                () -> new BudgetSitePilotageVue(UUID.randomUUID(), UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(un, un, un, un, un),
+                        Optional.empty(), null),
                 () -> new BudgetSitePilotageVue.Montants(null, un, un, un, un),
                 () -> new BudgetSitePilotageVue.Montants(un, null, un, un, un),
                 () -> new BudgetSitePilotageVue.Montants(un, un, null, un, un),
@@ -150,6 +155,6 @@ class SourceBudgetsTest {
         List<Throwable> refus = donnees.stream().map(Assertions::catchThrowable).toList();
 
         // Assert
-        assertThat(refus).hasSize(10).allMatch(NullPointerException.class::isInstance);
+        assertThat(refus).hasSize(11).allMatch(NullPointerException.class::isInstance);
     }
 }

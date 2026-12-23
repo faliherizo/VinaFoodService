@@ -27,7 +27,8 @@ public class LireBudgetGestionnaire {
     public Optional<BudgetDetailVue> traiter(LireBudgetRequete requete) {
         portee.sites(PermissionBudget.LIRE);
         return lecture.budget(requete.locataire(), new BudgetId(requete.budget()))
-                .filter(detail -> portee.couvre(PermissionBudget.LIRE, new SiteId(detail.budget().lieu().siteId())))
+                .filter(detail -> portee.couvre(PermissionBudget.LIRE, new SiteId(detail.budget().lieu().siteId()))
+                        && portee.voit(detail.budget().lieu().prestataireId()))
                 .map(detail -> detail.avecSiteNom(sites.noms(requete.locataire()).getOrDefault(detail.budget().lieu().siteId(), "")));
     }
 }

@@ -4,6 +4,8 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisate
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.AccuserAlerteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceBudgets;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresSurveillance;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
@@ -66,6 +68,7 @@ public final class BancAlertes {
     public final Map<UUID, DenreePilotageVue> denrees = new HashMap<>();
     public final Map<String, Optional<Set<UUID>>> permissions = new HashMap<>();
     public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
+    public final List<BudgetSitePilotageVue> budgets = new ArrayList<>();
     public boolean surplusEnPanne;
 
     /** Lectures de l'inventaire fixées par site, filtrées comme le port publié. */
@@ -156,6 +159,16 @@ public final class BancAlertes {
                 new SourceEcartsInventaire(inventaire), new SourcePertes(production));
         return new CalculAlertes(new LecturesAlertes(locataire -> sites(), parametres, locataire -> Map.of(kg, "KG"), accuses),
                 portee(), sources, horloge);
+    }
+
+    /** Calcul des seules alertes de budget, sur la consommation publiée que le test fixe dans {@link #budgets}. */
+    public CalculAlertes calculDesBudgets() {
+        return new CalculAlertes(new LecturesAlertes(locataire -> sites(), parametres, locataire -> Map.of(kg, "KG"), accuses),
+                portee(), List.of(new SourceBudgets((locataire, sites, jour) -> List.copyOf(budgets))), horloge);
+    }
+
+    public AccuserAlerteGestionnaire accuserDesBudgets() {
+        return new AccuserAlerteGestionnaire(calculDesBudgets(), accuses, UUID::randomUUID, horloge);
     }
 
     public AlertesGestionnaire alertes() {

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -36,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrevisionnelSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SoldeFacture;
@@ -200,11 +202,26 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(budget -> criteres.site().filter(site -> !site.equals(budget.affectation().site())).isEmpty())
                 .filter(budget -> dansLaPortee(criteres.portee(), budget.affectation().site()))
                 .filter(budget -> criteres.etat().filter(etat -> etat != budget.etat()).isEmpty())
+                .filter(budget -> criteres.part().voit(budget.affectation().prestataire().id().valeur()))
                 .sorted(Comparator.comparing((Budget budget) -> budget.affectation().exercice().annee()).reversed()
                         .thenComparing(budget -> budget.affectation().site().valeur().toString())
                         .thenComparing(budget -> budget.affectation().periode().du()))
                 .map(BudgetsPersistanceMappeur::vue).toList();
         return page(retenus, pagination);
+    }
+
+    /**
+     * Part (ADR 0195) : tout pour le site entier ; pour un prestataire, la date du site tombe dans la période d'un de ses budgets ; rien
+     * sans part.
+     */
+    private boolean dansLaPart(LocataireId locataire, PartBudget part, SiteId site, LocalDate jour) {
+        return switch (part) {
+            case PartBudget.SiteEntier entier -> true;
+            case PartBudget.DuPrestataire(UUID attendu) -> budgets.values().stream().anyMatch(budget -> budget.locataire().equals(locataire)
+                    && budget.affectation().site().equals(site) && budget.affectation().prestataire().id().valeur().equals(attendu)
+                    && budget.affectation().periode().contient(jour));
+            case PartBudget.Aucune aucune -> false;
+        };
     }
 
     private static boolean dansLaPortee(Optional<Set<SiteId>> portee, SiteId site) {
@@ -281,6 +298,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(ecriture -> criteres.site().filter(site -> !site.equals(ecriture.imputation().site())).isEmpty())
                 .filter(ecriture -> dansLaPortee(criteres.portee(), ecriture.imputation().site()))
                 .filter(ecriture -> criteres.nature().filter(nature -> nature != ecriture.mouvement().nature()).isEmpty())
+                .filter(ecriture -> dansLaPart(locataire, criteres.part(), ecriture.imputation().site(), ecriture.imputation().date()))
                 .sorted(Comparator.comparing((Ecriture ecriture) -> ecriture.imputation().date())
                         .thenComparing(ecriture -> ecriture.inscrite().le()).reversed())
                 .map(ecriture -> new EcritureVue(ecriture.id().valeur(), new EcritureVue.Lieu(ecriture.imputation().site().valeur(), ""),
@@ -304,6 +322,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(facture -> criteres.exercice().contient(facture.entete().emission().date()))
                 .filter(facture -> criteres.site().filter(site -> !site.equals(facture.entete().site())).isEmpty())
                 .filter(facture -> dansLaPortee(criteres.portee(), facture.entete().site()))
+                .filter(facture -> dansLaPart(locataire, criteres.part(), facture.entete().site(), facture.entete().emission().date()))
                 .sorted(Comparator.comparing((FactureFournisseur facture) -> facture.entete().emission().date()).reversed()
                         .thenComparing(facture -> facture.entete().emission().numero().valeur()))
                 .map(facture -> new CompteAPayerVue(facture.id().valeur(), new CompteAPayerVue.Piece(
@@ -320,14 +339,16 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
     }
 
     @Override
-    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre) {
+    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
         Map<List<Object>, PrevisionnelSaisi> derniers = new LinkedHashMap<>();
         previsionnels.stream().filter(saisie -> saisie.locataire().equals(locataire)).map(Saisie::saisi)
                 .filter(saisi -> fenetre.sites().contains(saisi.site()))
+                .filter(saisi -> part instanceof PartBudget.SiteEntier || part instanceof PartBudget.DuPrestataire(UUID prestataire)
+                        && saisi.prestataire().filter(auteur -> auteur.valeur().equals(prestataire)).isPresent())
                 .filter(saisi -> entre(saisi.semaine().du(), fenetre.du(), fenetre.au()))
                 .sorted(Comparator.comparing(saisi -> saisi.par().le()))
-                .forEach(saisi -> derniers.put(List.of(saisi.site(), saisi.semaine()), saisi));
-        return derniers.values().stream().map(saisi -> new PrevisionnelSaisiVue(saisi.site().valeur(), saisi.semaine(), saisi.montant()))
-                .toList();
+                .forEach(saisi -> derniers.put(List.of(saisi.site(), saisi.semaine(), saisi.prestataire()), saisi));
+        return derniers.values().stream().map(saisi -> new PrevisionnelSaisiVue(saisi.site().valeur(), saisi.semaine(), saisi.montant(),
+                saisi.prestataire().map(PrestataireId::valeur), saisi.par().le())).toList();
     }
 }

@@ -4,11 +4,13 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureCo
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.OffreId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.PrefactureId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.TaxeId;
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
@@ -34,6 +36,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -83,6 +86,45 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule infrastructureSansApi = noClasses().that().resideInAPackage("..infrastructure..")
             .should().dependOnClassesThat().resideInAPackage("..api..");
+
+    // ADR 0195 — la part du budget n'a jamais de valeur par défaut (refus par défaut) : toute méthode d'interface qui la rend est
+    // abstraite, chaque implémentation la dit elle-même ; aucune n'hérite d'un vide lu comme « tout le site ».
+    @ArchTest
+    static final ArchRule partDuBudgetSansDefautOuvert = methods().that().haveRawReturnType(PartBudget.class)
+            .and().areDeclaredInClassesThat().areInterfaces()
+            .should(new ArchCondition<>("être abstraites, sans implémentation par défaut") {
+                @Override
+                public void check(JavaMethod methode, ConditionEvents evenements) {
+                    if (!methode.getModifiers().contains(JavaModifier.ABSTRACT)) {
+                        evenements.add(SimpleConditionEvent.violated(methode, methode.getFullName() + " a une implémentation par défaut"));
+                    }
+                }
+            });
+
+    /**
+     * Seules ces classes créent la part {@code SiteEntier} (ADR 0195) : les permissions effectives (appartenance lue et vide), le compte
+     * de service de la comptabilité et le contrôle interne des budgets. Toute autre création, appel ou référence de constructeur, et
+     * quelle que soit sa forme (classe abstraite, lambda, sous-type, méthode concrète), ouvrirait le site entier sans donnée positive.
+     */
+    static final Set<String> CREATEURS_DU_SITE_ENTIER = Set.of(
+            RACINE + ".commun.application.vue.PermissionsEffectivesVue",
+            RACINE + ".finance.infrastructure.config.ConfigurationComptabilite",
+            RACINE + ".finance.application.critere.CriteresBudgets");
+
+    @ArchTest
+    static final ArchRule siteEntierCreeParDesClassesNommees = classes()
+            .should(new ArchCondition<>("ne créer PartBudget.SiteEntier que depuis " + CREATEURS_DU_SITE_ENTIER) {
+                @Override
+                public void check(JavaClass classe, ConditionEvents evenements) {
+                    String englobante = classe.getName().split("\\$")[0];
+                    if (CREATEURS_DU_SITE_ENTIER.contains(englobante)) {
+                        return;
+                    }
+                    Stream.<JavaAccess<?>>concat(classe.getConstructorCallsFromSelf().stream(), classe.getConstructorReferencesFromSelf().stream())
+                            .filter(acces -> acces.getTargetOwner().isEquivalentTo(PartBudget.SiteEntier.class))
+                            .forEach(acces -> evenements.add(SimpleConditionEvent.violated(acces, acces.getDescription())));
+                }
+            });
 
     // Règle 4 — un module ne dépend d'un autre que par ses paquets publiés ; commun ne dépend d'aucun module.
     @ArchTest

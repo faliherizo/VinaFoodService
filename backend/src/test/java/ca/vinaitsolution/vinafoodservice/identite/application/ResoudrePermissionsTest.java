@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Paginatio
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AccesLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.ResoudrePermissionsRequete;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
@@ -53,7 +54,20 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
 
         // Assert
-        assertThat(permissions).contains(ATTRIBUEES);
+        assertThat(permissions).contains(ATTRIBUEES.duDonneurDOrdre());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetALAdministrateurInitialSansAttribution() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.empty()),
+                registre(true), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
     }
 
     @Test
@@ -255,5 +269,84 @@ class ResoudrePermissionsTest {
                 return attribuees;
             }
         };
+    }
+
+    @Test
+    void doitRattacherLEmployeDUnPrestataireASonPrestataire() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(prestataire));
+    }
+
+    @Test
+    void doitRattacherAuSeulFournisseurUnUtilisateurDUnFournisseur() {
+        // Arrange
+        UUID fournisseur = rattacher("j");
+        organisations.inscrireFournisseur(LOCATAIRE, fournisseur);
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Fournisseur(fournisseur));
+    }
+
+    @Test
+    void doitNeRattacherAucuneOrganisationAUnUtilisateurDuDonneurDOrdre() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Aucun());
+    }
+
+    @Test
+    void doitRattacherAUnPrestataireSansSiteLUtilisateurDUneOrganisationDisparue() {
+        // Arrange
+        UUID disparue = rattacher("j");
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().satisfies(effectives -> {
+            assertThat(effectives.rattachement()).isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(disparue));
+            assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of());
+        });
+    }
+
+    @Test
+    void doitGarderSonPrestataireALAdministrateurInitialRattache() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(true), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(prestataire));
     }
 }

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.publication.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
@@ -8,6 +9,8 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.ConsommationBu
 import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationBudgetPublieeVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.AttributionEcritures;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
@@ -30,7 +33,8 @@ import java.util.stream.Collectors;
 /**
  * Consommation publiée des budgets (VF-41, ADR 0169) : budgets approuvés de l'exercice du jour, cumuls du journal de tous les sites
  * demandés en une lecture, mesure par le service de domaine de l'écran des budgets ({@link ConsommationBudget}). Une transaction en
- * lecture seule pour l'ensemble (lecture cohérente).
+ * lecture seule pour l'ensemble (lecture cohérente). La part est passée par l'appelant (ADR 0195) : pour un prestataire, ses seuls budgets
+ * approuvés et les seules écritures que leurs périodes couvrent ; aucune part ne rend rien, sans lire.
  */
 @Component
 public class ConsommationBudgetsPublieeAdaptateur implements ConsommationBudgetsPubliee {
@@ -46,21 +50,27 @@ public class ConsommationBudgetsPublieeAdaptateur implements ConsommationBudgets
     @Override
     @Transactional(readOnly = true)
     @LectureComposeeBornee(borne = "≤ 200 sites : budgets de l'exercice et cumuls du journal en une lecture chacun")
-    public List<ConsommationBudgetPublieeVue> consommations(LocataireId locataire, Set<UUID> sites, LocalDate jour) {
+    public List<ConsommationBudgetPublieeVue> consommations(LocataireId locataire, Set<UUID> sites, LocalDate jour, PartBudget part) {
         if (sites.size() > SITES_MAX) {
             throw new IllegalArgumentException("au plus " + SITES_MAX + " sites par lecture");
+        }
+        if (part instanceof PartBudget.Aucune) {
+            return List.of();
         }
         Exercice exercice = Exercice.de(jour);
         Map<UUID, List<BudgetExerciceVue>> approuves = budgets.budgetsExercice(locataire, exercice).stream()
                 .filter(budget -> sites.contains(budget.siteId()) && budget.approuve().isPresent())
+                .filter(budget -> part.voit(budget.prestataire().prestataireId()))
                 .collect(Collectors.groupingBy(BudgetExerciceVue::siteId, LinkedHashMap::new, Collectors.toList()));
         if (approuves.isEmpty()) {
             return List.of();
         }
         SeuilsBudget seuils = budgets.parametres(locataire).map(ParametresBudgetVue::seuils).orElse(SeuilsBudget.PAR_DEFAUT);
         ConsommationBudget.Mesure mesure = new ConsommationBudget.Mesure(exercice, jour, seuils);
-        Map<UUID, Cumuls> cumuls = cumuls(locataire, new CriteresFenetre(exercice.du(), exercice.au(), approuves.keySet().stream()
-                .map(SiteId::new).collect(Collectors.toSet())));
+        CriteresFenetre fenetre = new CriteresFenetre(exercice.du(), exercice.au(), approuves.keySet().stream().map(SiteId::new)
+                .collect(Collectors.toSet()));
+        Map<UUID, Cumuls> cumuls = part instanceof PartBudget.DuPrestataire ? attribues(locataire, fenetre, approuves)
+                : cumuls(locataire, fenetre);
         return approuves.values().stream().map(duSite -> vue(enVigueur(duSite, jour), ConsommationBudget.site(duSite.stream()
                 .flatMap(budget -> budget.servis().stream()).toList(), cumuls.getOrDefault(duSite.getFirst().siteId(), Cumuls.AUCUN),
                 mesure), exercice)).toList();
@@ -77,6 +87,16 @@ public class ConsommationBudgetsPublieeAdaptateur implements ConsommationBudgets
             parSite.merge(cumul.siteId(), Cumuls.AUCUN.plus(cumul.nature(), cumul.somme()), Cumuls::plus);
         }
         return parSite;
+    }
+
+    /** Part d'un prestataire : les cumuls de chaque jour qu'un de ses budgets du site couvre (attribution de VF-45). */
+    private Map<UUID, Cumuls> attribues(LocataireId locataire, CriteresFenetre fenetre, Map<UUID, List<BudgetExerciceVue>> siens) {
+        Map<UUID, List<CumulSiteJourVue>> parSite = ecritures.cumulsParSiteEtJour(locataire, fenetre).stream()
+                .collect(Collectors.groupingBy(CumulSiteJourVue::siteId));
+        Map<UUID, Cumuls> attribues = new HashMap<>();
+        siens.forEach((site, duSite) -> attribues.put(site, AttributionEcritures.attribuer(duSite, parSite.getOrDefault(site, List.of()))
+                .attribue()));
+        return attribues;
     }
 
     private static ConsommationBudgetPublieeVue vue(BudgetExerciceVue budget, ConsommationBudget.Consommation consommation,

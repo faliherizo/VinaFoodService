@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
@@ -7,7 +8,6 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresDemandes;
-import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcritures;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ControlePrixLecture;
@@ -141,7 +141,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        lectureBudgets.budgets(locataire, new CriteresBudgets(Optional.of(BudgetsFabrique.EXERCICE), Optional.empty(), Optional.empty(),
+        lectureBudgets.budgets(locataire, CriteresBudgets.pourControleInterne(Optional.of(BudgetsFabrique.EXERCICE), Optional.empty(), Optional.empty(),
                 Optional.of(Set.of(site))), PAGE);
 
         // Assert
@@ -241,7 +241,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        lectureEcritures.ecritures(locataire, new CriteresEcritures(BudgetsFabrique.EXERCICE, Optional.of(site), Optional.empty(),
+        lectureEcritures.ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(BudgetsFabrique.EXERCICE, Optional.of(site), Optional.empty(),
                 Optional.empty()), PAGE);
 
         // Assert
@@ -255,7 +255,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        lectureEcritures.comptesAPayer(locataire, new CriteresEcritures(BudgetsFabrique.EXERCICE, Optional.empty(), Optional.empty(),
+        lectureEcritures.comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(BudgetsFabrique.EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PAGE);
 
         // Assert
@@ -266,11 +266,12 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
     void doitLireLesPrevisionnelsEnUneRequete() {
         // Arrange
         previsionnels.inscrire(locataire, new PrevisionnelSaisi(site, SemaineIso.de(LUNDI), new BigDecimal("60000"),
-                new Acte(new Acteur("gerant"), LE)));
+                new Acte(new Acteur("gerant"), LE), Optional.empty()));
         mesures.clear();
 
         // Act
-        lectureEcritures.previsionnels(locataire, new CriteresFenetre(LUNDI, LUNDI.plusDays(6), Set.of(site)));
+        lectureEcritures.previsionnels(locataire, new CriteresFenetre(LUNDI, LUNDI.plusDays(6), Set.of(site)),
+                new PartBudget.SiteEntier());
 
         // Assert
         assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);

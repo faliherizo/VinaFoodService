@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SourcesPrevisionnel;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
-import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.PrevisionnelHebdomadaireRequete;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.LecturesBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.PeriodesPrestataire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelHebdomadaireVue;
@@ -21,6 +23,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +36,10 @@ import java.util.stream.IntStream;
 /**
  * Prévisionnel hebdomadaire et réel de six semaines (VF-22, EF-52 ; ADR 0104, 0160) : pour chaque site retenu et chaque semaine, le
  * prévisionnel saisi par le prestataire s'il existe, sinon le coût prévu calculé à partir des présences prévues, des menus approuvés et
- * des coûts de revient publiés (jamais leurs tables) ; le réalisé vient du journal. Tous les sites de la portée : au plus 20.
+ * des coûts de revient publiés (jamais leurs tables) ; le réalisé vient du journal. Tous les sites de la portée : au plus 20. Pour une
+ * personne rattachée à un prestataire (ADR 0195), le réalisé ne compte que les jours couverts par ses budgets, et les saisies que
+ * celles de son prestataire (chaque saisie porte le prestataire qui l'a écrite). Pour le donneur d'ordre, la saisie d'une semaine est
+ * la sienne si elle est la plus récente, sinon la somme des dernières saisies de chaque prestataire.
  */
 public class PrevisionnelHebdomadaireGestionnaire {
 
@@ -41,37 +48,71 @@ public class PrevisionnelHebdomadaireGestionnaire {
 
     private final SourcesPrevisionnel sources;
     private final SitesBudgets sites;
-    private final EcrituresLecture ecritures;
+    private final LecturesBudgets lectures;
     private final ContexteBudgets services;
 
-    public PrevisionnelHebdomadaireGestionnaire(SourcesPrevisionnel sources, SitesBudgets sites, EcrituresLecture ecritures,
+    public PrevisionnelHebdomadaireGestionnaire(SourcesPrevisionnel sources, SitesBudgets sites, LecturesBudgets lectures,
                                                 ContexteBudgets services) {
         this.sources = sources;
         this.sites = sites;
-        this.ecritures = ecritures;
+        this.lectures = lectures;
         this.services = services;
     }
 
     @LectureComposeeBornee(borne = "six semaines, au plus vingt sites : présences, menus et coûts publiés de la fenêtre, journal par jour")
     public PrevisionnelHebdomadaireVue traiter(PrevisionnelHebdomadaireRequete requete) {
         Optional<Set<SiteId>> portee = services.portee().sites(PermissionBudget.LIRE);
+        PartBudget part = services.portee().part();
         SemaineIso fin = requete.semaine().map(SemaineIso::lire).orElseGet(() -> SemaineIso.de(services.horloge().aujourdhui()));
         List<SemaineIso> semaines = IntStream.range(0, SEMAINES).mapToObj(rang -> SemaineIso.de(fin.du().minusWeeks(SEMAINES - 1L - rang)))
                 .toList();
-        Set<SiteId> retenus = retenir(requete, portee);
+        Set<SiteId> retenus = retenir(requete, portee, part);
         CriteresFenetre fenetre = new CriteresFenetre(semaines.getFirst().du(), fin.au(), retenus);
-        Map<String, BigDecimal> saisis = retenus.isEmpty() ? Map.of() : ecritures.previsionnels(requete.locataire(), fenetre)
-                .stream().collect(Collectors.toMap(saisi -> cle(saisi.siteId(), saisi.semaine()), PrevisionnelSaisiVue::montant));
-        List<CumulJourVue> jours = retenus.isEmpty() ? List.of() : ecritures.cumulsParJour(requete.locataire(), fenetre);
+        Releves releves = new Releves(saisis(requete.locataire(), fenetre, part), jours(requete.locataire(), fenetre, part));
         List<PrevisionnelHebdomadaireVue.SemainePrevisionnelleVue> resultat = semaines.stream()
-                .map(semaine -> semaine(requete.locataire(), semaine, retenus, new Releves(saisis, jours))).toList();
+                .map(semaine -> semaine(requete.locataire(), semaine, retenus, releves)).toList();
         boolean estModifiable = requete.site().map(site -> services.portee().couvre(PermissionBudget.PREVISIONNEL, new SiteId(site)))
                 .orElse(false);
         return new PrevisionnelHebdomadaireVue(fenetre.du(), fenetre.au(), requete.site(), estModifiable, resultat);
     }
 
-    private Set<SiteId> retenir(PrevisionnelHebdomadaireRequete requete, Optional<Set<SiteId>> portee) {
-        Set<SiteId> disponibles = sites.sites(requete.locataire(), portee, services.horloge().aujourdhui()).stream()
+    /** Saisie retenue de chaque site et semaine dans la part de la personne : de tous les auteurs pour le donneur d'ordre, des siennes. */
+    private Map<String, BigDecimal> saisis(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
+        if (fenetre.sites().isEmpty()) {
+            return Map.of();
+        }
+        return lectures.ecritures().previsionnels(locataire, fenetre, part).stream()
+                .collect(Collectors.groupingBy(saisi -> cle(saisi.siteId(), saisi.semaine()),
+                        Collectors.collectingAndThen(Collectors.toList(), PrevisionnelHebdomadaireGestionnaire::retenue)));
+    }
+
+    /**
+     * Saisie retenue d'un site et d'une semaine, parmi la dernière de chaque auteur (ADR 0195) : celle du donneur d'ordre si elle est
+     * la plus récente de toutes, car elle vaut pour le site ; sinon la somme des dernières saisies de chaque prestataire, chacun
+     * prévoyant ses jours de service (semaine de transition).
+     */
+    private static BigDecimal retenue(List<PrevisionnelSaisiVue> derniers) {
+        PrevisionnelSaisiVue plusRecente = Collections.max(derniers, Comparator.comparing(PrevisionnelSaisiVue::saisiLe));
+        return plusRecente.prestataire().isEmpty() ? plusRecente.montant() : derniers.stream()
+                .filter(saisi -> saisi.prestataire().isPresent()).map(PrevisionnelSaisiVue::montant).reduce(BigDecimal::add).orElseThrow();
+    }
+
+    /** Réalisé par jour : tout le journal des sites, ou, pour un prestataire, les seuls jours que ses budgets couvrent. */
+    private List<CumulJourVue> jours(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
+        if (fenetre.sites().isEmpty()) {
+            return List.of();
+        }
+        if (part instanceof PartBudget.DuPrestataire(UUID prestataire)) {
+            PeriodesPrestataire periodes = PeriodesPrestataire.lire(lectures.budgets(), locataire, prestataire, fenetre);
+            return lectures.ecritures().cumulsParSiteEtJour(locataire, fenetre).stream()
+                    .filter(jour -> periodes.couvre(jour.siteId(), jour.jour()))
+                    .map(jour -> new CumulJourVue(jour.jour(), jour.nature(), jour.somme())).toList();
+        }
+        return lectures.ecritures().cumulsParJour(locataire, fenetre);
+    }
+
+    private Set<SiteId> retenir(PrevisionnelHebdomadaireRequete requete, Optional<Set<SiteId>> portee, PartBudget part) {
+        Set<SiteId> disponibles = sites.sites(requete.locataire(), portee, part, services.horloge().aujourdhui()).stream()
                 .map(site -> new SiteId(site.id())).collect(Collectors.toSet());
         if (requete.site().isPresent()) {
             SiteId site = new SiteId(requete.site().get());

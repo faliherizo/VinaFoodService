@@ -63,9 +63,9 @@ public class PrevisionnelBudgetsController {
 
     @PutMapping(PREVISIONNEL + "/{siteId}/{semaine}")
     @Operation(operationId = "saisirPrevisionnelHebdomadaire", summary = "Saisit le prévisionnel d'une semaine pour un site ; il remplace le calculé")
-    @ApiResponse(responseCode = "204", description = "Prévisionnel inscrit ; la saisie la plus récente fait foi")
+    @ApiResponse(responseCode = "204", description = "Prévisionnel inscrit ; la saisie la plus récente fait foi ; celle d'un prestataire porte son prestataire et ne vaut que pour lui")
     @ApiResponse(responseCode = "400", description = "Montant ou semaine invalide", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "404", description = "Site hors portée", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Site hors portée, ou semaine où le prestataire rattaché ne dessert pas le site", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> saisirPrevisionnelHebdomadaire(@PathVariable UUID siteId, @PathVariable String semaine,
                                                                @RequestBody PrevisionnelSaisiDemande demande) {
         saisie.traiter(new SaisirPrevisionnelCommande(contexte.locataireId(), siteId, semaine, Optional.ofNullable(demande.montant()),

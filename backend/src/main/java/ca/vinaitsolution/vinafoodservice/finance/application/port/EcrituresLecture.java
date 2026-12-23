@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.application.port;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -38,7 +39,10 @@ public interface EcrituresLecture {
 
     Optional<LocalDate> derniereEcriture(LocataireId locataire);
 
-    /** Dernier prévisionnel saisi par site et par semaine dont le lundi est dans la fenêtre. */
+    /**
+     * Dernier prévisionnel saisi par site et par semaine dont le lundi est dans la fenêtre, dans la part (ADR 0195) : toutes les saisies
+     * pour le site entier, les seules saisies de son prestataire pour un prestataire, aucune sinon.
+     */
     @LectureComposeeBornee(borne = "≤ 20 sites × 6 semaines ; une requête")
-    List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre);
+    List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre, PartBudget part);
 }

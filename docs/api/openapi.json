@@ -3987,7 +3987,7 @@
         },
         "responses" : {
           "204" : {
-            "description" : "Prévisionnel inscrit ; la saisie la plus récente fait foi"
+            "description" : "Prévisionnel inscrit ; la saisie la plus récente fait foi ; celle d'un prestataire porte son prestataire et ne vaut que pour lui"
           },
           "400" : {
             "content" : {
@@ -4007,7 +4007,7 @@
                 }
               }
             },
-            "description" : "Site hors portée"
+            "description" : "Site hors portée, ou semaine où le prestataire rattaché ne dessert pas le site"
           }
         },
         "summary" : "Saisit le prévisionnel d'une semaine pour un site ; il remplace le calculé",

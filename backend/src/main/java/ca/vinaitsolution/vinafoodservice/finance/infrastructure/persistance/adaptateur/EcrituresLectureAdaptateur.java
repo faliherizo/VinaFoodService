@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -40,9 +42,17 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
             + " group by e.dateEffet, e.nature";
     private static final String CUMULS_PAR_SITE_ET_JOUR = "select e.siteId, e.dateEffet, e.nature, sum(e.montant)" + FENETRE
             + " group by e.siteId, e.dateEffet, e.nature order by e.siteId, e.dateEffet";
+    /**
+     * Part d'un prestataire (ADR 0195) : une date du site couverte par la période d'un de ses budgets. Le drapeau court-circuite la
+     * sous-requête pour le donneur d'ordre ; l'unicité {@code (locataire_id, site_id, exercice, prestataire_id)} la borne.
+     */
+    private static final String PART_PRESTATAIRE = """
+            (:toutPrestataire = true or exists (select p.id from BudgetJpa p where p.locataireId = %1$s.locataireId
+             and p.siteId = %1$s.siteId and p.prestataireId = :prestataire and %1$s.%2$s between p.periodeDu and p.periodeAu))""";
     private static final String FILTRE_ECRITURES = """
              where e.locataireId = :locataire and e.dateEffet between :du and :au and (:tousSites = true or e.siteId = :site)
-            and (:toutePortee = true or e.siteId in (:portee)) and (:toutesNatures = true or e.nature = :nature)""";
+            and (:toutePortee = true or e.siteId in (:portee)) and (:toutesNatures = true or e.nature = :nature)
+            and """ + PART_PRESTATAIRE.formatted("e", "dateEffet");
     private static final String NOMBRE_ECRITURES = "select count(*) from EcritureJpa e" + FILTRE_ECRITURES;
     /** Montant d'origine d'une facture : somme de ses lignes dans sa devise, arrondies au cent une à une. */
     private static final String MONTANT_ORIGINE = """
@@ -58,7 +68,8 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
             + FILTRE_ECRITURES + " order by e.dateEffet desc, e.inscriteLe desc, e.id";
     private static final String FILTRE_COMPTES = """
              from FactureJpa f where f.locataireId = :locataire and f.dateFacture between :du and :au
-            and (:tousSites = true or f.siteId = :site) and (:toutePortee = true or f.siteId in (:portee))""";
+            and (:tousSites = true or f.siteId = :site) and (:toutePortee = true or f.siteId in (:portee))
+            and """ + PART_PRESTATAIRE.formatted("f", "dateFacture");
     private static final String NOMBRE_COMPTES = "select count(*)" + FILTRE_COMPTES;
     /** Comptes à payer dans la devise de tenue ; pour une facture étrangère, sa devise, son montant d'origine, le taux et sa date. */
     private static final String COMPTES = """
@@ -68,13 +79,18 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
                     and d.nature = 'DEBOURS'),
                    f.devise, """ + MONTANT_ORIGINE + ", f.taux, f.tauxDateEffet" + FILTRE_COMPTES + " order by f.dateFacture desc, f.numero";
     private static final String DERNIERE_ECRITURE = "select max(e.dateEffet) from EcritureJpa e where e.locataireId = :locataire";
-    /** Dernière saisie par site et semaine : l'ancien {@code DISTINCT ON} devient un rang par groupe ({@code row_number}). */
+    /**
+     * Dernière saisie par site, semaine et auteur (prestataire, ou aucun) : l'ancien {@code DISTINCT ON} devient un rang par groupe
+     * ({@code row_number}) ; la saisie retenue pour la semaine se décide à la lecture (ADR 0195).
+     */
     private static final String PREVISIONNELS = """
-            select p.siteId, p.semaine, p.montant from (
+            select p.siteId, p.semaine, p.montant, p.prestataireId, p.saisiLe from (
                 select s.siteId as siteId, s.lundi as lundi, s.semaine as semaine, s.montant as montant,
-                       row_number() over (partition by s.siteId, s.lundi order by s.saisiLe desc) as rang
+                       s.prestataireId as prestataireId, s.saisiLe as saisiLe,
+                       row_number() over (partition by s.siteId, s.lundi, s.prestataireId order by s.saisiLe desc) as rang
                 from PrevisionnelSaisiJpa s
-                where s.locataireId = :locataire and s.siteId in (:sites) and s.lundi between :du and :au) p
+                where s.locataireId = :locataire and s.siteId in (:sites) and s.lundi between :du and :au
+                  and (:toutPrestataire = true or s.prestataireId = :prestataire)) p
             where p.rang = 1 order by p.siteId, p.lundi""";
 
     private final EntityManager entites;
@@ -152,7 +168,9 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
                 .setParameter("tousSites", criteres.site().isEmpty())
                 .setParameter("site", criteres.site().map(SiteId::valeur).orElse(BudgetsLectureAdaptateur.AUCUN))
                 .setParameter("toutePortee", criteres.portee().isEmpty())
-                .setParameter("portee", BudgetsLectureAdaptateur.ids(criteres.portee()));
+                .setParameter("portee", BudgetsLectureAdaptateur.ids(criteres.portee()))
+                .setParameter("toutPrestataire", BudgetsLectureAdaptateur.toutPrestataire(criteres.part()))
+                .setParameter("prestataire", BudgetsLectureAdaptateur.prestataire(criteres.part()));
     }
 
     @Override
@@ -166,12 +184,13 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
     @Override
     @Transactional(readOnly = true)
     @LectureComposeeBornee(borne = "≤ 20 sites × 6 semaines ; une requête")
-    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre) {
+    public List<PrevisionnelSaisiVue> previsionnels(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
         portee.appliquer(locataire);
         return entites.createQuery(PREVISIONNELS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("sites", BudgetsLectureAdaptateur.ids(Optional.of(fenetre.sites()))).setParameter("du", fenetre.du())
-                .setParameter("au", fenetre.au()).getResultList().stream()
+                .setParameter("au", fenetre.au()).setParameter("toutPrestataire", BudgetsLectureAdaptateur.toutPrestataire(part))
+                .setParameter("prestataire", BudgetsLectureAdaptateur.prestataire(part)).getResultList().stream()
                 .map(colonnes -> new PrevisionnelSaisiVue((UUID) colonnes[0], SemaineIso.lire((String) colonnes[1]),
-                        (BigDecimal) colonnes[2])).toList();
+                        (BigDecimal) colonnes[2], Optional.ofNullable((UUID) colonnes[3]), (Instant) colonnes[4])).toList();
     }
 }

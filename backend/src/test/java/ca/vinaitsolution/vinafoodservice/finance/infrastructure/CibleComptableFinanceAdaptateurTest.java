@@ -77,7 +77,7 @@ class CibleComptableFinanceAdaptateurTest {
     }
 
     private List<BudgetVue> budgetsDuSite() {
-        return budgets.registres.budgets(budgets.locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
+        return budgets.registres.budgets(budgets.locataire, CriteresBudgets.pourControleInterne(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty()), new Pagination(1, 20)).elements();
     }
 

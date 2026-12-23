@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -47,7 +48,8 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
             join RevisionBudgetJpa r on r.locataireId = b.locataireId and r.budgetId = b.id and r.numero = b.revisionCourante
             where b.locataireId = :locataire and (:tousExercices = true or b.exercice = :exercice)
             and (:tousSites = true or b.siteId in (:sites)) and (:toutePortee = true or b.siteId in (:portee))
-            and (:tousEtats = true or (case when r.approuveeLe is not null then true else false end) = :approuve)""";
+            and (:tousEtats = true or (case when r.approuveeLe is not null then true else false end) = :approuve)
+            and (:toutPrestataire = true or b.prestataireId = :prestataire)""";
     private static final String NOMBRE_BUDGETS = "select count(*)" + FILTRE_BUDGETS;
     private static final String BUDGETS = """
             select b.id, b.siteId, b.prestataireId, b.prestataireNom, b.exercice, b.devise, b.revisionCourante, b.version,
@@ -103,7 +105,19 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
                 .setParameter("toutePortee", criteres.portee().isEmpty())
                 .setParameter("portee", ids(criteres.portee()))
                 .setParameter("tousEtats", criteres.etat().isEmpty())
-                .setParameter("approuve", criteres.etat().filter(EtatBudget.APPROUVE::equals).isPresent());
+                .setParameter("approuve", criteres.etat().filter(EtatBudget.APPROUVE::equals).isPresent())
+                .setParameter("toutPrestataire", toutPrestataire(criteres.part()))
+                .setParameter("prestataire", prestataire(criteres.part()));
+    }
+
+    /** Le site entier : le drapeau court-circuite le filtre par prestataire (ADR 0195). */
+    static boolean toutPrestataire(PartBudget part) {
+        return part instanceof PartBudget.SiteEntier;
+    }
+
+    /** Prestataire de la part ; pour le site entier comme pour aucune part, un identifiant qu'aucun prestataire ne porte (échec fermé). */
+    static UUID prestataire(PartBudget part) {
+        return part instanceof PartBudget.DuPrestataire(UUID organisation) ? organisation : AUCUN;
     }
 
     /** Sites de la portée en identifiants ; une portée absente ou vide donne une liste qui ne désigne aucun site. */

@@ -9,9 +9,10 @@ import java.util.Optional;
 
 /**
  * Prévisionnel hebdomadaire saisi par le prestataire pour un site (EF-52) : il remplace le coût prévu calculé de cette semaine. De 0 à
- * 10 000 000 $, au cent ; chaque saisie s'ajoute au journal, la plus récente fait foi.
+ * 10 000 000 $, au cent ; chaque saisie s'ajoute au journal, la plus récente fait foi. Elle porte le prestataire de la personne qui
+ * l'a écrite (ADR 0195), vide pour le donneur d'ordre : chaque prestataire ne relit que ses saisies.
  */
-public record PrevisionnelSaisi(SiteId site, SemaineIso semaine, BigDecimal montant, Acte par) {
+public record PrevisionnelSaisi(SiteId site, SemaineIso semaine, BigDecimal montant, Acte par, Optional<PrestataireId> prestataire) {
 
     public static final String MONTANT_INVALIDE = "finance.previsionnel.montant-invalide";
     private static final BigDecimal MAXIMUM = new BigDecimal("10000000");
@@ -20,6 +21,7 @@ public record PrevisionnelSaisi(SiteId site, SemaineIso semaine, BigDecimal mont
         Objects.requireNonNull(site, "site");
         Objects.requireNonNull(semaine, "semaine");
         Objects.requireNonNull(par, "par");
+        Objects.requireNonNull(prestataire, "prestataire");
         montant = exiger(Optional.ofNullable(montant));
     }
 

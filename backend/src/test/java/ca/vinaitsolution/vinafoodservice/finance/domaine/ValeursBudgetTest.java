@@ -364,7 +364,7 @@ class ValeursBudgetTest {
     void doitMettreAuCentUnPrevisionnelSaisi() {
         // Act
         PrevisionnelSaisi saisi = new PrevisionnelSaisi(FinanceFabrique.site(), SemaineIso.de(AUJOURDHUI), q("64000"),
-                new Acte(FinanceFabrique.GERANT, FinanceFabrique.LE));
+                new Acte(FinanceFabrique.GERANT, FinanceFabrique.LE), Optional.empty());
 
         // Assert
         assertThat(saisi.montant()).isEqualTo(q("64000.00"));

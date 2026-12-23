@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
@@ -58,6 +59,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.BudgetsFabrique.APPROBATEUR;
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.BudgetsFabrique.AUTEUR;
@@ -176,7 +178,7 @@ public interface RegistresBudgetsContrat {
         budgets().enregistrer(relu, approuve.revision().version());
         Budget brouillon = BudgetsFabrique.brouillon(locataire, cafeteria);
         budgets().ajouter(brouillon);
-        CriteresBudgets approuves = new CriteresBudgets(Optional.of(EXERCICE), Optional.empty(), Optional.of(EtatBudget.APPROUVE),
+        CriteresBudgets approuves = CriteresBudgets.pourControleInterne(Optional.of(EXERCICE), Optional.empty(), Optional.of(EtatBudget.APPROUVE),
                 Optional.empty());
 
         // Act
@@ -193,17 +195,17 @@ public interface RegistresBudgetsContrat {
             assertThat(vue.devise()).isEqualTo("CAD");
             assertThat(vue.exercice()).isEqualTo(2026);
         });
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.of(cafeteria),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.empty(), Optional.of(cafeteria),
                 Optional.of(EtatBudget.BROUILLON), Optional.empty()), PREMIERE_PAGE).elements()).extracting(BudgetVue::id)
                 .containsExactly(brouillon.id().valeur());
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.of(new Exercice(2027)), Optional.empty(),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.of(new Exercice(2027)), Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE).total()).isZero();
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.of(Set.of(cafeteria))), PREMIERE_PAGE).elements()).extracting(BudgetVue::id)
                 .containsExactly(brouillon.id().valeur());
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.of(Set.of())), PREMIERE_PAGE).total()).isZero();
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty()), new Pagination(2, 1)).elements()).hasSize(1);
     }
 
@@ -226,7 +228,7 @@ public interface RegistresBudgetsContrat {
         // Assert
         assertThat(budgets().charger(locataire, sortant.id())).hasValueSatisfying(relu ->
                 assertThat(relu.affectation().periode()).isEqualTo(premier));
-        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.of(EXERCICE), Optional.of(relais), Optional.empty(),
+        assertThat(lectureBudgets().budgets(locataire, CriteresBudgets.pourControleInterne(Optional.of(EXERCICE), Optional.of(relais), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).elements()).extracting(vue -> vue.lieu().prestataireNom(), vue -> vue.lieu().periode())
                 .containsExactly(tuple("Saveurs du Nord", premier), tuple("Cuisine boréale", second));
         assertThat(lectureBudgets().budgetsExercice(locataire, EXERCICE)).extracting(BudgetExerciceVue::budgetId, BudgetExerciceVue::periode)
@@ -327,7 +329,7 @@ public interface RegistresBudgetsContrat {
         assertThat(inscrit.aPayer()).isEqualByComparingTo("264");
         RegularisationAchat.Inscrit ailleurs = journal().inscritAchat(FinanceFabrique.locataire(), new CommandeId(commande));
         assertThat(ailleurs.engage().add(ailleurs.aPayer())).isEqualByComparingTo("0");
-        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).total()).isEqualTo(3);
     }
 
@@ -390,7 +392,7 @@ public interface RegistresBudgetsContrat {
         SiteId site = facture.entete().site();
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.of(site),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.of(site),
                 Optional.empty(), Optional.of(Set.of(site))), PREMIERE_PAGE);
 
         // Assert
@@ -405,9 +407,9 @@ public interface RegistresBudgetsContrat {
             assertThat(compte.solde()).isEqualByComparingTo("200");
             assertThat(compte.devise()).isEqualTo("CAD");
         });
-        assertThat(lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(new Exercice(2025), Optional.empty(),
+        assertThat(lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(new Exercice(2025), Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE).total()).isZero();
-        assertThat(lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.of(Set.of())), PREMIERE_PAGE).total()).isZero();
     }
 
@@ -460,7 +462,7 @@ public interface RegistresBudgetsContrat {
                 LocalDate.of(2026, 3, 5)), NatureEcriture.ENGAGEMENT, "1")));
 
         // Act
-        Page<EcritureVue> page = lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.of(camp),
+        Page<EcritureVue> page = lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.of(camp),
                 Optional.of(NatureEcriture.CHARGE_INTERNE), Optional.of(Set.of(camp))), PREMIERE_PAGE);
 
         // Assert
@@ -475,7 +477,7 @@ public interface RegistresBudgetsContrat {
             assertThat(vue.origine()).isEqualTo(new EcritureVue.Origine("COMMANDE", "C-2026-0001"));
             assertThat(vue.inscriteLe()).isEqualTo(FinanceFabrique.LE);
         });
-        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(new Exercice(2025), Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(new Exercice(2025), Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).total()).isZero();
     }
 
@@ -486,24 +488,56 @@ public interface RegistresBudgetsContrat {
         SiteId site = FinanceFabrique.site();
         SemaineIso semaine = SemaineIso.lire("2026-W49");
         Acteur gerant = FinanceFabrique.GERANT;
-        previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, semaine, q("60000"), new Acte(gerant, FinanceFabrique.LE)));
+        previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, semaine, q("60000"), new Acte(gerant, FinanceFabrique.LE),
+                Optional.empty()));
         previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, semaine, q("64000"), new Acte(gerant,
-                FinanceFabrique.LE.plusSeconds(60))));
+                FinanceFabrique.LE.plusSeconds(60)), Optional.empty()));
         previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, SemaineIso.lire("2026-W40"), q("1"), new Acte(gerant,
-                Instant.parse("2026-10-01T12:00:00Z"))));
+                Instant.parse("2026-10-01T12:00:00Z")), Optional.empty()));
 
         // Act
         List<PrevisionnelSaisiVue> saisis = lectureEcritures().previsionnels(locataire, new CriteresFenetre(semaine.du().minusWeeks(5),
-                semaine.au(), Set.of(site)));
+                semaine.au(), Set.of(site)), new PartBudget.SiteEntier());
 
         // Assert
         assertThat(saisis).singleElement().satisfies(saisi -> {
             assertThat(saisi.siteId()).isEqualTo(site.valeur());
             assertThat(saisi.semaine()).isEqualTo(semaine);
             assertThat(saisi.montant()).isEqualByComparingTo("64000");
+            assertThat(saisi.prestataire()).isEmpty();
+            assertThat(saisi.saisiLe()).isEqualTo(FinanceFabrique.LE.plusSeconds(60));
         });
         assertThat(lectureEcritures().previsionnels(FinanceFabrique.locataire(), new CriteresFenetre(semaine.du(), semaine.au(),
-                Set.of(site)))).isEmpty();
+                Set.of(site)), new PartBudget.SiteEntier())).isEmpty();
+    }
+
+    @Test
+    default void doitNeRendreAChaquePrestataireQueSaDerniereSaisieEtAuSiteEntierLaDerniereDeChaqueAuteur() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        SiteId site = FinanceFabrique.site();
+        SemaineIso transition = SemaineIso.lire("2026-W27");
+        UUID sortant = UUID.randomUUID();
+        UUID entrant = UUID.randomUUID();
+        previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, transition, q("900"), new Acte(FinanceFabrique.GERANT,
+                FinanceFabrique.LE), Optional.of(new PrestataireId(sortant))));
+        previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, transition, q("400"), new Acte(FinanceFabrique.GERANT,
+                FinanceFabrique.LE.plusSeconds(60)), Optional.of(new PrestataireId(entrant))));
+        previsionnels().inscrire(locataire, new PrevisionnelSaisi(site, SemaineIso.lire("2026-W26"), q("7"), new Acte(FinanceFabrique.GERANT,
+                FinanceFabrique.LE), Optional.empty()));
+        CriteresFenetre fenetre = new CriteresFenetre(LocalDate.of(2026, 6, 22), transition.au(), Set.of(site));
+
+        // Act
+        List<List<PrevisionnelSaisiVue>> lus = Stream.of(new PartBudget.DuPrestataire(sortant), new PartBudget.DuPrestataire(entrant),
+                new PartBudget.SiteEntier(), new PartBudget.Aucune()).map(part -> lectureEcritures().previsionnels(locataire, fenetre, part)).toList();
+
+        // Assert
+        assertThat(lus.get(0)).extracting(PrevisionnelSaisiVue::montant).containsExactly(q("900.00"));
+        assertThat(lus.get(1)).extracting(PrevisionnelSaisiVue::montant).containsExactly(q("400.00"));
+        assertThat(lus.get(2)).extracting(saisi -> saisi.semaine().toString(), PrevisionnelSaisiVue::montant, PrevisionnelSaisiVue::prestataire)
+                .containsExactlyInAnyOrder(tuple("2026-W26", q("7.00"), Optional.empty()), tuple("2026-W27", q("900.00"), Optional.of(sortant)),
+                        tuple("2026-W27", q("400.00"), Optional.of(entrant)));
+        assertThat(lus.get(3)).isEmpty();
     }
 
     @Test
@@ -524,7 +558,7 @@ public interface RegistresBudgetsContrat {
                 SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "414.02", commande, Optional.of(facture.id())))));
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE);
 
         // Assert
@@ -545,7 +579,7 @@ public interface RegistresBudgetsContrat {
                 assertThat(conversion.dateEffet()).isEqualTo(ControlePrixFabrique.JOUR.minusDays(3));
             });
         });
-        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).elements()).singleElement().satisfies(ecriture ->
                 assertThat(ecriture.conversion()).get().satisfies(conversion -> {
                     assertThat(conversion.devise()).isEqualTo("USD");
@@ -563,14 +597,102 @@ public interface RegistresBudgetsContrat {
                 SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "276", facture.entete().commande().id(), Optional.of(facture.id())))));
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE);
 
         // Assert
         assertThat(comptes.elements()).singleElement().satisfies(compte -> assertThat(compte.conversion()).isEmpty());
-        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).elements()).singleElement()
                 .satisfies(ecriture -> assertThat(ecriture.conversion()).isEmpty());
+    }
+
+    /** Budget approuvé de ce prestataire sur le site, borné à la période (ADR 0173). */
+    private static Budget budgetDe(LocataireId locataire, SiteId site, UUID prestataire, PeriodeService periode) {
+        return BudgetsFabrique.approuve(locataire, new Budget.Affectation(site, new Budget.Prestataire(new PrestataireId(prestataire),
+                "Prestataire " + prestataire), EXERCICE, Devise.CAD, periode), BudgetsFabrique.mensuel("0"));
+    }
+
+    @Test
+    default void doitNeListerQueLesBudgetsDuPrestataireDemande() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        SiteId relais = FinanceFabrique.site();
+        UUID entrant = UUID.randomUUID();
+        budgets().ajouter(budgetDe(locataire, relais, UUID.randomUUID(), new PeriodeService(EXERCICE.du(), LocalDate.of(2026, 6, 30))));
+        Budget sien = budgetDe(locataire, relais, entrant, new PeriodeService(LocalDate.of(2026, 7, 1), EXERCICE.au()));
+        budgets().ajouter(sien);
+
+        // Act
+        Page<BudgetVue> page = lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), new PartBudget.DuPrestataire(entrant)), PREMIERE_PAGE);
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+        assertThat(page.elements()).extracting(BudgetVue::id).containsExactly(sien.id().valeur());
+    }
+
+    @Test
+    default void doitNeListerQueLesEcrituresQueCouvreUnePeriodeDUnBudgetDuPrestataireSurLeMemeSite() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        SiteId relais = FinanceFabrique.site();
+        SiteId ailleurs = FinanceFabrique.site();
+        UUID entrant = UUID.randomUUID();
+        budgets().ajouter(budgetDe(locataire, relais, UUID.randomUUID(), new PeriodeService(EXERCICE.du(), LocalDate.of(2026, 6, 30))));
+        budgets().ajouter(budgetDe(locataire, relais, entrant, new PeriodeService(LocalDate.of(2026, 7, 1), EXERCICE.au())));
+        LocataireId autreTenant = FinanceFabrique.locataire();
+        budgets().ajouter(budgetDe(autreTenant, relais, entrant, PeriodeService.exercice(EXERCICE)));
+        Ecriture premierJour = BudgetsFabrique.ecriture(locataire, new Ecriture.Imputation(relais, LocalDate.of(2026, 7, 1)),
+                NatureEcriture.COMPTE_A_PAYER, "10");
+        journal().inscrire(locataire, List.of(premierJour,
+                BudgetsFabrique.ecriture(locataire, new Ecriture.Imputation(relais, LocalDate.of(2026, 6, 30)), NatureEcriture.COMPTE_A_PAYER, "20"),
+                BudgetsFabrique.ecriture(locataire, new Ecriture.Imputation(ailleurs, LocalDate.of(2026, 8, 3)), NatureEcriture.COMPTE_A_PAYER, "30")));
+
+        // Act
+        Page<EcritureVue> page = lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+                Optional.empty(), new PartBudget.DuPrestataire(entrant)), PREMIERE_PAGE);
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+        assertThat(page.elements()).extracting(EcritureVue::id).containsExactly(premierJour.id().valeur());
+    }
+
+    @Test
+    default void doitNeListerAucunCompteAPayerDateHorsDesPeriodesDuPrestataire() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        FactureFournisseur facture = facture(locataire, "F-2026-0103");
+        factures().ajouter(facture);
+        UUID entrant = UUID.randomUUID();
+        budgets().ajouter(budgetDe(locataire, facture.entete().site(), entrant, new PeriodeService(EXERCICE.du(),
+                ControlePrixFabrique.JOUR.minusDays(1))));
+
+        // Act
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+                Optional.empty(), Optional.empty(), new PartBudget.DuPrestataire(entrant)), PREMIERE_PAGE);
+
+        // Assert
+        assertThat(comptes.total()).isZero();
+        assertThat(comptes.elements()).isEmpty();
+    }
+
+    @Test
+    default void doitListerLeCompteAPayerDateDansLaPeriodeDuPrestataire() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        FactureFournisseur facture = facture(locataire, "F-2026-0104");
+        factures().ajouter(facture);
+        UUID entrant = UUID.randomUUID();
+        budgets().ajouter(budgetDe(locataire, facture.entete().site(), entrant, new PeriodeService(ControlePrixFabrique.JOUR, EXERCICE.au())));
+
+        // Act
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+                Optional.empty(), Optional.empty(), new PartBudget.DuPrestataire(entrant)), PREMIERE_PAGE);
+
+        // Assert
+        assertThat(comptes.total()).isEqualTo(1);
+        assertThat(comptes.elements()).extracting(CompteAPayerVue::factureId).containsExactly(facture.id().valeur());
     }
 
     private static FactureFournisseur facture(LocataireId locataire, String numero) {

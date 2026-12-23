@@ -2,10 +2,13 @@ package ca.vinaitsolution.vinafoodservice.finance.api;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.BonDeCommandeEmis;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.ReceptionAttestee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ConsommationBudgetsPubliee;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationBudgetPublieeVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ChargeInterneInscrite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeChargeEmise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeCreditEmise;
@@ -22,6 +25,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -33,6 +38,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.UUID;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -279,6 +285,9 @@ class BudgetsControllerTest extends IntegrationPostgres {
         envoyer(post(BUDGETS + "/" + id + "/approbation").header(HttpHeaders.IF_MATCH, "\"0\""), approbation)
                 .andExpect(status().isNoContent());
         imputerUnAchatFactureEtDebourse();
+        TestingAuthenticationToken donneurDOrdre = new TestingAuthenticationToken("sujet", "jeton");
+        donneurDOrdre.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre());
+        SecurityContextHolder.getContext().setAuthentication(donneurDOrdre);
 
         // Act
         List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.site, jeu.autreSite),
@@ -302,7 +311,23 @@ class BudgetsControllerTest extends IntegrationPostgres {
                 .collect(Collectors.toSet());
         assertThat(budgetsPilotage.consommations(locataire, nombreux, LocalDate.of(2026, 12, 15))).hasSize(1);
         assertThatIllegalArgumentException().isThrownBy(() -> consommationsPubliees.consommations(locataire, nombreux,
-                LocalDate.of(2026, 12, 15)));
+                LocalDate.of(2026, 12, 15), new PartBudget.SiteEntier()));
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void doitNeRienPublierSansPartDuBudget() throws Exception {
+        // Arrange
+        String id = idCree(envoyer(post(BUDGETS), gestion, budget(EXERCICE, "10")));
+        envoyer(post(BUDGETS + "/" + id + "/approbation").header(HttpHeaders.IF_MATCH, "\"0\""), approbation)
+                .andExpect(status().isNoContent());
+
+        // Act
+        List<ConsommationBudgetPublieeVue> consommations = consommationsPubliees.consommations(locataire, Set.of(jeu.site),
+                LocalDate.of(2026, 12, 15), new PartBudget.Aucune());
+
+        // Assert
+        assertThat(consommations).isEmpty();
     }
 
     /** Commande envoyée, reçue et facturée, charge interne, crédit et charge émis, puis débours de 100 $ sur la facture. */

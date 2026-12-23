@@ -41,7 +41,8 @@ class SourceBudgetIndicateurTest {
 
     private static BudgetSitePilotageVue budget(UUID site, String auJour, String realise) {
         return new BudgetSitePilotageVue(site, UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(new BigDecimal("1200.00"),
-                new BigDecimal(auJour), new BigDecimal(realise), new BigDecimal("10.00"), new BigDecimal("100.00")), Optional.empty());
+                new BigDecimal(auJour), new BigDecimal(realise), new BigDecimal("10.00"), new BigDecimal("100.00")), Optional.empty(),
+                Optional.empty());
     }
 
     private MesureIndicateur mesurer(Set<UUID> sites) {
