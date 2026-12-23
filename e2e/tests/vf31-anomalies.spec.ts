@@ -4,9 +4,9 @@ import { VF31 } from "../src/donnees";
 
 /**
  * VF-31 — anomalies de saisie (EF-63) et journal d'audit des saisies (EF-62), maquette 24 : onglets des journaux, filtres dans
- * l'adresse, refus d'une période inversée relié à son champ. Le contenu des listes dépend de l'instant (anomalies calculées à la
- * lecture) : les tirs ne vérifient que ce qui ne varie pas, et rien n'est écrit. Chaque état est contrôlé (axe-core, débordement,
- * cibles, superposition) à chaque largeur de référence.
+ * l'adresse, refus d'une période inversée relié à son champ ; export CSV des anomalies filtrées (VF-83). Le contenu des listes
+ * dépend de l'instant (anomalies calculées à la lecture) : les tirs ne vérifient que ce qui ne varie pas, et rien n'est écrit (l'export
+ * est une lecture). Chaque état est contrôlé (axe-core, débordement, cibles, superposition) à chaque largeur de référence.
  */
 test.describe("VF-31 — anomalies et journal des saisies", () => {
   test("les anomalies s'ouvrent sous les onglets des journaux", async ({ page }) => {
@@ -34,6 +34,24 @@ test.describe("VF-31 — anomalies et journal des saisies", () => {
     // Assert
     await expect(page).toHaveURL(/type=ECART_HORS_NORME&etat=EXCLUE/u);
     await expect(page.getByRole("status").filter({ hasText: /\d{4}/u }).first()).toBeVisible();
+    await verifierConformite(page);
+    await verifierSansSuperposition(page, "main");
+  });
+
+  test("les anomalies filtrées s'exportent en CSV, filtres de l'écran compris (VF-83)", async ({ page }) => {
+    // Arrange
+    await page.goto(VF31.chemin);
+    await page.getByRole("combobox", { name: VF31.filtreType }).selectOption({ label: VF31.typeCorrections });
+    await expect(page).toHaveURL(/type=CORRECTIONS_REPETEES/u);
+    const demande = page.waitForRequest((requete) => requete.url().includes("/anomalies/export.csv"));
+    const telechargement = page.waitForEvent("download");
+
+    // Act
+    await page.getByRole("button", { name: VF31.exporter, exact: true }).click();
+
+    // Assert
+    expect((await demande).url()).toContain("type=CORRECTIONS_REPETEES");
+    expect((await telechargement).suggestedFilename()).toMatch(/^anomalies-\d{4}-\d{2}-\d{2}\.csv$/u);
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
   });

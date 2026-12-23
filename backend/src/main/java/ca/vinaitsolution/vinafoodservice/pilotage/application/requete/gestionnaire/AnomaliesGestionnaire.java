@@ -4,37 +4,30 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureCo
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ResultatAnomalies;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FiltrageAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.AnomaliesValidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomalieVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomaliesFiltreesVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomaliesPilotageVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.EtatAnomalie;
-import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAnomalie;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Predicate;
 
 /**
  * Anomalies lisibles par l'utilisateur (EF-63, maquette 24) : détectées à la lecture sur les jours examinés, filtrées par site, type
  * et état (sans état demandé : les anomalies ouvertes), de la plus grave à la moins grave, puis paginées ; avec le nombre
- * d'anomalies encore à examiner ; tous les détecteurs lisent dans une seule transaction en lecture seule (VF-34b, ADR 0163).
+ * d'anomalies encore à examiner ; tous les détecteurs lisent dans une seule transaction en lecture seule (VF-34b, ADR 0163). Le
+ * filtre est partagé avec l'export (VF-83).
  */
 public class AnomaliesGestionnaire {
 
-    private final CalculAnomalies calcul;
+    private final FiltrageAnomalies filtrage;
     private final Horloge horloge;
-    private final LectureUniquePilotage lecture;
 
-    public AnomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge, LectureUniquePilotage lecture) {
-        this.calcul = Objects.requireNonNull(calcul, "calcul");
+    public AnomaliesGestionnaire(FiltrageAnomalies filtrage, Horloge horloge) {
+        this.filtrage = Objects.requireNonNull(filtrage, "filtrage");
         this.horloge = Objects.requireNonNull(horloge, "horloge");
-        this.lecture = Objects.requireNonNull(lecture, "lecture");
     }
 
     /**
@@ -45,17 +38,10 @@ public class AnomaliesGestionnaire {
      */
     @LectureComposeeBornee(borne = "≤ 200 sites ; anomalies détectées sous les bornes de chaque détecteur ; une page de ≤ 100 anomalies")
     public AnomaliesPilotageVue traiter(AnomaliesRequete requete) {
-        AnomaliesRequete.Filtres filtres = requete.filtres();
-        Optional<TypeAnomalie> type = filtres.type().map(saisi -> AnomaliesValidation.type("type", saisi));
-        Optional<EtatAnomalie> etat = filtres.etat().map(saisi -> AnomaliesValidation.etat("etat", saisi));
-        LocalDate depuis = AnomaliesValidation.depuis(filtres.depuis(), horloge.aujourdhui());
-        ResultatAnomalies resultat = lecture.lire(() -> calcul.anomalies(requete.locataire(), filtres.site(), depuis));
-        Predicate<AnomalieVue> retenue = vue -> type.map(vue.anomalie().type()::equals).orElse(true)
-                && etat.map(vue.etat()::equals).orElseGet(() -> vue.etat().estOuverte());
-        List<AnomalieVue> filtrees = resultat.anomalies().stream().filter(retenue).toList();
-        long aExaminer = resultat.anomalies().stream().filter(vue -> vue.etat() == EtatAnomalie.A_EXAMINER).count();
-        return new AnomaliesPilotageVue(page(filtrees, requete.pagination()), depuis, aExaminer, resultat.sites(),
-                resultat.indisponibles());
+        AnomaliesFiltreesVue filtrees = filtrage.filtrer(requete.locataire(),
+                AnomaliesValidation.criteres(requete.filtres(), horloge.aujourdhui()));
+        return new AnomaliesPilotageVue(page(filtrees.anomalies(), requete.pagination()), filtrees.criteres().depuis(),
+                filtrees.aExaminer(), filtrees.sites(), filtrees.indisponibles());
     }
 
     private static Page<AnomalieVue> page(List<AnomalieVue> anomalies, Pagination pagination) {

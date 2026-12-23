@@ -57,6 +57,8 @@ export interface PilotageGateway {
   fixerPlafondCourriels(plafondQuotidien: number): Promise<void>;
   /** Page d'anomalies filtrées, de la plus grave à la moins grave. */
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
+  /** Toutes les anomalies filtrées (mêmes filtres et même portée que la liste), en CSV mis en forme par le serveur (VF-83). */
+  exporterAnomalies(filtres: FiltresAnomalies): Promise<FichierTelecharge>;
   /** Traitement d'une anomalie (ajout seul). */
   traiterAnomalie(traitement: TraitementAnomalie): Promise<void>;
   /** Activation, seuil et fenêtre de chaque type d'anomalie (VF-39 ; EF-63). */

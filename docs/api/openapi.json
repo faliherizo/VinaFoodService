@@ -10605,6 +10605,87 @@
         "tags" : [ "anomalies-pilotage-controller" ]
       }
     },
+    "/api/v1/pilotage/anomalies/export.csv" : {
+      "get" : {
+        "operationId" : "exporterAnomaliesCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "depuis",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Fichier CSV"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Type, état ou premier jour invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site sans anomalie lisible, inconnu ou d'un autre tenant"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 5 000 anomalies retenues"
+          }
+        },
+        "summary" : "Toutes les anomalies de saisie lisibles et filtrées, avec leurs facteurs, en CSV (sans formule) ; mêmes filtres et même portée que la liste, en-têtes dans la langue demandée (VF-83, EF-63)",
+        "tags" : [ "export-anomalies-controller" ]
+      }
+    },
     "/api/v1/pilotage/anomalies/parametres" : {
       "get" : {
         "operationId" : "lireParametresAnomalies",

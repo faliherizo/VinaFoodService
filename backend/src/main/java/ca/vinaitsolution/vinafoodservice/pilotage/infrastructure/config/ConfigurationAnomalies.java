@@ -14,11 +14,13 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PertesStockPi
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesReellesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SaisiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SitesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TraitementsAnomaliesLecture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TypesRepasPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.AnomaliesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AuteursAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
@@ -29,6 +31,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurM
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPortionsHorsNorme;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPresencesHorsNorme;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurSaisiesIncoherentes;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FiltrageAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourcesControles;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.HorodatageTraitement;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesAnomalies;
@@ -107,8 +110,18 @@ public class ConfigurationAnomalies {
     }
 
     @Bean
-    AnomaliesGestionnaire anomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge, LectureUniquePilotage lecture) {
-        return new AnomaliesGestionnaire(calcul, horloge, lecture);
+    FiltrageAnomalies filtrageAnomalies(CalculAnomalies calcul, LectureUniquePilotage lecture) {
+        return new FiltrageAnomalies(calcul, lecture);
+    }
+
+    @Bean
+    AnomaliesGestionnaire anomaliesGestionnaire(FiltrageAnomalies filtrage, Horloge horloge) {
+        return new AnomaliesGestionnaire(filtrage, horloge);
+    }
+
+    @Bean
+    ExporterAnomaliesGestionnaire exporterAnomaliesGestionnaire(FiltrageAnomalies filtrage, Horloge horloge, RenduAnomalies rendu) {
+        return new ExporterAnomaliesGestionnaire(filtrage, horloge, rendu);
     }
 
     @Bean

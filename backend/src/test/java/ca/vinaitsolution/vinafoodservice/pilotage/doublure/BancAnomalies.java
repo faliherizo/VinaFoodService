@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AuteursAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FiltrageAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurCorrectionsRepetees;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurModificationsTardives;
@@ -160,8 +161,12 @@ public final class BancAnomalies {
                 new TempsDetection(horloge, ZoneOffset.UTC));
     }
 
+    public FiltrageAnomalies filtrage() {
+        return new FiltrageAnomalies(calcul(), lecture);
+    }
+
     public AnomaliesGestionnaire anomalies() {
-        return new AnomaliesGestionnaire(calcul(), horloge, lecture);
+        return new AnomaliesGestionnaire(filtrage(), horloge);
     }
 
     public TraiterAnomalieGestionnaire traiter() {

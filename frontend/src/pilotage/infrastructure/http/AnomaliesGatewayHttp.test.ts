@@ -15,6 +15,8 @@ function client() {
         lien: { ecran: "?", siteId: "s", jour: "2026-12-03" } }], page: 2, totalPages: 3, total: 41 },
       depuis: "2026-11-30", aExaminer: 7, sites: [{ id: "s", nom: null }], indisponibles: ["presences-hors-norme"] }),
     "/api/v1/pilotage/anomalies/traitements": () => undefined,
+    "/api/v1/pilotage/anomalies/export.csv": () => "Gravité;Type",
+    "/api/v1/pilotage/anomalies/export.csv?siteId=s&type=ECART_HORS_NORME&depuis=2026-11-30": () => "Gravité;Type;État",
     "/api/v1/pilotage/anomalies/parametres": () => ({ version: 4, reglages: [
       { type: "CORRECTIONS_REPETEES", actif: true, seuil: { valeur: 3, unite: "CORRECTIONS", minimum: 2, maximum: 20, parDefaut: 3 },
         fenetre: { valeur: 24, unite: "HEURES", minimum: 1, maximum: 168, parDefaut: 24 } },
@@ -50,6 +52,29 @@ describe("PilotageGatewayHttp — anomalies", () => {
     ]);
     expect(page).toMatchObject({ page: 2, totalPages: 3, total: 41, depuis: "2026-11-30", aExaminer: 7, sites: [{ id: "s", nom: "" }],
       indisponibles: ["presences-hors-norme"] });
+  });
+
+  it("exporte les anomalies avec les filtres non vides, sans page ni taille", async () => {
+    // Arrange
+    const http = client();
+    const gateway = new PilotageGatewayHttp(http);
+
+    // Act
+    const fichier = await gateway.exporterAnomalies({ siteId: "s", type: "ECART_HORS_NORME", etat: "", depuis: "2026-11-30" });
+
+    // Assert
+    expect(await fichier.contenu.text()).toBe("Gravité;Type;État");
+  });
+
+  it("exporte toutes les anomalies ouvertes sans paramètre quand aucun filtre n'est choisi", async () => {
+    // Arrange
+    const gateway = new PilotageGatewayHttp(client());
+
+    // Act
+    const fichier = await gateway.exporterAnomalies({ siteId: "", type: "", etat: "", depuis: "" });
+
+    // Assert
+    expect(await fichier.contenu.text()).toBe("Gravité;Type");
   });
 
   it("envoie une décision et omet un motif vide", async () => {

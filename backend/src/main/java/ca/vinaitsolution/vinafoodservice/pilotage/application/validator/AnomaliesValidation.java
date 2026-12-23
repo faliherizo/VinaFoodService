@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.validator;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomaliesFiltreesVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.EtatAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAnomalie;
 
@@ -47,5 +49,15 @@ public final class AnomaliesValidation {
             throw ValidationEchouee.surLeChamp("depuis", DEPUIS_INVALIDE);
         }
         return depuis;
+    }
+
+    /**
+     * Critères validés des filtres de la liste et de l'export des anomalies (VF-83) : type, état et premier jour examiné.
+     *
+     * @throws ValidationEchouee sur un type, un état ou un premier jour invalide
+     */
+    public static AnomaliesFiltreesVue.Criteres criteres(AnomaliesRequete.Filtres filtres, LocalDate aujourdhui) {
+        return new AnomaliesFiltreesVue.Criteres(filtres.site(), filtres.type().map(saisi -> type("type", saisi)),
+                filtres.etat().map(saisi -> etat("etat", saisi)), depuis(filtres.depuis(), aujourdhui));
     }
 }

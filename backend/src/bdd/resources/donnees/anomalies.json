@@ -1,5 +1,5 @@
 {
-  "_description": "Anomalies de saisie et journal des saisies (VF-31, EF-62, EF-63) : le camp ${camp}, le dîner ${diner} désigné pour la prévision et la production ; présences réelles d'hier saisies puis corrigées par le chef ; paramètres par défaut à la version 0 (corrections répétées : 3 corrections en 24 heures). Valeurs fictives.",
+  "_description": "Anomalies de saisie et journal des saisies (VF-31, EF-62, EF-63) : le camp ${camp}, le dîner ${diner} désigné pour la prévision et la production ; présences réelles d'hier saisies puis corrigées par le chef ; paramètres par défaut à la version 0 (corrections répétées : 3 corrections en 24 heures). Export CSV des anomalies et conservation du journal des saisies (VF-83). Valeurs fictives.",
   "requetes": {
     "le camp": {
       "methode": "POST",
@@ -175,6 +175,28 @@
       "chemin": "/api/v1/pilotage/anomalies/parametres",
       "corps": {
         "reglages": []
+      }
+    },
+    "l'export des anomalies du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies/export.csv?siteId=${camp}"
+    },
+    "la conservation du journal des saisies pendant trois ans": {
+      "methode": "POST",
+      "chemin": "/api/v1/retention/politique",
+      "corps": {
+        "durees": {
+          "JOURNAL_SAISIES": 1095
+        }
+      }
+    },
+    "la conservation du journal des saisies pendant six mois": {
+      "methode": "POST",
+      "chemin": "/api/v1/retention/politique",
+      "corps": {
+        "durees": {
+          "JOURNAL_SAISIES": 182
+        }
       }
     }
   }

@@ -13,10 +13,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
@@ -36,6 +39,7 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
 
     private static final String ANOMALIES = "/api/v1/pilotage/anomalies";
     private static final String PARAMETRES = ANOMALIES + "/parametres";
+    private static final String EXPORT = ANOMALIES + "/export.csv";
     private static final String SAISIES = "/api/v1/audit/saisies";
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
 
@@ -115,6 +119,120 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements", hasSize(1)))
                 .andExpect(jsonPath("$.elements[0].auteur.nom").isNotEmpty())
                 .andExpect(jsonPath("$.elements[0].auteur.roles", hasSize(0)));
+    }
+
+    @Test
+    void doitExporterEnCsvLesAnomaliesDeLaListeSansNommerLAuteurEtConsignerLExport() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp).header(HttpHeaders.ACCEPT_LANGUAGE, "fr-CA"), chef);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8"))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        containsString("anomalies-" + horloge.aujourdhui().minusDays(13) + ".csv")));
+        String csv = reponse.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(csv).contains("Premier jour examiné;" + horloge.aujourdhui().minusDays(13), "Site;Camp Lac-Vert",
+                        "Anomalies exportées;1", ";Corrections répétées;À examiner;Camp Lac-Vert;Présence réelle;DINER;" + hier,
+                        "Valeurs successives : 143 → 310 → 145 → 310", "Rôles des auteurs : Rôle de test")
+                .doesNotContain("test-");
+        assertThat(proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES' "
+                + "AND detail = 'pilotage.anomalies-csv'").param("l", locataire).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void doitExporterLesSeulesAnomaliesDesSitesDeLaPorteeDUnUtilisateurDuMemeTenant() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).header(HttpHeaders.ACCEPT_LANGUAGE, "fr-CA"), limite);
+
+        // Assert
+        reponse.andExpect(status().isOk());
+        assertThat(reponse.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("Anomalies exportées;1", ";Corrections répétées;À examiner;Cafétéria Nord;Présence réelle;DINER;" + hier)
+                .doesNotContain("Camp Lac-Vert");
+    }
+
+    @Test
+    void doitRefuserCommeLaListeLExportDUnSiteDuMemeTenantHorsDeLaPortee() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp), limite);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pilotage.site.introuvable"));
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    @Test
+    void doitRefuserLaListeDesAnomaliesDUnSiteDuMemeTenantHorsDeLaPortee() throws Exception {
+        // Arrange
+        String cafeteria = siteCorrigeQuatreFois("CAF", "Cafétéria Nord");
+        String limite = Jetons.porteurLimite(locataire, UUID.fromString(cafeteria), "pilotage.anomalies.lire", "prevision.lire",
+                "production.lire", "organisation.lire", "referentiel.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(ANOMALIES).param("siteId", camp), limite);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("pilotage.site.introuvable"));
+    }
+
+    @Test
+    void doitRefuserLExportDUnSiteDUnAutreTenantSansLeConsigner() throws Exception {
+        // Arrange
+        UUID autre = UUID.randomUUID();
+
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp), Jetons.porteur(autre, "pilotage.anomalies.lire"));
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+        assertThat(exportsConsignes(autre)).isZero();
+    }
+
+    @Test
+    void doitRefuserLExportDUnFiltreInvalideSansLeConsigner() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("type", "METEO"), chef);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("type"));
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    @Test
+    void doitRefuserLExportSansLaPermissionDeLireLesAnomaliesSansLeConsigner() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT), Jetons.porteur(locataire, "pilotage.lire"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    /** Un second site du tenant, dont la présence d'hier au dîner est corrigée quatre fois. */
+    private String siteCorrigeQuatreFois(String code, String nom) throws Exception {
+        String site = idCree(envoyer(post("/api/v1/installations"), chef, "{\"code\": \"" + code + "\", \"nom\": \"" + nom + "\"}"));
+        for (int nombre : new int[] {80, 120, 85, 120}) {
+            envoyer(put("/api/v1/prevision/presences-reelles"), chef, "{\"siteId\": \"" + site + "\", \"jour\": \"" + hier
+                    + "\", \"typeRepasId\": \"" + diner + "\", \"nombre\": " + nombre + "}").andExpect(status().isNoContent());
+        }
+        return site;
+    }
+
+    private long exportsConsignes(UUID tenant) {
+        return proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES'")
+                .param("l", tenant).query(Long.class).single();
     }
 
     @Test

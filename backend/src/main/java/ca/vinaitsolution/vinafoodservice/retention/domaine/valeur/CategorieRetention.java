@@ -9,7 +9,8 @@ import java.util.Optional;
  * {@code retention.archiver}, dans la liste de {@code retention.disposer}, et dans {@code retention.purger} si elle peut être détruite
  * directement (ADR 0015, ADR 0031). Une catégorie peut porter une durée par défaut, appliquée tant que le tenant n'a pas fixé la
  * sienne : c'est le cas du journal des accès (deux ans), journal de preuve qui ne doit ni disparaître avant un an ni croître sans fin,
- * et des avis d'alertes (90 jours, VF-56, ADR 0184), qui sans purge s'accumuleraient pour chaque abonné.
+ * des avis d'alertes (90 jours, VF-56, ADR 0184), qui sans purge s'accumuleraient pour chaque abonné, et du journal des saisies
+ * (deux ans, VF-83, hypothèse de travail sur Q-38), qui nomme l'auteur de chaque saisie par son sujet.
  */
 public enum CategorieRetention {
     /** Événements de sécurité clos (incident) : preuve protégée, l'échéance court depuis la clôture. */
@@ -18,7 +19,9 @@ public enum CategorieRetention {
     CONSULTATIONS_SENSIBLES(FamilleConservation.AUDIT, 365, 3650),
     JOURNAL_ACCES(FamilleConservation.AUDIT, 365, 3650, 730),
     /** Avis d'alertes du module pilotage, lus ou non : l'échéance court depuis l'émission. */
-    AVIS_ALERTES(FamilleConservation.ADMINISTRATIVE, 7, 730, 90);
+    AVIS_ALERTES(FamilleConservation.ADMINISTRATIVE, 7, 730, 90),
+    /** Journal des saisies du module audit (VF-31, ADR 0156) : l'échéance court depuis l'instant de la saisie. */
+    JOURNAL_SAISIES(FamilleConservation.AUDIT, 365, 3650, 730);
 
     /** Bornes de la durée d'archivage, toutes catégories. */
     public static final int ARCHIVAGE_MINIMUM = 30;

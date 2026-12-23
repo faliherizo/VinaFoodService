@@ -116,6 +116,12 @@ public class EtapesCommunes {
         assertThat(JsonPath.<List<Object>>read(monde.derniere().corps(), chemin)).hasSize(nombre);
     }
 
+    /** Fichier rendu (CSV…) : le texte attendu y figure tel quel, gabarits remplis. */
+    @Et("la réponse contient {texte}")
+    public void laReponseContient(String texte) {
+        assertThat(monde.derniere().corps()).contains(monde.remplir(texte));
+    }
+
     @Et("la réponse ne contient pas {texte}")
     public void laReponseNeContientPas(String texte) {
         assertThat(monde.derniere().corps()).doesNotContain(texte);

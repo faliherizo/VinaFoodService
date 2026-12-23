@@ -163,6 +163,9 @@ export interface DonneesPilotage {
   readonly detecteursIndisponibles?: readonly string[];
   readonly panneAnomalies?: Error;
   readonly refusTraitement?: Error;
+  /** L'export CSV des anomalies est refusé de cette erreur, ou reste en préparation (VF-83). */
+  readonly refusExportAnomalies?: Error;
+  readonly exportAnomaliesSuspendu?: boolean;
   readonly parametresAnomalies?: ParametresAnomalies;
   /** Repas exclus des calculs annoncés par l'explication du rapport. */
   readonly repasExclus?: number;
@@ -219,6 +222,8 @@ export class PilotageMemoire implements PilotageGateway {
   readonly choixCanal: ChoixCanalAvis[] = [];
   readonly plafonds: number[] = [];
   readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
+  /** Filtres de chaque export CSV des anomalies demandé (VF-83). */
+  readonly exportsAnomalies: FiltresAnomalies[] = [];
   readonly traitements: TraitementAnomalie[] = [];
   readonly remplacementsAnomalies: { saisie: SaisieParametresAnomalies; version: number }[] = [];
 
@@ -285,6 +290,13 @@ export class PilotageMemoire implements PilotageGateway {
   remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void> {
     this.remplacements.push({ saisie, version });
     return this.donnees.refusParametres === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusParametres);
+  }
+
+  exporterAnomalies(filtres: FiltresAnomalies): Promise<FichierTelecharge> {
+    this.exportsAnomalies.push(filtres);
+    if (this.donnees.exportAnomaliesSuspendu === true) return new Promise(() => undefined);
+    if (this.donnees.refusExportAnomalies !== undefined) return Promise.reject(this.donnees.refusExportAnomalies);
+    return Promise.resolve({ nom: "anomalies-2026-11-21.csv", contenu: new Blob(["anomalies"]) });
   }
 
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies> {

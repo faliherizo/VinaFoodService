@@ -18,5 +18,7 @@
   "debutFictif": "2026-12-05",
   "finFictive": "2026-12-01",
   "filtrer": "Filtrer",
-  "erreurPeriode": "La période va du début à la fin et compte au plus 366 jours."
+  "erreurPeriode": "La période va du début à la fin et compte au plus 366 jours.",
+  "exporter": "Exporter en CSV",
+  "typeCorrections": "Corrections répétées"
 }
