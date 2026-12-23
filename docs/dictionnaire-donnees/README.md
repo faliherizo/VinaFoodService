@@ -15,7 +15,7 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`audit`](audit.md) | 4 | 8 | 0 | 2 |
 | [`catalogue`](catalogue.md) | 5 | 10 | 1 | 7 |
 | [`configuration`](configuration.md) | 5 | 14 | 1 | 5 |
-| [`cout`](cout.md) | 1 | 4 | 4 | 15 |
+| [`cout`](cout.md) | 1 | 4 | 4 | 17 |
 | [`finance`](finance.md) | 22 | 46 | 3 | 12 |
 | [`identite`](identite.md) | 25 | 67 | 2 | 6 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
@@ -25,13 +25,13 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`menu`](menu.md) | 8 | 34 | 4 | 18 |
 | [`notification`](notification.md) | 2 | 3 | 7 | 10 |
 | [`organisation`](organisation.md) | 6 | 18 | 1 | 4 |
-| [`pilotage`](pilotage.md) | 11 | 27 | 4 | 17 |
+| [`pilotage`](pilotage.md) | 11 | 27 | 4 | 18 |
 | [`portabilite`](portabilite.md) | 1 | 2 | 0 | 0 |
-| [`prevision`](prevision.md) | 7 | 17 | 6 | 14 |
+| [`prevision`](prevision.md) | 7 | 17 | 6 | 15 |
 | [`production`](production.md) | 4 | 12 | 2 | 7 |
 | [`recette`](recette.md) | 8 | 18 | 2 | 13 |
 | [`referentiel`](referentiel.md) | 5 | 19 | 1 | 1 |
 | [`retention`](retention.md) | 4 | 8 | 0 | 2 |
 | [`synchronisation`](synchronisation.md) | 2 | 5 | 6 | 5 |
-| [`tarification`](tarification.md) | 8 | 14 | 2 | 3 |
+| [`tarification`](tarification.md) | 8 | 14 | 2 | 9 |
 | [`traiteur`](traiteur.md) | 7 | 17 | 1 | 10 |
