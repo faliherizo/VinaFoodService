@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Alerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,12 +19,14 @@ import java.util.UUID;
 /**
  * Écart significatif d'inventaire (EF-47, VF-11, EF-33) : denrées dont le compte de la dernière prise terminée s'écarte du théorique
  * d'alors d'au moins le seuil du tenant, en pourcentage (critique au double). Repère : l'instant du compte — une nouvelle prise
- * ouvre une nouvelle alerte. Facteurs : écart, seuil, quantité comptée, jour du compte, stock théorique, unité.
+ * ouvre une nouvelle alerte. Facteurs : écart, seuil, quantité comptée, jour du compte (jour civil du fuseau de la plateforme,
+ * ADR 0198), stock théorique, unité.
  */
-public record SourceEcartsInventaire(InventaireAlertesPilotage inventaire) implements SourceAlertes {
+public record SourceEcartsInventaire(InventaireAlertesPilotage inventaire, ZoneId fuseau) implements SourceAlertes {
 
     public SourceEcartsInventaire {
         Objects.requireNonNull(inventaire, "inventaire");
+        Objects.requireNonNull(fuseau, "fuseau");
     }
 
     @Override
@@ -59,11 +61,11 @@ public record SourceEcartsInventaire(InventaireAlertesPilotage inventaire) imple
                         facteurs(position, compte, seuil, contexte)))));
     }
 
-    private static List<Alerte.Facteur> facteurs(PositionAlerteVue position, PositionAlerteVue.Compte compte, int seuil,
+    private List<Alerte.Facteur> facteurs(PositionAlerteVue position, PositionAlerteVue.Compte compte, int seuil,
                                                  ContexteAlertes contexte) {
         return new FacteursAlerte().nombre(FacteursAlerte.ECART_POURCENTAGE, compte.ecartPourcentage().orElseThrow()).entier(FacteursAlerte.SEUIL_POURCENTAGE, seuil)
                 .nombre(FacteursAlerte.QUANTITE_COMPTEE, compte.quantite())
-                .date(FacteursAlerte.COMPTE_LE, compte.le().atZone(ZoneOffset.UTC).toLocalDate())
+                .date(FacteursAlerte.COMPTE_LE, compte.le().atZone(fuseau).toLocalDate())
                 .nombre(FacteursAlerte.STOCK_THEORIQUE, position.theorique())
                 .texte(FacteursAlerte.UNITE, contexte.unite(Optional.of(position.uniteId()))).liste();
     }

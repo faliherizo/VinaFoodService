@@ -187,6 +187,22 @@ class AlertesPilotageTest {
     }
 
     @Test
+    void doitDaterLeCompteDuSoirAuJourCivilDeLaPlateforme() {
+        // Arrange
+        banc.inventaire.positions.put(banc.camp, List.of(new PositionAlerteVue(banc.farine, "Farine tout usage", banc.kg,
+                new BigDecimal("20"), Optional.of(new PositionAlerteVue.Compte(new BigDecimal("18"),
+                Instant.parse("2026-12-02T02:00:00Z"), Optional.of(new BigDecimal("-12.5")))))));
+
+        // Act
+        List<Alerte> alertes = alertes(TypeAlerte.ECART);
+
+        // Assert
+        assertThat(alertes).singleElement().satisfies(alerte -> assertThat(alerte.facteurs())
+                .filteredOn(facteur -> facteur.code().equals("COMPTE_LE")).extracting(Alerte.Facteur::valeur)
+                .containsExactly("2026-12-01"));
+    }
+
+    @Test
     void doitSignalerUnePartDePertesSignificativeSurLaSemaine() {
         // Arrange
         servir(banc.camp, "80");
