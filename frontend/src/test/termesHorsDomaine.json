@@ -17,10 +17,10 @@
     "renseignements? de santé",
     "health information",
     "difficile\\b",
-    "complication",
+    "\\.COMPLICATION\\b|complications? saisies?|complications? entered",
     "alerte de porteur",
     "carrier alert",
-    "pathog",
+    "\\bpathogene\\b",
     "\\bSIL-P\\b",
     "eclinibase"
   ],

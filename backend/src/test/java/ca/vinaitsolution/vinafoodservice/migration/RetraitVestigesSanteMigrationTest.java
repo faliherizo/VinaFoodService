@@ -26,7 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * VF-78 : changesets qui retirent les vestiges de santé hérités du socle. Chacun est joué par Liquibase, seul, sur la base déjà
  * migrée par le changelog maître (journal Liquibase distinct, propre à chaque essai) : avec des vestiges (base existante), puis
  * sans (base vierge), rejoué, hors de son contexte, et retour arrière. Les changesets du contexte {@code volume} ne visent que les
- * trois tenants de mesure ; leurs lignes sont retirées après chaque essai.
+ * trois tenants de mesure ; leurs lignes, et les tables de journal et de verrou Liquibase des essais, sont retirées après chaque
+ * essai.
  */
 class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
 
@@ -35,15 +36,20 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
     private static final String REFERENTIEL = "db/changelog/referentiel/volume-vf78-catalogue-articles.sql";
     /** Tenant de mesure principal du jeu « volume » ; les changesets de ce contexte visent les tenants …01f0 à …01f2. */
     private static final String VOLUME = "0f3c2b1a-0000-4000-8000-0000000001f0";
+    /** Rôle d'essai sans dispense de RLS, aux droits d'un propriétaire de base gérée sur les tables du changeset. */
+    private static final String PROPRIETAIRE_SOUMIS = "essai_proprietaire_vf78";
     private static final String TENANTS_VOLUME = "0f3c2b1a-0000-4000-8000-0000000001f%";
     private static final List<String> TABLES_VOLUME = List.of("referentiel.correspondance_code", "referentiel.designation_catalogue",
             "referentiel.valeur_catalogue", "referentiel.catalogue", "identite.attribution", "identite.permission_role",
             "identite.role", "identite.utilisateur");
 
     @AfterEach
-    void retirerLeJeuVolumeDeLEssai() {
+    void retirerLeJeuVolumeEtLesJournauxDeLEssai() {
         TABLES_VOLUME.forEach(table -> proprietaire().sql("DELETE FROM " + table + " WHERE locataire_id::text LIKE :tenants")
                 .param("tenants", TENANTS_VOLUME).update());
+        proprietaire().sql("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND (tablename LIKE 'essai\\_journal\\_%' "
+                + "OR tablename LIKE 'essai\\_verrou\\_%')").query(String.class).list()
+                .forEach(table -> proprietaire().sql("DROP TABLE public." + table).update());
     }
 
     @Test
@@ -60,6 +66,20 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
         // Assert
         assertThat(parType(locataire)).isEqualTo("{\"EVENEMENT_SECURITE\": [\"b@exemple.ca\"]}");
         assertThat(parType(sansComplication)).isEqualTo("{\"REPONSE_FOURNISSEUR\": [\"c@exemple.ca\"]}");
+    }
+
+    @Test
+    void doitRetirerLesNotificationsDuTypeComplicationEtGarderLesAutres() throws Exception {
+        // Arrange
+        UUID locataire = inscrire();
+        notifier(locataire, "COMPLICATION");
+        notifier(locataire, "EVENEMENT_SECURITE");
+
+        // Act
+        jouer(NOTIFICATION, "test");
+
+        // Assert
+        assertThat(typesNotifies(locataire)).containsExactly("EVENEMENT_SECURITE");
     }
 
     @Test
@@ -80,13 +100,15 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
         // Arrange
         UUID locataire = inscrire();
         designer(locataire, "{\"COMPLICATION\": [\"a@exemple.ca\"]}");
+        notifier(locataire, "COMPLICATION");
         String bloc = blocDo(NOTIFICATION);
 
         // Act
-        executerSousLeRoleApplicatif(bloc);
+        executerSousUnProprietaireSoumisALaRls(bloc);
 
         // Assert
         assertThat(parType(locataire)).isEqualTo("{}");
+        assertThat(typesNotifies(locataire)).isEmpty();
     }
 
     @Test
@@ -172,6 +194,22 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
         assertThat(compter("referentiel.catalogue")).isZero();
     }
 
+    @Test
+    void doitRecreerLeCataloguePathogeneDeVolume002AuRetourArriere() throws Exception {
+        // Arrange
+        catalogue("type-installation", "{\"fr-CA\": \"Types d'installation\"}");
+
+        // Act
+        long creees = jouerPuisRetournerEnArriere(REFERENTIEL, "volume", "referentiel.correspondance_code");
+
+        // Assert
+        assertThat(creees).isEqualTo(3 * 5000);
+        assertThat(codesDesCatalogues()).containsExactly("pathogene", "type-installation");
+        assertThat(compter("referentiel.valeur_catalogue")).isEqualTo(300);
+        assertThat(correspondancesDuSysteme("SIL-P")).isEqualTo(5000);
+        assertThat(correspondancesDuSysteme("FOURN-P")).isZero();
+    }
+
     private static UUID inscrire() {
         UUID locataire = UUID.randomUUID();
         proprietaire().sql("INSERT INTO locataire.locataire (locataire_id, code, nom, langues_actives, fuseau_horaire, "
@@ -207,6 +245,28 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
                 .param("libelles", libelles).update();
     }
 
+    private static void notifier(UUID locataire, String type) {
+        proprietaire().sql("INSERT INTO notification.notification (locataire_id, id, type, destinataire, statut, tentatives, preparee) "
+                + "VALUES (:t, :id, :type, 'a@exemple.ca', 'EN_ATTENTE', 0, now())").param("t", locataire)
+                .param("id", UUID.randomUUID()).param("type", type).update();
+    }
+
+    private static List<String> typesNotifies(UUID locataire) {
+        return proprietaire().sql("SELECT type FROM notification.notification WHERE locataire_id = :t ORDER BY type")
+                .param("t", locataire).query(String.class).list();
+    }
+
+    private static List<String> codesDesCatalogues() {
+        return proprietaire().sql("SELECT code FROM referentiel.catalogue WHERE locataire_id::text LIKE :tenants ORDER BY code")
+                .param("tenants", TENANTS_VOLUME).query(String.class).list();
+    }
+
+    private static long correspondancesDuSysteme(String systeme) {
+        return proprietaire().sql("SELECT count(*) FROM referentiel.correspondance_code WHERE locataire_id::text LIKE :tenants "
+                + "AND systeme_source = :systeme").param("tenants", TENANTS_VOLUME).param("systeme", systeme)
+                .query(Long.class).single();
+    }
+
     private static List<String> codesDesRoles() {
         return proprietaire().sql("SELECT code FROM identite.role WHERE locataire_id::text LIKE :tenants ORDER BY code")
                 .param("tenants", TENANTS_VOLUME).query(String.class).list();
@@ -237,10 +297,20 @@ class RetraitVestigesSanteMigrationTest extends IntegrationPostgres {
         }
     }
 
-    /** Exécute l'instruction sous le rôle applicatif, soumis à la RLS forcée (ni propriétaire ni superutilisateur). */
-    private static void executerSousLeRoleApplicatif(String sql) throws Exception {
+    /**
+     * Exécute l'instruction sous un rôle qui a les droits du propriétaire en production sur les tables visées (lecture du registre,
+     * mise à jour des destinataires, retrait des notifications) mais n'est ni superutilisateur ni dispensé de la RLS : la RLS
+     * forcée s'y applique comme au propriétaire d'une base gérée.
+     */
+    private static void executerSousUnProprietaireSoumisALaRls(String sql) throws Exception {
         try (Connection connexion = connexion(); Statement instruction = connexion.createStatement()) {
-            instruction.execute("SET ROLE " + ROLE_APPLICATION);
+            instruction.execute("DO $$ BEGIN CREATE ROLE " + PROPRIETAIRE_SOUMIS + " NOLOGIN NOSUPERUSER NOBYPASSRLS; "
+                    + "EXCEPTION WHEN duplicate_object THEN NULL; END $$");
+            instruction.execute("GRANT USAGE ON SCHEMA locataire, notification TO " + PROPRIETAIRE_SOUMIS);
+            instruction.execute("GRANT SELECT ON locataire.locataire TO " + PROPRIETAIRE_SOUMIS);
+            instruction.execute("GRANT SELECT, UPDATE ON notification.destinataires TO " + PROPRIETAIRE_SOUMIS);
+            instruction.execute("GRANT SELECT, DELETE ON notification.notification TO " + PROPRIETAIRE_SOUMIS);
+            instruction.execute("SET ROLE " + PROPRIETAIRE_SOUMIS);
             instruction.execute(sql);
             instruction.execute("RESET ROLE");
         }

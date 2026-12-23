@@ -250,6 +250,12 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 }
 
 /*
+ * Convention des maquettes : un tableau trop large défile dans sa propre région focalisable (tabindex="0", nom accessible) ; la
+ * page ne défile jamais horizontalement.
+ */
+.defilement-horizontal { max-width: 100%; overflow-x: auto; }
+
+/*
  * Filtres multiples en cases de 44 px réparties en colonnes souples (aucune largeur fixe) ; filtres repliables ; texte réservé aux
  * technologies d'assistance ; avertissement écrit dont la bordure double le sens (1.4.1).
  */

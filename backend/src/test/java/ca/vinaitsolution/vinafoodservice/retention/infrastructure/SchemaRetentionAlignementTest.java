@@ -25,6 +25,7 @@ class SchemaRetentionAlignementTest extends IntegrationPostgres {
 
     private static final Pattern LITTERAL = Pattern.compile("'([A-Z_]+)'");
     private static final Pattern BRANCHE = Pattern.compile("p_categorie = '([A-Z_]+)'");
+    private static final List<String> VESTIGES = List.of("CLINIQUE", "SURVEILLANCE", "INTERVENTIONS", "intervention.");
     private static final List<String> SCHEMAS_SANTE = List.of("patient", "parcours", "laboratoire", "pharmacie", "microbiologie",
             "consommation", "decision", "suivi", "intervention", "rapport");
 
@@ -42,10 +43,10 @@ class SchemaRetentionAlignementTest extends IntegrationPostgres {
     @Test
     void doitDisposerExactementDesCategoriesDuCode() {
         // Act
-        String corps = corps("disposer");
+        Set<String> disposees = litteraux(LITTERAL, listeExclue(corps("disposer")));
 
         // Assert
-        assertThat(litteraux(LITTERAL, corps.substring(corps.indexOf("NOT IN")))).isEqualTo(noms(CategorieRetention.values()));
+        assertThat(disposees).isEqualTo(noms(CategorieRetention.values()));
     }
 
     @Test
@@ -63,21 +64,16 @@ class SchemaRetentionAlignementTest extends IntegrationPostgres {
         Set<String> purgees = litteraux(BRANCHE, corps("purger"));
 
         // Assert
-        assertThat(purgees).isEqualTo(Arrays.stream(CategorieRetention.values()).filter(c -> !c.famille().estProtegee())
-                .map(Enum::name).collect(Collectors.toSet()));
+        assertThat(purgees).isEqualTo(categoriesNonProtegees());
     }
 
     @Test
     void doitNeCiterDansAucuneFonctionNiFamilleNiTableDesModulesDeSante() {
         // Act
-        List<String> fonctions = proprietaire().sql("SELECT n.nspname || '.' || p.proname || ' : ' || p.prosrc FROM pg_proc p "
-                + "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') "
-                + "AND n.nspname NOT LIKE 'pg_%' AND p.prolang <> (SELECT oid FROM pg_language WHERE lanname = 'c')")
-                .query(String.class).list();
+        List<String> fonctions = sourcesDesFonctions();
 
         // Assert
-        assertThat(fonctions).isNotEmpty().noneMatch(source -> source.contains("CLINIQUE") || source.contains("SURVEILLANCE")
-                || source.contains("INTERVENTIONS") || source.contains("intervention."));
+        assertThat(fonctions).isNotEmpty().noneMatch(SchemaRetentionAlignementTest::citeUnVestigeDeSante);
     }
 
     @Test
@@ -87,6 +83,28 @@ class SchemaRetentionAlignementTest extends IntegrationPostgres {
 
         // Assert
         assertThat(schemas).contains("retention", "archive").doesNotContainAnyElementsOf(SCHEMAS_SANTE);
+    }
+
+    /** Corps des fonctions SQL des schémas applicatifs (hors catalogue système et fonctions en C), préfixés de leur nom. */
+    private static List<String> sourcesDesFonctions() {
+        return proprietaire().sql("SELECT n.nspname || '.' || p.proname || ' : ' || p.prosrc FROM pg_proc p "
+                + "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') "
+                + "AND n.nspname NOT LIKE 'pg_%' AND p.prolang <> (SELECT oid FROM pg_language WHERE lanname = 'c')")
+                .query(String.class).list();
+    }
+
+    private static boolean citeUnVestigeDeSante(String source) {
+        return VESTIGES.stream().anyMatch(source::contains);
+    }
+
+    /** Partie du corps qui suit {@code NOT IN} : la liste des catégories que {@code disposer} accepte. */
+    private static String listeExclue(String corps) {
+        return corps.substring(corps.indexOf("NOT IN"));
+    }
+
+    private static Set<String> categoriesNonProtegees() {
+        return Arrays.stream(CategorieRetention.values()).filter(categorie -> !categorie.famille().estProtegee())
+                .map(Enum::name).collect(Collectors.toSet());
     }
 
     private static String corps(String fonction) {
