@@ -30,7 +30,7 @@ moyenne fidélité** : elles fixent la structure, le contenu, les commandes, les
 |---|---|---|
 | **Portable** | 1280 px (et grand écran 1680 px) | Bandeau de 60 px **dans le flux** (jamais fixe). Barre latérale de 16 rem (256 px) dès 1024 px. Contenu : marge de 16 px, largeur utile 992 px à 1280 px, au plus 1400 px (`main`). Grilles en `repeat(auto-fit, minmax(min(100%, 12rem), 1fr))`. |
 | **Tablette** | 768 px, portrait | Écrans de terrain (cuisine). Menu replié sous le bouton « Menu ». **Bandeau d'état de connexion** de 64 px sous le bandeau, toujours visible. Une colonne, marges de 24 px. Cibles de 56 px. |
-| **Téléphone** | 390 px | Écrans du résident. Une colonne, marges de 16 px. Modales plein écran. Commandes pleine largeur. |
+| **Téléphone** | 390 px | Écrans du résident. Bandeau sur deux lignes (112 px) : compteur des avis, « Aide » et « Déconnexion » passent sous le titre. Une colonne, marges de 16 px. Modales plein écran. Commandes pleine largeur. |
 
 À toutes les largeurs : **aucun défilement horizontal de la page** ni **aucune superposition**. Un tableau trop large défile
 dans sa propre région focalisable (`.defilement-horizontal`, `tabindex="0"`, nom accessible). Seule la modale `<dialog>` et

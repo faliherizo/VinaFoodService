@@ -529,9 +529,12 @@ def coque_tablette(t: Toile, titre, fil, etat="hors_ligne", detail="", sous_titr
     bouton(t, 16, 6, "", "e", l=104, h=52)
     icone_menu(t, 30, 32)
     t.texte(58, 38, "Menu", "bl", 16, True)
-    t.texte(136, 30, "VinaFoodService", "bl", 18, True)
-    t.texte(136, 50, site + " · " + UTILISATEURS[role].split(" · ")[0], "bl", 13)
-    bouton(t, t.largeur - 16 - 84, 6, "Aide", "e", h=52, l=84)
+    # VF-56, VF-77 (VF-84) : comme le bandeau du client, compteur des avis non lus (lien bordé vers « Mes avis », nombre poussé
+    # par le serveur), puis « Aide » et « Déconnexion », rangés à droite.
+    x_debut = boutons_droite(t, t.largeur - 16, 6, [("2 avis non lus", "e"), ("Aide", "e"), ("Déconnexion", "e")], h=52,
+                             taille=14)
+    t.texte(136, 30, "VinaFoodService", "bl", 18, True, max_l=x_debut - 16 - 136)
+    t.texte(136, 50, site + " · " + UTILISATEURS[role].split(" · ")[0], "bl", 13, max_l=x_debut - 16 - 136)
     genre, libelle, action = ETATS_SYNCHRO[etat]
     t.rect(0, 64, t.largeur, 64, f"f-{genre}")
     t.ligne(0, 128, t.largeur, 128, f"b-{genre}")
@@ -551,17 +554,22 @@ def coque_tablette(t: Toile, titre, fil, etat="hors_ligne", detail="", sous_titr
 
 
 def coque_telephone(t: Toile, titre, sous_titre=None, role="resident") -> dict:
-    """Téléphone 390 px : bandeau compact, menu replié, une colonne, modales plein écran."""
+    """Téléphone 390 px : bandeau compact sur deux lignes, menu replié, une colonne, modales plein écran.
+
+    Comme le bandeau du client (VF-56, VF-77 ; VF-84) : le compteur des avis non lus, « Aide » et « Déconnexion » passent sous le
+    titre plutôt que de le recouvrir.
+    """
+    bas = 112
     t.rect(0, 0, t.largeur, t.hauteur, "page")
-    t.rect(0, 0, t.largeur, 60, "entete")
+    t.rect(0, 0, t.largeur, bas, "entete")
     bouton(t, 12, 8, "", "e", l=96)
     icone_menu(t, 24, 30)
     t.texte(52, 35, "Menu", "bl", 15, True)
-    t.texte(120, 36, "VinaFoodService", "bl", 17, True)
-    bouton(t, t.largeur - 12 - 64, 8, "Aide", "e", l=64, taille=14)
-    t.texte(16, 98, titre, "ti", 24, True, max_l=t.largeur - 32)
-    y = 112
+    t.texte(120, 36, "VinaFoodService", "bl", 17, True, max_l=t.largeur - 12 - 120)
+    boutons_droite(t, t.largeur - 12, 60, [("1 avis non lu", "e"), ("Aide", "e"), ("Déconnexion", "e")], taille=14)
+    t.texte(16, bas + 38, titre, "ti", 24, True, max_l=t.largeur - 32)
+    y = bas + 52
     if sous_titre:
-        t.texte(16, 128, sous_titre, "s", 14, max_l=t.largeur - 32)
-        y = 142
+        t.texte(16, bas + 68, sous_titre, "s", 14, max_l=t.largeur - 32)
+        y = bas + 82
     return {"x": 16, "y": y, "l": t.largeur - 32}

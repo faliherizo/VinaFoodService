@@ -251,7 +251,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/budgets/ecritures`
 | `facture_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
 | `facture_taux_ck` | vérification | `CHECK (devise_tenue ~ '^[A-Z]{3}$' AND taux > 0 AND (devise <> devise_tenue OR taux = 1) AND taux_date_effet <= date_facture)` |
 
-Index : `facture_semaine_ix` (locataire_id, date_facture, fournisseur_id, numero) ; `facture_commande_ix` (locataire_id, commande_id)
+Index : `facture_semaine_ix` (locataire_id, date_facture, fournisseur_id, numero) ; `facture_commande_ix` (locataire_id, commande_id) ; `facture_fournisseur_saisie_ix` (locataire_id, fournisseur_id, saisie_le DESC, id) INCLUDE (fournisseur_nom)
 
 Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 
