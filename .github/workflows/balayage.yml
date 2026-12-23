@@ -81,12 +81,17 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           reference="ghcr.io/${PROPRIETAIRE,,}/${IMAGE}:main"
-          if docker pull "$reference"; then
+          if diagnostic="$(docker manifest inspect "$reference" 2>&1 >/dev/null)"; then
+            docker pull "$reference"
             echo "reference=$reference" >> "$GITHUB_OUTPUT"
-          else
-            # Avant la première publication (ADR 0200), rien à balayer : dit dans le résumé, sans échec.
+          elif grep -qiE "manifest unknown|not found" <<< "$diagnostic"; then
+            # Avant la première publication (ADR 0200), rien à balayer : dit dans le résumé, sans échec. Toute autre erreur
+            # (droits, authentification, réseau) fait échouer le balayage : il ne reste jamais vert sans avoir rien analysé.
             echo "::warning::$reference introuvable : aucune image publiée à balayer"
             echo "| $IMAGE | introuvable (aucune publication) |" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::$reference illisible : $diagnostic"
+            exit 1
           fi
       - if: steps.tirer.outputs.reference != ''
         uses: ./.github/actions/trivy

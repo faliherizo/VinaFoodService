@@ -69,7 +69,7 @@ Arborescence identique dans chaque module ([ADR 0002](../adr/0002-ddd-clean-arch
 
 ```
 <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}
-<module>/application/{commande, commande/gestionnaire, requete, requete/gestionnaire, vue, critere, validator, port, mappeur, service}
+<module>/application/{commande, commande/gestionnaire, requete, requete/gestionnaire, vue, critere, validator, port, mappeur, service, annotation, pagination, …}
 <module>/infrastructure/{persistance/{adaptateur, jpa, depot, enregistrement, mappeur, dialecte}, <autre module ou externe>/adaptateur,
                          securite, evenement, planification, publication, config, …}
 <module>/api/{controller, dto, mappeur, traducteur}
@@ -100,7 +100,7 @@ Côté client : `frontend/src/<module>/{domaine, application, infrastructure, ui
 ```mermaid
 flowchart LR
   subgraph cout
-    H[CoutsHistoriques] --> P[port CompositionsDateesCout<br/>application.port]
+    H[CoutsHistoriquesAdaptateur<br/>infrastructure.publication.adaptateur] --> P[port CompositionsDateesCout<br/>application.port]
     A[CompositionsDateesCoutAdaptateur<br/>infrastructure.recette.adaptateur] -. implémente .-> P
   end
   subgraph recette
@@ -121,7 +121,8 @@ flowchart LR
     AA[ActiviteAccesAdaptateur] -. implémente .-> AP[port commun ActiviteAcces<br/>commun.application.port]
   end
   subgraph incident
-    E[ActiviteAccesConsigneeEcouteur<br/>après validation] --> D[DetecterAccesAnormalCommande]
+    E[ActiviteAccesConsigneeEcouteur<br/>après validation] --> DD[port DetectionDifferee<br/>DetectionDiffereeAdaptateur : un fil, file bornée]
+    DD --> D[DetecterAccesAnormalGestionnaire]
     D --> AP
   end
 ```

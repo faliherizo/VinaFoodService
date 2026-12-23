@@ -620,6 +620,17 @@ run "echec_de_replication_des_documents_en_alarme" {
 
 run "journaux_d_acces_conserves_365_jours_et_livrables" {
   command = plan
+  # La politique dépend des ARN des seaux, inconnus au plan sans valeurs fixées dès le plan.
+  override_resource {
+    target          = aws_s3_bucket.journaux_acces
+    override_during = plan
+    values          = { arn = "arn:aws:s3:::essai-journaux" }
+  }
+  override_resource {
+    target          = aws_s3_bucket.documents
+    override_during = plan
+    values          = { arn = "arn:aws:s3:::essai-documents" }
+  }
   assert {
     condition = alltrue([
       one([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.expiration[0].days if r.id == "conservation-des-journaux"]) == 365,

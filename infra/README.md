@@ -47,7 +47,7 @@ Avant tout plan, vérifier leur signature et leurs attestations (cosign v2 et `g
 python3 scripts/verifier_images.py --depot <propriétaire>/<dépôt> infra/terraform/environnements/recette.tfvars   # depuis la racine du dépôt
 ```
 
-Un refus (code 1) arrête le déploiement. Puis :
+Tout code non nul arrête le déploiement (1 : vérification refusée ; 2 : image par étiquette, outil ou fichier introuvable). Puis :
 
 ```bash
 terraform init -backend-config="key=vinafood/recette.tfstate"

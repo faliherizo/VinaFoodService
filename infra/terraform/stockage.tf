@@ -71,6 +71,7 @@ resource "aws_s3_bucket_logging" "documents" {
   bucket        = aws_s3_bucket.documents.id
   target_bucket = aws_s3_bucket.journaux_acces.id
   target_prefix = "documents/"
+  depends_on    = [aws_s3_bucket_policy.journaux_acces]
 }
 
 #trivy:ignore:AVD-AWS-0089 — seau de destination des journaux d'accès : journaliser ses propres accès bouclerait.

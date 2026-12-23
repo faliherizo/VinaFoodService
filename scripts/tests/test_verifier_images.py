@@ -51,7 +51,7 @@ class EssaisVerifierImages(unittest.TestCase):
     def test_refuse_une_image_designee_par_etiquette(self):
         # Arrange
         fichier = tfvars(self.dossier, f'image_api = "ghcr.io/editeur/vinafood-api:main"\nimage_web = "{WEB}"\n')
-        # Act, Assert
+        # Act & Assert
         with self.assertRaisesRegex(verificateur.ErreurUsage, "image_api .* n'est pas désignée par empreinte"):
             verificateur.lire_images(fichier)
 
@@ -59,40 +59,59 @@ class EssaisVerifierImages(unittest.TestCase):
         # Arrange
         fichier = tfvars(self.dossier, 'image_api = "ghcr.io/x/vinafood-api@sha256:a-remplacer"\n'
                                        'image_web = "ghcr.io/x/vinafood-web@sha256:a-remplacer"\n')
-        # Act, Assert
+        # Act & Assert
         with self.assertRaises(verificateur.ErreurUsage):
             verificateur.lire_images(fichier)
 
     def test_refuse_un_fichier_sans_image_du_client_web(self):
         # Arrange
         fichier = tfvars(self.dossier, f'image_api = "{API}"\n')
-        # Act, Assert
+        # Act & Assert
         with self.assertRaisesRegex(verificateur.ErreurUsage, "image_web absente"):
             verificateur.lire_images(fichier)
 
     def test_refuse_un_fichier_introuvable(self):
         # Arrange
         absent = self.dossier / "absent.tfvars"
-        # Act, Assert
+        # Act & Assert
         with self.assertRaisesRegex(verificateur.ErreurUsage, "fichier introuvable"):
             verificateur.lire_images(absent)
 
-    def test_l_identite_attendue_n_admet_que_le_gabarit_du_depot_sur_main_ou_develop(self):
-        # Arrange
-        motif = re.compile(verificateur.identite_attendue(DEPOT))
+    def test_l_identite_attendue_admet_le_gabarit_du_depot_sur_main_ou_develop(self):
+        base = f"https://github.com/{DEPOT}/.github/workflows/_gabarit-publication.yml@refs/heads/"
+        for identite in (base + "main", base + "develop"):
+            with self.subTest(identite=identite):
+                # Arrange
+                motif = re.compile(verificateur.identite_attendue(DEPOT))
+                # Act
+                admise = motif.match(identite)
+                # Assert
+                self.assertIsNotNone(admise)
+
+    def test_l_identite_attendue_refuse_branche_flux_depot_ou_suffixe_etrangers(self):
         base = f"https://github.com/{DEPOT}/.github/workflows/"
+        for identite in (
+            base + "_gabarit-publication.yml@refs/heads/feature/VF-82",
+            base + "devsecops.yml@refs/heads/main",
+            "https://github.com/autre/VinaFoodService/.github/workflows/_gabarit-publication.yml@refs/heads/main",
+            base + "_gabarit-publication.yml@refs/heads/main.evil",
+            base + "_gabarit-publicationXyml@refs/heads/main",
+        ):
+            with self.subTest(identite=identite):
+                # Arrange
+                motif = re.compile(verificateur.identite_attendue(DEPOT))
+                # Act
+                admise = motif.match(identite)
+                # Assert
+                self.assertIsNone(admise)
+
+    def test_executer_rend_le_code_de_sortie_de_la_commande(self):
+        # Arrange
+        commande = [sys.executable, "-c", "raise SystemExit(3)"]
         # Act
-        admises = [bool(motif.match(base + "_gabarit-publication.yml@refs/heads/" + b)) for b in ("main", "develop")]
-        refusees = [
-            bool(motif.match(base + "_gabarit-publication.yml@refs/heads/feature/VF-82")),
-            bool(motif.match(base + "devsecops.yml@refs/heads/main")),
-            bool(motif.match("https://github.com/autre/VinaFoodService/.github/workflows/_gabarit-publication.yml@refs/heads/main")),
-            bool(motif.match(base + "_gabarit-publication.yml@refs/heads/main.evil")),
-            bool(motif.match(base + "_gabarit-publicationXyml@refs/heads/main")),
-        ]
+        code = verificateur.executer(commande)
         # Assert
-        self.assertEqual([True, True], admises)
-        self.assertEqual([False] * 5, refusees)
+        self.assertEqual(3, code)
 
     def test_exige_signature_nomenclature_et_provenance_par_image_sans_doublon(self):
         # Arrange
@@ -134,7 +153,7 @@ class EssaisVerifierImages(unittest.TestCase):
         # Arrange
         fichier = tfvars(self.dossier, f'image_api = "{API}"\nimage_web = "{WEB}"\n')
         appels = []
-        # Act, Assert
+        # Act & Assert
         with self.assertRaisesRegex(verificateur.ErreurUsage, "attendu <propriétaire>/<dépôt>"):
             verificateur.verifier("editeur/depot; rm -rf /", [fichier], appels.append, outils_presents, io.StringIO())
         self.assertEqual([], appels)
@@ -142,7 +161,7 @@ class EssaisVerifierImages(unittest.TestCase):
     def test_refuse_de_commencer_sans_cosign_ni_gh(self):
         # Arrange
         fichier = tfvars(self.dossier, f'image_api = "{API}"\nimage_web = "{WEB}"\n')
-        # Act, Assert
+        # Act & Assert
         with self.assertRaisesRegex(verificateur.ErreurUsage, "introuvable.*cosign, gh"):
             verificateur.verifier(DEPOT, [fichier], lambda c: 0, lambda _o: None, io.StringIO())
 

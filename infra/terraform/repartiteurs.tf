@@ -17,6 +17,8 @@ resource "aws_lb" "web" {
     prefix  = "alb"
     enabled = true
   }
+  # L'ALB vérifie à la création qu'il peut écrire dans le seau : la politique de livraison doit exister avant lui (VF-82).
+  depends_on = [aws_s3_bucket_policy.journaux_acces]
 }
 
 resource "aws_lb_target_group" "web" {

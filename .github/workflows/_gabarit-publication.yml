@@ -71,21 +71,20 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Pousser (commit et branche) et relever les empreintes
+      # L'étiquette de commit d'abord ; celle de la branche seulement une fois l'image signée et attestée (avant-dernière étape) :
+      # un passage interrompu ne laisse jamais « :main » ou « :develop » sur une image non signée.
+      - name: Pousser (étiquette de commit) et relever les empreintes
         id: pousser
         env:
           API: ${{ steps.noms.outputs.api }}
           WEB: ${{ steps.noms.outputs.web }}
           COMMIT: ${{ github.sha }}
-          BRANCHE: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           for nom in api web; do
             image="API"; [ "$nom" = web ] && image="WEB"
             depot="${!image}"
-            docker tag "$depot:$COMMIT" "$depot:$BRANCHE"
             docker push "$depot:$COMMIT"
-            docker push "$depot:$BRANCHE"
             reference="$(docker inspect --format '{{index .RepoDigests 0}}' "$depot:$COMMIT")"
             case "$reference" in "$depot"@sha256:*) ;; *) echo "::error::empreinte introuvable pour $depot"; exit 1 ;; esac
             echo "image-$nom=$reference" >> "$GITHUB_OUTPUT"
@@ -112,6 +111,18 @@ jobs:
           subject-name: ${{ steps.noms.outputs.web }}
           subject-digest: ${{ steps.pousser.outputs.empreinte-web }}
           push-to-registry: true
+      - name: Étiquette de branche (image signée et attestée)
+        env:
+          API: ${{ steps.noms.outputs.api }}
+          WEB: ${{ steps.noms.outputs.web }}
+          COMMIT: ${{ github.sha }}
+          BRANCHE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for depot in "$API" "$WEB"; do
+            docker tag "$depot:$COMMIT" "$depot:$BRANCHE"
+            docker push "$depot:$BRANCHE"
+          done
       - name: Résumé
         env:
           IMAGE_API: ${{ steps.pousser.outputs.image-api }}

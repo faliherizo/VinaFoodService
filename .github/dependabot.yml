@@ -44,8 +44,10 @@ updates:
     open-pull-requests-limit: 5
     commit-message: { prefix: "Dépendances (actions)" }
     groups:
-      actions:
-        patterns: ["*"]
+      actions-mineures:
+        update-types: [minor, patch]
+      actions-majeures:
+        update-types: [major]
 
   - package-ecosystem: docker
     directories: [/backend, /frontend, /e2e, /perf, /docker/entra-bac-a-sable]
@@ -54,8 +56,10 @@ updates:
     open-pull-requests-limit: 5
     commit-message: { prefix: "Dépendances (images)" }
     groups:
-      images-de-base:
-        patterns: ["*"]
+      images-de-base-mineures:
+        update-types: [minor, patch]
+      images-de-base-majeures:
+        update-types: [major]
 
   - package-ecosystem: docker-compose
     directory: /
@@ -64,8 +68,10 @@ updates:
     open-pull-requests-limit: 5
     commit-message: { prefix: "Dépendances (compose)" }
     groups:
-      compose:
-        patterns: ["*"]
+      compose-mineures:
+        update-types: [minor, patch]
+      compose-majeures:
+        update-types: [major]
 
   - package-ecosystem: terraform
     directories: [/infra/terraform, /infra/terraform/releve, /infra/terraform/modules/configuration_api]
@@ -74,5 +80,7 @@ updates:
     open-pull-requests-limit: 5
     commit-message: { prefix: "Dépendances (Terraform)" }
     groups:
-      fournisseurs:
-        patterns: ["*"]
+      fournisseurs-mineures:
+        update-types: [minor, patch]
+      fournisseurs-majeures:
+        update-types: [major]
