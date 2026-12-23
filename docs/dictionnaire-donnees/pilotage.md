@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-11 table(s), 26 opération(s) d'API.
+11 table(s), 27 opération(s) d'API.
 
 ## Exigences servies
 
@@ -14,7 +14,7 @@
 - EF-33 — VF-64
 - EF-34 — VF-64
 - EF-43 — VF-41, VF-60
-- EF-47 — VF-14, VF-41, VF-50, VF-56, VF-59
+- EF-47 — VF-14, VF-41, VF-50, VF-56, VF-59, VF-77
 - EF-51 — VF-41, VF-52
 - EF-52 — VF-52
 - EF-53 — VF-52
@@ -299,6 +299,7 @@ Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `
 | GET | `/api/v1/pilotage/alertes/avis/canal` | `lireMonCanalAvisAlertes` |
 | PUT | `/api/v1/pilotage/alertes/avis/canal` | `choisirMonCanalAvisAlertes` |
 | GET | `/api/v1/pilotage/alertes/avis/non-lus` | `compterMesAvisAlertesNonLus` |
+| GET | `/api/v1/pilotage/alertes/avis/non-lus/flux` | `suivreMesAvisAlertesNonLus` |
 | GET | `/api/v1/pilotage/alertes/avis/plafond-courriels` | `lirePlafondCourrielsAvis` |
 | PUT | `/api/v1/pilotage/alertes/avis/plafond-courriels` | `fixerPlafondCourrielsAvis` |
 | POST | `/api/v1/pilotage/alertes/avis/{id}/lecture` | `marquerAvisAlerteLu` |

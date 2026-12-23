@@ -12,13 +12,13 @@
 - EF-16 — VF-51
 - EF-33 — VF-10
 - EF-34 — VF-55
-- EF-36 — VF-09
-- EF-37 — VF-09
+- EF-36 — VF-09, VF-71
+- EF-37 — VF-09, VF-71
 - EF-38 — VF-55
-- EF-39 — VF-10, VF-53, VF-55
+- EF-39 — VF-10, VF-53, VF-55, VF-71
 - EF-40 — VF-10
 - EF-41 — VF-10, VF-53, VF-55
-- EF-42 — VF-10
+- EF-42 — VF-10, VF-71
 - EF-62 — VF-39
 - EF-63 — VF-39
 
