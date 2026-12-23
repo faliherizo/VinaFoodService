@@ -47,6 +47,16 @@ méthode, sans attendre le client.
 
 La **définition de la clôture de période** (VF-39 : mois civil du jour concerné, clos N jours après sa fin) reste à confirmer.
 
+## Suite de VF-62 : source réelle de la détection d'accès anormaux (VF-76)
+
+L'appel demande que les événements de sécurité soient détectés et signalés (ENF-29) sans dire quels accès sont « anormaux » pour un
+service alimentaire. La détection héritée comptait des démasquages d'identifiants que le produit ne fait pas.
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Accès anormal | Aucun écran ne démasque d'identifiant ; la détection n'avait aucun déclencheur. Le journal des accès consigne déjà les refus de connexion, de second facteur et de réauthentification | ENF-29 démontrée par un appel fabriqué ; aucun signal réel ne serait signalé | **Échecs d'authentification répétés** sur un compte du tenant (10 en 15 minutes par défaut) et **exports massifs** par une personne (20 exports de fichiers en 60 minutes par défaut) ; seuils et fenêtres réglables par le tenant ; événement ouvert et signalé, jamais de verrouillage automatique | Autres seuils : données du tenant ; autre signal (refus 403 répétés, volume en lignes) : un genre d'activité de plus au journal des accès ; verrouillage automatique : décision du client, à écrire dans un ADR (risque de déni de service) | VF-76 · [ADR 0196](../adr/0196-detection-des-acces-anormaux-par-le-journal-des-acces.md) |
+| Fournisseur d'identité externe | Avec Keycloak ou Entra ID, le mot de passe est vérifié chez le fournisseur ; l'API ne voit que des jetons refusés, dont le tenant et le sujet ne sont pas vérifiables | Compter ces refus laisserait un tiers ouvrir des événements au nom d'un autre tenant | Seules les connexions vérifiées par l'API (compte local, annuaire LDAPS) sont comptées ; le tenant qui délègue l'authentification surveille les journaux de connexion de son fournisseur | Relevé des journaux du fournisseur : connecteur à concevoir (API de journaux d'Entra ID), même genre d'activité | VF-76 · [ADR 0196](../adr/0196-detection-des-acces-anormaux-par-le-journal-des-acces.md) |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou

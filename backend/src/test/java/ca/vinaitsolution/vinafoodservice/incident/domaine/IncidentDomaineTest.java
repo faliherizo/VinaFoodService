@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.EvenementSecuri
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.PermissionIncident;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.RapportPostEvenement;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.Rubriques;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.SeuilsDetection;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.RegleDetection;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.StatutEvenement;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.TexteRubrique;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentFabrique;
@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 
 import static ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentFabrique.MAINTENANT;
@@ -24,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
-/** Règles des événements de sécurité (ST-12 a) : rubriques, rapport, seuils, événement clos immuable (CA-4). */
+/** Règles des événements de sécurité (ST-12 a) : rubriques, rapport, règles de détection, événement clos immuable (CA-4). */
 class IncidentDomaineTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
@@ -70,7 +71,7 @@ class IncidentDomaineTest {
     @CsvSource({"0, 60, false", "1, 60, true", "1000, 1, true", "1001, 60, false", "5, 0, false", "5, 1440, true", "5, 1441, false"})
     void doitBornerLesSeuils(int seuil, long minutes, boolean admis) {
         // Act
-        boolean resultat = SeuilsDetection.seuilAdmis(seuil) && SeuilsDetection.fenetreAdmise(Duration.ofMinutes(minutes));
+        boolean resultat = RegleDetection.seuilAdmis(seuil) && RegleDetection.fenetreAdmise(Duration.ofMinutes(minutes));
 
         // Assert
         assertThat(resultat).isEqualTo(admis);
@@ -79,13 +80,13 @@ class IncidentDomaineTest {
     @Test
     void doitRefuserDesSeuilsHorsBornes() {
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new SeuilsDetection(0, Duration.ofHours(1)));
+        assertThatIllegalArgumentException().isThrownBy(() -> new RegleDetection(0, Duration.ofHours(1)));
     }
 
     @Test
     void doitRefuserUneFenetreHorsBornes() {
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new SeuilsDetection(5, Duration.ofDays(2)));
+        assertThatIllegalArgumentException().isThrownBy(() -> new RegleDetection(5, Duration.ofDays(2)));
     }
 
     @Test
@@ -136,7 +137,7 @@ class IncidentDomaineTest {
         EvenementSecuriteId id = new EvenementSecuriteId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new EvenementSecurite.Origine(id, LOCATAIRE, null, "a", MAINTENANT));
+        assertThatNullPointerException().isThrownBy(() -> new EvenementSecurite.Origine(id, LOCATAIRE, null, "a", MAINTENANT, Optional.empty()));
     }
 
     @Test

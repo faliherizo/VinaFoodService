@@ -17,6 +17,10 @@ function Fiche({ evenement }: { readonly evenement: EvenementSecurite }) {
     <>
       <h1>{t("incident.fiche.titre", { nature: t(`incident.natures.${evenement.nature}`) })}</h1>
       <p>{t("incident.fiche.origine", { acteur: evenement.acteurEnCause, statut: t(`incident.statuts.${evenement.statut}`) })}</p>
+      {evenement.facteurs !== null && (
+        <p>{t("incident.fiche.facteurs", { nombre: evenement.facteurs.nombre, fenetre: evenement.facteurs.fenetreMinutes,
+          seuil: evenement.facteurs.seuil })}</p>
+      )}
       <section aria-labelledby="titre-rubriques">
         <h2 id="titre-rubriques">{t("incident.rubriques.titre")}</h2>
         <RubriquesEvenement rubriques={evenement.rubriques} />

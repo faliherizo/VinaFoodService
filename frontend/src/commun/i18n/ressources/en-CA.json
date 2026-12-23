@@ -211,7 +211,7 @@
       "incident.evenement-introuvable": "This security event cannot be found.",
       "incident.rubriques-invalides": "Complete the six sections: non-empty texts, period in order, consistent numbers of people.",
       "incident.rapport-requis": "Complete this part of the post-event report.",
-      "incident.seuil-invalide": "Enter a threshold of 1 to 1,000 unmaskings.",
+      "incident.seuil-invalide": "Enter a threshold of 1 to 1,000.",
       "incident.fenetre-invalide": "Enter a window of 1 to 1,440 minutes.",
       "identite.demonstration.profil-inconnu": "This demonstration profile no longer exists. Choose another one.",
       "locataire.module-inconnu": "This module does not exist on the platform.",
@@ -2456,17 +2456,26 @@
   },
   "incident": {
     "titre": "Security events",
-    "explication": "The platform detects unusual access to personal information and notifies you immediately. Follow each event through to its post-event report, as the contract requires (10.15.04).",
+    "explication": "The platform watches the access log for repeated authentication failures on an account and bulk exports by a person, and notifies you immediately. Follow each event through to its post-event report, as the contract requires (10.15.04).",
     "seuils": {
       "titre": "Abnormal access detection",
-      "plateforme": "Platform thresholds: set your own according to your organization's policy.",
-      "propres": "Thresholds specific to your organization.",
-      "seuil": "Number of unmaskings",
-      "aideSeuil": "Beyond this, the same user triggers an event (1 to 1,000).",
-      "fenetre": "Window (minutes)",
-      "aideFenetre": "Sliding period of 1 to 1,440 minutes.",
-      "enregistrer": "Save thresholds",
-      "enregistres": "Thresholds saved."
+      "plateforme": "Platform rules: set your own according to your organization's policy.",
+      "propres": "Rules specific to your organization.",
+      "echecsAuthentification": {
+        "titre": "Authentication failures on the same account",
+        "seuil": "Number of failures",
+        "aideSeuil": "Beyond this number within the window, an event is opened (1 to {{maximum}}). Detection never locks the account.",
+        "fenetre": "Failure window (minutes)"
+      },
+      "exports": {
+        "titre": "Data exports by the same person",
+        "seuil": "Number of exports",
+        "aideSeuil": "Beyond this number within the window, an event is opened (1 to {{maximum}}).",
+        "fenetre": "Export window (minutes)"
+      },
+      "aideFenetre": "Rolling period of {{minimum}} to {{maximum}} minutes.",
+      "enregistrer": "Save the rules",
+      "enregistres": "Rules saved."
     },
     "registre": {
       "titre": "Event register",
@@ -2479,7 +2488,9 @@
       "statut": "Status"
     },
     "natures": {
-      "ACCES_ANORMAL": "Abnormal access"
+      "ACCES_ANORMAL": "Abnormal access",
+      "ECHECS_AUTHENTIFICATION_REPETES": "Repeated authentication failures",
+      "EXPORTS_MASSIFS": "Bulk exports"
     },
     "statuts": {
       "OUVERT": "Open",
@@ -2513,7 +2524,8 @@
       "completer": "Complete the sections",
       "enregistrer": "Save the sections",
       "clore": "Close with the post-event report",
-      "avertissementCloture": "Closing is final: the event can no longer be changed."
+      "avertissementCloture": "Closing is final: the event can no longer be changed.",
+      "facteurs": "Detection: {{nombre}} in {{fenetre}} minutes, beyond the threshold of {{seuil}}."
     }
   },
   "connexion": {
@@ -2849,7 +2861,7 @@
         "Open an event to qualify it."
       ],
       "notions": [
-        "Abnormal access: unusual volume of unmaskings."
+        "Abnormal access: repeated authentication failures on an account, or many exports by the same person."
       ]
     },
     "evenementSecurite": {

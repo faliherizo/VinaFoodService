@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.audit.api.controller;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDonnees;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.DossierPreuvesDemande;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.IsolementReponse;
 import ca.vinaitsolution.vinafoodservice.audit.api.mappeur.AuditMappeur;
@@ -38,6 +39,7 @@ public class DossierPreuvesController {
     }
 
     @PostMapping("/api/v1/audit/preuves")
+    @ExportDonnees("audit.dossier-preuves")
     public ResponseEntity<byte[]> produire(@RequestBody DossierPreuvesDemande demande) {
         return AuditMappeur.fichier(dossier.traiter(new ProduireDossierPreuvesCommande(contexte.locataireId(),
                 Optional.ofNullable(demande.debut()), Optional.ofNullable(demande.fin()))));

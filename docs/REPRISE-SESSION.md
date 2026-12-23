@@ -75,7 +75,7 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - `referentiel` garde les « types d'identifiant » de patient (la vérification d'identifiant est retirée) ;
    - `ProprietesChiffrement` (clés `vinafood.chiffrement.*`, secret Terraform) n'a plus d'usage : à retirer, ou à réserver au chiffrement d'une donnée alimentaire sensible ;
    - le rendu PDF/A-UA (`commun.infrastructure.pdf`) est gardé pour les bons de commande (VF-09) et les rapports ;
-   - `audit.consultation_sensible.patient_id` et la détection par démasquage n'ont plus d'émetteur (ST-12 a) ;
+   - la détection par démasquage est remplacée par la lecture du journal des accès ([ADR 0196](adr/0196-detection-des-acces-anormaux-par-le-journal-des-acces.md), VF-76) ; seul le journal des consultations (`audit.consultation_sensible`) reste, en lecture seule, à retirer à l'échéance de sa conservation ;
    - `IndicateurTableau` cite des permissions de santé (VF-25) ;
    - `TypeNotification` garde `ALERTE_PORTEUR`, `MESSAGE_EN_EXCEPTION` et `COMPLICATION` (VF-14) ;
    - messages serveur (`microbiologie.*`…) et textes i18n des écrans retirés, dont le corps de la page vitrine ;

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.api.controller;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDonnees;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.EvolutionCoutsDemande;
 import ca.vinaitsolution.vinafoodservice.pilotage.api.dto.EvolutionReponse;
@@ -60,12 +61,14 @@ public class RapportsCoutsController {
     }
 
     @GetMapping(RAPPORTS + "/export.csv")
+    @ExportDonnees("pilotage.rapport-couts-csv")
     @Operation(operationId = "exporterRapportCoutsCsv", summary = "Rapport de coûts entier en CSV (sans formule)")
     public ResponseEntity<byte[]> exporterCsv(@ParameterObject @ModelAttribute RapportCoutsDemande demande) {
         return fichier(exporter(demande, ExporterRapportRequete.Format.CSV));
     }
 
     @GetMapping(RAPPORTS + "/export.pdf")
+    @ExportDonnees("pilotage.rapport-couts-pdf")
     @Operation(operationId = "exporterRapportCoutsPdf", summary = "Rapport de coûts entier en PDF balisé (PDF/UA)")
     public ResponseEntity<byte[]> exporterPdf(@ParameterObject @ModelAttribute RapportCoutsDemande demande) {
         return fichier(exporter(demande, ExporterRapportRequete.Format.PDF));

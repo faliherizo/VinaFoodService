@@ -38,7 +38,7 @@ class JournalConfigurationArchitectureTest {
             "OuvrirLieuStockageGestionnaire", "ReglerCanalGestionnaire", "CreerValeurCatalogueGestionnaire", "DefinirComplementAideGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire",
             "DefinirParametresConnexionLocaleGestionnaire", "DefinirParametresSessionGestionnaire",
-            "DefinirSeuilsGestionnaire", "DefinirTableauDeBordGestionnaire", "CreerProfilCompositionGestionnaire",
+            "RemplacerSeuilsGestionnaire", "DefinirTableauDeBordGestionnaire", "CreerProfilCompositionGestionnaire",
             "ModifierProfilCompositionGestionnaire", "RetirerProfilCompositionGestionnaire", "DesactiverTypeIdentifiantGestionnaire",
             "DesignerCatalogueGestionnaire", "DesignerCatalogueTypesGestionnaire", "DetacherIdentiteGestionnaire",
             "ExporterJournalGestionnaire", "FermerInstallationGestionnaire", "InscrireUtilisateurGestionnaire",

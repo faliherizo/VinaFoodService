@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { EvenementSecurite, PageEvenements, Rapport, RubriquesSaisies, Seuils } from "../../domaine/modele/Incident";
+import type { EvenementSecurite, PageEvenements, Rapport, ReglesDetection, RubriquesSaisies, Seuils } from "../../domaine/modele/Incident";
 import { clesIncident } from "../cle/clesIncident";
 import { useIncidentGateway } from "./useIncidentGateway";
 
@@ -29,11 +29,16 @@ function useRelecture(): () => Promise<void> {
   return () => client.invalidateQueries({ queryKey: clesIncident.tout(session.locataire()) });
 }
 
-export function useDefinirSeuils(): UseMutationResult<void, Error, { readonly seuil: number; readonly fenetreMinutes: number }> {
+/** Règles saisies et version lue (ADR 0040). */
+export interface RemplacementSeuils {
+  readonly regles: ReglesDetection;
+  readonly version: number;
+}
+
+export function useRemplacerSeuils(): UseMutationResult<void, Error, RemplacementSeuils> {
   const gateway = useIncidentGateway();
   const relire = useRelecture();
-  return useMutation({ mutationFn: ({ seuil, fenetreMinutes }: { readonly seuil: number; readonly fenetreMinutes: number }) =>
-    gateway.definirSeuils(seuil, fenetreMinutes), onSuccess: relire });
+  return useMutation({ mutationFn: ({ regles, version }: RemplacementSeuils) => gateway.remplacerSeuils(regles, version), onSuccess: relire });
 }
 
 export function useCompleterRubriques(id: string): UseMutationResult<void, Error, RubriquesSaisies> {

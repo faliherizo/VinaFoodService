@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.audit.api.controller;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ExportDonnees;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.ExportJournalDemande;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.VerificationChaineReponse;
 import ca.vinaitsolution.vinafoodservice.audit.api.mappeur.AuditMappeur;
@@ -36,6 +37,7 @@ public class PreuveJournalController {
     }
 
     @PostMapping(JournalConfigurationController.CHEMIN + "/exports")
+    @ExportDonnees("audit.journal-configuration")
     public ResponseEntity<byte[]> exporter(@RequestBody ExportJournalDemande demande) {
         return AuditMappeur.fichier(export.traiter(new ExporterJournalCommande(contexte.locataireId(), Optional.ofNullable(demande.debut()),
                 Optional.ofNullable(demande.fin()), Optional.ofNullable(demande.format()))));

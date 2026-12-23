@@ -123,6 +123,6 @@ Opérations d'API qui la nomment : `GET /api/v1/retention/purges`
 | GET | `/api/v1/retention/dispositions` | `lister_2` |
 | POST | `/api/v1/retention/dispositions` | `demander` |
 | POST | `/api/v1/retention/dispositions/{id}/approbation` | `approuver` |
-| GET | `/api/v1/retention/politique` | `lire_2` |
-| POST | `/api/v1/retention/politique` | `definir_2` |
+| GET | `/api/v1/retention/politique` | `lire_1` |
+| POST | `/api/v1/retention/politique` | `definir_1` |
 | GET | `/api/v1/retention/purges` | `lister_23` |

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.incident.domaine.port;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.entite.EvenementSecurite;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.EvenementSecuriteId;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.NatureEvenement;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -16,6 +17,6 @@ public interface EvenementSecuriteRepository {
 
     void mettreAJour(EvenementSecurite evenement);
 
-    /** Vrai si un événement ouvert vise déjà cet acteur depuis l'instant donné (un seul par fenêtre, règle 1). */
-    boolean existeOuvertPour(LocataireId locataire, String acteur, Instant depuis);
+    /** Vrai si un événement ouvert de cette nature vise déjà cet acteur depuis l'instant donné (un seul par fenêtre, ADR 0196). */
+    boolean existeOuvertPour(LocataireId locataire, String acteur, NatureEvenement nature, Instant depuis);
 }

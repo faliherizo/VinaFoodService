@@ -211,7 +211,7 @@
       "incident.evenement-introuvable": "Cet événement de sécurité est introuvable.",
       "incident.rubriques-invalides": "Complétez les six rubriques : textes non vides, période dans l'ordre, nombres de personnes cohérents.",
       "incident.rapport-requis": "Complétez cette partie du rapport post-événement.",
-      "incident.seuil-invalide": "Indiquez un seuil de 1 à 1 000 démasquages.",
+      "incident.seuil-invalide": "Indiquez un seuil de 1 à 1 000.",
       "incident.fenetre-invalide": "Indiquez une fenêtre de 1 à 1 440 minutes.",
       "identite.demonstration.profil-inconnu": "Ce profil de démonstration n'existe plus. Choisissez-en un autre.",
       "locataire.module-inconnu": "Ce module n'existe pas sur la plateforme.",
@@ -2456,17 +2456,26 @@
   },
   "incident": {
     "titre": "Événements de sécurité",
-    "explication": "La plateforme détecte les accès inhabituels aux renseignements personnels et vous en avise immédiatement. Suivez chaque événement jusqu'à son rapport post-événement, comme le prévoit le contrat (10.15.04).",
+    "explication": "La plateforme surveille, au journal des accès, les échecs d'authentification répétés d'un compte et les exports massifs d'une personne, et vous en avise immédiatement. Suivez chaque événement jusqu'à son rapport post-événement, comme le prévoit le contrat (10.15.04).",
     "seuils": {
       "titre": "Détection d'accès anormal",
-      "plateforme": "Seuils de la plateforme : fixez les vôtres selon la politique de votre organisation.",
-      "propres": "Seuils propres à votre organisation.",
-      "seuil": "Nombre de démasquages",
-      "aideSeuil": "Au-delà, un même utilisateur déclenche un événement (1 à 1 000).",
-      "fenetre": "Fenêtre (minutes)",
-      "aideFenetre": "Période glissante de 1 à 1 440 minutes.",
-      "enregistrer": "Enregistrer les seuils",
-      "enregistres": "Seuils enregistrés."
+      "plateforme": "Règles de la plateforme : fixez les vôtres selon la politique de votre organisation.",
+      "propres": "Règles propres à votre organisation.",
+      "echecsAuthentification": {
+        "titre": "Échecs d'authentification d'un même compte",
+        "seuil": "Nombre d'échecs",
+        "aideSeuil": "Au-delà de ce nombre dans la fenêtre, un événement est ouvert (1 à {{maximum}}). Le compte n'est jamais verrouillé par la détection.",
+        "fenetre": "Fenêtre des échecs (minutes)"
+      },
+      "exports": {
+        "titre": "Exports de données par une même personne",
+        "seuil": "Nombre d'exports",
+        "aideSeuil": "Au-delà de ce nombre dans la fenêtre, un événement est ouvert (1 à {{maximum}}).",
+        "fenetre": "Fenêtre des exports (minutes)"
+      },
+      "aideFenetre": "Période glissante de {{minimum}} à {{maximum}} minutes.",
+      "enregistrer": "Enregistrer les règles",
+      "enregistres": "Règles enregistrées."
     },
     "registre": {
       "titre": "Registre des événements",
@@ -2479,7 +2488,9 @@
       "statut": "Statut"
     },
     "natures": {
-      "ACCES_ANORMAL": "Accès anormal"
+      "ACCES_ANORMAL": "Accès anormal",
+      "ECHECS_AUTHENTIFICATION_REPETES": "Échecs d'authentification répétés",
+      "EXPORTS_MASSIFS": "Exports massifs"
     },
     "statuts": {
       "OUVERT": "Ouvert",
@@ -2513,7 +2524,8 @@
       "completer": "Compléter les rubriques",
       "enregistrer": "Enregistrer les rubriques",
       "clore": "Clore par le rapport post-événement",
-      "avertissementCloture": "La clôture est définitive : l'événement ne pourra plus être modifié."
+      "avertissementCloture": "La clôture est définitive : l'événement ne pourra plus être modifié.",
+      "facteurs": "Détection : {{nombre}} en {{fenetre}} minutes, au-delà du seuil de {{seuil}}."
     }
   },
   "connexion": {
@@ -2849,7 +2861,7 @@
         "Ouvrez un événement pour le qualifier."
       ],
       "notions": [
-        "Accès anormal : volume de démasquages inhabituel."
+        "Accès anormal : échecs d'authentification répétés sur un compte, ou exports nombreux par une même personne."
       ]
     },
     "evenementSecurite": {

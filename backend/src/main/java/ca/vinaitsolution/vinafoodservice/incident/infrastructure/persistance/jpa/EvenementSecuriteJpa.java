@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Événement de sécurité : clé (tenant, identifiant) ; rubriques et rapport en JSON. */
+/** Événement de sécurité : clé (tenant, identifiant), facteurs de la détection ; rubriques et rapport en JSON. */
 @Entity
 @Table(schema = "incident", name = "evenement_securite")
 @IdClass(EvenementSecuriteJpa.Cle.class)
@@ -34,6 +34,15 @@ public class EvenementSecuriteJpa {
     @Column(name = "signale_le", nullable = false)
     private Instant signaleLe;
 
+    @Column(name = "nombre_constate")
+    private Long nombreConstate;
+
+    @Column(name = "seuil_applique")
+    private Integer seuilApplique;
+
+    @Column(name = "fenetre_minutes")
+    private Integer fenetreMinutes;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
     private String rubriques;
@@ -52,6 +61,12 @@ public class EvenementSecuriteJpa {
     public record Origine(String nature, String acteurEnCause, Instant signaleLe) {
     }
 
+    /** Facteurs de la détection (ADR 0196) : tous nuls pour un événement consigné avant leur publication. */
+    public record Facteurs(Long nombre, Integer seuil, Integer fenetreMinutes) {
+
+        public static final Facteurs AUCUN = new Facteurs(null, null, null);
+    }
+
     /** Contenu : rubriques, rapport et clôture (nuls tant que l'événement est ouvert). */
     public record Contenu(String rubriques, String rapport, Instant closLe) {
     }
@@ -59,12 +74,15 @@ public class EvenementSecuriteJpa {
     protected EvenementSecuriteJpa() {
     }
 
-    public EvenementSecuriteJpa(Cle cle, Origine origine, Contenu contenu) {
+    public EvenementSecuriteJpa(Cle cle, Origine origine, Facteurs facteurs, Contenu contenu) {
         this.locataireId = cle.locataireId();
         this.id = cle.id();
         this.nature = origine.nature();
         this.acteurEnCause = origine.acteurEnCause();
         this.signaleLe = origine.signaleLe();
+        this.nombreConstate = facteurs.nombre();
+        this.seuilApplique = facteurs.seuil();
+        this.fenetreMinutes = facteurs.fenetreMinutes();
         this.rubriques = contenu.rubriques();
         this.rapport = contenu.rapport();
         this.closLe = contenu.closLe();
@@ -76,6 +94,10 @@ public class EvenementSecuriteJpa {
 
     public Origine origine() {
         return new Origine(nature, acteurEnCause, signaleLe);
+    }
+
+    public Facteurs facteurs() {
+        return new Facteurs(nombreConstate, seuilApplique, fenetreMinutes);
     }
 
     public Contenu contenu() {

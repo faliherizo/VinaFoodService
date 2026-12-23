@@ -1,12 +1,21 @@
 import type { IncidentGateway } from "../incident/application/port/IncidentGateway";
-import type { EvenementSecurite, PageEvenements, Rapport, RubriquesSaisies, Seuils } from "../incident/domaine/modele/Incident";
+import type { EvenementSecurite, PageEvenements, Rapport, RegleDetection, ReglesDetection, RubriquesSaisies, Seuils } from "../incident/domaine/modele/Incident";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const invalide = (erreurs: { champ: string; code: string }[]) => new ErreurApi(400, "commun.validation.invalide", erreurs);
 
-/** Doublure des événements de sécurité : registre et seuils fixés par le test, mêmes refus que l'API. */
+const BORNES = { seuilMaximum: 1000, fenetreMinimaleMinutes: 1, fenetreMaximaleMinutes: 1440 };
+
+/** Champs refusés d'une règle, nommés comme par l'API (« genre.seuil », « genre.fenetreMinutes »). */
+const refus = (genre: keyof ReglesDetection, regle: RegleDetection) => [
+  ...(regle.seuil < 1 || regle.seuil > BORNES.seuilMaximum ? [{ champ: `${genre}.seuil`, code: "incident.seuil-invalide" }] : []),
+  ...(regle.fenetreMinutes < BORNES.fenetreMinimaleMinutes || regle.fenetreMinutes > BORNES.fenetreMaximaleMinutes
+    ? [{ champ: `${genre}.fenetreMinutes`, code: "incident.fenetre-invalide" }] : [])];
+
+/** Doublure des événements de sécurité : registre et règles fixés par le test, mêmes refus que l'API (champ, version lue). */
 export class IncidentMemoire implements IncidentGateway {
-  seuilsFixes: Seuils = { seuil: 20, fenetreMinutes: 60, estParDefaut: true };
+  seuilsFixes: Seuils = { echecsAuthentification: { seuil: 10, fenetreMinutes: 15 }, exports: { seuil: 20, fenetreMinutes: 60 }, bornes: BORNES,
+    version: 0, estParDefaut: true };
   evenements: EvenementSecurite[] = [];
   /** Simule un utilisateur sans la permission securite.evenements.gerer. */
   estRefuse = false;
@@ -16,9 +25,13 @@ export class IncidentMemoire implements IncidentGateway {
     return Promise.resolve(this.seuilsFixes);
   }
 
-  definirSeuils(seuil: number, fenetreMinutes: number): Promise<void> {
-    if (seuil < 1 || seuil > 1000) return Promise.reject(invalide([{ champ: "seuil", code: "incident.seuil-invalide" }]));
-    this.seuilsFixes = { seuil, fenetreMinutes, estParDefaut: false };
+  remplacerSeuils(regles: ReglesDetection, version: number): Promise<void> {
+    if (version !== this.seuilsFixes.version) {
+      return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", []));
+    }
+    const erreurs = [...refus("echecsAuthentification", regles.echecsAuthentification), ...refus("exports", regles.exports)];
+    if (erreurs.length > 0) return Promise.reject(invalide(erreurs));
+    this.seuilsFixes = { ...regles, bornes: BORNES, version: version + 1, estParDefaut: false };
     return Promise.resolve();
   }
 

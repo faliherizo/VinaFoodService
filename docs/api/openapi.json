@@ -145,7 +145,7 @@
     },
     "/api/v1/acces/connexion-locale" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -161,7 +161,7 @@
         "tags" : [ "connexion-locale-administration-controller" ]
       },
       "post" : {
-        "operationId" : "definir_11",
+        "operationId" : "definir_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -474,7 +474,7 @@
     },
     "/api/v1/acces/scim" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -519,7 +519,7 @@
     },
     "/api/v1/acces/session" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -535,7 +535,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_10",
+        "operationId" : "definir_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2397,7 +2397,7 @@
     },
     "/api/v1/configuration/aides/{cle}" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -2421,7 +2421,7 @@
         "tags" : [ "complement-aide-controller" ]
       },
       "post" : {
-        "operationId" : "definir_9",
+        "operationId" : "definir_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -2566,7 +2566,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -2584,7 +2584,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -2600,7 +2600,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2798,7 +2798,7 @@
     },
     "/api/v1/connexion/locale/mot-de-passe" : {
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2969,7 +2969,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_18",
+        "operationId" : "lire_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -3095,7 +3095,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -5759,7 +5759,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -9724,7 +9724,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -9740,7 +9740,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11177,7 +11177,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11204,7 +11204,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/abonnement" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11259,7 +11259,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/destruction" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11341,7 +11341,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/fournisseur-identite" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11366,7 +11366,7 @@
         "tags" : [ "fournisseur-identite-controller" ]
       },
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definir_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11456,7 +11456,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/modules" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11484,7 +11484,7 @@
         "tags" : [ "modules-locataire-controller" ]
       },
       "post" : {
-        "operationId" : "definir_4",
+        "operationId" : "definir_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11662,7 +11662,7 @@
     },
     "/api/v1/plateforme/offres/{id}/tarif" : {
       "post" : {
-        "operationId" : "definir_3",
+        "operationId" : "definir_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14910,7 +14910,7 @@
     },
     "/api/v1/retention/politique" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -14926,7 +14926,7 @@
         "tags" : [ "durees-retention-controller" ]
       },
       "post" : {
-        "operationId" : "definir_2",
+        "operationId" : "definir_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -15021,7 +15021,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -15108,7 +15108,7 @@
     },
     "/api/v1/securite/seuils" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lireSeuilsDetection",
         "responses" : {
           "200" : {
             "content" : {
@@ -15118,13 +15118,33 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Règles ; celles de la plateforme à la version 0 si le tenant n'a rien réglé",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
           }
         },
+        "summary" : "Règles de détection des échecs d'authentification et des exports, bornes et version (VF-76)",
         "tags" : [ "seuils-detection-controller" ]
       },
-      "post" : {
-        "operationId" : "definir_1",
+      "put" : {
+        "operationId" : "remplacerSeuilsDetection",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -15136,10 +15156,51 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "OK"
+          "204" : {
+            "description" : "Règles remplacées",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Règle absente, seuil ou fenêtre hors bornes (champ « règle.seuil » ou « règle.fenetreMinutes »), ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
           }
         },
+        "summary" : "Remplace les deux règles de détection, sur la version lue (VF-76)",
         "tags" : [ "seuils-detection-controller" ]
       }
     },
@@ -16674,7 +16735,7 @@
         "tags" : [ "scim-groupes-controller" ]
       },
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -16830,7 +16891,7 @@
         "tags" : [ "scim-utilisateurs-controller" ]
       },
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -17774,6 +17835,23 @@
           },
           "borneHaute" : {
             "type" : "number"
+          }
+        }
+      },
+      "BornesDetection" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMaximaleMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fenetreMinimaleMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seuilMaximum" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -21042,6 +21120,9 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "facteurs" : {
+            "$ref" : "#/components/schemas/FacteursDetection"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -21325,6 +21406,23 @@
           },
           "sourcePrix" : {
             "type" : "string"
+          }
+        }
+      },
+      "FacteursDetection" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -29876,6 +29974,32 @@
           }
         }
       },
+      "RegleDetectionAppliquee" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RegleDetectionSaisie" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "RegleReponse" : {
         "type" : "object",
         "properties" : {
@@ -30881,29 +31005,32 @@
       "SeuilsDemande" : {
         "type" : "object",
         "properties" : {
-          "fenetreMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
+          "echecsAuthentification" : {
+            "$ref" : "#/components/schemas/RegleDetectionSaisie"
           },
-          "seuil" : {
-            "type" : "integer",
-            "format" : "int32"
+          "exports" : {
+            "$ref" : "#/components/schemas/RegleDetectionSaisie"
           }
         }
       },
       "SeuilsReponse" : {
         "type" : "object",
         "properties" : {
+          "bornes" : {
+            "$ref" : "#/components/schemas/BornesDetection"
+          },
+          "echecsAuthentification" : {
+            "$ref" : "#/components/schemas/RegleDetectionAppliquee"
+          },
           "estParDefaut" : {
             "type" : "boolean"
           },
-          "fenetreMinutes" : {
+          "exports" : {
+            "$ref" : "#/components/schemas/RegleDetectionAppliquee"
+          },
+          "version" : {
             "type" : "integer",
             "format" : "int64"
-          },
-          "seuil" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },

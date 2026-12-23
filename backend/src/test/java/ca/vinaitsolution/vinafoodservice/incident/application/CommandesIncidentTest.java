@@ -1,19 +1,23 @@
 package ca.vinaitsolution.vinafoodservice.incident.application;
 
-import ca.vinaitsolution.vinafoodservice.audit.application.vue.ActiviteActeurVue;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.ActiviteAcces;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.ActiviteAccesConsignee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.CloreEvenementCommande;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.CompleterRubriquesCommande;
-import ca.vinaitsolution.vinafoodservice.incident.application.commande.DefinirSeuilsCommande;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.DetecterAccesAnormalCommande;
+import ca.vinaitsolution.vinafoodservice.incident.application.commande.RemplacerSeuilsCommande;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.gestionnaire.CloreEvenementGestionnaire;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.gestionnaire.CompleterRubriquesGestionnaire;
-import ca.vinaitsolution.vinafoodservice.incident.application.commande.gestionnaire.DefinirSeuilsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.incident.application.commande.gestionnaire.DetecterAccesAnormalGestionnaire;
+import ca.vinaitsolution.vinafoodservice.incident.application.commande.gestionnaire.RemplacerSeuilsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.LireEvenementSecuriteRequete;
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.LireSeuilsRequete;
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.ListerEvenementsSecuriteRequete;
@@ -21,22 +25,26 @@ import ca.vinaitsolution.vinafoodservice.incident.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.gestionnaire.LireSeuilsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.incident.application.requete.gestionnaire.ListerEvenementsSecuriteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.incident.application.vue.EvenementSecuriteVue;
+import ca.vinaitsolution.vinafoodservice.incident.application.vue.FacteursVue;
 import ca.vinaitsolution.vinafoodservice.incident.application.vue.RapportVue;
 import ca.vinaitsolution.vinafoodservice.incident.application.vue.RubriquesVue;
 import ca.vinaitsolution.vinafoodservice.incident.application.vue.SeuilsVue;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.entite.ParametresDetection;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.evenement.EvenementSecuriteSignale;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.exception.EvenementClos;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.exception.EvenementIntrouvable;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.EvenementSecuriteId;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.SeuilsDetection;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.valeur.RegleDetection;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.EvenementSecuriteMemoire;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentFabrique;
-import ca.vinaitsolution.vinafoodservice.incident.doublure.SeuilsDetectionMemoire;
+import ca.vinaitsolution.vinafoodservice.incident.doublure.ParametresDetectionMemoire;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,75 +54,123 @@ import java.util.stream.Stream;
 import static ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentFabrique.MAINTENANT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
-/** Détection (CA-1, CA-3), signalement publié (CA-2), suivi et clôture (CA-4), seuils, sur doublures. */
+/** Détection (ADR 0196), signalement publié, suivi et clôture, règles de détection versionnées, sur doublures. */
 class CommandesIncidentTest {
 
-    private static final String DEMASQUAGE = "DEMASQUAGE_IDENTIFIANT";
+    private static final ParametresDetection.Reglages PLATEFORME = new ParametresDetection.Reglages(
+            new RegleDetection(10, Duration.ofMinutes(15)), new RegleDetection(20, Duration.ofHours(1)));
+    private static final Acteur RSSI = new Acteur("rssi");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final EvenementSecuriteMemoire evenements = new EvenementSecuriteMemoire();
-    private final SeuilsDetectionMemoire seuils = new SeuilsDetectionMemoire();
+    private final ParametresDetectionMemoire seuils = new ParametresDetectionMemoire();
     private final List<EvenementDomaine> publies = new ArrayList<>();
-    private long consultations = 4;
+    private final List<Instant> depuis = new ArrayList<>();
+    private ActiviteAcces.Constat constat = new ActiviteAcces.Constat(4, Optional.of(MAINTENANT.minusSeconds(600)));
 
     private DetecterAccesAnormalGestionnaire detection() {
         return new DetecterAccesAnormalGestionnaire(new DetecterAccesAnormalGestionnaire.Registres(evenements, seuils),
-                (tenant, acteur, nature, depuis) -> new ActiviteActeurVue(consultations, 3, Optional.of(MAINTENANT.minusSeconds(1200))),
-                new DetecterAccesAnormalGestionnaire.Services(IncidentFabrique.horloge(), UUID::randomUUID, publies::add,
-                        new SeuilsDetection(20, Duration.ofHours(1))));
+                (tenant, sujet, genre, instant) -> {
+                    depuis.add(instant);
+                    return constat;
+                }, new DetecterAccesAnormalGestionnaire.Services(IncidentFabrique.horloge(), UUID::randomUUID, publies::add, PLATEFORME));
+    }
+
+    private RemplacerSeuilsGestionnaire remplacement() {
+        return new RemplacerSeuilsGestionnaire(seuils, IncidentFabrique.horloge(), PLATEFORME);
+    }
+
+    private void regler(int seuilEchecs, int fenetreEchecs, int seuilExports, int fenetreExports) {
+        VersionAgregat lue = seuils.charger(locataire).map(p -> p.revision().version()).orElse(VersionAgregat.INITIALE);
+        remplacement().traiter(new RemplacerSeuilsCommande(locataire, lue, new RemplacerSeuilsCommande.RegleSaisie(seuilEchecs, fenetreEchecs),
+                new RemplacerSeuilsCommande.RegleSaisie(seuilExports, fenetreExports), RSSI));
+    }
+
+    private Optional<EvenementSecuriteId> detecter(String sujet, ActiviteAccesConsignee.Genre genre) {
+        return detection().traiter(new DetecterAccesAnormalCommande(locataire, sujet, genre));
     }
 
     @Test
-    void doitSignalerUnAccesAnormalAuDelaDuSeuilDuTenantAvecSesRubriques() {
+    void doitSignalerDesEchecsRepetesAuDelaDuSeuilDuTenantAvecSesFacteursEtSesRubriques() {
         // Arrange
-        seuils.enregistrer(locataire, new SeuilsDetection(3, Duration.ofHours(1)));
+        regler(3, 60, 20, 60);
 
         // Act
-        Optional<EvenementSecuriteId> signale = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
+        Optional<EvenementSecuriteId> signale = detecter("sujet-1", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION);
 
         // Assert
-        assertThat(signale).isPresent();
         EvenementSecuriteVue vue = lire(signale.orElseThrow());
         assertThat(vue.statut()).isEqualTo("OUVERT");
-        assertThat(vue.acteurEnCause()).isEqualTo("acteur-1");
-        assertThat(vue.rubriques().personnesConcernees()).isEqualTo(3);
-        assertThat(vue.rubriques().periodeDebut()).isEqualTo(MAINTENANT.minusSeconds(1200));
-        assertThat(vue.rubriques().circonstances()).contains("4 démasquages en 60 minutes (seuil : 3)");
+        assertThat(vue.nature()).isEqualTo("ECHECS_AUTHENTIFICATION_REPETES");
+        assertThat(vue.acteurEnCause()).isEqualTo("sujet-1");
+        assertThat(vue.facteurs()).contains(new FacteursVue(4, 3, 60));
+        assertThat(vue.rubriques().personnesConcernees()).isZero();
+        assertThat(vue.rubriques().periodeDebut()).isEqualTo(MAINTENANT.minusSeconds(600));
+        assertThat(vue.rubriques().periodeFin()).isEqualTo(MAINTENANT);
+        assertThat(vue.rubriques().circonstances()).contains("4 échecs d'authentification du compte sujet-1 en 60 minutes (seuil : 3)");
+        assertThat(vue.rubriques().renseignementsVises()).contains("Accès au compte sujet-1");
+        assertThat(depuis).containsExactly(MAINTENANT.minus(Duration.ofMinutes(60)));
         assertThat(publies).containsExactly(new EvenementSecuriteSignale(locataire, signale.orElseThrow().valeur()));
     }
 
     @Test
-    void doitNeSignalerQuUnEvenementParActeurEtParFenetre() {
+    void doitSignalerDesExportsMassifsSelonLaRegleDesExports() {
         // Arrange
-        seuils.enregistrer(locataire, new SeuilsDetection(3, Duration.ofHours(1)));
-        detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
-        consultations = 5;
+        regler(1, 5, 3, 30);
+        constat = new ActiviteAcces.Constat(4, Optional.empty());
 
         // Act
-        Optional<EvenementSecuriteId> second = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
+        Optional<EvenementSecuriteId> signale = detecter("sujet-1", ActiviteAccesConsignee.Genre.EXPORT);
 
         // Assert
-        assertThat(second).isEmpty();
-        assertThat(publies).hasSize(1);
+        EvenementSecuriteVue vue = lire(signale.orElseThrow());
+        assertThat(vue.nature()).isEqualTo("EXPORTS_MASSIFS");
+        assertThat(vue.facteurs()).contains(new FacteursVue(4, 3, 30));
+        assertThat(vue.rubriques().circonstances()).contains("4 exports de données par l'utilisateur sujet-1 en 30 minutes (seuil : 3)");
+        assertThat(vue.rubriques().renseignementsVises()).contains("Données exportées par sujet-1");
+        assertThat(vue.rubriques().periodeDebut()).isEqualTo(MAINTENANT.minus(Duration.ofMinutes(30)));
     }
 
     @Test
-    void doitAppliquerLeSeuilDeLaPlateformeEtIgnorerLesAutresNatures() {
+    void doitNeSignalerQuUnEvenementParSujetParNatureEtParFenetre() {
+        // Arrange
+        regler(3, 60, 3, 60);
+        detecter("sujet-1", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION);
+        constat = new ActiviteAcces.Constat(5, Optional.of(MAINTENANT.minusSeconds(600)));
+
         // Act
-        Optional<EvenementSecuriteId> sousLeSeuil = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
+        Optional<EvenementSecuriteId> second = detecter("sujet-1", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION);
 
         // Assert
-        assertThat(sousLeSeuil).isEmpty();
-        assertThat(detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", "EXPORT_NOMINATIF"))).isEmpty();
-        assertThat(new LireSeuilsGestionnaire(seuils, new SeuilsDetection(20, Duration.ofHours(1))).traiter(new LireSeuilsRequete(locataire)))
-                .contains(new SeuilsVue(20, 60, true));
+        assertThat(second).isEmpty();
+        assertThat(detecter("sujet-1", ActiviteAccesConsignee.Genre.EXPORT)).isPresent();
+        assertThat(detecter("sujet-2", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION)).isPresent();
+        assertThat(publies).hasSize(3);
+    }
+
+    @Test
+    void doitAppliquerLesReglesDeLaPlateformeSansRienSignalerAuSeuil() {
+        // Arrange
+        constat = new ActiviteAcces.Constat(10, Optional.of(MAINTENANT.minusSeconds(60)));
+
+        // Act
+        Optional<EvenementSecuriteId> auSeuil = detecter("sujet-1", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION);
+
+        // Assert
+        assertThat(auSeuil).isEmpty();
+        assertThat(depuis).containsExactly(MAINTENANT.minus(Duration.ofMinutes(15)));
+        assertThat(publies).isEmpty();
+        assertThat(new LireSeuilsGestionnaire(seuils, PLATEFORME).traiter(new LireSeuilsRequete(locataire))).contains(new SeuilsVue(
+                new SeuilsVue.RegleVue(10, 15), new SeuilsVue.RegleVue(20, 60), 0, true));
     }
 
     @Test
     void doitCompleterLesRubriquesPuisClorParLeRapport() {
         // Arrange
-        seuils.enregistrer(locataire, new SeuilsDetection(3, Duration.ofHours(1)));
-        UUID id = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE)).orElseThrow().valeur();
+        regler(3, 60, 3, 60);
+        UUID id = detecter("sujet-1", ActiviteAccesConsignee.Genre.ECHEC_AUTHENTIFICATION).orElseThrow().valeur();
         new CompleterRubriquesGestionnaire(evenements).traiter(new CompleterRubriquesCommande(locataire, id, rubriques(" Mesures prises ")));
 
         // Act
@@ -180,37 +236,78 @@ class CommandesIncidentTest {
     }
 
     @Test
-    void doitFixerLesSeuilsDuTenant() {
+    void doitRemplacerLesReglesDuTenantSurLaVersionLue() {
+        // Arrange
+        regler(5, 30, 40, 120);
+
         // Act
-        new DefinirSeuilsGestionnaire(seuils).traiter(new DefinirSeuilsCommande(locataire, 5, 30));
+        SeuilsVue vue = remplacement().traiter(new RemplacerSeuilsCommande(locataire, new VersionAgregat(1),
+                new RemplacerSeuilsCommande.RegleSaisie(6, 15), new RemplacerSeuilsCommande.RegleSaisie(50, 60), RSSI));
 
         // Assert
-        assertThat(new LireSeuilsGestionnaire(seuils, new SeuilsDetection(20, Duration.ofHours(1))).traiter(new LireSeuilsRequete(locataire)))
-                .contains(new SeuilsVue(5, 30, false));
+        assertThat(vue).isEqualTo(new SeuilsVue(new SeuilsVue.RegleVue(6, 15), new SeuilsVue.RegleVue(50, 60), 2, false));
+        assertThat(new LireSeuilsGestionnaire(seuils, PLATEFORME).traiter(new LireSeuilsRequete(locataire))).contains(vue);
     }
 
     @Test
-    void doitRefuserParChampDesSeuilsAbsentsOuHorsBornes() {
+    void doitRefuserUnRemplacementSurUneVersionDepassee() {
         // Arrange
-        DefinirSeuilsGestionnaire definition = new DefinirSeuilsGestionnaire(seuils);
+        regler(5, 30, 40, 120);
+        RemplacerSeuilsCommande perimee = new RemplacerSeuilsCommande(locataire, VersionAgregat.INITIALE,
+                new RemplacerSeuilsCommande.RegleSaisie(6, 15), new RemplacerSeuilsCommande.RegleSaisie(50, 60), new Acteur("adjoint"));
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(new DefinirSeuilsCommande(locataire, null, 2000)))
-                .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(new ErreurChamp("seuil", "incident.seuil-invalide"),
-                        new ErreurChamp("fenetreMinutes", "incident.fenetre-invalide")));
+        assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> remplacement().traiter(perimee))
+                .satisfies(refus -> assertThat(refus.sujetAuteur()).contains("rssi"));
     }
 
     @Test
-    void doitRefuserUnSeuilNulEtUneFenetreAbsente() {
+    void doitRefuserParChampDesReglesAbsentesOuHorsBornes() {
         // Arrange
-        DefinirSeuilsGestionnaire definition = new DefinirSeuilsGestionnaire(seuils);
+        RemplacerSeuilsCommande commande = new RemplacerSeuilsCommande(locataire, VersionAgregat.INITIALE,
+                new RemplacerSeuilsCommande.RegleSaisie(null, 2000), null, RSSI);
+
+        // Act
+        Throwable refus = catchThrowable(() -> remplacement().traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ValidationEchouee.class).extracting(erreur -> ((ValidationEchouee) erreur).erreurs()).isEqualTo(List.of(
+                new ErreurChamp("echecsAuthentification.seuil", "incident.seuil-invalide"),
+                new ErreurChamp("echecsAuthentification.fenetreMinutes", "incident.fenetre-invalide"),
+                new ErreurChamp("exports.seuil", "incident.seuil-invalide"),
+                new ErreurChamp("exports.fenetreMinutes", "incident.fenetre-invalide")));
+        assertThat(seuils.charger(locataire)).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUnSeuilNulEtUneFenetreAbsenteSurLeurSeulChamp() {
+        // Arrange
+        RemplacerSeuilsCommande commande = new RemplacerSeuilsCommande(locataire, VersionAgregat.INITIALE,
+                new RemplacerSeuilsCommande.RegleSaisie(0, 60), new RemplacerSeuilsCommande.RegleSaisie(5, null), RSSI);
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(new DefinirSeuilsCommande(locataire, 0, null)));
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> remplacement().traiter(commande))
+                .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(
+                        new ErreurChamp("echecsAuthentification.seuil", "incident.seuil-invalide"),
+                        new ErreurChamp("exports.fenetreMinutes", "incident.fenetre-invalide")));
+    }
+
+    @Test
+    void doitExigerLeTenantLaVersionEtLAuteurDesCommandes() {
+        // Arrange
+        ActiviteAccesConsignee.Genre export = ActiviteAccesConsignee.Genre.EXPORT;
+        List<ThrowingCallable> constructions = List.of(() -> new RemplacerSeuilsCommande(null, VersionAgregat.INITIALE, null, null, RSSI),
+                () -> new RemplacerSeuilsCommande(locataire, null, null, null, RSSI),
+                () -> new RemplacerSeuilsCommande(locataire, VersionAgregat.INITIALE, null, null, null),
+                () -> new DetecterAccesAnormalCommande(null, "s", export), () -> new DetecterAccesAnormalCommande(locataire, null, export),
+                () -> new DetecterAccesAnormalCommande(locataire, "s", null));
+
+        // Act & Assert
+        assertThat(constructions).allSatisfy(construction -> assertThatNullPointerException().isThrownBy(construction));
     }
 
     private static RubriquesVue rubriques(String mesures) {
-        return new RubriquesVue("Identifiants de 3 dossiers", "Démasquages répétés", MAINTENANT.minusSeconds(3600), MAINTENANT, MAINTENANT, 3, 3,
+        return new RubriquesVue("Identifiants de 3 dossiers", "Échecs répétés", MAINTENANT.minusSeconds(3600), MAINTENANT, MAINTENANT, 3, 3,
                 mesures);
     }
 

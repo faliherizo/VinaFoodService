@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.incident.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.incident.application.port.EvenementSecuriteLecture;
 import ca.vinaitsolution.vinafoodservice.incident.domaine.port.EvenementSecuriteRepository;
-import ca.vinaitsolution.vinafoodservice.incident.domaine.port.SeuilsDetectionRepository;
+import ca.vinaitsolution.vinafoodservice.incident.domaine.port.ParametresDetectionRepository;
 import ca.vinaitsolution.vinafoodservice.incident.doublure.IncidentRegistresContrat;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +17,7 @@ class IncidentAdaptateursTest extends IntegrationPostgres implements IncidentReg
     private EvenementSecuriteLecture lecture;
 
     @Autowired
-    private SeuilsDetectionRepository seuils;
+    private ParametresDetectionRepository seuils;
 
     @Override
     public EvenementSecuriteRepository evenements() {
@@ -30,7 +30,7 @@ class IncidentAdaptateursTest extends IntegrationPostgres implements IncidentReg
     }
 
     @Override
-    public SeuilsDetectionRepository seuils() {
+    public ParametresDetectionRepository seuils() {
         return seuils;
     }
 }

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.identite.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.CodesLocataires;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.AjouterCorrespondanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.AjouterPlageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.ConclureAuthentificationGestionnaire;
@@ -36,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.service.RechercheCompt
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.PlageReseau;
 import ca.vinaitsolution.vinafoodservice.identite.infrastructure.annuaire.adaptateur.AuthentificationAnnuaireLdapsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.identite.infrastructure.annuaire.adaptateur.SecretsAnnuaireAdaptateur;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.adaptateur.JournalAccesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.identite.infrastructure.proprietes.ProprietesAnnuaire;
 import ca.vinaitsolution.vinafoodservice.identite.infrastructure.transaction.adaptateur.UniteDeTravailIdentiteAdaptateur;
 import org.springframework.context.annotation.Bean;
@@ -68,6 +70,13 @@ public class ConfigurationAnnuaire {
         this.horloge = horloge;
         this.codes = codes;
         this.transactions = transactions;
+    }
+
+    /** Services du journal des accès : identifiants, horloge, annonce de l'activité surveillée (ADR 0196). */
+    @Bean
+    JournalAccesAdaptateur.Services servicesJournalAcces(GenerateurIdentifiant identifiants, Horloge horloge,
+                                                         PublicateurEvenements publicateur) {
+        return new JournalAccesAdaptateur.Services(identifiants, horloge, publicateur);
     }
 
     /** Secrets des comptes de service, lus une fois du coffre ; un JSON illisible arrête le démarrage, sans citer la valeur. */

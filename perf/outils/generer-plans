@@ -546,11 +546,17 @@ MT09C = plan("MT-09 c — journal des consultations, attestation d'isolement et 
 
 
 ST12A = plan("ST-12 a — registre des événements de sécurité et seuils de détection", [
-    groupe("Responsables de la sécurité (seuils, registre)", "${__P(fils,5)}", "${__P(duree,120)}",
+    groupe("Responsables de la sécurité (règles lues, registre)", "${__P(fils,5)}", "${__P(duree,120)}",
            csv("Seuils et pages consultés", "st12a-seuils.csv")
            + requete("GET /api/v1/securite/seuils", "/api/v1/securite/seuils", "200")
-           + requete("POST /api/v1/securite/seuils", "/api/v1/securite/seuils", "204", '{"seuil": ${seuil}, "fenetreMinutes": ${fenetre}}')
            + requete("GET /api/v1/securite/evenements", "/api/v1/securite/evenements?page=${page}&taille=20", "200")),
+    # VF-76 (ADR 0196, ADR 0040) : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul responsable écrit les règles).
+    groupe("Responsable de la sécurité (règles remplacées sur la version lue)", "1", "${__P(duree,120)}",
+           csv("Seuils et fenêtres saisis", "st12a-seuils.csv")
+           + requete("GET /api/v1/securite/seuils", "/api/v1/securite/seuils", "200", enfants=extraire_entete("versionSeuils", "ETag"))
+           + requete("PUT /api/v1/securite/seuils", "/api/v1/securite/seuils", "204",
+                     '{"echecsAuthentification": {"seuil": ${seuil}, "fenetreMinutes": ${fenetre}}, '
+                     '"exports": {"seuil": ${seuil}, "fenetreMinutes": ${fenetre}}}', entete("If-Match", "${versionSeuils}"))),
 ])
 
 
