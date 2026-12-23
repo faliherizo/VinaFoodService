@@ -37,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrevisionnelSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SoldeFacture;
@@ -346,8 +347,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                         && saisi.prestataire().filter(auteur -> auteur.valeur().equals(prestataire)).isPresent())
                 .filter(saisi -> entre(saisi.semaine().du(), fenetre.du(), fenetre.au()))
                 .sorted(Comparator.comparing(saisi -> saisi.par().le()))
-                .forEach(saisi -> derniers.put(List.of(saisi.site(), saisi.semaine()), saisi));
-        return derniers.values().stream().map(saisi -> new PrevisionnelSaisiVue(saisi.site().valeur(), saisi.semaine(), saisi.montant()))
-                .toList();
+                .forEach(saisi -> derniers.put(List.of(saisi.site(), saisi.semaine(), saisi.prestataire()), saisi));
+        return derniers.values().stream().map(saisi -> new PrevisionnelSaisiVue(saisi.site().valeur(), saisi.semaine(), saisi.montant(),
+                saisi.prestataire().map(PrestataireId::valeur), saisi.par().le())).toList();
     }
 }

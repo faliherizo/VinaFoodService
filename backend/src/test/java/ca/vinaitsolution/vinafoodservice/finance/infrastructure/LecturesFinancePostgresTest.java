@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresDemandes;
-import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcritures;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ControlePrixLecture;
@@ -242,7 +241,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        lectureEcritures.ecritures(locataire, CriteresEcritures.pourControleInterne(BudgetsFabrique.EXERCICE, Optional.of(site), Optional.empty(),
+        lectureEcritures.ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(BudgetsFabrique.EXERCICE, Optional.of(site), Optional.empty(),
                 Optional.empty()), PAGE);
 
         // Assert
@@ -256,7 +255,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        lectureEcritures.comptesAPayer(locataire, CriteresEcritures.pourControleInterne(BudgetsFabrique.EXERCICE, Optional.empty(), Optional.empty(),
+        lectureEcritures.comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(BudgetsFabrique.EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PAGE);
 
         // Assert

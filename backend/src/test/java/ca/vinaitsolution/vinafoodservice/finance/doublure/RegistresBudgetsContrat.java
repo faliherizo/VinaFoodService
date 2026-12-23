@@ -329,7 +329,7 @@ public interface RegistresBudgetsContrat {
         assertThat(inscrit.aPayer()).isEqualByComparingTo("264");
         RegularisationAchat.Inscrit ailleurs = journal().inscritAchat(FinanceFabrique.locataire(), new CommandeId(commande));
         assertThat(ailleurs.engage().add(ailleurs.aPayer())).isEqualByComparingTo("0");
-        assertThat(lectureEcritures().ecritures(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).total()).isEqualTo(3);
     }
 
@@ -392,7 +392,7 @@ public interface RegistresBudgetsContrat {
         SiteId site = facture.entete().site();
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.of(site),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.of(site),
                 Optional.empty(), Optional.of(Set.of(site))), PREMIERE_PAGE);
 
         // Assert
@@ -407,9 +407,9 @@ public interface RegistresBudgetsContrat {
             assertThat(compte.solde()).isEqualByComparingTo("200");
             assertThat(compte.devise()).isEqualTo("CAD");
         });
-        assertThat(lectureEcritures().comptesAPayer(locataire, CriteresEcritures.pourControleInterne(new Exercice(2025), Optional.empty(),
+        assertThat(lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(new Exercice(2025), Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE).total()).isZero();
-        assertThat(lectureEcritures().comptesAPayer(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.of(Set.of())), PREMIERE_PAGE).total()).isZero();
     }
 
@@ -462,7 +462,7 @@ public interface RegistresBudgetsContrat {
                 LocalDate.of(2026, 3, 5)), NatureEcriture.ENGAGEMENT, "1")));
 
         // Act
-        Page<EcritureVue> page = lectureEcritures().ecritures(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.of(camp),
+        Page<EcritureVue> page = lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.of(camp),
                 Optional.of(NatureEcriture.CHARGE_INTERNE), Optional.of(Set.of(camp))), PREMIERE_PAGE);
 
         // Assert
@@ -477,7 +477,7 @@ public interface RegistresBudgetsContrat {
             assertThat(vue.origine()).isEqualTo(new EcritureVue.Origine("COMMANDE", "C-2026-0001"));
             assertThat(vue.inscriteLe()).isEqualTo(FinanceFabrique.LE);
         });
-        assertThat(lectureEcritures().ecritures(locataire, CriteresEcritures.pourControleInterne(new Exercice(2025), Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(new Exercice(2025), Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).total()).isZero();
     }
 
@@ -504,13 +504,15 @@ public interface RegistresBudgetsContrat {
             assertThat(saisi.siteId()).isEqualTo(site.valeur());
             assertThat(saisi.semaine()).isEqualTo(semaine);
             assertThat(saisi.montant()).isEqualByComparingTo("64000");
+            assertThat(saisi.prestataire()).isEmpty();
+            assertThat(saisi.saisiLe()).isEqualTo(FinanceFabrique.LE.plusSeconds(60));
         });
         assertThat(lectureEcritures().previsionnels(FinanceFabrique.locataire(), new CriteresFenetre(semaine.du(), semaine.au(),
                 Set.of(site)), new PartBudget.SiteEntier())).isEmpty();
     }
 
     @Test
-    default void doitNeRendreAChaquePrestataireQueSaDerniereSaisieEtToutesAuSiteEntier() {
+    default void doitNeRendreAChaquePrestataireQueSaDerniereSaisieEtAuSiteEntierLaDerniereDeChaqueAuteur() {
         // Arrange
         LocataireId locataire = FinanceFabrique.locataire();
         SiteId site = FinanceFabrique.site();
@@ -532,8 +534,9 @@ public interface RegistresBudgetsContrat {
         // Assert
         assertThat(lus.get(0)).extracting(PrevisionnelSaisiVue::montant).containsExactly(q("900.00"));
         assertThat(lus.get(1)).extracting(PrevisionnelSaisiVue::montant).containsExactly(q("400.00"));
-        assertThat(lus.get(2)).extracting(saisi -> saisi.semaine().toString(), PrevisionnelSaisiVue::montant)
-                .containsExactlyInAnyOrder(tuple("2026-W26", q("7.00")), tuple("2026-W27", q("400.00")));
+        assertThat(lus.get(2)).extracting(saisi -> saisi.semaine().toString(), PrevisionnelSaisiVue::montant, PrevisionnelSaisiVue::prestataire)
+                .containsExactlyInAnyOrder(tuple("2026-W26", q("7.00"), Optional.empty()), tuple("2026-W27", q("900.00"), Optional.of(sortant)),
+                        tuple("2026-W27", q("400.00"), Optional.of(entrant)));
         assertThat(lus.get(3)).isEmpty();
     }
 
@@ -555,7 +558,7 @@ public interface RegistresBudgetsContrat {
                 SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "414.02", commande, Optional.of(facture.id())))));
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE);
 
         // Assert
@@ -576,7 +579,7 @@ public interface RegistresBudgetsContrat {
                 assertThat(conversion.dateEffet()).isEqualTo(ControlePrixFabrique.JOUR.minusDays(3));
             });
         });
-        assertThat(lectureEcritures().ecritures(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).elements()).singleElement().satisfies(ecriture ->
                 assertThat(ecriture.conversion()).get().satisfies(conversion -> {
                     assertThat(conversion.devise()).isEqualTo("USD");
@@ -594,12 +597,12 @@ public interface RegistresBudgetsContrat {
                 SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "276", facture.entete().commande().id(), Optional.of(facture.id())))));
 
         // Act
-        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(),
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE);
 
         // Assert
         assertThat(comptes.elements()).singleElement().satisfies(compte -> assertThat(compte.conversion()).isEmpty());
-        assertThat(lectureEcritures().ecritures(locataire, CriteresEcritures.pourControleInterne(EXERCICE, Optional.empty(), Optional.empty(),
+        assertThat(lectureEcritures().ecritures(locataire, BudgetsFabrique.ecrituresDuSiteEntier(EXERCICE, Optional.empty(), Optional.empty(),
                 Optional.empty()), PREMIERE_PAGE).elements()).singleElement()
                 .satisfies(ecriture -> assertThat(ecriture.conversion()).isEmpty());
     }

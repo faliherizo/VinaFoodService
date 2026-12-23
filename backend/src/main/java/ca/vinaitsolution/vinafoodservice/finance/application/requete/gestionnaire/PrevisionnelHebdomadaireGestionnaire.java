@@ -23,6 +23,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,7 +38,8 @@ import java.util.stream.IntStream;
  * prévisionnel saisi par le prestataire s'il existe, sinon le coût prévu calculé à partir des présences prévues, des menus approuvés et
  * des coûts de revient publiés (jamais leurs tables) ; le réalisé vient du journal. Tous les sites de la portée : au plus 20. Pour une
  * personne rattachée à un prestataire (ADR 0195), le réalisé ne compte que les jours couverts par ses budgets, et les saisies que
- * celles de son prestataire (chaque saisie porte le prestataire qui l'a écrite).
+ * celles de son prestataire (chaque saisie porte le prestataire qui l'a écrite). Pour le donneur d'ordre, la saisie d'une semaine est
+ * la sienne si elle est la plus récente, sinon la somme des dernières saisies de chaque prestataire.
  */
 public class PrevisionnelHebdomadaireGestionnaire {
 
@@ -73,13 +76,25 @@ public class PrevisionnelHebdomadaireGestionnaire {
         return new PrevisionnelHebdomadaireVue(fenetre.du(), fenetre.au(), requete.site(), estModifiable, resultat);
     }
 
-    /** Dernière saisie de chaque site et semaine dans la part de la personne : toutes pour le donneur d'ordre, celles de son prestataire. */
+    /** Saisie retenue de chaque site et semaine dans la part de la personne : de tous les auteurs pour le donneur d'ordre, des siennes. */
     private Map<String, BigDecimal> saisis(LocataireId locataire, CriteresFenetre fenetre, PartBudget part) {
         if (fenetre.sites().isEmpty()) {
             return Map.of();
         }
         return lectures.ecritures().previsionnels(locataire, fenetre, part).stream()
-                .collect(Collectors.toMap(saisi -> cle(saisi.siteId(), saisi.semaine()), PrevisionnelSaisiVue::montant));
+                .collect(Collectors.groupingBy(saisi -> cle(saisi.siteId(), saisi.semaine()),
+                        Collectors.collectingAndThen(Collectors.toList(), PrevisionnelHebdomadaireGestionnaire::retenue)));
+    }
+
+    /**
+     * Saisie retenue d'un site et d'une semaine, parmi la dernière de chaque auteur (ADR 0195) : celle du donneur d'ordre si elle est
+     * la plus récente de toutes, car elle vaut pour le site ; sinon la somme des dernières saisies de chaque prestataire, chacun
+     * prévoyant ses jours de service (semaine de transition).
+     */
+    private static BigDecimal retenue(List<PrevisionnelSaisiVue> derniers) {
+        PrevisionnelSaisiVue plusRecente = Collections.max(derniers, Comparator.comparing(PrevisionnelSaisiVue::saisiLe));
+        return plusRecente.prestataire().isEmpty() ? plusRecente.montant() : derniers.stream()
+                .filter(saisi -> saisi.prestataire().isPresent()).map(PrevisionnelSaisiVue::montant).reduce(BigDecimal::add).orElseThrow();
     }
 
     /** Réalisé par jour : tout le journal des sites, ou, pour un prestataire, les seuls jours que ses budgets couvrent. */

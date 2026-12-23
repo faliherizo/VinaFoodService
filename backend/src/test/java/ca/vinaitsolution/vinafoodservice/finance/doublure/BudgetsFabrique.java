@@ -2,6 +2,8 @@ package ca.vinaitsolution.vinafoodservice.finance.doublure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
+import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcritures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Budget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Budgets et écritures fictifs des tests des budgets (VF-22). */
@@ -33,6 +36,12 @@ public final class BudgetsFabrique {
     public static final Acteur APPROBATEUR = new Acteur("conseiller");
 
     private BudgetsFabrique() {
+    }
+
+    /** Critères des écritures sur le site entier, toutes attributions comprises (lecture du donneur d'ordre). */
+    public static CriteresEcritures ecrituresDuSiteEntier(Exercice exercice, Optional<SiteId> site, Optional<NatureEcriture> nature,
+                                                          Optional<Set<SiteId>> portee) {
+        return new CriteresEcritures(exercice, site, nature, portee, new PartBudget.SiteEntier());
     }
 
     /** Douze mois du même montant. */

@@ -13,15 +13,20 @@ import java.util.stream.Stream;
 
 /**
  * Permissions d'un utilisateur pour la requête en cours (MT-07, ADR 0007) : celles détenues sur tout le tenant, et celles
- * détenues seulement sur certaines installations ; et son rattachement, exclusif : aucune organisation partenaire (donneur d'ordre),
- * un fournisseur (ADR 0139) ou un prestataire (ADR 0195), résolu en base à chaque requête comme le reste, jamais lu du jeton.
+ * détenues seulement sur certaines installations ; et son rattachement, exclusif : non résolu tant que son appartenance n'a pas été
+ * lue, aucune organisation partenaire (donneur d'ordre, posé une fois l'appartenance lue), un fournisseur (ADR 0139) ou un
+ * prestataire (ADR 0195), résolu en base à chaque requête comme le reste, jamais lu du jeton.
  */
 public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Rattachement rattachement) {
 
-    /** Organisation partenaire à laquelle l'utilisateur appartient : une seule, ou aucune. */
+    /** Organisation partenaire à laquelle l'utilisateur appartient : une seule, aucune, ou pas encore lue. */
     public sealed interface Rattachement {
 
-        /** Aucune organisation partenaire : le donneur d'ordre. */
+        /** Appartenance non lue (utilisateur inconnu ou inactif, jeton de la plateforme, permissions non résolues) : ne vaut rien. */
+        record NonResolu() implements Rattachement {
+        }
+
+        /** Appartenance lue, aucune organisation partenaire : le donneur d'ordre. */
         record Aucun() implements Rattachement {
         }
 
@@ -48,9 +53,9 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
         Objects.requireNonNull(rattachement, "rattachement");
     }
 
-    /** Permissions d'un utilisateur qui n'appartient à aucune organisation partenaire (donneur d'ordre). */
+    /** Permissions dont l'appartenance n'est pas encore lue : rattachement {@link Rattachement.NonResolu}. */
     public PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation) {
-        this(toutLeTenant, parInstallation, new Rattachement.Aucun());
+        this(toutLeTenant, parInstallation, new Rattachement.NonResolu());
     }
 
     public static PermissionsEffectivesVue aucune() {
@@ -84,6 +89,11 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
                         .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))), rattachement);
     }
 
+    /** Mêmes permissions, l'appartenance étant lue et vide : l'utilisateur n'appartient à aucune organisation partenaire. */
+    public PermissionsEffectivesVue duDonneurDOrdre() {
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Aucun());
+    }
+
     /** Mêmes permissions, l'utilisateur étant rattaché à ce fournisseur (organisation partenaire de nature fournisseur). */
     public PermissionsEffectivesVue rattacheesAuFournisseur(UUID organisation) {
         return new PermissionsEffectivesVue(toutLeTenant, parInstallation, new Rattachement.Fournisseur(organisation));
@@ -100,14 +110,15 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     }
 
     /**
-     * Part du budget qu'il lit (ADR 0195) : le site entier pour le donneur d'ordre, la part de son prestataire, aucune pour un
-     * fournisseur.
+     * Part du budget qu'il lit (ADR 0195) : le site entier pour le donneur d'ordre (appartenance lue et vide), la part de son
+     * prestataire, aucune pour un fournisseur ou une appartenance non résolue.
      */
     public PartBudget partBudget() {
         return switch (rattachement) {
             case Rattachement.Aucun aucun -> new PartBudget.SiteEntier();
             case Rattachement.Prestataire(UUID organisation) -> new PartBudget.DuPrestataire(organisation);
             case Rattachement.Fournisseur fournisseur -> new PartBudget.Aucune();
+            case Rattachement.NonResolu nonResolu -> new PartBudget.Aucune();
         };
     }
 

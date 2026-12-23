@@ -111,7 +111,7 @@ public class AccesLectureAdaptateur implements AccesLecture {
                         .add(ligne.installationId()));
             }
         }
-        return new PermissionsEffectivesVue(toutLeTenant, parInstallation);
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation).duDonneurDOrdre();
     }
 
     private Map<UUID, RoleJpa> rolesDe(LocataireId locataire, List<AttributionJpa> lignes) {

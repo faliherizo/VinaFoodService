@@ -13,7 +13,6 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.RemplacerP
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.SaisirBudgetCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.AjouterTauxChangeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
-import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcritures;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.LireParametresFinanceRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ListerTauxChangeRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerTauxChangeGestionnaire;
@@ -206,7 +205,7 @@ class DevisesTenueTest {
                 List.of(new InscrireEcrituresCommande.Ligne(camp, NatureEcriture.CHARGE_INTERNE, BigDecimal.TEN))));
 
         // Assert
-        Page<EcritureVue> ecritures = budgets.registres.ecritures(budgets.locataire, CriteresEcritures.pourControleInterne(BudgetsFabrique.EXERCICE,
+        Page<EcritureVue> ecritures = budgets.registres.ecritures(budgets.locataire, BudgetsFabrique.ecrituresDuSiteEntier(BudgetsFabrique.EXERCICE,
                 Optional.empty(), Optional.empty(), Optional.empty()), new Pagination(1, 10));
         assertThat(ecritures.elements()).hasSize(2).allSatisfy(ecriture -> {
             assertThat(ecriture.montant().devise()).isEqualTo("USD");

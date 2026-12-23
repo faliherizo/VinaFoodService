@@ -147,7 +147,7 @@ class PorteeUtilisateurJetonAdaptateurTest {
     void doitDonnerLeSiteEntierAuDonneurDOrdre() {
         // Arrange
         TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
-        authentification.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre());
         SecurityContextHolder.getContext().setAuthentication(authentification);
 
         // Act

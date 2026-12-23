@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ProtectionFonctionsAdministratives;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.securite.ReglesAccesOrganisation;
 import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.securite.ReglesAccesReferentiel;
 import org.junit.jupiter.api.Test;
@@ -127,5 +128,31 @@ class ConvertisseurJetonTest {
         // Assert
         assertThat(recues).containsExactlyInAnyOrder("pwd", "otp", "c1");
         assertThat(authentification.getAuthorities()).isEmpty();
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetAUnUtilisateurInconnuDuTenant() {
+        // Arrange
+        ConvertisseurJeton inconnu = new ConvertisseurJeton((locataire, sujet) -> PermissionsEffectivesVue.aucune(),
+                new FiltreModules(CATALOGUE, locataire -> Set.of()), SANS_PROTECTION);
+        Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").build();
+
+        // Act
+        PartBudget part = ((PermissionsEffectivesVue) inconnu.convert(jeton).getDetails()).partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetAUnJetonDePlateforme() {
+        // Arrange
+        Jwt jeton = jeton().claim("portee", "plateforme").claim("permissions", List.of("plateforme.locataires.lire")).build();
+
+        // Act
+        PartBudget part = ((PermissionsEffectivesVue) convertisseur.convert(jeton).getDetails()).partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
     }
 }

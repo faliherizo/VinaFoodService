@@ -4,9 +4,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Part du budget que la personne de la requête peut lire (ADR 0195), toujours positive : le site entier (donneur d'ordre établi :
- * permissions résolues, aucune appartenance à une organisation partenaire), la part d'un prestataire, ou aucune (fournisseur, ou
- * permissions non résolues). Aucun état n'est déduit d'une absence : {@link Aucune} ne voit rien.
+ * Part du budget que la personne de la requête peut lire (ADR 0195) : le site entier, seulement quand son appartenance a été lue et
+ * qu'elle n'appartient à aucune organisation partenaire (donneur d'ordre) ; la part d'un prestataire ; ou aucune (fournisseur,
+ * appartenance non lue : utilisateur inconnu ou inactif, jeton de la plateforme, permissions non résolues). {@link Aucune} ne voit
+ * rien. Seules quelques classes nommées créent {@link SiteEntier} (règle ArchUnit {@code siteEntierCreeParDesClassesNommees}).
  */
 public sealed interface PartBudget {
 

@@ -141,7 +141,7 @@ class PermissionsEffectivesVueTest {
     void doitDonnerLeSiteEntierAuDonneurDOrdreSaPartAuPrestataireEtAucuneAuFournisseur() {
         // Arrange
         UUID prestataire = UUID.randomUUID();
-        PermissionsEffectivesVue donneurDOrdre = new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of());
+        PermissionsEffectivesVue donneurDOrdre = new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre();
 
         // Act
         List<PartBudget> parts = Stream.of(donneurDOrdre, donneurDOrdre.rattacheesAuPrestataire(prestataire),
@@ -161,5 +161,39 @@ class PermissionsEffectivesVueTest {
 
         // Assert
         assertThat(egales).isFalse();
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetAuxPermissionsNonResolues() {
+        // Act
+        PartBudget part = PermissionsEffectivesVue.aucune().partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetTantQueLAppartenanceNEstPasLue() {
+        // Arrange
+        PermissionsEffectivesVue attribuees = new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of());
+
+        // Act
+        PartBudget part = attribuees.partBudget();
+
+        // Assert
+        assertThat(part).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitGarderLesPermissionsEnPosantLeDonneurDOrdre() {
+        // Arrange
+        PermissionsEffectivesVue attribuees = new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of("menu.lire", Set.of(CAMP)));
+
+        // Act
+        PermissionsEffectivesVue donneurDOrdre = attribuees.duDonneurDOrdre();
+
+        // Assert
+        assertThat(donneurDOrdre).isEqualTo(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of("menu.lire", Set.of(CAMP)),
+                new PermissionsEffectivesVue.Rattachement.Aucun()));
     }
 }

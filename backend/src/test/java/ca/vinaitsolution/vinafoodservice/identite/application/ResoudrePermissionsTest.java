@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Paginatio
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AccesLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.ResoudrePermissionsRequete;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
@@ -53,7 +54,20 @@ class ResoudrePermissionsTest {
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
 
         // Assert
-        assertThat(permissions).contains(ATTRIBUEES);
+        assertThat(permissions).contains(ATTRIBUEES.duDonneurDOrdre());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartDuBudgetALAdministrateurInitialSansAttribution() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.empty()),
+                registre(true), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
     }
 
     @Test

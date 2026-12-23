@@ -36,7 +36,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collections;
@@ -233,7 +232,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
     @Test
     void doitPublierAuPilotageLeSiteEntierAuDonneurDOrdre() {
         // Arrange
-        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre());
 
         // Act
         List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.autreSite),
@@ -265,7 +264,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
     @Test
     void doitTaireAuPilotageLeBudgetEncoreEnBrouillon() {
         // Arrange
-        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+        sous(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre());
         budgets.ajouter(BudgetsFabrique.brouillon(locataire, new SiteId(jeu.autreSite)));
 
         // Act
@@ -340,7 +339,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitMontrerAuDonneurDOrdreLaDerniereSaisieDeLaSemaineDeTransition() throws Exception {
+    void doitMontrerAuDonneurDOrdreLaSommeDesSaisiesDesPrestatairesDeLaSemaineDeTransition() throws Exception {
         // Arrange
         saisirLaSemaineDeTransition();
 
@@ -348,18 +347,18 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
         ResultActions reponse = envoyer(semaine27(), Jetons.porteur(jeu.locataire, LECTURE));
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.semaines[5].saisi").value(900.0));
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.semaines[5].saisi").value(1300.0));
     }
 
     /**
-     * Semaine 27 du site partagé : 400 $ saisis par l'entrant par l'API, puis 900 $ attribués au sortant, inscrits plus tard. Le sortant
-     * ne dessert plus le site au jour : il n'a plus de portée (403) et sa saisie est inscrite par le registre.
+     * Semaine 27 du site partagé : 900 $ saisis par le sortant le 30 juin, quand il desservait le site, puis 400 $ par l'entrant par
+     * l'API. Le sortant ne dessert plus le site au jour : il n'a plus de portée (403) et sa saisie est inscrite par le registre.
      */
     private void saisirLaSemaineDeTransition() throws Exception {
         envoyer(put(PREVISIONNEL + "/" + jeu.autreSite + "/2026-W27"), rattache(entrant, SAISIE_PREVISIONNEL), "{\"montant\": 400}")
                 .andExpect(status().isNoContent());
         previsionnels.inscrire(locataire, new PrevisionnelSaisi(new SiteId(jeu.autreSite), SemaineIso.lire("2026-W27"),
-                new BigDecimal("900"), new Acte(new Acteur("gerant-sortant"), Instant.now().plus(Duration.ofHours(1))),
+                new BigDecimal("900"), new Acte(new Acteur("gerant-sortant"), Instant.parse("2026-06-30T12:00:00Z")),
                 Optional.of(new PrestataireId(sortant))));
     }
 

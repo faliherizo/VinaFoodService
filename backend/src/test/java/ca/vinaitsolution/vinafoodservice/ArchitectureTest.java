@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.OffreId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.PrefactureId;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.TaxeId;
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
@@ -35,6 +36,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -96,6 +98,31 @@ class ArchitectureTest {
                     if (!methode.getModifiers().contains(JavaModifier.ABSTRACT)) {
                         evenements.add(SimpleConditionEvent.violated(methode, methode.getFullName() + " a une implémentation par défaut"));
                     }
+                }
+            });
+
+    /**
+     * Seules ces classes créent la part {@code SiteEntier} (ADR 0195) : les permissions effectives (appartenance lue et vide), le compte
+     * de service de la comptabilité et le contrôle interne des budgets. Toute autre création, appel ou référence de constructeur, et
+     * quelle que soit sa forme (classe abstraite, lambda, sous-type, méthode concrète), ouvrirait le site entier sans donnée positive.
+     */
+    static final Set<String> CREATEURS_DU_SITE_ENTIER = Set.of(
+            RACINE + ".commun.application.vue.PermissionsEffectivesVue",
+            RACINE + ".finance.infrastructure.config.ConfigurationComptabilite",
+            RACINE + ".finance.application.critere.CriteresBudgets");
+
+    @ArchTest
+    static final ArchRule siteEntierCreeParDesClassesNommees = classes()
+            .should(new ArchCondition<>("ne créer PartBudget.SiteEntier que depuis " + CREATEURS_DU_SITE_ENTIER) {
+                @Override
+                public void check(JavaClass classe, ConditionEvents evenements) {
+                    String englobante = classe.getName().split("\\$")[0];
+                    if (CREATEURS_DU_SITE_ENTIER.contains(englobante)) {
+                        return;
+                    }
+                    Stream.<JavaAccess<?>>concat(classe.getConstructorCallsFromSelf().stream(), classe.getConstructorReferencesFromSelf().stream())
+                            .filter(acces -> acces.getTargetOwner().isEquivalentTo(PartBudget.SiteEntier.class))
+                            .forEach(acces -> evenements.add(SimpleConditionEvent.violated(acces, acces.getDescription())));
                 }
             });
 

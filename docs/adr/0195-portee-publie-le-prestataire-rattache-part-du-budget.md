@@ -53,16 +53,26 @@ même dernière saisie.
 **Option 3, (ii), (b), (s2) et (α).**
 
 **Résolution (identite, commun).**
-- `PermissionsEffectivesVue.rattachement` est un type scellé : `Aucun` (donneur d'ordre établi), `Fournisseur(organisation)` ou
-  `Prestataire(organisation)`. Les deux rattachements sont **exclusifs** par construction.
+- `PermissionsEffectivesVue.rattachement` est un type scellé : `NonResolu` (appartenance non lue), `Aucun` (appartenance lue,
+  aucune organisation partenaire : le donneur d'ordre), `Fournisseur(organisation)` ou `Prestataire(organisation)`. Les rattachements
+  sont **exclusifs** par construction.
+- Les permissions construites sans rattachement, et `PermissionsEffectivesVue.aucune()`, sont `NonResolu` : utilisateur inconnu ou
+  inactif, jeton de la plateforme, abonné désactivé, administrateur initial sans attribution. `Aucun` n'est posé que par une
+  donnée positive : la lecture des attributions (`AccesLectureAdaptateur`) puis celle de l'appartenance, vide
+  (`ResoudrePermissionsGestionnaire`), par `duDonneurDOrdre()`.
 - Un utilisateur rattaché à une organisation partenaire qui **n'est pas un fournisseur** est rattaché comme prestataire. La nature
   d'un partenaire n'a que deux valeurs (`PRESTATAIRE`, `FOURNISSEUR`) ; une organisation inconnue est donc traitée en prestataire,
   sans site desservi : échec fermé.
 - Le rattachement est résolu en base à chaque requête, jamais lu du jeton ni d'un paramètre.
-- La **part du budget** (`commun.domaine.valeur.PartBudget`) en dérive : `SiteEntier` (rattachement `Aucun`), `DuPrestataire(id)`
-  ou `Aucune` (fournisseur). Elle est publiée par `PartBudgetUtilisateur.partBudget()`, méthode **abstraite** : l'adaptateur du
-  jeton rend `Aucune` sans permissions résolues. Une règle ArchUnit (`partDuBudgetSansDefautOuvert`) refuse toute méthode
-  d'interface rendant une `PartBudget` avec une implémentation par défaut.
+- La **part du budget** (`PartBudget`) en dérive : `SiteEntier` (rattachement `Aucun`), `DuPrestataire(id)` ou `Aucune`
+  (fournisseur, `NonResolu`). Elle est publiée par `PartBudgetUtilisateur.partBudget()`, méthode **abstraite** : l'adaptateur du
+  jeton rend `Aucune` sans permissions dans l'authentification, et les permissions non résolues mènent aussi à `Aucune`.
+- `PartBudget` est une valeur du domaine partagé (`commun.domaine.valeur`) et non une vue : elle porte une règle (`voit`), la
+  finance et le pilotage la reçoivent, et `commun.application.vue` n'admet que des records alors qu'elle est un type scellé.
+- Deux règles ArchUnit : `partDuBudgetSansDefautOuvert` refuse toute méthode d'interface rendant une `PartBudget` avec une
+  implémentation par défaut ; `siteEntierCreeParDesClassesNommees` limite toute création de `SiteEntier` (appel ou référence de
+  constructeur) à `PermissionsEffectivesVue`, `ConfigurationComptabilite` (compte de service des pièces comptables) et
+  `CriteresBudgets.pourControleInterne` ; un essai montre qu'elle signale une classe hors de cette liste.
 - Les permissions effectives étant la clé de regroupement de l'émission des avis d'alertes, deux prestataires aux mêmes sites ne
   partagent plus un même calcul ; chaque calcul s'exécute sous ses permissions et résout donc sa part.
 
@@ -80,9 +90,13 @@ même dernière saisie.
 | Références de l'écran | lui seul comme prestataire, sur ses sites | absent |
 | Consommation publiée (indicateur `BUDGET`, alertes et avis de budget) | la somme de ses budgets approuvés et des écritures qu'ils couvrent ; facteurs `BUDGET_ANNUEL`, `BUDGET_AU_JOUR`, `REALISE`, `ENGAGE`, `DISPONIBLE` de sa part ; `SITES_SANS_BUDGET` compte les sites de sa portée sans budget approuvé à lui | absent |
 
-- Le **donneur d'ordre** garde la vue du site entier, toutes attributions, y compris son filtre facultatif par prestataire. Au
-  prévisionnel, il lit la dernière saisie de chaque semaine, quel qu'en soit l'auteur ; ses propres saisies ne portent aucun
-  prestataire.
+- Le **donneur d'ordre** garde la vue du site entier, toutes attributions, y compris son filtre facultatif par prestataire. Ses
+  propres saisies du prévisionnel ne portent aucun prestataire. Pour chaque site et semaine, il lit :
+  - sa propre dernière saisie, si elle est plus récente que celles de tous les prestataires : elle vaut pour le site entier ;
+  - sinon, la **somme de la dernière saisie de chaque prestataire** : en semaine de transition, chacun prévoit ses jours de service,
+    et la saisie de l'un ne cache plus celle de l'autre. Une saisie du donneur d'ordre plus ancienne que l'une d'elles est écartée :
+    un prestataire a parlé depuis, et additionner un total de site à des parts compterait deux fois.
+  - Les saisies antérieures à VF-75 (sans prestataire) se lisent comme les siennes.
 - **Sans part** (`Aucune`) : toute lecture du budget est refusée en amont (`finance.budget.hors-portee`), les adaptateurs lient un
   prestataire nul qui ne retient rien, et la consommation publiée rend une liste vide. Un fournisseur n'atteint pas ces lectures :
   il n'en détient pas les permissions (403), la part n'est qu'une défense de plus.
@@ -122,8 +136,10 @@ Un site quitté sort toujours de la portée avec ses budgets passés (comporteme
   semaine de transition.
 - (+) Le fournisseur et le prestataire suivent le même modèle de portée : une seule résolution par requête, des rattachements
   exclusifs.
-- (+) Refus par défaut : aucune part n'est déduite d'une absence ; une implémentation qui oublie la part ne compile pas, et une
-  implémentation par défaut est refusée par l'essai d'architecture.
+- (+) Refus par défaut : le site entier exige que l'appartenance ait été lue ; des permissions non résolues (utilisateur inconnu,
+  jeton de la plateforme, abonné désactivé, administrateur initial sans attribution) ne donnent aucune part. Une implémentation qui
+  oublie la part ne compile pas ; une implémentation par défaut, ou une création de `SiteEntier` hors des classes nommées, est
+  refusée par l'essai d'architecture.
 - (+) Les alertes et avis de budget suivent la même part sans toucher au calcul des alertes : le pilotage passe la part à la finance.
 - (−) **Accusés** : un accusé du prestataire ne tait pas l'alerte du donneur d'ordre, ni l'inverse ; un accusé donné par une
   personne d'un prestataire avant VF-75 (mesure du site entier) ne vaut pas pour sa part, dont l'alerte réapparaît une fois.
@@ -136,6 +152,8 @@ Un site quitté sort toujours de la portée avec ses budgets passés (comporteme
 - (−) La consommation publiée d'un prestataire lit les cumuls par jour au lieu des cumuls par site (une requête agrégée plus fine,
   bornée à 200 sites × 366 jours) ; la lecture du donneur d'ordre est inchangée.
 - (−) Les saisies du prévisionnel antérieures à VF-75 ne sont plus visibles du prestataire qui les a écrites (aucune reprise).
+- (−) Au prévisionnel, le donneur d'ordre qui veut fixer le total d'une semaine où des prestataires ont saisi doit saisir après eux ;
+  une saisie de prestataire postérieure remplace son total par la somme des parts.
 - (−) Une période de budget saisie au-delà des jours réellement servis attribue au prestataire les écritures de ces jours : la
   période fait foi (ADR 0173).
 - **Point ouvert (R1, hors périmètre)** : le site entier se déduit de l'absence de rattachement à une organisation partenaire. Un

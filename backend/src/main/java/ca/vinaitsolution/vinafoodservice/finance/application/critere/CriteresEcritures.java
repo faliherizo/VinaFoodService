@@ -29,12 +29,6 @@ public record CriteresEcritures(Exercice exercice, Optional<SiteId> site, Option
         Objects.requireNonNull(part, "part");
     }
 
-    /** Contrôle interne, jamais une lecture pour une personne : tout le site, toutes attributions comprises. */
-    public static CriteresEcritures pourControleInterne(Exercice exercice, Optional<SiteId> site, Optional<NatureEcriture> nature,
-                                                        Optional<Set<SiteId>> portee) {
-        return new CriteresEcritures(exercice, site, nature, portee, new PartBudget.SiteEntier());
-    }
-
     /** @throws ValidationEchouee sur {@code nature} si la saisie ne nomme aucune nature */
     public static Optional<NatureEcriture> nature(Optional<String> saisie) {
         return saisie.map(texte -> Arrays.stream(NatureEcriture.values()).filter(nature -> nature.name().equals(texte)).findFirst()

@@ -286,7 +286,7 @@ class BudgetsControllerTest extends IntegrationPostgres {
                 .andExpect(status().isNoContent());
         imputerUnAchatFactureEtDebourse();
         TestingAuthenticationToken donneurDOrdre = new TestingAuthenticationToken("sujet", "jeton");
-        donneurDOrdre.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()));
+        donneurDOrdre.setDetails(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of()).duDonneurDOrdre());
         SecurityContextHolder.getContext().setAuthentication(donneurDOrdre);
 
         // Act

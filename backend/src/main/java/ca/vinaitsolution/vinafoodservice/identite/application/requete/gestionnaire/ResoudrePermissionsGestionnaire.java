@@ -50,14 +50,15 @@ public class ResoudrePermissionsGestionnaire {
     }
 
     /**
-     * Résolue à chaque requête : une affectation qui se termine retire le site dès son jour de fin (CA-5). Un utilisateur d'une
+     * Résolue à chaque requête : une affectation qui se termine retire le site dès son jour de fin (CA-5). Sans organisation
+     * partenaire, l'appartenance lue fait de l'utilisateur le donneur d'ordre (ADR 0195), jamais par défaut. Un utilisateur d'une
      * organisation partenaire n'administre jamais les accès : il pourrait sinon se détacher et retrouver tout le tenant (ADR 0107).
      */
     private PermissionsEffectivesVue dansLaPorteeDeLOrganisation(ResoudrePermissionsRequete requete, PermissionsEffectivesVue permissions) {
         return appartenances.organisationDuSujet(requete.locataire(), requete.sujet())
                 .map(organisation -> rattachees(requete, organisation, permissions.sans(permission -> permission.startsWith(PREFIXE_ACCES))
                         .restreintesA(organisations.sitesDesservis(requete.locataire(), organisation))))
-                .orElse(permissions);
+                .orElseGet(permissions::duDonneurDOrdre);
     }
 
     /**

@@ -402,7 +402,7 @@ class PartDuPrestataireTest {
     }
 
     @Test
-    void doitMontrerAuDonneurDOrdreLaDerniereSaisieDeLaSemaineDeTransition() {
+    void doitMontrerAuDonneurDOrdreLaSommeDesSaisiesDesPrestatairesDeLaSemaineDeTransition() {
         // Arrange
         saisirLaSemaineDeTransition();
         banc.donneurDOrdre();
@@ -412,7 +412,40 @@ class PartDuPrestataireTest {
                 Optional.of("2026-W27"), Optional.empty()));
 
         // Assert
-        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("400.00"));
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("1300.00"));
+    }
+
+    @Test
+    void doitRetenirLaSaisieDuDonneurDOrdrePlusRecenteQueCellesDesPrestataires() {
+        // Arrange
+        saisirLaSemaineDeTransition();
+        banc.horloge.avancer(Duration.ofMinutes(1));
+        banc.donneurDOrdre();
+        saisirPrevisionnel("2026-W27", "1000", "conseiller");
+
+        // Act
+        PrevisionnelHebdomadaireVue vue = banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire,
+                Optional.of("2026-W27"), Optional.empty()));
+
+        // Assert
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("1000.00"));
+    }
+
+    @Test
+    void doitRetenirLesSaisiesDesPrestatairesPlusRecentesQueCelleDuDonneurDOrdre() {
+        // Arrange
+        banc.donneurDOrdre();
+        saisirPrevisionnel("2026-W27", "1000", "conseiller");
+        banc.horloge.avancer(Duration.ofMinutes(1));
+        saisirLaSemaineDeTransition();
+        banc.donneurDOrdre();
+
+        // Act
+        PrevisionnelHebdomadaireVue vue = banc.previsionnel().traiter(new PrevisionnelHebdomadaireRequete(banc.locataire,
+                Optional.of("2026-W27"), Optional.empty()));
+
+        // Assert
+        assertThat(vue.semaines().getLast().saisi()).contains(new BigDecimal("1300.00"));
     }
 
     /** Semaine 27 : 900 $ saisis par le gérant du prestataire sortant, puis, une minute après, 400 $ par celui de l'entrant. */
