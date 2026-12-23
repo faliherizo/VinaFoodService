@@ -1,10 +1,10 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.AccesInterdit;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.AuthentificationCourante;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.RevendicationsJeton;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -21,7 +21,7 @@ public class ContexteLocataireJetonAdaptateur implements ContexteLocataire {
     public LocataireId locataireId() {
         String locataire = AuthentificationCourante.jeton().getClaimAsString(RevendicationsJeton.LOCATAIRE);
         if (locataire == null) {
-            throw new AccessDeniedException("Jeton sans tenant");
+            throw new AccesInterdit(ContexteLocataire.SANS_TENANT);
         }
         return new LocataireId(UUID.fromString(locataire));
     }

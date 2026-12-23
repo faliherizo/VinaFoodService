@@ -1,11 +1,11 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.AccesInterdit;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.adaptateur.ContexteLocataireJetonAdaptateur;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -55,6 +55,7 @@ class ContexteLocataireJetonAdaptateurTest {
         ThrowingCallable lecture = contexte::locataireId;
 
         // Assert
-        assertThatThrownBy(lecture).isInstanceOf(AccessDeniedException.class).hasMessage("Jeton sans tenant");
+        assertThatThrownBy(lecture).isInstanceOf(AccesInterdit.class).extracting(echec -> ((AccesInterdit) echec).code())
+                .isEqualTo("commun.securite.acces-refuse");
     }
 }

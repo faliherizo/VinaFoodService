@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -16,22 +17,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Index de la liste des fournisseurs facturés (VF-84, ENF-12) : le dernier nom de chaque fournisseur se lit dans l'ordre de
  * {@code facture_fournisseur_saisie_ix}, par un parcours d'index seul, sans tri ; sans lui, toutes les factures du tenant sont
- * parcourues puis triées. Plans pris sous le rôle applicatif et la portée du tenant (RLS forcée), dans une transaction annulée.
+ * triées. Plans pris sous le rôle applicatif et la portée du tenant (RLS forcée), dans une transaction annulée.
  */
 class FournisseursFacturesIndexPostgresTest extends IntegrationPostgres {
 
-    /** SQL de {@code ControlePrixLectureAdaptateur.FOURNISSEURS}, tel que le traduit Hibernate (rang par groupe, 200 au plus). */
+    /**
+     * SQL de {@code ControlePrixLectureAdaptateur.FOURNISSEURS}, tel que le traduit Hibernate (rang par groupe, 200 au plus, tenant
+     * lié) ; recopié à la main : à reprendre si cette requête HQL change.
+     */
     private static final String FOURNISSEURS = """
             select r.fournisseur_id, r.fournisseur_nom from (
                 select f.fournisseur_id as fournisseur_id, f.fournisseur_nom as fournisseur_nom,
                        row_number() over (partition by f.fournisseur_id order by f.saisie_le desc, f.id) as rang
-                from finance.facture f where f.locataire_id = '%s') r
+                from finance.facture f where f.locataire_id = ?) r
             where r.rang = 1 order by r.fournisseur_id fetch first 200 rows only""";
 
     @Test
     void doitLireLesFournisseursFacturesParLIndexSansTrier() throws Exception {
         // Arrange
-        UUID locataire = volumeDeFactures();
+        UUID locataire = volumeDeFactures(UUID.fromString("0c7e5f1a-2b3d-4e8f-9a6b-1d2c3e4f5a01"));
 
         // Act
         String plan = String.join("\n", plan(locataire, false));
@@ -41,20 +45,19 @@ class FournisseursFacturesIndexPostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitParcourirEtTrierToutesLesFacturesSansLIndex() throws Exception {
+    void doitTrierToutesLesFacturesSansLIndex() throws Exception {
         // Arrange
-        UUID locataire = volumeDeFactures();
+        UUID locataire = volumeDeFactures(UUID.fromString("0c7e5f1a-2b3d-4e8f-9a6b-1d2c3e4f5a02"));
 
         // Act
         String plan = String.join("\n", plan(locataire, true));
 
         // Assert
-        assertThat(plan).contains("Seq Scan on facture").contains("Sort Key: f.fournisseur_id, f.saisie_le DESC, f.id");
+        assertThat(plan).contains("Sort Key: f.fournisseur_id, f.saisie_le DESC, f.id").doesNotContain("facture_fournisseur_saisie_ix");
     }
 
     /** 5 000 factures de 50 fournisseurs dans un tenant ; carte de visibilité et statistiques à jour. */
-    private static UUID volumeDeFactures() {
-        UUID locataire = UUID.randomUUID();
+    private static UUID volumeDeFactures(UUID locataire) {
         proprietaire().sql("""
                 INSERT INTO finance.facture (locataire_id, id, numero, date_facture, fournisseur_id, fournisseur_nom, site_id,
                     commande_id, commande_numero, devise, saisie_par, saisie_le, devise_tenue, taux, taux_date_effet)
@@ -75,12 +78,18 @@ class FournisseursFacturesIndexPostgresTest extends IntegrationPostgres {
                 instruction.execute("DROP INDEX finance.facture_fournisseur_saisie_ix");
             }
             instruction.execute("SET LOCAL ROLE " + ROLE_APPLICATION);
-            instruction.execute("SELECT set_config('app.locataire_id', '" + locataire + "', true)");
+            try (PreparedStatement portee = connexion.prepareStatement("SELECT set_config('app.locataire_id', ?, true)")) {
+                portee.setString(1, locataire.toString());
+                portee.executeQuery().close();
+            }
             List<String> lignes = new ArrayList<>();
-            try (ResultSet resultat = instruction.executeQuery("EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF) "
-                    + FOURNISSEURS.formatted(locataire))) {
-                while (resultat.next()) {
-                    lignes.add(resultat.getString(1));
+            try (PreparedStatement requete = connexion.prepareStatement("EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF) "
+                    + FOURNISSEURS)) {
+                requete.setObject(1, locataire);
+                try (ResultSet resultat = requete.executeQuery()) {
+                    while (resultat.next()) {
+                        lignes.add(resultat.getString(1));
+                    }
                 }
             }
             connexion.rollback();

@@ -60,7 +60,7 @@ class SessionDuTenantTest extends IntegrationPostgres {
     void doitServirLaSessionDUnTenantSansPermission() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get("/api/v1/configuration/session")
-                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(UUID.randomUUID())));
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(UUID.fromString("5d0c3a9e-84b1-4f6a-a2c7-9e1b0f3d6a24"))));
 
         // Assert
         reponse.andExpect(status().isOk());

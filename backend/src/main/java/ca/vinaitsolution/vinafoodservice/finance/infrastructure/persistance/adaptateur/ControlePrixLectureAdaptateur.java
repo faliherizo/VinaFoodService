@@ -50,7 +50,11 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
             select d.factureId, l.denreeId, d.id, d.numero, d.nature, d.etat from LigneAjustementJpa l
             join DemandeAjustementJpa d on d.locataireId = l.locataireId and d.id = l.demandeId
             where l.locataireId = :locataire and d.factureId in (:factures) and d.etat <> 'REFUSEE'""";
-    /** Dernier nom retenu de chaque fournisseur facturé : l'ancien {@code DISTINCT ON} devient un rang par groupe. */
+    /**
+     * Dernier nom retenu de chaque fournisseur facturé : l'ancien {@code DISTINCT ON} devient un rang par groupe. Servi par l'index
+     * {@code facture_fournisseur_saisie_ix} (VF-84) ; son plan est gardé par {@code FournisseursFacturesIndexPostgresTest}, qui
+     * recopie cette requête : les modifier ensemble.
+     */
     private static final String FOURNISSEURS = """
             select r.fournisseurId, r.fournisseurNom from (
                 select f.fournisseurId as fournisseurId, f.fournisseurNom as fournisseurNom,

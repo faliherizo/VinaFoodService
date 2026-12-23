@@ -50,6 +50,8 @@ L'application n'a aucun canal de poussée. Contraintes :
 
 1. **Route** `GET /api/v1/pilotage/alertes/avis/non-lus/flux` (`text/event-stream`), déclarée dans `ReglesAccesPilotage`
    (`authenticated()`, comme `non-lus`) : jeton porteur validé par la chaîne ordinaire (signature, expiration, tenant inscrit et actif).
+   *Précisé par VF-84 (2026-12-23) : la règle `authenticated()` devient `SessionDuTenant` (jeton de tenant exigé ; la console de
+   la plateforme reçoit 403 au lieu de 500).*
    Le destinataire est le sujet du jeton, jamais un paramètre. Événement `non-lus`, donnée `{"nonLus": n}` et rien d'autre ; battement
    par commentaire SSE. En-têtes `Cache-Control: no-store` et `X-Accel-Buffering: no` (nginx ne retient pas les trames).
 2. **Ouverture** (`SuivreAvisNonLusGestionnaire`) : la fin du flux est le plus tôt de l'expiration du jeton et de 15 minutes
