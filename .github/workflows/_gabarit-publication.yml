@@ -1,0 +1,131 @@
+# Gabarit DevSecOps — PUBLICATION (ADR 0200). Les deux images de production, construites pour l'architecture servie (ECS Fargate
+# ARM64, exécuteur ARM natif), réanalysées par la même porte Trivy que le gabarit des images, poussées vers GHCR puis, PAR EMPREINTE :
+#   - signées sans clé (cosign, certificat Fulcio lié au jeton OIDC de ce passage, inscrit au journal de transparence Rekor) ;
+#   - attestées : nomenclature CycloneDX (cosign attest) et provenance SLSA (attestation de GitHub).
+# Aucune clé ni aucun secret n'est stocké. Appelé par devsecops.yml sur poussée vers main ou develop seulement, après toutes les portes.
+# Vérification au déploiement : scripts/verifier_images.py (identité attendue : ce fichier, sur main ou develop).
+name: "Gabarit — publication"
+
+on:
+  workflow_call:
+    outputs:
+      image-api:
+        description: "Image de l'API publiée, par empreinte"
+        value: ${{ jobs.publication.outputs.image-api }}
+      image-web:
+        description: "Image du client web publiée, par empreinte"
+        value: ${{ jobs.publication.outputs.image-web }}
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publication:
+    name: Publication (GHCR, cosign, attestations)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    outputs:
+      image-api: ${{ steps.pousser.outputs.image-api }}
+      image-web: ${{ steps.pousser.outputs.image-web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Noms des images
+        id: noms
+        env:
+          PROPRIETAIRE: ${{ github.repository_owner }}
+        run: |
+          # GHCR n'accepte que des minuscules.
+          depot="ghcr.io/${PROPRIETAIRE,,}"
+          echo "api=${depot}/vinafood-api" >> "$GITHUB_OUTPUT"
+          echo "web=${depot}/vinafood-web" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          platforms: linux/arm64
+          load: true
+          tags: ${{ steps.noms.outputs.api }}:${{ github.sha }}
+          cache-from: type=gha,scope=vinafood-api-arm64
+          cache-to: type=gha,scope=vinafood-api-arm64,mode=max
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: frontend/Dockerfile
+          target: production
+          platforms: linux/arm64
+          load: true
+          tags: ${{ steps.noms.outputs.web }}:${{ github.sha }}
+          cache-from: type=gha,scope=vinafood-web-arm64
+          cache-to: type=gha,scope=vinafood-web-arm64,mode=max
+      # Même porte que le gabarit des images, sur les octets mêmes qui seront poussés.
+      - uses: ./.github/actions/trivy
+        with: { commande: image, cible: "${{ steps.noms.outputs.api }}:${{ github.sha }}", sbom: sbom-api.cdx.json }
+      - uses: ./.github/actions/trivy
+        with: { commande: image, cible: "${{ steps.noms.outputs.web }}:${{ github.sha }}", sbom: sbom-web.cdx.json }
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pousser (commit et branche) et relever les empreintes
+        id: pousser
+        env:
+          API: ${{ steps.noms.outputs.api }}
+          WEB: ${{ steps.noms.outputs.web }}
+          COMMIT: ${{ github.sha }}
+          BRANCHE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for nom in api web; do
+            image="API"; [ "$nom" = web ] && image="WEB"
+            depot="${!image}"
+            docker tag "$depot:$COMMIT" "$depot:$BRANCHE"
+            docker push "$depot:$COMMIT"
+            docker push "$depot:$BRANCHE"
+            reference="$(docker inspect --format '{{index .RepoDigests 0}}' "$depot:$COMMIT")"
+            case "$reference" in "$depot"@sha256:*) ;; *) echo "::error::empreinte introuvable pour $depot"; exit 1 ;; esac
+            echo "image-$nom=$reference" >> "$GITHUB_OUTPUT"
+            echo "empreinte-$nom=${reference#*@}" >> "$GITHUB_OUTPUT"
+          done
+      - uses: sigstore/cosign-installer@v3
+      - name: Signer et attester la nomenclature (cosign sans clé)
+        env:
+          IMAGE_API: ${{ steps.pousser.outputs.image-api }}
+          IMAGE_WEB: ${{ steps.pousser.outputs.image-web }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$IMAGE_API"
+          cosign sign --yes "$IMAGE_WEB"
+          cosign attest --yes --type cyclonedx --predicate sbom-api.cdx.json "$IMAGE_API"
+          cosign attest --yes --type cyclonedx --predicate sbom-web.cdx.json "$IMAGE_WEB"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.noms.outputs.api }}
+          subject-digest: ${{ steps.pousser.outputs.empreinte-api }}
+          push-to-registry: true
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.noms.outputs.web }}
+          subject-digest: ${{ steps.pousser.outputs.empreinte-web }}
+          push-to-registry: true
+      - name: Résumé
+        env:
+          IMAGE_API: ${{ steps.pousser.outputs.image-api }}
+          IMAGE_WEB: ${{ steps.pousser.outputs.image-web }}
+        run: |
+          {
+            echo "## Images publiées et signées"
+            echo "| Image | Référence à déployer (par empreinte) |"
+            echo "|---|---|"
+            echo "| API | \`$IMAGE_API\` |"
+            echo "| Client web | \`$IMAGE_WEB\` |"
+            echo
+            echo "Vérifier avant le déploiement : \`python3 scripts/verifier_images.py --depot ${GITHUB_REPOSITORY} <fichier .tfvars>\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sbom-images-publiees, path: "*.cdx.json", if-no-files-found: ignore }

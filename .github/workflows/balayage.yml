@@ -1,0 +1,117 @@
+# Balayage planifié (VF-82, contrôle VUL-02) : un avis de vulnérabilité publié APRÈS une construction doit se voir sans attendre la
+# poussée suivante. Réemploie les gabarits et l'action Trivy épinglée du flux DevSecOps ; aucun outil nouveau.
+#   chaque jour   : dépendances déclarées (Trivy fs, npm audit, OWASP dependency-check) contre les avis du jour ;
+#   chaque lundi  : en plus, les images reconstruites de la branche par défaut, et les images PUBLIÉES (main) tirées de GHCR.
+# Un échec notifie par GitHub ; le correctif suit la procédure des sévérités (critique 7 j, élevée 30 j : contrôle VUL-03).
+# Un « schedule » ne joue que sur la branche par défaut du dépôt.
+name: Balayage planifié
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      images:
+        description: "Balayer aussi les images (reconstruites et publiées)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: balayage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dependances:
+    uses: ./.github/workflows/_gabarit-dependances.yml
+    secrets:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+  jour:
+    name: Jour du balayage des images
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.jour.outputs.images }}
+    steps:
+      - id: jour
+        env:
+          DEMANDE: ${{ inputs.images }}
+        run: |
+          # Lundi (1) pour le passage planifié ; au choix pour un passage manuel.
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "images=${DEMANDE}" >> "$GITHUB_OUTPUT"
+          elif [ "$(date -u +%u)" = "1" ]; then
+            echo "images=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "images=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  images:
+    needs: jour
+    if: needs.jour.outputs.images == 'true'
+    uses: ./.github/workflows/_gabarit-images.yml
+    with: { etiquette: balayage }
+
+  images-publiees:
+    name: Images publiées (main, Trivy)
+    needs: jour
+    if: needs.jour.outputs.images == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [vinafood-api, vinafood-web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tirer l'image publiée
+        id: tirer
+        env:
+          PROPRIETAIRE: ${{ github.repository_owner }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          reference="ghcr.io/${PROPRIETAIRE,,}/${IMAGE}:main"
+          if docker pull "$reference"; then
+            echo "reference=$reference" >> "$GITHUB_OUTPUT"
+          else
+            # Avant la première publication (ADR 0200), rien à balayer : dit dans le résumé, sans échec.
+            echo "::warning::$reference introuvable : aucune image publiée à balayer"
+            echo "| $IMAGE | introuvable (aucune publication) |" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.tirer.outputs.reference != ''
+        uses: ./.github/actions/trivy
+        with: { commande: image, cible: "${{ steps.tirer.outputs.reference }}", rapport: "trivy-${{ matrix.image }}.sarif" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "sarif-${{ matrix.image }}-publiee", path: "*.sarif", if-no-files-found: ignore }
+
+  bilan:
+    name: Bilan du balayage
+    needs: [dependances, jour, images, images-publiees]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bilan
+        run: |
+          {
+            echo "## Balayage planifié — $(date -u +%F)"
+            echo "| Porte | Résultat |"
+            echo "|---|---|"
+            echo "| Dépendances (Trivy, npm audit, dependency-check) | ${{ needs.dependances.result }} |"
+            echo "| Images reconstruites (Trivy) | ${{ needs.images.result }} |"
+            echo "| Images publiées (Trivy) | ${{ needs.images-publiees.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "${{ needs.dependances.result }}" = "success" ] || exit 1
+          for r in "${{ needs.images.result }}" "${{ needs.images-publiees.result }}"; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

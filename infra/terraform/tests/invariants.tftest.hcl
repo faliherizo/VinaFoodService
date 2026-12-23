@@ -50,6 +50,10 @@ mock_provider "aws" {
   mock_data "aws_caller_identity" {
     defaults = { account_id = "123456789012" }
   }
+  # Compte de livraison des journaux d'ELB publié par AWS pour ca-central-1.
+  mock_data "aws_elb_service_account" {
+    defaults = { arn = "arn:aws:iam::985666609251:root" }
+  }
 }
 mock_provider "random" {}
 
@@ -86,8 +90,8 @@ variables {
   environnement        = "production"
   domaine              = "vinafood.example"
   certificat_arn       = "arn:aws:acm:ca-central-1:123456789012:certificate/essai"
-  image_api            = "essai/api:1"
-  image_web            = "essai/web:1"
+  image_api            = "essai/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  image_web            = "essai/web@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   oidc_emetteur        = "https://identite.example/realms/vinafood"
   oidc_cles            = "https://identite.example/realms/vinafood/certs"
   releve_inter_regions = true
@@ -610,4 +614,54 @@ run "echec_de_replication_des_documents_en_alarme" {
     condition     = length(aws_cloudwatch_metric_alarm.replication_documents) == 1 && can(regex("^S3 — ", aws_cloudwatch_metric_alarm.replication_documents[0].alarm_description))
     error_message = "Un échec de réplication des documents vers la relève est une alerte (EC-16)."
   }
+}
+
+# --- Journaux d'accès et images (VF-82, ADR 0200) ---
+
+run "journaux_d_acces_conserves_365_jours_et_livrables" {
+  command = plan
+  assert {
+    condition = alltrue([
+      one([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.expiration[0].days if r.id == "conservation-des-journaux"]) == 365,
+      aws_cloudwatch_log_group.application.retention_in_days == 365,
+      aws_cloudwatch_log_group.flux_reseau.retention_in_days == 365,
+    ])
+    error_message = "Journaux d'accès, de l'application et du réseau : 365 jours (INF-05, lieux des données)."
+  }
+  assert {
+    condition = alltrue([
+      one([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.noncurrent_version_expiration[0].noncurrent_days if r.id == "conservation-des-journaux"]) == 1,
+      anytrue([for r in aws_s3_bucket_lifecycle_configuration.journaux_acces.rule : r.expiration[0].expired_object_delete_marker == true]),
+    ])
+    error_message = "Seau versionné : une version expirée ne doit pas survivre au-delà du lendemain, ni son marqueur."
+  }
+  assert {
+    condition     = one(aws_s3_bucket_server_side_encryption_configuration.journaux_acces.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "AES256"
+    error_message = "L'ALB et la journalisation S3 ne livrent qu'à un seau SSE-S3."
+  }
+  assert {
+    condition = alltrue([
+      strcontains(aws_s3_bucket_policy.journaux_acces.policy, "arn:aws:iam::985666609251:root"),
+      strcontains(aws_s3_bucket_policy.journaux_acces.policy, "/alb/AWSLogs/123456789012/*"),
+      strcontains(aws_s3_bucket_policy.journaux_acces.policy, "logging.s3.amazonaws.com"),
+      strcontains(aws_s3_bucket_policy.journaux_acces.policy, "aws:SecureTransport"),
+    ])
+    error_message = "Le seau des journaux d'accès autorise la livraison de l'ALB et de la journalisation S3, en TLS seulement."
+  }
+}
+
+run "image_de_l_api_par_etiquette_refusee" {
+  command = plan
+  variables {
+    image_api = "essai/api:1"
+  }
+  expect_failures = [var.image_api]
+}
+
+run "image_du_client_web_sans_empreinte_refusee" {
+  command = plan
+  variables {
+    image_web = "essai/web@sha256:a-remplacer"
+  }
+  expect_failures = [var.image_web]
 }

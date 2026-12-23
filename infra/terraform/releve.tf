@@ -142,7 +142,7 @@ resource "aws_cloudwatch_log_group" "releve_flux_reseau" {
   count             = local.releve_active ? 1 : 0
   provider          = aws.releve
   name              = "/vpc/${local.prefixe_releve}"
-  retention_in_days = 365
+  retention_in_days = local.conservation_journaux_jours
   kms_key_id        = aws_kms_key.releve.arn
 }
 

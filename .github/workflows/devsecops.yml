@@ -3,11 +3,13 @@
 #
 #   secrets ─┐
 #   sast ────┤
-#   dépendances ─┼─▶ images (SBOM) ─▶ intrusion (pile éphémère, ZAP) ─▶ bilan
+#   dépendances ─┼─▶ images (SBOM) ─▶ intrusion (pile éphémère, ZAP) ─▶ publication (main, develop) ─▶ bilan
 #   iac ─────┘
 #
 # Les quatre portes statiques tournent en parallèle ; les images ne se construisent que si elles passent (inutile
-# d'analyser une image dont le code fuit un secret) ; l'intrusion ne joue que sur des images saines.
+# d'analyser une image dont le code fuit un secret) ; l'intrusion ne joue que sur des images saines. Sur poussée vers main ou
+# develop seulement, les images passées par toutes les portes sont publiées sur GHCR, signées sans clé et attestées (ADR 0200).
+# Le balayage planifié des dépendances et des images publiées est dans balayage.yml.
 name: DevSecOps
 
 on:
@@ -44,10 +46,20 @@ jobs:
     uses: ./.github/workflows/intrusion.yml
     with: { zap: true }
     secrets: inherit
+  # Publication (ADR 0200) : seul job à recevoir l'écriture des paquets, le jeton OIDC (signature sans clé) et les attestations.
+  publication:
+    needs: [images, intrusion]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    uses: ./.github/workflows/_gabarit-publication.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
 
   bilan:
     name: Bilan des portes
-    needs: [secrets, sast, dependances, iac, images, intrusion]
+    needs: [secrets, sast, dependances, iac, images, intrusion, publication]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -63,7 +75,10 @@ jobs:
             echo "| Infrastructure (Trivy config) | ${{ needs.iac.result }} |"
             echo "| Images et SBOM (Trivy) | ${{ needs.images.result }} |"
             echo "| Intrusion (pentest/, ZAP) | ${{ needs.intrusion.result }} |"
+            echo "| Publication signée (main, develop) | ${{ needs.publication.result }} |"
           } >> "$GITHUB_STEP_SUMMARY"
           for r in "${{ needs.secrets.result }}" "${{ needs.sast.result }}" "${{ needs.dependances.result }}" "${{ needs.iac.result }}" "${{ needs.images.result }}" "${{ needs.intrusion.result }}"; do
             [ "$r" = "success" ] || exit 1
           done
+          # Publication : sautée hors de main et develop, elle doit réussir quand elle s'exécute.
+          case "${{ needs.publication.result }}" in success|skipped) ;; *) exit 1 ;; esac

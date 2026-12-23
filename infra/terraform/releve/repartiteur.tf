@@ -57,6 +57,34 @@ resource "aws_s3_bucket_policy" "journaux_acces" {
   })
 }
 
+# Conservation des journaux d'accès : 365 jours, comme en production (INF-05, VF-82) ; versions non courantes retirées le lendemain.
+resource "aws_s3_bucket_lifecycle_configuration" "journaux_acces" {
+  bucket     = aws_s3_bucket.journaux_acces.id
+  depends_on = [aws_s3_bucket_versioning.journaux_acces]
+  rule {
+    id     = "conservation-des-journaux"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = local.conservation_journaux_jours
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+  rule {
+    id     = "marqueurs-orphelins"
+    status = "Enabled"
+    filter {}
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+}
+
 #trivy:ignore:AVD-AWS-0053 — application web servie aux postes par Internet (F1), derrière le WAF.
 resource "aws_lb" "web" {
   name                       = substr("${local.prefixe_releve}-web", 0, 32)

@@ -46,7 +46,7 @@ preuve vient de l'exploitation (journaux, revues, billets), que la période d'ob
 | INF-02 | Tenant inscrit et actif vérifié à chaque requête ; autre tenant → introuvable | [ADR 0011](../adr/0011-portee-plateforme-et-registre-des-tenants.md) ; essais `doitIsoler…` | CC6.1 | A.8.3 | En place |
 | INF-03 | Réseau à trois étages, aucune adresse publique pour l'API et la base ; groupes de sécurité en refus par défaut ; WAF et limites de débit | `reseau.tf`, `securite.tf`, `repartiteurs.tf` ; `terraform test` (invariants) | CC6.6 | A.8.20-A.8.22 | En place (code) |
 | INF-04 | Configuration de l'infrastructure par le code seulement, vérifiée en CI (format, validation, invariants, Trivy IaC) | `infra/terraform/tests/` ; job `infra` ; gabarit `_gabarit-iac.yml` | CC7.1, CC8.1 | A.8.9 | En place |
-| INF-05 | Journaux de l'application, du réseau et des accès, chiffrés et conservés 365 jours | `calcul.tf`, `reseau.tf`, `stockage.tf` ; [lieux des données](../exploitation/lieux-des-donnees.md) | CC7.2 | A.8.15 | Partiel : expiration du seau des journaux d'accès à fixer |
+| INF-05 | Journaux de l'application, du réseau et des accès, chiffrés et conservés 365 jours | `calcul.tf`, `reseau.tf`, `stockage.tf` (cycle de vie du seau des journaux d'accès, VF-82) ; invariants `journaux_d_acces_conserves_365_jours…` ; [lieux des données](../exploitation/lieux-des-donnees.md) | CC7.2 | A.8.15 | En place (code) |
 | INF-06 | Journal de configuration chaîné par empreintes SHA-256, vérifiable et exportable | [ADR 0013](../adr/0013-journal-de-configuration-par-interception.md) ; `JournalConfigurationArchitectureTest`, `EmpreinteEtFormatsJournalTest` | CC7.2, PI1.5 | A.8.15 | En place |
 | INF-07 | Journal des saisies opérationnelles en ajout seul ; journal de consultation non modifiable par le rôle applicatif | [ADR 0156](../adr/0156-journal-des-saisies-par-interception-en-ajout-seul.md) ; `InspectionCatalogueTest.doitInterdireLaModificationDuJournalDeConsultationAuRoleApplicatif` | CC7.2 | A.8.15 | En place |
 | INF-08 | Supervision et alertes d'exploitation (disponibilité, latence, erreurs, saturation, retard de réplique) | [catalogue des alertes](../exploitation/catalogue-alertes.md) ; `surveillance.tf` | CC7.2, A1.1 | A.8.16 | En place (code) |
@@ -85,14 +85,14 @@ preuve vient de l'exploitation (journaux, revues, billets), que la période d'ob
 | CHG-04 | Essais d'intrusion automatisés de chaque route, chaque semaine et à chaque version majeure | `pentest/` ; `intrusion.yml` | CC4.1, CC7.1 | A.8.29 | Partiel : essai d'intrusion par un tiers indépendant à commander |
 | CHG-05 | Contrat d'API versionné et comparé au code | `ContratApiDocumentationTest` ; [OpenAPI](../api/openapi.json) | CC8.1 | A.8.26 | En place |
 | CHG-06 | Intégrité des données : verrou optimiste, historiques en ajout seul, contraintes et déclencheurs en base, détection d'anomalies | [ADR 0040](../adr/0040-edition-concurrente-verrou-optimiste.md) ; [dictionnaire de données](../dictionnaire-donnees/README.md) ; anomalies (VF-31) | PI1.2-PI1.5 | A.8.3 | En place |
-| CHG-07 | Changement en production : essai en recette, approbation, notes de version, retour arrière ; images signées et vérifiées au déploiement | [notes de version](../notes-de-version.md) ; Terraform | CC8.1 | A.8.32 | À mettre en place : registre des changements de production, signature des images |
+| CHG-07 | Changement en production : essai en recette, approbation, notes de version, retour arrière ; images signées et vérifiées au déploiement | [notes de version](../notes-de-version.md) ; [ADR 0200](../adr/0200-images-publiees-signees-sans-cle-et-verifiees-par-empreinte.md) : `_gabarit-publication.yml` (cosign sans clé, attestations), images par empreinte (Terraform), `scripts/verifier_images.py` | CC8.1 | A.8.32 | Partiel : registre des changements de production à instaurer |
 
 ## 7. Vulnérabilités et incidents
 
 | # | Contrôle | Preuve | SOC 2 | ISO 27001 | État |
 |---|---|---|---|---|---|
 | VUL-01 | Analyse des vulnérabilités à chaque construction, bloquante pour élevé ou critique corrigeable | Gabarits `_gabarit-dependances.yml`, `_gabarit-images.yml` | CC7.1 | A.8.8 | En place |
-| VUL-02 | Balayage hebdomadaire des images en service et vigie quotidienne des avis | — | CC7.1 | A.5.7, A.8.8 | À mettre en place : planifier le flux DevSecOps |
+| VUL-02 | Balayage hebdomadaire des images en service et vigie quotidienne des avis | `balayage.yml` (dépendances chaque jour, images reconstruites et publiées chaque lundi) ; `.github/dependabot.yml` (VF-82) | CC7.1 | A.5.7, A.8.8 | En place (code) |
 | VUL-03 | Correctifs selon la sévérité (critique 7 j, élevée 30 j, moyenne 90 j) | Billets de correctif | CC7.1 | A.8.8 | À mettre en place |
 | INC-01 | Gestion des incidents : sévérités S1-S4, escalade, communication au client, analyse rétrospective | [procédure des sévérités](../exploitation/procedure-severites.md), [billetterie](../exploitation/billetterie.md) | CC7.3-CC7.5 | A.5.24-A.5.27 | Partiel : outil de billetterie à retenir |
 | INC-02 | Conservation des preuves (chaîne de possession) et isolement des données d'un tenant pour une enquête | Journaux chaînés ; export de preuve du journal de configuration ; RLS | CC7.4 | A.5.28 | Partiel : procédure d'enquête à écrire |
@@ -109,7 +109,7 @@ preuve vient de l'exploitation (journaux, revues, billets), que la période d'ob
 
 | État | Contrôles |
 |---|---|
-| En place (dont « en place (code) » : mis en œuvre par Terraform, à prouver en exploitation) | 29 |
+| En place (dont « en place (code) » : mis en œuvre par Terraform ou la CI, à prouver en exploitation) | 31 |
 | Partiel | 11 |
-| À mettre en place | 11 |
+| À mettre en place | 9 |
 | **Total** | **51** |

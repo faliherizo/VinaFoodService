@@ -3,7 +3,7 @@ variable "region" {
   default = "ca-central-1"
   validation {
     condition     = var.region == "ca-central-1"
-    error_message = "Les renseignements de santé restent au Québec (DV-4.2) : seule ca-central-1 est admise."
+    error_message = "Les données des clients sont hébergées au Québec (DV-4.2, ENF-02) : seule ca-central-1 est admise."
   }
 }
 
@@ -53,12 +53,24 @@ variable "certificat_arn" {
   description = "Certificat ACM nominatif du domaine (jamais générique)"
 }
 
+# Images désignées par empreinte (ADR 0200) : la signature vérifiée par scripts/verifier_images.py porte sur une empreinte ; une
+# étiquette pourrait être déplacée entre la vérification et le tirage.
 variable "image_api" {
-  type = string
+  type        = string
+  description = "Image de l'API, par empreinte : <registre>/<nom>@sha256:<64 hexadécimaux>"
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$", var.image_api))
+    error_message = "L'image de l'API se désigne par empreinte (…@sha256:<64 hexadécimaux>), signature vérifiée avant le déploiement (ADR 0200)."
+  }
 }
 
 variable "image_web" {
-  type = string
+  type        = string
+  description = "Image du client web (cible production), par empreinte : <registre>/<nom>@sha256:<64 hexadécimaux>"
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$", var.image_web))
+    error_message = "L'image du client web se désigne par empreinte (…@sha256:<64 hexadécimaux>), signature vérifiée avant le déploiement (ADR 0200)."
+  }
 }
 
 variable "api" {
