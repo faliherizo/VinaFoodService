@@ -9,6 +9,18 @@ SaaS multi-tenant de gestion des services alimentaires. Premier appel visé : un
 [la validation de l'appel](dossier-analyse/01_analyse/03_validation_appel_offres.md). Les exigences minimales 4 et 5
 sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou premier client en production avant le dépôt.
 
+## État au 23 décembre 2026
+
+90 stories faites ; le détail et ce qui reste sont dans le [carnet](stories/README.md#reste-à-faire). Dernière série (branche
+`feature/integration-21-dec`) :
+- migration JPA/HQL terminée, lots 1 à 5 de l'[ADR 0189](adr/0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)
+  (VF-66 à VF-74) : la liste `acces-sgbd-a-migrer.txt` est vide, le code propre à PostgreSQL est sous `…dialecte.postgresql` ;
+- compteur des avis poussé par SSE (VF-77, ADR 0194) ; part du budget du prestataire (VF-75, ADR 0195) ; détection des
+  accès anormaux par le journal des accès (VF-76, ADR 0196) ; dettes héritées de la santé (VF-78) ;
+- suite BDD stable à toute heure (VF-80, ADR 0198) ; porte JaCoCo des branches par classe à 0,92 (VF-79).
+
+Index GitNexus : `node .gitnexus/run.cjs analyze --index-only` dans l'arbre principal (il ne fonctionne pas dans un worktree).
+
 ## État au 6 décembre 2026
 
 | Bloc | État |
@@ -77,7 +89,7 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - le rendu PDF/A-UA (`commun.infrastructure.pdf`) est gardé pour les bons de commande (VF-09) et les rapports ;
    - la détection par démasquage est remplacée par la lecture du journal des accès ([ADR 0196](adr/0196-detection-des-acces-anormaux-par-le-journal-des-acces.md), VF-76) ; seul le journal des consultations (`audit.consultation_sensible`) reste, en lecture seule, à retirer à l'échéance de sa conservation ;
    - `IndicateurTableau` cite des permissions de santé (VF-25) ;
-   - `TypeNotification` garde `ALERTE_PORTEUR`, `MESSAGE_EN_EXCEPTION` et `COMPLICATION` (VF-14) ;
+   - `TypeNotification` garde `ALERTE_PORTEUR` et `MESSAGE_EN_EXCEPTION`, sans émetteur (`COMPLICATION` retiré par VF-78) ;
    - messages serveur (`microbiologie.*`…) et textes i18n des écrans retirés, dont le corps de la page vitrine ;
    - permissions `microbiologie.*` dans `identite/demo.sql` et `identite/volume.sql` ;
    - `pentest/` (9 suites utilisent des patients comme données témoins) et `perf/outils/generer-plans` à recaler ;
