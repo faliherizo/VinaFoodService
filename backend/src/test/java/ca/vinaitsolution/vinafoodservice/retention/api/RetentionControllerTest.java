@@ -127,8 +127,15 @@ class RetentionControllerTest extends IntegrationPostgres {
 
         // Assert
         assertThat(compterTraces(locataire)).isEqualTo(1);
-        envoyer(administrateur, "{\"durees\": {\"JOURNAL_SAISIES\": 364}}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("durees.JOURNAL_SAISIES"));
+    }
+
+    @Test
+    void doitRefuserUneDureeDuJournalDesSaisiesSousSonMinimumDUnAn() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(administrateur, "{\"durees\": {\"JOURNAL_SAISIES\": 364}}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("durees.JOURNAL_SAISIES"));
     }
 
     @Test

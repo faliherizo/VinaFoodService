@@ -6,8 +6,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterAnomaliesRequete;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.AnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterAnomaliesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FiltrageAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomalieVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomaliesFiltreesVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExportVue;
@@ -35,7 +35,6 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
@@ -77,10 +76,11 @@ class ExportAnomaliesPilotageTest {
         List<AnomalieVue> suivante = banc.anomalies().traiter(new AnomaliesRequete(banc.locataire, filtres(Optional.empty(),
                 Optional.empty()), new Pagination(2, 1))).page().elements();
         int lecturesAvant = banc.lecture.lectures();
+        ExporterAnomaliesGestionnaire gestionnaire = new ExporterAnomaliesGestionnaire(banc.filtrage(), banc.horloge, rendu);
 
         // Act
-        ExportVue fichier = new ExporterAnomaliesGestionnaire(banc.anomalies(), rendu).traiter(new ExporterAnomaliesRequete(banc.locataire,
-                filtres(Optional.empty(), Optional.empty()), "en-CA"));
+        ExportVue fichier = gestionnaire.traiter(new ExporterAnomaliesRequete(banc.locataire, filtres(Optional.empty(), Optional.empty()),
+                "en-CA"));
 
         // Assert
         assertThat(fichier.nomFichier()).isEqualTo("anomalies-" + BancAnomalies.AUJOURDHUI.minusDays(13) + ".csv");
@@ -101,7 +101,7 @@ class ExportAnomaliesPilotageTest {
     @Test
     void doitAppliquerLesFiltresDeLaListeEtPublierLesCriteres() {
         // Act
-        new ExporterAnomaliesGestionnaire(banc.anomalies(), rendu).traiter(new ExporterAnomaliesRequete(banc.locataire,
+        new ExporterAnomaliesGestionnaire(banc.filtrage(), banc.horloge, rendu).traiter(new ExporterAnomaliesRequete(banc.locataire,
                 filtres(Optional.of("CORRECTIONS_REPETEES"), Optional.of("A_EXAMINER")), "fr-CA"));
 
         // Assert
@@ -115,7 +115,7 @@ class ExportAnomaliesPilotageTest {
     @Test
     void doitRefuserUnFiltreInvalideCommeLaListe() {
         // Arrange
-        ExporterAnomaliesGestionnaire gestionnaire = new ExporterAnomaliesGestionnaire(banc.anomalies(), rendu);
+        ExporterAnomaliesGestionnaire gestionnaire = new ExporterAnomaliesGestionnaire(banc.filtrage(), banc.horloge, rendu);
         ExporterAnomaliesRequete requete = new ExporterAnomaliesRequete(banc.locataire, filtres(Optional.of("METEO"), Optional.empty()),
                 "fr-CA");
 
@@ -128,11 +128,10 @@ class ExportAnomaliesPilotageTest {
     }
 
     @Test
-    void doitExporterCinqMilleAnomaliesEtRefuserAuDela() {
+    void doitExporterJusquACinqMilleAnomalies() {
         // Arrange
-        ExporterAnomaliesGestionnaire limite = new ExporterAnomaliesGestionnaire(retenant(ExporterAnomaliesGestionnaire.LIGNES_MAX), rendu);
-        ExporterAnomaliesGestionnaire excedent = new ExporterAnomaliesGestionnaire(retenant(ExporterAnomaliesGestionnaire.LIGNES_MAX + 1),
-                rendu);
+        ExporterAnomaliesGestionnaire limite = new ExporterAnomaliesGestionnaire(retenant(ExporterAnomaliesGestionnaire.LIGNES_MAX),
+                banc.horloge, rendu);
         ExporterAnomaliesRequete requete = new ExporterAnomaliesRequete(banc.locataire, filtres(Optional.empty(), Optional.empty()), "fr-CA");
 
         // Act
@@ -140,18 +139,32 @@ class ExportAnomaliesPilotageTest {
 
         // Assert
         assertThat(fichier.nomFichier()).isEqualTo("anomalies-2026-11-22.csv");
-        assertThatThrownBy(() -> excedent.traiter(requete)).isInstanceOf(ExportAnomaliesTropVaste.class);
-        assertThat(rendues).hasSize(1);
+        assertThat(rendues).singleElement().satisfies(vue -> assertThat(vue.anomalies()).hasSize(ExporterAnomaliesGestionnaire.LIGNES_MAX));
+    }
+
+    @Test
+    void doitRefuserPlusDeCinqMilleAnomaliesSansRendreDeFichier() {
+        // Arrange
+        ExporterAnomaliesGestionnaire excedent = new ExporterAnomaliesGestionnaire(retenant(ExporterAnomaliesGestionnaire.LIGNES_MAX + 1),
+                banc.horloge, rendu);
+        ExporterAnomaliesRequete requete = new ExporterAnomaliesRequete(banc.locataire, filtres(Optional.empty(), Optional.empty()), "fr-CA");
+
+        // Act
+        Throwable refus = catchThrowable(() -> excedent.traiter(requete));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ExportAnomaliesTropVaste.class);
+        assertThat(rendues).isEmpty();
     }
 
     /** Lecture qui retient {@code nombre} fois la même anomalie, sans détection. */
-    private AnomaliesGestionnaire retenant(int nombre) {
+    private FiltrageAnomalies retenant(int nombre) {
         AnomalieVue vue = new AnomalieVue(new Anomalie(new Anomalie.Constat(TypeAnomalie.CORRECTIONS_REPETEES, GraviteAlerte.AVERTISSEMENT,
                 "r"), banc.camp, new Anomalie.Objet(NatureObjetAnomalie.PRESENCE, "k", "Dîner"), HIER, List.of(), Set.of()), "Camp",
                 EtatAnomalie.A_EXAMINER);
-        return new AnomaliesGestionnaire(banc.calcul(), banc.horloge, banc.lecture) {
+        return new FiltrageAnomalies(banc.calcul(), banc.lecture) {
             @Override
-            public AnomaliesFiltreesVue filtrer(LocataireId locataire, AnomaliesRequete.Filtres filtres) {
+            public AnomaliesFiltreesVue filtrer(LocataireId locataire, AnomaliesFiltreesVue.Criteres criteres) {
                 return new AnomaliesFiltreesVue(new AnomaliesFiltreesVue.Criteres(Optional.of(UUID.randomUUID()), Optional.empty(),
                         Optional.empty(), LocalDate.of(2026, 11, 22)), Collections.nCopies(nombre, vue), nombre, List.of(), Set.of());
             }

@@ -115,7 +115,7 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitArchiverEnFamilleAuditLesTracesEchuesDuJournalDesSaisiesPuisEnDisposer() {
+    void doitArchiverEnFamilleAuditLesTracesEchuesDuJournalDesSaisiesDuSeulTenant() {
         // Arrange
         trace(locataire, "2024-01-10T10:00:00Z");
         trace(locataire, "2026-01-10T10:00:00Z");
@@ -130,7 +130,20 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         assertThat(compter("audit.trace_saisie", autre)).isEqualTo(1);
         assertThat(archive.lister(new LocataireId(locataire), Optional.of("JOURNAL_SAISIES"), new Pagination(1, 20)).elements())
                 .singleElement().satisfies(document -> assertThat(document.famille()).isEqualTo("AUDIT"));
-        assertThat(archivage.disposer(new LocataireId(locataire), "JOURNAL_SAISIES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
+    }
+
+    @Test
+    void doitDisposerDesTracesArchiveesDuJournalDesSaisiesAEcheance() {
+        // Arrange
+        trace(locataire, "2024-01-10T10:00:00Z");
+        archivage.archiver(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1000);
+
+        // Act
+        int disposees = archivage.disposer(new LocataireId(locataire), "JOURNAL_SAISIES", Instant.now().plusSeconds(60), 1000);
+
+        // Assert
+        assertThat(disposees).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("JOURNAL_SAISIES"), new Pagination(1, 20)).elements()).isEmpty();
     }
 
     @Test

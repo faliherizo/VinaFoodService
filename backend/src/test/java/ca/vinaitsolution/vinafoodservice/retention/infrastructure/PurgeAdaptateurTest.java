@@ -109,7 +109,21 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitDetruireParLotsLesTracesEchuesDuJournalDesSaisiesDuSeulTenant() {
+    void doitDetruireAuPlusUnLotDeTracesEchuesDuJournalDesSaisies() {
+        // Arrange
+        trace(locataire, "2024-06-01T00:00:00Z");
+        trace(locataire, "2024-06-02T00:00:00Z");
+
+        // Act
+        int detruites = destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1);
+
+        // Assert
+        assertThat(detruites).isEqualTo(1);
+        assertThat(compter("audit.trace_saisie", locataire)).isEqualTo(1);
+    }
+
+    @Test
+    void doitDetruireLesTracesEchuesDuJournalDesSaisiesDuSeulTenant() {
         // Arrange
         trace(locataire, "2024-06-01T00:00:00Z");
         trace(locataire, "2024-06-02T00:00:00Z");
@@ -117,11 +131,10 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         trace(autre, "2024-06-01T00:00:00Z");
 
         // Act
-        int premierLot = destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1);
+        int detruites = destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1000);
 
         // Assert
-        assertThat(premierLot).isEqualTo(1);
-        assertThat(destruction.detruire(new LocataireId(locataire), "JOURNAL_SAISIES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(detruites).isEqualTo(2);
         assertThat(proprietaire().sql("SELECT saisie_le FROM audit.trace_saisie WHERE locataire_id = :l").param("l", locataire)
                 .query(java.time.OffsetDateTime.class).single().toInstant()).isEqualTo(Instant.parse("2026-10-02T00:00:00Z"));
         assertThat(compter("audit.trace_saisie", autre)).isEqualTo(1);

@@ -141,17 +141,42 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserLExportHorsPorteeInvalideOuSansPermissionSansLeConsigner() throws Exception {
+    void doitRefuserLExportDUnSiteHorsPorteeSansLeConsigner() throws Exception {
+        // Arrange
+        UUID autre = UUID.randomUUID();
+
         // Act
-        ResultActions horsPortee = envoyer(get(EXPORT).param("siteId", camp), Jetons.porteur(UUID.randomUUID(), "pilotage.anomalies.lire"));
+        ResultActions reponse = envoyer(get(EXPORT).param("siteId", camp), Jetons.porteur(autre, "pilotage.anomalies.lire"));
 
         // Assert
-        horsPortee.andExpect(status().isNotFound());
-        envoyer(get(EXPORT).param("type", "METEO"), chef).andExpect(status().isBadRequest())
+        reponse.andExpect(status().isNotFound());
+        assertThat(exportsConsignes(autre)).isZero();
+    }
+
+    @Test
+    void doitRefuserLExportDUnFiltreInvalideSansLeConsigner() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT).param("type", "METEO"), chef);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erreurs[0].champ").value("type"));
-        envoyer(get(EXPORT), Jetons.porteur(locataire, "pilotage.lire")).andExpect(status().isForbidden());
-        assertThat(proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES'")
-                .param("l", locataire).query(Long.class).single()).isZero();
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    @Test
+    void doitRefuserLExportSansLaPermissionDeLireLesAnomaliesSansLeConsigner() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(EXPORT), Jetons.porteur(locataire, "pilotage.lire"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+        assertThat(exportsConsignes(locataire)).isZero();
+    }
+
+    private long exportsConsignes(UUID tenant) {
+        return proprietaire().sql("SELECT count(*) FROM identite.journal_acces WHERE locataire_id = :l AND nature = 'EXPORT_DONNEES'")
+                .param("l", tenant).query(Long.class).single();
     }
 
     @Test

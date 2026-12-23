@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
@@ -29,6 +29,8 @@ function rendre(chemin: string, donnees: DonneesPilotage = {}, permissions: read
 }
 
 describe("PageAnomalies", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
   it("liste les anomalies ouvertes avec leur type, donnée, site, jour et état, sans violation", async () => {
     // Act
     const { container, pilotage } = rendre("/administration/anomalies");
@@ -108,7 +110,6 @@ describe("PageAnomalies", () => {
     await waitFor(() => { expect(creer).toHaveBeenCalledTimes(1); });
     expect(pilotage.exportsAnomalies).toEqual([{ siteId: "s-camp", type: "MODIFICATION_TARDIVE", etat: "JUSTIFIEE", depuis: "" }]);
     expect(await violations(container)).toEqual([]);
-    creer.mockRestore();
   });
 
   it("annonce l'export en préparation, bouton suspendu", async () => {

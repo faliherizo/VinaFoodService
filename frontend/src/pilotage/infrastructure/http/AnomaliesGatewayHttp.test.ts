@@ -64,7 +64,17 @@ describe("PilotageGatewayHttp — anomalies", () => {
 
     // Assert
     expect(await fichier.contenu.text()).toBe("Gravité;Type;État");
-    expect(await (await gateway.exporterAnomalies({ siteId: "", type: "", etat: "", depuis: "" })).contenu.text()).toBe("Gravité;Type");
+  });
+
+  it("exporte toutes les anomalies ouvertes sans paramètre quand aucun filtre n'est choisi", async () => {
+    // Arrange
+    const gateway = new PilotageGatewayHttp(client());
+
+    // Act
+    const fichier = await gateway.exporterAnomalies({ siteId: "", type: "", etat: "", depuis: "" });
+
+    // Assert
+    expect(await fichier.contenu.text()).toBe("Gravité;Type");
   });
 
   it("envoie une décision et omet un motif vide", async () => {

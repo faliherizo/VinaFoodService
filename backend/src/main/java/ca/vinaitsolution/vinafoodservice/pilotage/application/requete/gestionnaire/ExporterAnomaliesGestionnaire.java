@@ -1,8 +1,11 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterAnomaliesRequete;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FiltrageAnomalies;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.AnomaliesValidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AnomaliesFiltreesVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExportVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.ExportAnomaliesTropVaste;
@@ -19,20 +22,24 @@ public class ExporterAnomaliesGestionnaire {
     public static final int LIGNES_MAX = 5_000;
     static final String CSV = "text/csv;charset=UTF-8";
 
-    private final AnomaliesGestionnaire anomalies;
+    private final FiltrageAnomalies filtrage;
+    private final Horloge horloge;
     private final RenduAnomalies rendu;
 
-    public ExporterAnomaliesGestionnaire(AnomaliesGestionnaire anomalies, RenduAnomalies rendu) {
-        this.anomalies = Objects.requireNonNull(anomalies, "anomalies");
+    public ExporterAnomaliesGestionnaire(FiltrageAnomalies filtrage, Horloge horloge, RenduAnomalies rendu) {
+        this.filtrage = Objects.requireNonNull(filtrage, "filtrage");
+        this.horloge = Objects.requireNonNull(horloge, "horloge");
         this.rendu = Objects.requireNonNull(rendu, "rendu");
     }
 
     /**
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee sur un filtre invalide
      * @throws ExportAnomaliesTropVaste au-delà de {@value #LIGNES_MAX} anomalies retenues
      */
     @LectureComposeeBornee(borne = "celles de la liste des anomalies ; ≤ 5 000 anomalies exportées")
     public ExportVue traiter(ExporterAnomaliesRequete requete) {
-        AnomaliesFiltreesVue filtrees = anomalies.filtrer(requete.locataire(), requete.filtres());
+        AnomaliesFiltreesVue filtrees = filtrage.filtrer(requete.locataire(),
+                AnomaliesValidation.criteres(requete.filtres(), horloge.aujourdhui()));
         if (filtrees.anomalies().size() > LIGNES_MAX) {
             throw new ExportAnomaliesTropVaste();
         }
