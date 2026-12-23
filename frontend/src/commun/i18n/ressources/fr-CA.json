@@ -2085,7 +2085,6 @@
       "ALERTE_PORTEUR": "Nouvelle alerte",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
-      "COMPLICATION": "Complication saisie",
       "BON_DE_COMMANDE": "Bon de commande émis",
       "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise",
       "REPONSE_FOURNISSEUR": "Réponse d'un fournisseur par le portail"
@@ -2093,8 +2092,7 @@
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte émise.",
       "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque échange mis en exception.",
-      "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04).",
-      "COMPLICATION": "Une adresse par ligne, au plus 20. Prévenues à chaque complication saisie."
+      "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04)."
     },
     "statut": {
       "EN_ATTENTE": "En attente",

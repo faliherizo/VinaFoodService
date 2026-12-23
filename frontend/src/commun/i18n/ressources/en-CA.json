@@ -2085,7 +2085,6 @@
       "ALERTE_PORTEUR": "New alert",
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event detected",
-      "COMPLICATION": "Complication recorded",
       "BON_DE_COMMANDE": "Purchase order issued",
       "DEMANDE_REMBOURSEMENT": "Refund request issued",
       "REPONSE_FOURNISSEUR": "Supplier answer through the portal"
@@ -2093,8 +2092,7 @@
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each alert issued.",
       "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each exchange placed in exception.",
-      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04).",
-      "COMPLICATION": "One address per line, at most 20. Notified of each complication entered."
+      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04)."
     },
     "statut": {
       "EN_ATTENTE": "Pending",

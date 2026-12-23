@@ -16,7 +16,10 @@
     "health insurance",
     "renseignements? de santé",
     "health information",
-    "difficile\\b"
+    "difficile\\b",
+    "complication",
+    "alerte de porteur",
+    "carrier alert"
   ],
   "exceptions": {}
 }
