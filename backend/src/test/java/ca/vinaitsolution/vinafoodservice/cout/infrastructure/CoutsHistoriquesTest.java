@@ -184,20 +184,38 @@ class CoutsHistoriquesTest {
     }
 
     @Test
-    void doitRefuserPlusDeCinqCentsRecettesDistinctesOuDeDeuxCentsSites() {
+    void doitAdmettreCinqCentsRecettesDistinctes() {
         // Arrange
-        Set<UUID> cinqCents = IntStream.range(0, 500).mapToObj(rang -> new UUID(0xD6, rang)).collect(Collectors.toSet());
-        Map<UUID, Set<UUID>> deuxCentUnSites = IntStream.range(0, 201).boxed()
-                .collect(Collectors.toMap(rang -> new UUID(0xD7, rang), rang -> Set.of()));
+        Set<UUID> cinqCents = cinqCentsRecettes();
 
         // Act
         CoutsHistoriques.DemandeSites admise = demande(Map.of(SITE, cinqCents, AILLEURS, cinqCents));
 
         // Assert
         assertThat(admise.toutes()).hasSize(500);
-        assertThatExceptionOfType(DemandeDeCoutTropVaste.class).isThrownBy(() -> demande(Map.of(SITE, cinqCents,
-                AILLEURS, Set.of(SAUTE))));
+    }
+
+    @Test
+    void doitRefuserPlusDeCinqCentsRecettesDistinctes() {
+        // Arrange
+        Map<UUID, Set<UUID>> cinqCentUne = Map.of(SITE, cinqCentsRecettes(), AILLEURS, Set.of(SAUTE));
+
+        // Act & Assert
+        assertThatExceptionOfType(DemandeDeCoutTropVaste.class).isThrownBy(() -> demande(cinqCentUne));
+    }
+
+    @Test
+    void doitRefuserPlusDeDeuxCentsSites() {
+        // Arrange
+        Map<UUID, Set<UUID>> deuxCentUnSites = IntStream.range(0, 201).boxed()
+                .collect(Collectors.toMap(rang -> new UUID(0xD7, rang), rang -> Set.of()));
+
+        // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> demande(deuxCentUnSites));
+    }
+
+    private static Set<UUID> cinqCentsRecettes() {
+        return IntStream.range(0, 500).mapToObj(rang -> new UUID(0xD6, rang)).collect(Collectors.toSet());
     }
 
     private static CoutsHistoriques.DemandeSites demande(Map<UUID, Set<UUID>> recettes) {

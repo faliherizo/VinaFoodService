@@ -124,7 +124,10 @@ class PrevisionsDesSitesPublieesAdaptateurTest extends IntegrationPostgres {
 
         // Assert
         assertThat(autreTenant).containsOnlyKeys(textes(sites))
-                .allSatisfy((site, vue) -> assertThat(vue.typesRepasDesignes()).isFalse());
+                .allSatisfy((site, vue) -> {
+                    assertThat(vue.typesRepasDesignes()).isFalse();
+                    assertThat(vue.repas()).isEmpty();
+                });
     }
 
     @Test

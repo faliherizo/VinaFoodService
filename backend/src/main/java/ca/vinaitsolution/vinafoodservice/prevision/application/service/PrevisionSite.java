@@ -48,6 +48,7 @@ public class PrevisionSite {
 
         public Sites {
             Objects.requireNonNull(locataire, "locataire");
+            Objects.requireNonNull(sites, "sites");
             if (sites.size() > SITES_MAX) {
                 throw new IllegalArgumentException("au plus " + SITES_MAX + " sites par prévision");
             }
