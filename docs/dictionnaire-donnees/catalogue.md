@@ -7,11 +7,18 @@
 ## Exigences servies
 
 - EF-02 — VF-05, VF-05b
+- EF-08 — VF-87
+- EF-10 — VF-87
+- EF-13 — VF-87
+- EF-16 — VF-87
 - EF-29 — VF-02
 - EF-30 — VF-02, VF-05b
+- EF-32 — VF-87
+- EF-33 — VF-87
 - EF-43 — VF-41
 - EF-47 — VF-41
 - EF-51 — VF-41
+- EF-52 — VF-87
 - EF-56 — VF-41
 
 ## Écrans

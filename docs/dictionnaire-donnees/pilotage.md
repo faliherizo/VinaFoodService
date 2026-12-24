@@ -22,8 +22,8 @@
 - EF-56 — VF-41
 - EF-59 — VF-64
 - EF-60 — VF-25, VF-52, VF-56, VF-81
-- EF-62 — VF-31, VF-39
-- EF-63 — VF-31, VF-39, VF-60
+- EF-62 — VF-31, VF-39, VF-83
+- EF-63 — VF-31, VF-39, VF-60, VF-83
 
 ## Écrans
 

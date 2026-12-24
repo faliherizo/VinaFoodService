@@ -6,16 +6,21 @@
 
 ## Exigences servies
 
-- EF-13 — VF-51, VF-81
+- EF-08 — VF-87
+- EF-10 — VF-87
+- EF-13 — VF-51, VF-81, VF-87
 - EF-14 — VF-51, VF-81
 - EF-15 — VF-51, VF-81
-- EF-16 — VF-51, VF-81
+- EF-16 — VF-51, VF-81, VF-87
 - EF-17 — VF-07
 - EF-19 — VF-07
 - EF-23 — VF-17
 - EF-24 — VF-17
 - EF-25 — VF-18
 - EF-28 — VF-20
+- EF-32 — VF-87
+- EF-33 — VF-87
+- EF-52 — VF-87
 - EF-55 — VF-16, VF-81
 - EF-60 — VF-81
 - EF-62 — VF-39
