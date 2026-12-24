@@ -6,7 +6,9 @@
 
 ## Exigences servies
 
-- EF-08 — VF-06
+- EF-02 — VF-88
+- EF-05 — VF-88
+- EF-08 — VF-06, VF-88
 - EF-10 — VF-06
 - EF-11 — VF-08
 - EF-12 — VF-06
