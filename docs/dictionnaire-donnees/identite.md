@@ -10,7 +10,7 @@
 - EF-43 — VF-84
 - EF-47 — VF-50, VF-59, VF-84
 - EF-51 — VF-52, VF-75
-- EF-52 — VF-01c, VF-03b, VF-52, VF-75
+- EF-52 — VF-01c, VF-03b, VF-52, VF-75, VF-85
 - EF-53 — VF-52, VF-75
 - EF-60 — VF-52
 

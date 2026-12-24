@@ -34,4 +34,4 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`retention`](retention.md) | 4 | 8 | 0 | 4 |
 | [`synchronisation`](synchronisation.md) | 2 | 5 | 6 | 5 |
 | [`tarification`](tarification.md) | 8 | 14 | 2 | 13 |
-| [`traiteur`](traiteur.md) | 7 | 17 | 1 | 10 |
+| [`traiteur`](traiteur.md) | 7 | 17 | 1 | 11 |
