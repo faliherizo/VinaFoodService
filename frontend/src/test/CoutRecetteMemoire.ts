@@ -31,10 +31,21 @@ export const COUT_SAUTE_TOFU: CoutRecette = { ...COUT_SAUTE, cout: 4.95, coutPar
 export const COUT_SAUTE_DINDE: CoutRecette = { ...COUT_SAUTE, cout: 0.75, coutParPortion: 0.08, estPartiel: true, intervalle: null,
   lignes: [ligne(1, "Dinde hachée", null), ligne(2, "Lait 2 %", 0.75, "Laiterie Boréale")] };
 
+/** Poulet au site d'un type de plat sans bornes : complet, sans intervalle ; denrée et fournisseur inconnus du bottin. */
+export const COUT_POULET_SANS_BORNES: CoutRecette = { ...COUT_POULET, intervalle: null,
+  lignes: [{ rang: 1, denree: null, cout: 7.87, cause: null, fournisseur: null }] };
+
+/** Pouding dont la seule ligne, d'une denrée inconnue, n'est pas chiffrée sans cause publiée. */
+export const COUT_POUDING_SANS_CAUSE: CoutRecette = { ...COUT_POUDING,
+  lignes: [{ rang: 1, denree: null, cout: null, cause: null, fournisseur: null }] };
+
 interface Contenu {
   readonly sites?: readonly SiteCout[];
+  /** Coûts connus au Camp Nord, à la place du poulet et du pouding de référence. */
+  readonly couts?: readonly CoutRecette[];
   /** Devise de tenue du tenant (VF-44). */
   readonly devise?: string;
+  /** Panne de la lecture des sites : sans site, aucun coût n'est demandé. */
   readonly panne?: Error;
 }
 
@@ -57,19 +68,21 @@ export class CoutRecetteMemoire implements CoutRecetteGateway {
 
   lireCoutsBottin(siteId: string, recetteIds: readonly string[]): Promise<readonly CoutRecette[]> {
     this.lecturesBottin.push({ siteId, recetteIds });
-    if (this.contenu.panne !== undefined) return Promise.reject(this.contenu.panne);
     if (siteId !== CAMP_NORD.id) return Promise.reject(new ErreurApi(404, "cout.site.introuvable"));
-    return Promise.resolve([COUT_POULET, COUT_POUDING, COUT_SAUTE].filter((cout) => recetteIds.includes(cout.recetteId)).map((cout) => this.enDevise(cout)));
+    return Promise.resolve([...this.connus(), COUT_SAUTE].filter((cout) => recetteIds.includes(cout.recetteId)).map((cout) => this.enDevise(cout)));
   }
 
   lireCoutVersion(id: string, numero: number, demande: DemandeCoutVersion): Promise<CoutVersion> {
     this.lecturesVersion.push({ id, numero, demande });
-    if (this.contenu.panne !== undefined) return Promise.reject(this.contenu.panne);
     if (demande.siteId !== CAMP_NORD.id) return Promise.reject(new ErreurApi(404, "cout.site.introuvable"));
-    const cout = id === SAUTE.id ? variante(demande) : [COUT_POULET, COUT_POUDING].find((candidat) => candidat.recetteId === id);
+    const cout = id === SAUTE.id ? variante(demande) : this.connus().find((candidat) => candidat.recetteId === id);
     if (cout === undefined) return Promise.reject(new ErreurApi(404, "cout.recette.introuvable"));
     const portions = demande.portions ?? cout.portions;
     return Promise.resolve({ cout: this.enDevise(cout), lotPortions: portions, lotCout: Math.round(cout.cout * portions / cout.portions * 100) / 100 });
+  }
+
+  private connus(): readonly CoutRecette[] {
+    return this.contenu.couts ?? [COUT_POULET, COUT_POUDING];
   }
 
   private enDevise(cout: CoutRecette): CoutRecette {

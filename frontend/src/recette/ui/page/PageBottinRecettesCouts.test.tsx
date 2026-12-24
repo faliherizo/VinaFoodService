@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
-import { CoutRecetteMemoire } from "../../../test/CoutRecetteMemoire";
+import { COUT_POUDING_SANS_CAUSE, COUT_POULET_SANS_BORNES, CoutRecetteMemoire } from "../../../test/CoutRecetteMemoire";
 import { CREPES, POUDING, POULET_A_LA_CREME, RecetteMemoire, SAUTE } from "../../../test/RecetteMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -67,6 +67,15 @@ describe("PageBottinRecettes — coût au site (VF-88, EF-08)", () => {
     expect(routeur.state.location.search).toBe("?site=s-nord");
     expect(screen.getByRole("link", { name: "Sauté de protéines" })).toHaveAttribute("href", "/planification/recettes/r-saute?site=s-nord");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("écrit « Aucun » intervalle sans bornes et nomme par son rang l'ingrédient inconnu sans coût", async () => {
+    // Act
+    rendre(AU_CAMP, new CoutRecetteMemoire({ couts: [COUT_POULET_SANS_BORNES, COUT_POUDING_SANS_CAUSE] }));
+
+    // Assert
+    await waitFor(() => { expect(cellule("Poulet à la crème", "Intervalle")).toHaveTextContent("Aucun"); });
+    expect(cellule("Pouding aux biscuits", "Coût par portion")).toHaveTextContent("Sans coût : Ingrédient 1");
   });
 
   it("garde le site quand les filtres s'appliquent", async () => {

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
-import { CoutRecetteMemoire } from "../../../test/CoutRecetteMemoire";
+import { COUT_POUDING_SANS_CAUSE, COUT_POULET_SANS_BORNES, CoutRecetteMemoire } from "../../../test/CoutRecetteMemoire";
 import { CREPES, POUDING, POULET_A_LA_CREME, RecetteMemoire, SAUTE } from "../../../test/RecetteMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -98,6 +98,24 @@ describe("PageFicheRecette — coût de revient (VF-88, EF-02, EF-05, EF-08)", (
     expect(region).toHaveTextContent("Non disponibleMinimum : ≥ au moins 0,08 $Sans coût : Dinde hachée");
     expect(region).toHaveTextContent("Variable (cette variante : Non disponible)");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("nomme par son rang une denrée inconnue, sans fournisseur connu, et un type de plat sans bornes", async () => {
+    // Act
+    rendre(`${POULET}?site=s-nord`, new CoutRecetteMemoire({ couts: [COUT_POULET_SANS_BORNES] }));
+
+    // Assert
+    const region = await carte();
+    expect(await within(region).findByText("Ingrédient 1 — fournisseur inconnu : 7,87 $")).toBeInTheDocument();
+    expect(region).toHaveTextContent("IntervalleAucun");
+  });
+
+  it("tient une ligne sans coût ni cause publiée pour une ligne sans prix", async () => {
+    // Act
+    rendre("/planification/recettes/r-pouding?site=s-nord", new CoutRecetteMemoire({ couts: [COUT_POUDING_SANS_CAUSE] }));
+
+    // Assert
+    expect(await within(await carte()).findByText("Ingrédient 1 : aucun prix au site")).toBeInTheDocument();
   });
 
   it("écrit le coût du lot à la mise à l'échelle, arrondi une fois (EF-05)", async () => {
