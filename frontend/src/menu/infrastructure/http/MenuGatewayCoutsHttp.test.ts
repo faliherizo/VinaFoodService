@@ -56,16 +56,25 @@ describe("MenuGatewayHttp — coûts des menus (VF-89)", () => {
     { recetteId: "soupe", version: 1, composantes: [] }]);
   });
 
-  it("lit la stratégie du coût par convive et remplace celle-ci sur la version lue", async () => {
+  it("lit la stratégie du coût par convive ; une liste absente devient vide", async () => {
+    // Arrange
+    const { menu } = gateway();
+
+    // Act
+    const parametres = await menu.lireParametresCout();
+
+    // Assert
+    expect(parametres).toEqual({ strategie: "popularite-observee", version: 3, appliquee: "parts-egales", strategies: [] });
+  });
+
+  it("remplace la stratégie du coût par convive sur la version lue", async () => {
     // Arrange
     const { http, menu } = gateway();
 
     // Act
-    const parametres = await menu.lireParametresCout();
     await menu.remplacerParametresCout("parts-egales", 3);
 
     // Assert
-    expect(parametres).toEqual({ strategie: "popularite-observee", version: 3, appliquee: "parts-egales", strategies: [] });
     expect(http.appels.at(-1)).toEqual({ chemin: "PUT /api/v1/menu/parametres-cout", corps: { strategie: "parts-egales" }, version: 3 });
   });
 

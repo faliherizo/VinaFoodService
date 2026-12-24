@@ -991,6 +991,7 @@
       "cout.recettes.selection-invalide": "Cost is read for 1 to 100 recipes at a time: reload the page.",
       "menu.variante.invalide": "This variant's substitutions are invalid: one rank (from 1) and one food item per component, without repetition.",
       "menu.variante.en-double": "A dish can have only one variant per meal.",
+      "menu.variante.trop-nombreuses": "A meal has at most 8 served variants, one per chosen dish.",
       "menu.variante.non-prevue": "The active version of this dish does not provide for this substitution.",
       "menu.variante.mets-absent": "The variant targets a dish that is not among the meal's choices.",
       "menu.cycle.variantes-trop-nombreuses": "The cycle already has 500 distinct variants served.",

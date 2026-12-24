@@ -47,9 +47,9 @@ describe("PageRegles — coût par convive (VF-89)", () => {
     const { container } = rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.configurer") });
     const liste = await within(await screen.findByRole("region", { name: "Coût par convive" })).findByLabelText("Stratégie");
     expect(within(carte()).getByRole("button", { name: "Enregistrer la stratégie" })).toBeDisabled();
+    await utilisateur.selectOptions(liste, "Popularité observée");
 
     // Act
-    await utilisateur.selectOptions(liste, "Popularité observée");
     await utilisateur.click(within(carte()).getByRole("button", { name: "Enregistrer la stratégie" }));
 
     // Assert
@@ -110,9 +110,9 @@ describe("PageRegles — coût par convive (VF-89)", () => {
     rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.configurer") });
     const liste = await within(await screen.findByRole("region", { name: "Coût par convive" })).findByLabelText("Stratégie");
     doublure.parametresCout = { ...doublure.parametresCout, strategies: ["parts-egales"] };
+    await utilisateur.selectOptions(liste, "Popularité observée");
 
     // Act
-    await utilisateur.selectOptions(liste, "Popularité observée");
     await utilisateur.click(within(carte()).getByRole("button", { name: "Enregistrer la stratégie" }));
 
     // Assert

@@ -36,19 +36,26 @@ describe("composition — variantes et coût par plat (VF-89)", () => {
       expect(trouve).toBeUndefined();
     });
 
-  it("rend la variante servie d'un mets, jamais une variante sans substitution", () => {
+  it("rend la variante servie d'un mets", () => {
     // Arrange
     const repas = REPAS;
 
     // Act
     const servie = varianteDe(repas, "saute");
-    const prevue = varianteDe(repas, "soupe");
-    const absente = varianteDe(undefined, "saute");
 
     // Assert
     expect(servie).toEqual({ recetteId: "saute", substitutions: [{ rang: 1, denreeId: "soya" }] });
-    expect(prevue).toBeUndefined();
-    expect(absente).toBeUndefined();
+  });
+
+  it.each([[REPAS, "soupe"], [undefined, "saute"]] as const)("ne rend aucune variante sans substitution ou sans repas (%#)", (repas, recetteId) => {
+    // Arrange
+    const lu = repas;
+
+    // Act
+    const variante = varianteDe(lu, recetteId);
+
+    // Assert
+    expect(variante).toBeUndefined();
   });
 
   it("nomme chaque remplacement par la denrée servie et la denrée prévue du gabarit", () => {

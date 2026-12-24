@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import {
-  VALIDATION_VIERGE, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ReferenceMenu, type ReferencesMenu, type SaisieRepas,
+  VALIDATION_VIERGE, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ReferenceMenu, type ReferencesMenu, type RepasCompose,
+  type SaisieRepas,
 } from "../../domaine/modele/Composition";
 import type { Cycle, Site } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
@@ -19,13 +20,13 @@ const METS: readonly MetsClasse[] = [
   { id: "m-saute", nom: "Sauté de protéines", typePlatId: null, familles: [], version: 0 },
   { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, familles: [], version: 0 },
   { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, familles: [], version: 0 }];
+const DINER_JOUR_1: RepasCompose = { jour: 1, typeRepasId: "t-diner", choix: [
+  { id: "m-saute", nom: "Sauté de protéines", typePlatId: null, estActif: true },
+  { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, estActif: true },
+  { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }],
+variantes: [{ recetteId: "m-saute", substitutions: [{ rang: 1, denreeId: "d-soya" }] }] };
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 7, debut: "2027-01-04", etat: "BROUILLON",
-  exceptions: [], version: 2, validation: VALIDATION_VIERGE, repas: [
-    { jour: 1, typeRepasId: "t-diner", choix: [
-      { id: "m-saute", nom: "Sauté de protéines", typePlatId: null, estActif: true },
-      { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, estActif: true },
-      { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }],
-    variantes: [{ recetteId: "m-saute", substitutions: [{ rang: 1, denreeId: "d-soya" }] }] }] };
+  exceptions: [], version: 2, validation: VALIDATION_VIERGE, repas: [DINER_JOUR_1] };
 const GABARIT: GabaritMets = { recetteId: "m-saute", version: 3, composantes: [
   { rang: 1, prevue: { id: "d-lait", nom: "Lait" }, substituts: [{ id: "d-soya", nom: "Boisson de soya" }, { id: "d-avoine", nom: null }] },
   { rang: 2, prevue: { id: "d-farine", nom: "Farine" }, substituts: [{ id: "d-riz", nom: "Farine de riz" }] }] };
@@ -162,7 +163,7 @@ describe("PageCycle — coûts des menus (VF-89)", () => {
     const variantes = [{ recetteId: "m-saute", substitutions: [{ rang: 1, denreeId: "d-avoine" }] }];
 
     // Act
-    rendreRoute(CHEMIN, { menu: new MenuMemoire([{ ...HIVER, repas: [{ ...HIVER.repas[0]!, variantes }] }],
+    rendreRoute(CHEMIN, { menu: new MenuMemoire([{ ...HIVER, repas: [{ ...DINER_JOUR_1, variantes }] }],
       { sites: [CAMP], references: REFERENCES, mets: METS, gabarits: [GABARIT] }), configuration: avec() });
 
     // Assert
@@ -179,10 +180,10 @@ describe("PageCycle — coûts des menus (VF-89)", () => {
     const farine = await within(modale()).findByLabelText("Au lieu de Farine");
     expect(within(modale()).getByLabelText("Au lieu de Lait")).toHaveValue("d-soya");
     expect(await violations(container)).toEqual([]);
-
-    // Act
     await utilisateur.selectOptions(farine, "Farine de riz");
     await utilisateur.selectOptions(within(modale()).getByLabelText("Au lieu de Lait"), "Lait (prévu)");
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
 
     // Assert
@@ -191,7 +192,7 @@ describe("PageCycle — coûts des menus (VF-89)", () => {
     expect((await doublure.lireCycle("c-hiver")).repas[0]?.variantes).toEqual(doublure.saisie?.variantes);
   });
 
-  it("garde la variante lue si la modale est enregistrée sans y toucher, et l'oublie pour un mets retiré", async () => {
+  it("garde la variante lue si la modale est enregistrée sans y toucher", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = new MenuQuiRetient([HIVER], { sites: [CAMP], references: REFERENCES, mets: METS });

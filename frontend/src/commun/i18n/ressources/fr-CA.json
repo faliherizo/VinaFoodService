@@ -991,6 +991,7 @@
       "cout.recettes.selection-invalide": "Le coût se lit pour 1 à 100 recettes à la fois : rechargez la page.",
       "menu.variante.invalide": "Les substitutions de cette variante sont invalides : un rang (à partir de 1) et une denrée par composante, sans répétition.",
       "menu.variante.en-double": "Un même mets ne peut avoir qu'une variante par repas.",
+      "menu.variante.trop-nombreuses": "Un repas compte au plus 8 variantes servies, une par mets choisi.",
       "menu.variante.non-prevue": "La version active de ce mets ne prévoit pas cette substitution.",
       "menu.variante.mets-absent": "La variante vise un mets qui n'est pas parmi les choix du repas.",
       "menu.cycle.variantes-trop-nombreuses": "Le cycle compte déjà 500 variantes servies distinctes.",

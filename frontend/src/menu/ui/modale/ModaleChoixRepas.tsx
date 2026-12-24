@@ -182,6 +182,47 @@ function nomDenree(denree: DenreeGabarit, inconnue: string): string {
   return denree.nom ?? inconnue;
 }
 
+interface ProprietesGabarit {
+  readonly mets: Choix;
+  readonly gabarit: GabaritMets;
+  readonly retenues: ReadonlyMap<number, string> | undefined;
+  readonly code: string | undefined;
+  readonly onChoisir: (rang: number, denreeId: string) => void;
+}
+
+/** Composantes substituables d'un gabarit choisi : une liste par composante, la denrée prévue d'abord ; l'erreur sous la légende. */
+function VarianteDuGabarit({ mets, gabarit, retenues, code, onChoisir }: ProprietesGabarit) {
+  const { t } = useTranslation();
+  const inconnue = t("menu.variante.denreeInconnue");
+  return (
+    <fieldset>
+      <legend>{mets.nom}</legend>
+      {gabarit.composantes.map((composante) => {
+        const id = `variante-${mets.id}-${String(composante.rang)}`;
+        return (
+          <p key={composante.rang} className="champ">
+            <label htmlFor={id}>{t("menu.variante.composante", { prevue: nomDenree(composante.prevue, inconnue) })}</label>
+            <select id={id} value={retenues?.get(composante.rang) ?? composante.prevue.id}
+              onChange={(evenement) => onChoisir(composante.rang, evenement.currentTarget.value)}>
+              <option value={composante.prevue.id}>{t("menu.variante.prevue", { nom: nomDenree(composante.prevue, inconnue) })}</option>
+              {composante.substituts.map((substitut) => (
+                <option key={substitut.id} value={substitut.id}>{nomDenree(substitut, inconnue)}</option>
+              ))}
+            </select>
+          </p>
+        );
+      })}
+      {code !== undefined && <p className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
+    </fieldset>
+  );
+}
+
+/** Code d'erreur du serveur sur les substitutions de la variante envoyée pour ce mets, s'il y en a une. */
+function erreurDeLaVariante(erreur: unknown, envoyees: readonly VarianteServie[], recetteId: string): string | undefined {
+  const rang = envoyees.findIndex((variante) => variante.recetteId === recetteId);
+  return erreur instanceof ErreurApi && rang >= 0 ? erreur.erreurDuChamp(`variantes[${String(rang)}].substitutions`) : undefined;
+}
+
 /**
  * Section « Variantes servies » (VF-89, EF-02) : pour chaque plat choisi qui est un gabarit, une liste par composante substituable
  * (la denrée prévue d'abord) ; le plat est chiffré au coût de sa variante.
@@ -206,32 +247,9 @@ function SectionVariantes({ choix, variantes, erreur, onChanger, onGabarits }: P
       {lus.isSuccess && gabarits.length === 0 && <p>{t("menu.variante.aucune")}</p>}
       {choix.flatMap((element) => {
         const gabarit = gabarits.find((candidat) => candidat.recetteId === element.id);
-        if (gabarit === undefined) return [];
-        const rangEnvoye = envoyees.findIndex((variante) => variante.recetteId === element.id);
-        const code = erreur instanceof ErreurApi && rangEnvoye >= 0 ? erreur.erreurDuChamp(`variantes[${String(rangEnvoye)}].substitutions`)
-          : undefined;
-        return [(
-          <fieldset key={element.id}>
-            <legend>{element.nom}</legend>
-            {gabarit.composantes.map((composante) => {
-              const inconnue = t("menu.variante.denreeInconnue");
-              const id = `variante-${element.id}-${String(composante.rang)}`;
-              return (
-                <p key={composante.rang} className="champ">
-                  <label htmlFor={id}>{t("menu.variante.composante", { prevue: nomDenree(composante.prevue, inconnue) })}</label>
-                  <select id={id} value={variantes.get(element.id)?.get(composante.rang) ?? composante.prevue.id}
-                    onChange={(evenement) => choisir(element.id, composante.rang, evenement.currentTarget.value)}>
-                    <option value={composante.prevue.id}>{t("menu.variante.prevue", { nom: nomDenree(composante.prevue, inconnue) })}</option>
-                    {composante.substituts.map((substitut) => (
-                      <option key={substitut.id} value={substitut.id}>{nomDenree(substitut, inconnue)}</option>
-                    ))}
-                  </select>
-                </p>
-              );
-            })}
-            {code !== undefined && <p className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
-          </fieldset>
-        )];
+        return gabarit === undefined ? [] : [<VarianteDuGabarit key={element.id} mets={element} gabarit={gabarit}
+          retenues={variantes.get(element.id)} code={erreurDeLaVariante(erreur, envoyees, element.id)}
+          onChoisir={(rang, denreeId) => choisir(element.id, rang, denreeId)} />];
       })}
     </section>
   );
