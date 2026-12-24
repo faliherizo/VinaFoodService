@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.g
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesReceptions;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.CommandesARecevoir;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.validator.ConstatValidation;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.proprietes.ProprietesPhotosReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.stockage.adaptateur.StockagePhotosReceptionAdaptateur;
@@ -104,7 +105,7 @@ public class ConfigurationReceptionComplete {
     }
 
     @Bean
-    LirePhotoConstatGestionnaire lirePhotoConstatGestionnaire(LireCommandeGestionnaire commandes, PhotosReceptionRepository photos,
+    LirePhotoConstatGestionnaire lirePhotoConstatGestionnaire(LireCommandeGestionnaire commandes, PhotosReceptionLecture photos,
                                                               StockagePhotosReception stockage) {
         return new LirePhotoConstatGestionnaire(commandes, photos, stockage);
     }

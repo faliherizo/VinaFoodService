@@ -4,14 +4,10 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Recept
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FormatPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ProduitSubstitue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ArticleAttenduJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.PhotoConstatJpa;
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
@@ -123,16 +119,6 @@ public final class ReceptionPersistanceMappeur {
                 new PhotoConstatJpa.Article(photo.reception().valeur(), photo.denree().valeur()),
                 new PhotoConstatJpa.Fichier(fichier.format().typeMedia(), fichier.taille(), fichier.empreinte()),
                 new PhotoConstatJpa.Depot(photo.depot().par().sujet(), photo.depot().le()));
-    }
-
-    /** Photo enregistrée → photo de non-conformité (VF-91). */
-    public static PhotoNonConformite photo(PhotoConstatJpa ligne) {
-        PhotoConstatJpa.Fichier fichier = ligne.fichier();
-        PhotoConstatJpa.Depot depot = ligne.depot();
-        return new PhotoNonConformite(new PhotoId(ligne.id()), new LocataireId(ligne.locataireId()), new ReceptionId(ligne.article().receptionId()),
-                new DenreeId(ligne.article().denreeId()),
-                new PhotoNonConformite.Fichier(FormatPhoto.parTypeMedia(fichier.typeMedia()), fichier.taille(), fichier.empreinte()),
-                new Acte(new Acteur(depot.par()), depot.le()));
     }
 
     /** Demande de remboursement → ligne à insérer, identifiée par sa réception, émise à l'attestation. */

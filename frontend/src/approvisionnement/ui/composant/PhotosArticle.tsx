@@ -64,7 +64,7 @@ function FormulairePhoto({ commandeId, article, onJointe }: Omit<Proprietes, "pe
       <div className="champ">
         <label htmlFor={id}>{t("approvisionnement.reception.photo.fichier", { denree: article.denree })}</label>
         <p id={`${id}-aide`}>{t("approvisionnement.reception.photo.aide")}</p>
-        <input id={id} name="photo" type="file" accept={TYPES_PHOTO_CONSTAT} aria-invalid={code !== undefined}
+        <input id={id} name="photo" type="file" accept={TYPES_PHOTO_CONSTAT} capture="environment" aria-invalid={code !== undefined}
           aria-describedby={code === undefined ? `${id}-aide` : `${id}-aide ${id}-erreur`} />
         {code !== undefined && <p id={`${id}-erreur`} className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
       </div>

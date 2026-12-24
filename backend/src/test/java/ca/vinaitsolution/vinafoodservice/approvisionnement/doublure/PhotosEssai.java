@@ -55,8 +55,31 @@ public final class PhotosEssai {
     }
 
     public static byte[] ihdr() {
-        return morceau("IHDR", ByteBuffer.allocate(13).putInt(1).putInt(1).put((byte) 8).put((byte) 6).put((byte) 0).put((byte) 0)
-                .put((byte) 0).array());
+        return ihdr(1, 1);
+    }
+
+    /** En-tête PNG aux dimensions données. */
+    public static byte[] ihdr(int largeur, int hauteur) {
+        return morceau("IHDR", ByteBuffer.allocate(13).putInt(largeur).putInt(hauteur).put((byte) 8).put((byte) 6).put((byte) 0)
+                .put((byte) 0).put((byte) 0).array());
+    }
+
+    /** En-tête de trame JPEG de base (SOF0) aux dimensions données, une composante. */
+    public static byte[] sof(int largeur, int hauteur) {
+        return segment(0xC0, ByteBuffer.allocate(9).put((byte) 8).putShort((short) hauteur).putShort((short) largeur).put((byte) 1)
+                .put((byte) 1).put((byte) 0x11).put((byte) 0).array());
+    }
+
+    /** APP0 JFIF 1.01 avec une vignette RGB de la taille donnée, remplie du texte {@link #SECRET} répété. */
+    public static byte[] jfif(int cote) {
+        byte[] vignette = new byte[cote * cote * 3];
+        byte[] secret = SECRET.getBytes(StandardCharsets.US_ASCII);
+        for (int rang = 0; rang < vignette.length; rang++) {
+            vignette[rang] = secret[rang % secret.length];
+        }
+        return segment(0xE0, ByteBuffer.allocate(14 + vignette.length).put("JFIF\0".getBytes(StandardCharsets.US_ASCII)).put((byte) 1)
+                .put((byte) 1).put((byte) 0).putShort((short) 72).putShort((short) 72).put((byte) cote).put((byte) cote).put(vignette)
+                .array());
     }
 
     public static byte[] idat() {

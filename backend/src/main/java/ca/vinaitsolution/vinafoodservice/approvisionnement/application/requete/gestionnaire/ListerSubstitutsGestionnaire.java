@@ -20,13 +20,15 @@ import java.util.Map;
 
 /**
  * Articles du fournisseur d'une commande à recevoir qui peuvent être livrés à la place d'un article (VF-91, EF-41) : les denrées du
- * catalogue dont le nom ou le code contient le texte (au moins {@value #RECHERCHE_MINIMALE} caractères, au plus
+ * catalogue dont le nom ou le code contient le texte (de {@value #RECHERCHE_MINIMALE} à {@value #RECHERCHE_MAXIMALE} caractères, au plus
  * {@value DenreesSubstituables#PROPOSITIONS_MAX} denrées), puis leurs offres en vigueur chez ce fournisseur au jour de la livraison
  * (celui du bon de la réception courante, sinon la livraison prévue), triées par denrée puis par code.
  */
 public class ListerSubstitutsGestionnaire {
 
     public static final int RECHERCHE_MINIMALE = 2;
+    /** Longueur d'un nom de denrée : une recherche plus longue ne trouve rien et n'est pas envoyée à la base. */
+    public static final int RECHERCHE_MAXIMALE = 150;
 
     private final CommandesARecevoir commandes;
     private final ReceptionLecture receptions;
@@ -46,7 +48,7 @@ public class ListerSubstitutsGestionnaire {
     public List<SubstitutVue> traiter(ListerSubstitutsRequete requete) {
         CommandeDetailVue commande = commandes.exiger(requete.locataire(), requete.commande());
         String texte = requete.recherche() == null ? "" : requete.recherche().strip();
-        if (texte.length() < RECHERCHE_MINIMALE) {
+        if (texte.length() < RECHERCHE_MINIMALE || texte.length() > RECHERCHE_MAXIMALE) {
             return List.of();
         }
         Map<DenreeId, ConversionsDenree> denrees = catalogue.denrees().rechercher(requete.locataire(), texte);

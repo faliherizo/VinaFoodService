@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Lieu
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.StockagePhotosReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.CanalFournisseurLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.CommandeLecture;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CanalFournisseurRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
@@ -119,6 +120,11 @@ class ApprovisionnementMemoireTest {
 
         @Override
         public PhotosReceptionRepository photos() {
+            return memoire;
+        }
+
+        @Override
+        public PhotosReceptionLecture lecturePhotos() {
             return memoire;
         }
 

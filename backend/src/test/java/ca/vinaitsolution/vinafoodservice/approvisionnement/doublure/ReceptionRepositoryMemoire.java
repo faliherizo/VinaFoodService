@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.doublure;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.PhotoConstatVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
@@ -31,7 +33,8 @@ import java.util.stream.Collectors;
  * Réceptions et photos de non-conformité en mémoire, écrites et lues : mêmes refus et mêmes projections que les adaptateurs PostgreSQL
  * (contrats partagés). Une commande a une réception par livraison (VF-91), la dernière fait foi.
  */
-public final class ReceptionRepositoryMemoire implements ReceptionRepository, ReceptionLecture, PhotosReceptionRepository {
+public final class ReceptionRepositoryMemoire implements ReceptionRepository, ReceptionLecture, PhotosReceptionRepository,
+        PhotosReceptionLecture {
 
     private final Map<CommandeId, List<Reception>> receptions = new LinkedHashMap<>();
     private final Map<ReceptionId, ReceptionVue.RemboursementVue> demandes = new HashMap<>();
@@ -118,10 +121,11 @@ public final class ReceptionRepositoryMemoire implements ReceptionRepository, Re
     }
 
     @Override
-    public Optional<PhotoNonConformite> deLaCommande(LocataireId locataire, CommandeId commande, PhotoId photo) {
+    public Optional<BinairePhotoVue> deLaCommande(LocataireId locataire, CommandeId commande, PhotoId photo) {
         List<Reception> livraisons = receptions.getOrDefault(commande, List.of());
         return photos.stream().filter(jointe -> jointe.id().equals(photo) && jointe.locataire().equals(locataire)
-                && livraisons.stream().anyMatch(reception -> reception.id().equals(jointe.reception()))).findFirst();
+                && livraisons.stream().anyMatch(reception -> reception.id().equals(jointe.reception()))).findFirst()
+                .map(BinairePhotoVue::de);
     }
 
     /** Copie indépendante : l'agrégat relu n'a ni constat, ni attestation, ni solde « nouveaux ». */

@@ -48,8 +48,13 @@ plutôt qu'une référence vivante au catalogue, pour que l'entrée en stock et 
   denrée attendue dans la réception, ni la denrée déjà substituée à un autre article (409 `substitut-deja-attendu`) ; ce qui est
   livré d'une denrée commandée se constate sur son propre article.
 - **Photo de non-conformité** : binaire brut JPEG ou PNG, 5 Mio au plus, 3 au plus par article, sur un article dont le dernier
-  constat porte un retour, réception en cours. `ContenuPhoto` analyse la structure, **retire les métadonnées** (EXIF, texte, XMP,
-  commentaires) et garde l'empreinte SHA-256. Le binaire va au `StockageBinaires` du socle (fichiers ou objet, configuration
+  constat porte un retour, réception en cours. Le service de domaine `AdmissionPhoto` lit la structure de bout en bout, borne les
+  dimensions (12 000 pixels de côté, 50 mégapixels : 400 `photo-dimensions-invalides`) et **ne garde que ce qui fait l'image**
+  (liste blanche) : en JPEG, tables, trames, passes et leurs données, APP0 JFIF sans vignette et APP14 Adobe, coupure à la
+  **première** fin d'image (images secondaires MPF ou cartes de gain retirées, métadonnées entre les passes d'un JPEG progressif
+  aussi) ; en PNG, IHDR, PLTE, IDAT, IEND, tRNS, gAMA, cHRM, sRGB, pHYs, sBIT et bKGD, un morceau critique inconnu étant illisible.
+  Il garde l'empreinte SHA-256. La portée est vérifiée avant toute lecture des octets ; si l'inscription échoue après le dépôt du
+  binaire, celui-ci est retiré (aucun orphelin). Le binaire va au `StockageBinaires` du socle (fichiers ou objet, configuration
   `vinafood.photos-reception.*`) sous une clé faite des seuls identifiants, purgée à la destruction du tenant. La lecture du contenu
   exige `approvisionnement.lire` et la visibilité de la commande ; réponse `inline`, `nosniff`, `Cache-Control: private`. Le
   déclencheur `photo_constat_ouverte` verrouille la réception et refuse une photo d'une réception attestée ou au-delà de trois.

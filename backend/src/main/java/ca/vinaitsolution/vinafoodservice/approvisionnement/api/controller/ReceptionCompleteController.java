@@ -14,7 +14,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.g
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ListerSubstitutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ContenuPhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ContenuPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
@@ -52,7 +52,7 @@ public class ReceptionCompleteController {
 
     static final String PHOTOS = ReceptionCommandeController.RECEPTION + "/lignes/{denreeId}/photos";
     static final String CONTENU = ReceptionCommandeController.RECEPTION + "/photos/{photoId}/contenu";
-    static final int OCTETS_LUS = ContenuPhoto.TAILLE_MAXIMALE + 1;
+    static final int OCTETS_LUS = AdmissionPhoto.TAILLE_MAXIMALE + 1;
     static final Duration CONSERVATION = Duration.ofDays(1);
 
     private final ContexteLocataire contexte;

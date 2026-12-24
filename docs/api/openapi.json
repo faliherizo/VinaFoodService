@@ -1295,6 +1295,34 @@
         "tags" : [ "reception-commande-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes/{id}/reception/lieux" : {
+      "get" : {
+        "operationId" : "lieuxReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LieuxReceptionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lieux de stockage du site de la commande, offerts au constat (VF-91)",
+        "tags" : [ "reception-complete-controller" ]
+      }
+    },
     "/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}" : {
       "put" : {
         "operationId" : "constaterArticle",
@@ -1340,6 +1368,186 @@
         },
         "summary" : "Constate un article livré (quantité, qualité, substitution, péremption)",
         "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos" : {
+      "post" : {
+        "operationId" : "joindrePhotoConstat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "image/jpeg" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            },
+            "image/png" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            }
+          },
+          "description" : "Binaire brut de la photo, au plus 5 Mio",
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PhotoJointeReponse"
+                }
+              }
+            },
+            "description" : "Photo jointe",
+            "headers" : {
+              "Location" : {
+                "description" : "Adresse du contenu de la photo",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Joint la photo de la non-conformité d'un article (JPEG ou PNG, au plus 5 Mio, type lu dans les octets, métadonnées retirées ; 3 par article)",
+        "tags" : [ "reception-complete-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu" : {
+      "get" : {
+        "operationId" : "lireContenuPhotoConstat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Binaire de la photo, en cache privé un jour"
+          }
+        },
+        "summary" : "Binaire d'une photo de non-conformité (image/jpeg ou image/png)",
+        "tags" : [ "reception-complete-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde" : {
+      "post" : {
+        "operationId" : "solderReliquat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la réception (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SoldeReliquatDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Solde le reliquat attendu de la commande, avec un motif (VF-91)",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/substituts" : {
+      "get" : {
+        "operationId" : "substitutsReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubstitutsReceptionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articles du fournisseur de la commande dont la denrée correspond au texte, avec leur prix convenu au jour de la livraison (VF-91 ; 2 caractères au moins)",
+        "tags" : [ "reception-complete-controller" ]
       }
     },
     "/api/v1/approvisionnement/commandes/{id}/retour" : {
@@ -17447,6 +17655,9 @@
           "commandee" : {
             "type" : "number"
           },
+          "commandeeInitiale" : {
+            "type" : "number"
+          },
           "constat" : {
             "$ref" : "#/components/schemas/ConstatReceptionReponse"
           },
@@ -17463,7 +17674,16 @@
           "format" : {
             "type" : "string"
           },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhotoConstatReponse"
+            }
+          },
           "prix" : {
+            "type" : "number"
+          },
+          "restante" : {
             "type" : "number"
           },
           "uniteId" : {
@@ -17542,6 +17762,9 @@
         "type" : "object",
         "properties" : {
           "atteste" : {
+            "type" : "boolean"
+          },
+          "reliquatAttendu" : {
             "type" : "boolean"
           }
         }
@@ -19228,6 +19451,10 @@
           "estConforme" : {
             "type" : "boolean"
           },
+          "lieuStockageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "motifRetourId" : {
             "type" : "string",
             "format" : "uuid"
@@ -19255,6 +19482,10 @@
         "properties" : {
           "ecart" : {
             "type" : "string"
+          },
+          "lieuStockageId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "motifRetourId" : {
             "type" : "string",
@@ -20859,6 +21090,32 @@
           },
           "nature" : {
             "type" : "string"
+          }
+        }
+      },
+      "EcartSubstitutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecartPrix" : {
+            "type" : "number"
+          },
+          "facteurCommande" : {
+            "type" : "number"
+          },
+          "facteurSubstitut" : {
+            "type" : "number"
+          },
+          "prixCommande" : {
+            "type" : "number"
+          },
+          "prixSubstitut" : {
+            "type" : "number"
+          },
+          "prixUnitaireCommande" : {
+            "type" : "number"
+          },
+          "prixUnitaireSubstitut" : {
+            "type" : "number"
           }
         }
       },
@@ -22665,6 +22922,21 @@
           }
         }
       },
+      "LieuReception" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -22685,6 +22957,17 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "LieuxReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LieuReception"
+            }
           }
         }
       },
@@ -23416,6 +23699,25 @@
           "liste" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "LivraisonPrecedenteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "attestee" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numeroBonLivraison" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -27805,6 +28107,35 @@
           }
         }
       },
+      "PhotoConstatReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deposeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeMedia" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PhotoJointeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "PhotoReponse" : {
         "type" : "object",
         "properties" : {
@@ -28632,6 +28963,38 @@
           }
         }
       },
+      "ProduitSubstitueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prixConvenu" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ProfilDemonstrationReponse" : {
         "type" : "object",
         "properties" : {
@@ -29049,6 +29412,12 @@
           "etat" : {
             "type" : "string"
           },
+          "livraisonsPrecedentes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LivraisonPrecedenteReponse"
+            }
+          },
           "livreeLe" : {
             "type" : "string",
             "format" : "date"
@@ -29059,8 +29428,18 @@
           "numeroBonLivraison" : {
             "type" : "string"
           },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reliquat" : {
+            "type" : "string"
+          },
           "remboursement" : {
             "$ref" : "#/components/schemas/RemboursementReceptionReponse"
+          },
+          "soldeReliquat" : {
+            "$ref" : "#/components/schemas/SoldeReliquatReponse"
           },
           "version" : {
             "type" : "integer",
@@ -31457,6 +31836,29 @@
           }
         }
       },
+      "SoldeReliquatDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SoldeReliquatReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "SortieCongelationSynchronisationDemande" : {
         "type" : "object",
         "properties" : {
@@ -31502,6 +31904,38 @@
         }
       },
       "StreamingResponseBody" : { },
+      "Substitut" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "SubstitutDemande" : {
         "type" : "object",
         "properties" : {
@@ -31521,6 +31955,14 @@
       "SubstitutionReceptionDemande" : {
         "type" : "object",
         "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "description" : {
             "type" : "string"
           },
@@ -31538,11 +31980,28 @@
           "description" : {
             "type" : "string"
           },
+          "ecart" : {
+            "$ref" : "#/components/schemas/EcartSubstitutionReponse"
+          },
           "estAcceptee" : {
             "type" : "boolean"
           },
           "prix" : {
             "type" : "number"
+          },
+          "produit" : {
+            "$ref" : "#/components/schemas/ProduitSubstitueReponse"
+          }
+        }
+      },
+      "SubstitutsReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "substituts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Substitut"
+            }
           }
         }
       },

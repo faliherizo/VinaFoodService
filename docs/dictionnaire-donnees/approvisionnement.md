@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-10 table(s), 18 opération(s) d'API.
+10 table(s), 23 opération(s) d'API.
 
 ## Exigences servies
 
@@ -115,7 +115,7 @@
 
 Index : `commande_recentes_ix` (locataire_id, prepare_le DESC, id) ; `commande_attente_ix` (locataire_id, site_id, etat, livraison_le) ; `commande_fournisseur_ix` (locataire_id, fournisseur_id, etat)
 
-Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `POST /api/v1/approvisionnement/commandes` ; `GET /api/v1/approvisionnement/commandes/{id}` ; `GET /api/v1/approvisionnement/commandes/{id}/bon` ; `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `POST /api/v1/approvisionnement/commandes/{id}/retour` ; `POST /api/v1/approvisionnement/commandes/{id}/soumission` ; `POST /api/v1/approvisionnement/commandes/{id}/validation`
+Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `POST /api/v1/approvisionnement/commandes` ; `GET /api/v1/approvisionnement/commandes/{id}` ; `GET /api/v1/approvisionnement/commandes/{id}/bon` ; `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/lieux` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/substituts` ; `POST /api/v1/approvisionnement/commandes/{id}/retour` ; `POST /api/v1/approvisionnement/commandes/{id}/soumission` ; `POST /api/v1/approvisionnement/commandes/{id}/validation`
 
 ### `approvisionnement.compteur_commande`
 
@@ -306,7 +306,7 @@ Index : `photo_constat_article_ix` (locataire_id, reception_id, denree_id)
 | `reception_rang_ck` | vérification | `CHECK (rang >= 1)` |
 | `reception_reliquat_ck` | vérification | `CHECK (reliquat IN ('AUCUN', 'ATTENDU', 'SOLDE') AND (reliquat = 'AUCUN' OR etat = 'ATTESTEE') AND ((reliquat = 'SOLDE') = (reliquat_solde_par IS NOT NULL AND reliquat_solde_le IS NOT NULL AND motif_solde IS NOT NULL)) AND (reliquat_solde_par IS NOT NULL OR (reliquat_solde_le IS NULL AND motif_solde IS NULL)))` |
 
-Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/receptions` ; `GET /api/v1/approvisionnement/receptions/references`
+Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/lieux` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/substituts` ; `GET /api/v1/approvisionnement/receptions` ; `GET /api/v1/approvisionnement/receptions/references`
 
 ### `approvisionnement.retour`
 
@@ -346,7 +346,12 @@ Opérations d'API qui la nomment : `POST /api/v1/approvisionnement/commandes/{id
 | GET | `/api/v1/approvisionnement/commandes/{id}/reception` | `lireReception` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/reception` | `commencerReception` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/reception/attestation` | `attesterReception` |
+| GET | `/api/v1/approvisionnement/commandes/{id}/reception/lieux` | `lieuxReception` |
 | PUT | `/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` | `constaterArticle` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos` | `joindrePhotoConstat` |
+| GET | `/api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` | `lireContenuPhotoConstat` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` | `solderReliquat` |
+| GET | `/api/v1/approvisionnement/commandes/{id}/reception/substituts` | `substitutsReception` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/retour` | `retournerCommande` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/soumission` | `soumettreCommande` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/validation` | `validerCommande` |

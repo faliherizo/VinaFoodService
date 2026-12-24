@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.stockage.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.StockagePhotosReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.stockage.StockageBinaires;
 
@@ -22,13 +22,19 @@ public class StockagePhotosReceptionAdaptateur implements StockagePhotosReceptio
     }
 
     @Override
-    public void deposer(PhotoNonConformite photo, byte[] octets) {
-        binaires.deposer(cle(photo), octets, photo.fichier().format().typeMedia());
+    public void deposer(BinairePhotoVue photo, byte[] octets) {
+        binaires.deposer(cle(photo), octets, photo.typeMedia());
     }
 
     @Override
-    public Optional<byte[]> lire(PhotoNonConformite photo) {
+    public Optional<byte[]> lire(BinairePhotoVue photo) {
         return binaires.lire(cle(photo));
+    }
+
+    /** La clé, faite d'identifiants de longueur fixe, n'est le préfixe d'aucune autre. */
+    @Override
+    public void retirer(BinairePhotoVue photo) {
+        binaires.retirerPrefixe(cle(photo));
     }
 
     @Override
@@ -36,8 +42,8 @@ public class StockagePhotosReceptionAdaptateur implements StockagePhotosReceptio
         binaires.retirerPrefixe(prefixe(locataire));
     }
 
-    static String cle(PhotoNonConformite photo) {
-        return prefixe(photo.locataire()) + photo.reception().valeur() + "/" + photo.id().valeur();
+    static String cle(BinairePhotoVue photo) {
+        return RACINE + "/" + photo.locataire() + "/" + photo.reception() + "/" + photo.id();
     }
 
     static String prefixe(LocataireId locataire) {

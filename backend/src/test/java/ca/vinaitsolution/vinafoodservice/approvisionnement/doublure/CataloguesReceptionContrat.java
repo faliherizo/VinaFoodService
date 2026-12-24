@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -82,9 +83,8 @@ public interface CataloguesReceptionContrat {
     default void doitBornerLesPropositions() {
         // Arrange
         UUID unite = UUID.randomUUID();
-        for (int rang = 0; rang < DenreesSubstituables.PROPOSITIONS_MAX + 3; rang++) {
-            repertorier("FRO-" + rang, "Fromage " + rang, unite, true);
-        }
+        IntStream.range(0, DenreesSubstituables.PROPOSITIONS_MAX + 3).forEach(rang -> repertorier("FRO-" + rang, "Fromage " + rang, unite,
+                true));
 
         // Act
         Map<DenreeId, ConversionsDenree> trouvees = denrees().rechercher(locataire(), "fromage");

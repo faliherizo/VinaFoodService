@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.doublure;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.CommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
@@ -14,7 +16,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLiv
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ContenuPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
@@ -60,6 +62,8 @@ public interface ReceptionCompleteRepositoryContrat {
 
     PhotosReceptionRepository photos();
 
+    PhotosReceptionLecture lecturePhotos();
+
     CommandeRepository commandes();
 
     CommandeFabrique fabrique();
@@ -92,7 +96,7 @@ public interface ReceptionCompleteRepositoryContrat {
     }
 
     private static PhotoNonConformite.Deposee deposee() {
-        return new PhotoNonConformite.Deposee(new PhotoId(UUID.randomUUID()), ContenuPhoto.admettre(PhotosEssai.png()),
+        return new PhotoNonConformite.Deposee(new PhotoId(UUID.randomUUID()), AdmissionPhoto.admettre(PhotosEssai.png()),
                 new Acte(CommandeFabrique.CHEF, ReceptionFabrique.RECUE));
     }
 
@@ -235,7 +239,8 @@ public interface ReceptionCompleteRepositoryContrat {
         // Assert
         assertThat(photos().nombre(reception.locataire(), reception.id(), CommandeFabrique.LAIT)).isEqualTo(2);
         assertThat(photos().nombre(reception.locataire(), reception.id(), CommandeFabrique.POULET)).isZero();
-        assertThat(photos().deLaCommande(reception.locataire(), commande(reception), premiere.id())).contains(premiere);
+        assertThat(lecturePhotos().deLaCommande(reception.locataire(), commande(reception), premiere.id()))
+                .contains(BinairePhotoVue.de(premiere));
         ReceptionVue vue = lecture().reception(reception.locataire(), commande(reception)).orElseThrow();
         assertThat(vue.photos()).extracting(photo -> photo.id()).containsExactlyInAnyOrder(premiere.id().valeur(), seconde.id().valeur());
         assertThat(vue.photos()).allSatisfy(photo -> {
@@ -258,12 +263,12 @@ public interface ReceptionCompleteRepositoryContrat {
         photos().ajouter(photo);
 
         // Act
-        Optional<PhotoNonConformite> ailleurs = photos().deLaCommande(locataire, commande(autre), photo.id());
+        Optional<BinairePhotoVue> ailleurs = lecturePhotos().deLaCommande(locataire, commande(autre), photo.id());
 
         // Assert
         assertThat(ailleurs).isEmpty();
-        assertThat(photos().deLaCommande(new LocataireId(UUID.randomUUID()), commande(reception), photo.id())).isEmpty();
-        assertThat(photos().deLaCommande(locataire, commande(reception), new PhotoId(UUID.randomUUID()))).isEmpty();
+        assertThat(lecturePhotos().deLaCommande(new LocataireId(UUID.randomUUID()), commande(reception), photo.id())).isEmpty();
+        assertThat(lecturePhotos().deLaCommande(locataire, commande(reception), new PhotoId(UUID.randomUUID()))).isEmpty();
         assertThat(photos().nombre(new LocataireId(UUID.randomUUID()), reception.id(), CommandeFabrique.LAIT)).isZero();
     }
 

@@ -2,9 +2,7 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persi
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.PhotoConstatDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur.ReceptionPersistanceMappeur;
@@ -14,7 +12,6 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 
 /**
  * Photos de non-conformité en JPA dans la portée du tenant (VF-91, ADR 0009, 0203), en ajout seul ; le déclencheur refuse une photo
@@ -46,12 +43,5 @@ public class PhotosReceptionRepositoryAdaptateur implements PhotosReceptionRepos
         portee.appliquer(photo.locataire());
         entites.persist(ReceptionPersistanceMappeur.entite(photo));
         entites.flush();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<PhotoNonConformite> deLaCommande(LocataireId locataire, CommandeId commande, PhotoId photo) {
-        portee.appliquer(locataire);
-        return photos.deLaCommande(locataire.valeur(), commande.valeur(), photo.valeur()).map(ReceptionPersistanceMappeur::photo);
     }
 }

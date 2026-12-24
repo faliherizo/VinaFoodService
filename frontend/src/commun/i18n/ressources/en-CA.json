@@ -996,6 +996,7 @@
       "approvisionnement.reception.photo-format-invalide": "Choose a JPEG or PNG photo.",
       "approvisionnement.reception.photo-illisible": "This photo cannot be read.",
       "approvisionnement.reception.photo-sans-non-conformite": "A photo can only be attached to a non-conforming item.",
+      "approvisionnement.reception.photo-dimensions-invalides": "The photo exceeds 12,000 pixels per side or 50 megapixels.",
       "approvisionnement.reception.substitut-deja-attendu": "This product belongs to an item already expected in this receipt: record it on that item.",
       "approvisionnement.reception.plafond-photos": "This item already has 3 photos.",
       "approvisionnement.reception.photo-requise": "Choose a photo.",

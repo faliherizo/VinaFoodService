@@ -1,11 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.doublure;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.StockagePhotosReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FormatPhoto;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import org.junit.jupiter.api.Test;
 
@@ -15,21 +11,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat du stockage des photos de non-conformité (VF-91, ADR 0203), exécuté contre la doublure et contre l'adaptateur du stockage de
- * binaires : relue telle que déposée, absente si rien n'est déposé, retirée avec tout son tenant et seulement lui.
+ * binaires : relue telle que déposée, absente si rien n'est déposé, retirée seule après un échec d'inscription, retirée avec tout son
+ * tenant et seulement lui.
  */
 public interface StockagePhotosReceptionContrat {
 
     StockagePhotosReception stockage();
 
-    private static PhotoNonConformite photo(LocataireId locataire) {
-        return new PhotoNonConformite(new PhotoId(UUID.randomUUID()), locataire, new ReceptionId(UUID.randomUUID()), CommandeFabrique.LAIT,
-                new PhotoNonConformite.Fichier(FormatPhoto.PNG, 3, "e"), new Acte(CommandeFabrique.CHEF, ReceptionFabrique.RECUE));
+    private static BinairePhotoVue photo(UUID locataire) {
+        return new BinairePhotoVue(locataire, UUID.randomUUID(), UUID.randomUUID(), "image/png");
     }
 
     @Test
     default void doitRelireLaPhotoTelleQueDeposee() {
         // Arrange
-        PhotoNonConformite photo = photo(new LocataireId(UUID.randomUUID()));
+        BinairePhotoVue photo = photo(UUID.randomUUID());
 
         // Act
         stockage().deposer(photo, new byte[] {1, 2, 3});
@@ -40,23 +36,43 @@ public interface StockagePhotosReceptionContrat {
 
     @Test
     default void doitNeRienLirePourUnePhotoNonDeposee() {
+        // Arrange
+        BinairePhotoVue photo = photo(UUID.randomUUID());
+
         // Act & Assert
-        assertThat(stockage().lire(photo(new LocataireId(UUID.randomUUID())))).isEmpty();
+        assertThat(stockage().lire(photo)).isEmpty();
+    }
+
+    @Test
+    default void doitRetirerLaSeulePhotoDesignee() {
+        // Arrange
+        UUID locataire = UUID.randomUUID();
+        BinairePhotoVue orpheline = photo(locataire);
+        BinairePhotoVue voisine = new BinairePhotoVue(locataire, orpheline.reception(), UUID.randomUUID(), "image/png");
+        stockage().deposer(orpheline, new byte[] {1});
+        stockage().deposer(voisine, new byte[] {2});
+
+        // Act
+        stockage().retirer(orpheline);
+
+        // Assert
+        assertThat(stockage().lire(orpheline)).isEmpty();
+        assertThat(stockage().lire(voisine)).isPresent();
     }
 
     @Test
     default void doitRetirerToutesLesPhotosDuTenantEtSeulementLui() {
         // Arrange
-        LocataireId detruit = new LocataireId(UUID.randomUUID());
-        PhotoNonConformite premiere = photo(detruit);
-        PhotoNonConformite seconde = photo(detruit);
-        PhotoNonConformite gardee = photo(new LocataireId(UUID.randomUUID()));
+        UUID detruit = UUID.randomUUID();
+        BinairePhotoVue premiere = photo(detruit);
+        BinairePhotoVue seconde = photo(detruit);
+        BinairePhotoVue gardee = photo(UUID.randomUUID());
         stockage().deposer(premiere, new byte[] {1});
         stockage().deposer(seconde, new byte[] {2});
         stockage().deposer(gardee, new byte[] {3});
 
         // Act
-        stockage().retirerTout(detruit);
+        stockage().retirerTout(new LocataireId(detruit));
 
         // Assert
         assertThat(stockage().lire(premiere)).isEmpty();

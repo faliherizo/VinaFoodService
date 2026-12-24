@@ -132,23 +132,56 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnSoldeSansMotifSansReliquatOuSurUneVersionPerimee() throws Exception {
+    void doitRefuserUnSoldeSansMotif() throws Exception {
         // Arrange
-        String enCours = commencee(3);
         String partielle = partielle();
 
-        // Act & Assert
-        solder(partielle, "\"3\"", "{\"motif\": \" \"}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
+        // Act
+        ResultActions reponse = solder(partielle, "\"3\"", "{\"motif\": \" \"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motif"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.motif-solde-invalide"));
-        solder(partielle, "\"2\"", "{\"motif\": \"Rupture\"}").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("commun.conflit.modification-concurrente"));
-        solder(enCours, "\"0\"", "{\"motif\": \"Rupture\"}").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("approvisionnement.reception.aucun-reliquat"));
-        envoyer(post(reception(partielle) + "/reliquat/solde"), receveur, "{\"motif\": \"Rupture\"}")
-                .andExpect(status().is(428));
-        envoyer(post(reception(partielle) + "/reliquat/solde").header(SI_CORRESPOND, "\"3\""), lectrice, "{\"motif\": \"Rupture\"}")
-                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserUnSoldeSurUneVersionPerimee() throws Exception {
+        // Arrange
+        String partielle = partielle();
+
+        // Act
+        ResultActions reponse = solder(partielle, "\"2\"", "{\"motif\": \"Rupture\"}");
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("commun.conflit.modification-concurrente"));
+    }
+
+    @Test
+    void doitRefuserUnSoldeSansReliquatAttendu() throws Exception {
+        // Arrange
+        String enCours = commencee();
+
+        // Act
+        ResultActions reponse = solder(enCours, "\"0\"", "{\"motif\": \"Rupture\"}");
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("approvisionnement.reception.aucun-reliquat"));
+    }
+
+    @Test
+    void doitExigerLaVersionLueEtLaPermissionDeRecevoirPourSolder() throws Exception {
+        // Arrange
+        String partielle = partielle();
+        MockHttpServletRequestBuilder sansVersion = post(reception(partielle) + "/reliquat/solde");
+        MockHttpServletRequestBuilder parLaLectrice = post(reception(partielle) + "/reliquat/solde").header(SI_CORRESPOND, "\"3\"");
+
+        // Act
+        ResultActions sansIfMatch = envoyer(sansVersion, receveur, "{\"motif\": \"Rupture\"}");
+        ResultActions sansPermission = envoyer(parLaLectrice, lectrice, "{\"motif\": \"Rupture\"}");
+
+        // Assert
+        sansIfMatch.andExpect(status().is(428));
+        sansPermission.andExpect(status().isForbidden());
     }
 
     @Test
@@ -186,22 +219,45 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnLieuInconnuOuSansLot() throws Exception {
+    void doitRefuserUnLieuDUnAutreSite() throws Exception {
         // Arrange
         String commande = commencee();
         UUID ailleurs = proprietaire().sql("SELECT id FROM organisation.lieu_stockage WHERE locataire_id = :t AND code = 'AILLEURS-1'")
                 .param("t", jeu.locataire()).query(UUID.class).single();
 
-        // Act & Assert
-        constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"numeroLot\": \"L-1\", \"lieuStockageId\": \""
-                + ailleurs + "\"}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("lieuStockageId"))
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"numeroLot\": \"L-1\", "
+                + "\"lieuStockageId\": \"" + ailleurs + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("lieuStockageId"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.lieu-inconnu"));
-        constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"lieuStockageId\": \"" + chambre + "\"}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("lieuStockageId"))
+    }
+
+    @Test
+    void doitRefuserUnLieuSansLotNiPeremption() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"lieuStockageId\": \""
+                + chambre + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("lieuStockageId"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.lieu-sans-lot"));
-        envoyer(get(reception(commande) + "/lieux"), lectrice).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitReserverLesLieuxAuReceveur() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/lieux"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     @Test
@@ -235,23 +291,53 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnSubstitutIncompletOuHorsDesOffresDuFournisseur() throws Exception {
+    void doitRefuserUnSubstitutSansArticle() throws Exception {
         // Arrange
         String commande = commencee();
 
-        // Act & Assert
-        constater(commande, jeu.cout.lait, "\"0\"", "{\"quantiteLivree\": 1, \"substitution\": {\"estAcceptee\": true, \"denreeId\": \""
-                + jeu.cout.poulet + "\"}}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("substitution.articleId"))
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.lait, "\"0\"", substitution(jeu.cout.poulet, null));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("substitution.articleId"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.substitut-incomplet"));
-        constater(commande, jeu.cout.lait, "\"0\"", "{\"quantiteLivree\": 1, \"substitution\": {\"estAcceptee\": true, \"denreeId\": \""
-                + jeu.cout.poulet + "\", \"articleId\": \"" + jeu.cout.pouletSud + "\"}}").andExpect(status().isBadRequest())
+    }
+
+    @Test
+    void doitRefuserUnSubstitutHorsDesOffresDuFournisseur() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.lait, "\"0\"", substitution(jeu.cout.poulet, jeu.cout.pouletSud));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.substitut-inconnu"));
-        constater(commande, jeu.cout.lait, "\"0\"", "{\"quantiteLivree\": 1, \"substitution\": {\"estAcceptee\": true, \"denreeId\": \""
-                + jeu.cout.poulet + "\", \"articleId\": \"" + jeu.cout.pouletNord + "\"}}").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("approvisionnement.reception.substitut-deja-attendu"));
-        envoyer(get(reception(commande) + "/substituts").param("recherche", "p"), receveur).andExpect(status().isOk())
-                .andExpect(jsonPath("$.substituts", hasSize(0)));
+    }
+
+    @Test
+    void doitRefuserUnSubstitutDUneDenreeDejaAttendue() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.lait, "\"0\"", substitution(jeu.cout.poulet, jeu.cout.pouletNord));
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("approvisionnement.reception.substitut-deja-attendu"));
+    }
+
+    @Test
+    void doitNeRienProposerPourUneRechercheTropCourte() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/substituts").param("recherche", "p"), receveur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.substituts", hasSize(0)));
     }
 
     @Test
@@ -283,50 +369,179 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnePhotoIllisibleSansNonConformiteOuAuDelaDuPlafond() throws Exception {
+    void doitNeRienProposerPourUneRechercheTropLongue() throws Exception {
         // Arrange
         String commande = commencee();
-        constater(commande, jeu.cout.poulet, "\"0\"", nonConforme()).andExpect(status().isNoContent());
-        constater(commande, jeu.cout.lait, "\"1\"", "{\"quantiteLivree\": 1}").andExpect(status().isNoContent());
+        String recherche = "p".repeat(151);
 
-        // Act & Assert
-        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, "GIF89a".getBytes()).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.photo-format-invalide"));
-        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, new byte[6 * 1024 * 1024]).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.photo-taille-invalide"));
-        photographier(commande, jeu.cout.lait, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("approvisionnement.reception.photo-sans-non-conformite"));
-        for (int photo = 0; photo < 3; photo++) {
-            photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isCreated());
-        }
-        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("approvisionnement.reception.plafond-photos"));
-        envoyer(post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos").contentType(MediaType.IMAGE_PNG)
-                .content(PhotosEssai.png()), lectrice).andExpect(status().isForbidden());
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/substituts").param("recherche", recherche), receveur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.substituts", hasSize(0)));
     }
 
     @Test
-    void doitTaireLaPhotoDUneAutreCommandeDUnAutreTenantHorsPorteeOuInconnue() throws Exception {
+    void doitRefuserUnePhotoDUnFormatNonAdmis() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+
+        // Act
+        ResultActions reponse = photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, "GIF89a".getBytes());
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.photo-format-invalide"));
+    }
+
+    @Test
+    void doitRefuserUnePhotoTropGrosse() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+
+        // Act
+        ResultActions reponse = photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, new byte[6 * 1024 * 1024]);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.photo-taille-invalide"));
+    }
+
+    @Test
+    void doitRefuserUnTypeDeMediaAutreQueJpegOuPng() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+
+        // Act
+        ResultActions reponse = photographier(commande, jeu.cout.poulet, MediaType.IMAGE_GIF, PhotosEssai.png());
+
+        // Assert
+        reponse.andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
+    void doitRefuserUnePhotoDUnArticleConforme() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+
+        // Act
+        ResultActions reponse = photographier(commande, jeu.cout.lait, MediaType.IMAGE_PNG, PhotosEssai.png());
+
+        // Assert
+        reponse.andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("approvisionnement.reception.photo-sans-non-conformite"));
+    }
+
+    @Test
+    void doitRefuserUneQuatriemePhoto() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isCreated());
+        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isCreated());
+        photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png()).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png());
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("approvisionnement.reception.plafond-photos"));
+        assertThat(proprietaire().sql("SELECT count(*) FROM approvisionnement.photo_constat WHERE locataire_id = :t")
+                .param("t", jeu.locataire()).query(Long.class).single()).isEqualTo(3L);
+    }
+
+    @Test
+    void doitReserverLeDepotDesPhotosAuReceveur() throws Exception {
+        // Arrange
+        String commande = nonConformeEtLaitRecu();
+        MockHttpServletRequestBuilder depot = post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos")
+                .contentType(MediaType.IMAGE_PNG).content(PhotosEssai.png());
+
+        // Act
+        ResultActions reponse = envoyer(depot, lectrice);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTaireLesListesEtLesPhotosHorsDeLaPorteeDuSite() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String photo = photographiee(commande);
+        String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
+                "approvisionnement.recevoir");
+        MockHttpServletRequestBuilder depot = post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos")
+                .contentType(MediaType.IMAGE_PNG).content(PhotosEssai.png());
+
+        // Act
+        ResultActions lieux = envoyer(get(reception(commande) + "/lieux"), ailleurs);
+        ResultActions substituts = envoyer(get(reception(commande) + "/substituts").param("recherche", "poitrine"), ailleurs);
+        ResultActions contenu = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), ailleurs);
+        ResultActions ajout = envoyer(depot, ailleurs);
+
+        // Assert
+        lieux.andExpect(status().isNotFound());
+        substituts.andExpect(status().isNotFound());
+        contenu.andExpect(status().isNotFound());
+        ajout.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTaireLaPhotoDUneAutreCommande() throws Exception {
         // Arrange
         String autre = commencee(3);
         String commande = commencee();
-        constater(commande, jeu.cout.poulet, "\"0\"", nonConforme()).andExpect(status().isNoContent());
-        String photo = JsonPath.read(photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png())
-                .andReturn().getResponse().getContentAsString(), "$.id");
-        String etranger = Jetons.porteur(UUID.randomUUID(), "approvisionnement.lire");
-        String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
-                "approvisionnement.recevoir");
+        String photo = photographiee(commande);
 
-        // Act & Assert
-        envoyer(get(reception(commande) + "/lieux"), ailleurs).andExpect(status().isNotFound());
-        envoyer(get(reception(commande) + "/substituts").param("recherche", "poitrine"), ailleurs).andExpect(status().isNotFound());
-        envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), ailleurs).andExpect(status().isNotFound());
-        mvc.perform(post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos").header(HttpHeaders.AUTHORIZATION, ailleurs)
-                .contentType(MediaType.IMAGE_PNG).content(PhotosEssai.png())).andExpect(status().isNotFound());
-        envoyer(get(reception(autre) + "/photos/" + photo + "/contenu"), lectrice).andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("approvisionnement.reception.photo-introuvable"));
-        envoyer(get(reception(commande) + "/photos/" + UUID.randomUUID() + "/contenu"), lectrice).andExpect(status().isNotFound());
-        envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), etranger).andExpect(status().isNotFound());
+        // Act
+        ResultActions reponse = envoyer(get(reception(autre) + "/photos/" + photo + "/contenu"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("approvisionnement.reception.photo-introuvable"));
+    }
+
+    @Test
+    void doitTaireUnePhotoInconnueOuDUnAutreTenant() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String photo = photographiee(commande);
+        String etranger = Jetons.porteur(UUID.randomUUID(), "approvisionnement.lire");
+
+        // Act
+        ResultActions inconnue = envoyer(get(reception(commande) + "/photos/" + UUID.randomUUID() + "/contenu"), lectrice);
+        ResultActions autreTenant = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), etranger);
+
+        // Assert
+        inconnue.andExpect(status().isNotFound());
+        autreTenant.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitMontrerLaPhotoAuFournisseurDeLaCommande() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String photo = photographiee(commande);
+        String nord = Jetons.porteurRattache(jeu.locataire(), jeu.cout.nord, "approvisionnement.lire", "tarification.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), nord);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(content().contentType(MediaType.IMAGE_PNG));
+    }
+
+    @Test
+    void doitTaireLaPhotoAUnAutreFournisseur() throws Exception {
+        // Arrange : le jeton rattaché à un fournisseur n'a qu'un rattachement à la fois (même sujet pour les mêmes permissions).
+        String commande = commencee();
+        String photo = photographiee(commande);
+        String sud = Jetons.porteurRattache(jeu.locataire(), jeu.cout.sud, "approvisionnement.lire", "tarification.lire");
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), sud);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test
@@ -381,6 +596,27 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
                 .param("a", offre.article()).param("f", jeu.cout.nord).param("d", offre.denree()).param("prix", prix).param("l", liste)
                 .update();
         return offre;
+    }
+
+    /** Poulet constaté non conforme, lait reçu : la réception est en version 2. */
+    private String nonConformeEtLaitRecu() throws Exception {
+        String commande = commencee();
+        constater(commande, jeu.cout.poulet, "\"0\"", nonConforme()).andExpect(status().isNoContent());
+        constater(commande, jeu.cout.lait, "\"1\"", "{\"quantiteLivree\": 1}").andExpect(status().isNoContent());
+        return commande;
+    }
+
+    /** Une photo du poulet constaté non conforme ; rend son identifiant. */
+    private String photographiee(String commande) throws Exception {
+        constater(commande, jeu.cout.poulet, "\"0\"", nonConforme()).andExpect(status().isNoContent());
+        return JsonPath.read(photographier(commande, jeu.cout.poulet, MediaType.IMAGE_PNG, PhotosEssai.png())
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+    }
+
+    /** Constat du lait remplacé par la denrée donnée, acceptée, avec ou sans article. */
+    private static String substitution(UUID denree, UUID article) {
+        return "{\"quantiteLivree\": 1, \"substitution\": {\"estAcceptee\": true, \"denreeId\": \"" + denree + "\""
+                + (article == null ? "" : ", \"articleId\": \"" + article + "\"") + "}}";
     }
 
     private String nonConforme() {

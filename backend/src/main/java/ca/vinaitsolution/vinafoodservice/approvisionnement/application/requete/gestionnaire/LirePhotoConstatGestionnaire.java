@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.L
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LirePhotoConstatRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ContenuPhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.PhotoIntrouvable;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 
 /**
@@ -15,10 +15,10 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCo
 public class LirePhotoConstatGestionnaire {
 
     private final LireCommandeGestionnaire commandes;
-    private final PhotosReceptionRepository photos;
+    private final PhotosReceptionLecture photos;
     private final StockagePhotosReception stockage;
 
-    public LirePhotoConstatGestionnaire(LireCommandeGestionnaire commandes, PhotosReceptionRepository photos,
+    public LirePhotoConstatGestionnaire(LireCommandeGestionnaire commandes, PhotosReceptionLecture photos,
                                         StockagePhotosReception stockage) {
         this.commandes = commandes;
         this.photos = photos;
@@ -30,7 +30,7 @@ public class LirePhotoConstatGestionnaire {
         return commandes.traiter(new LireCommandeRequete(requete.locataire(), requete.commande()))
                 .filter(commande -> EtatCommandeFournisseur.ENVOYEE.name().equals(commande.commande().bilan().etat()))
                 .flatMap(commande -> photos.deLaCommande(requete.locataire(), requete.commande(), requete.photo()))
-                .flatMap(photo -> stockage.lire(photo).map(octets -> new ContenuPhotoVue(photo.fichier().format().typeMedia(), octets)))
+                .flatMap(photo -> stockage.lire(photo).map(octets -> new ContenuPhotoVue(photo.typeMedia(), octets)))
                 .orElseThrow(PhotoIntrouvable::new);
     }
 }

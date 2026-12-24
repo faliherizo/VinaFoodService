@@ -20,7 +20,7 @@ public enum FormatPhoto {
         return typeMedia;
     }
 
-    int longueurSignature() {
+    public int longueurSignature() {
         return signature.length;
     }
 

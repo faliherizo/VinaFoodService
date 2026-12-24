@@ -22,6 +22,16 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Comman
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ProduitSubstitue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.QuantiteRecue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.UniteId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
@@ -130,7 +140,7 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitLireLesQuantitesEnAttenteDesSeulesCommandesNonSoldeesEnUneRequete() {
+    void doitLireLesQuantitesEnAttenteDesSeulesCommandesNonSoldeesEnDeuxRequetes() {
         // Arrange
         envoyee();
         attestee(envoyee());
@@ -144,7 +154,7 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         assertThat(attendues).hasSize(2);
         assertThat(attendues.get(CommandeFabrique.POULET)).isEqualByComparingTo("18");
         assertThat(attendues.get(CommandeFabrique.LAIT)).isEqualByComparingTo("16");
-        assertThat(mesures.getPrepareStatementCount()).isOne();
+        assertThat(mesures.getPrepareStatementCount()).as("quantités livrées, puis lignes").isEqualTo(2);
     }
 
     @Test
@@ -172,7 +182,7 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         ReceptionVue vue = lectureReceptions.reception(locataire, reception.entete().origine().commande()).orElseThrow();
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).as("en-tête, derniers constats, demande, retours").isEqualTo(4);
+        assertThat(mesures.getPrepareStatementCount()).as("en-tête, derniers constats, photos, demande, retours").isEqualTo(5);
         assertThat(vue.constats()).extracting(ConstatSaisi::denree).containsExactly(CommandeFabrique.POULET, CommandeFabrique.LAIT);
         assertThat(vue.constats().getFirst().constat().retournee()).isEqualByComparingTo("0.5");
         assertThat(vue.remboursement()).isPresent();
@@ -315,6 +325,63 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         assertThat(lues).filteredOn(vue -> vue.id().equals(sansReception.id().valeur())).singleElement()
                 .satisfies(vue -> assertThat(vue.livraison()).isEmpty());
         assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
+    }
+
+    @Test
+    void doitCumulerLeGardeDesLivraisonsAttesteesDUneCommande() {
+        // Arrange : lait livré à moitié, reliquat attendu, puis reçu par une réception suivante.
+        CommandeFournisseur commande = envoyee();
+        Reception premiere = new ReceptionFabrique().commencer(commande);
+        receptions.ajouter(premiere);
+        premiere.constater(CommandeFabrique.POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
+        premiere.constater(CommandeFabrique.LAIT, ReceptionFabrique.conforme("0.5"), ReceptionFabrique.par(1));
+        premiere.attester(ReceptionFabrique.par(2), true);
+        receptions.enregistrer(premiere, VersionAgregat.INITIALE);
+        Reception suivante = Reception.commencerSuivante(new ReceptionId(UUID.randomUUID()), premiere,
+                new Reception.Bon(new BonLivraison("BL-2"), ReceptionFabrique.LIVRAISON.plusDays(2)),
+                new Acte(CommandeFabrique.CHEF, ReceptionFabrique.RECUE));
+        receptions.ajouter(suivante);
+        suivante.constater(CommandeFabrique.LAIT, ReceptionFabrique.conforme("0.5"), ReceptionFabrique.par(0));
+        suivante.attester(ReceptionFabrique.par(1));
+        receptions.enregistrer(suivante, VersionAgregat.INITIALE);
+
+        // Act
+        List<CommandeRecuePublieeVue> lues = receptionsPubliees.commandes(locataire, Set.of(commande.id().valeur()));
+
+        // Assert
+        assertThat(lues).singleElement().satisfies(vue -> {
+            assertThat(vue.livraison()).hasValue(new CommandeRecuePublieeVue.Livraison(ReceptionFabrique.LIVRAISON.plusDays(2), true));
+            assertThat(vue.articles()).extracting(CommandeRecuePublieeVue.Article::nom).containsExactly("Lait 2 %", "Poitrine de poulet");
+            assertThat(vue.articles().get(0).gardee()).hasValueSatisfying(gardee -> assertThat(gardee).isEqualByComparingTo("1"));
+            assertThat(vue.articles().get(1).gardee()).hasValueSatisfying(gardee -> assertThat(gardee).isEqualByComparingTo("1"));
+        });
+    }
+
+    @Test
+    void doitImputerLAchatDUnSubstitutASaPropreDenree() {
+        // Arrange
+        ProduitSubstitue substitut = new ProduitSubstitue(new DenreeId(UUID.randomUUID()), "Lait 3,25 %", new UniteId(UUID.randomUUID()),
+                new ArticleId(UUID.randomUUID()), new Conditionnement("N-12", "Caisse de 12", new BigDecimal("12")),
+                new BigDecimal("19.20"));
+        Reception reception = new ReceptionFabrique().commencer(envoyee());
+        receptions.ajouter(reception);
+        reception.constater(CommandeFabrique.POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
+        reception.constater(CommandeFabrique.LAIT, new ConstatArticle(new QuantiteRecue(BigDecimal.ONE), Optional.empty(),
+                Optional.of(new Substitution(null, Optional.empty(), true, Optional.of(substitut))), Optional.empty(), Optional.empty(),
+                Optional.empty()), ReceptionFabrique.par(1));
+        reception.attester(ReceptionFabrique.par(2));
+        receptions.enregistrer(reception, VersionAgregat.INITIALE);
+
+        // Act
+        List<AchatPublieVue> lus = achats.achats(locataire, new AchatsPublies.Demande(Set.of(site.valeur()), LUNDI, LUNDI));
+
+        // Assert
+        assertThat(lus).extracting(AchatPublieVue::denree).containsExactlyInAnyOrder(CommandeFabrique.POULET.valeur(),
+                substitut.denree().valeur());
+        assertThat(lus).filteredOn(achat -> achat.denree().equals(substitut.denree().valeur())).singleElement().satisfies(achat -> {
+            assertThat(achat.nomDenree()).isEqualTo("Lait 3,25 %");
+            assertThat(achat.montant()).isEqualByComparingTo("19.20");
+        });
     }
 
     @Test

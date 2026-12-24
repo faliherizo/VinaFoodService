@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.CommandeFabrique;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.ReceptionCompleteRepositoryContrat;
@@ -24,6 +25,9 @@ class ReceptionCompleteRepositoryAdaptateurTest extends IntegrationPostgres impl
     private PhotosReceptionRepository photos;
 
     @Autowired
+    private PhotosReceptionLecture lecturePhotos;
+
+    @Autowired
     private CommandeRepository commandes;
 
     @Override
@@ -39,6 +43,11 @@ class ReceptionCompleteRepositoryAdaptateurTest extends IntegrationPostgres impl
     @Override
     public PhotosReceptionRepository photos() {
         return photos;
+    }
+
+    @Override
+    public PhotosReceptionLecture lecturePhotos() {
+        return lecturePhotos;
     }
 
     @Override

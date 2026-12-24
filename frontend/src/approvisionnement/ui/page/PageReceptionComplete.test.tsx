@@ -108,6 +108,7 @@ describe("PageReception — réception complète (VF-91)", () => {
     await utilisateur.click(await modale.findByRole("button", { name: /^Choisir Lait 3,25 %/ }));
     await utilisateur.selectOptions(await modale.findByLabelText("Lieu de stockage (facultatif)"), "l-chambre");
     expect(modale.getByRole("option", { name: "SEC" })).toBeInTheDocument();
+    await utilisateur.type(modale.getByLabelText("Lot du fournisseur (facultatif)"), "L-88");
     expect(await violations(container)).toEqual([]);
 
     // Act
@@ -140,7 +141,7 @@ describe("PageReception — réception complète (VF-91)", () => {
     expect(await modale.findByLabelText("Lieu de stockage (facultatif)")).toHaveValue("l-sec");
   });
 
-  it("refuse sous son champ un lieu donné à un article tout retourné", async () => {
+  it("refuse sous son champ un lieu donné sans péremption ni lot", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendre(doublure(enCours(ARTICLE_LAIT, ARTICLE_POULET)), "approvisionnement.recevoir");
@@ -155,7 +156,7 @@ describe("PageReception — réception complète (VF-91)", () => {
     await utilisateur.click(modale.getByRole("button", { name: "Enregistrer le constat" }));
 
     // Assert
-    expect(await modale.findByText("Un lieu de stockage ne s'applique qu'à un article gardé.")).toBeInTheDocument();
+    expect(await modale.findByText("Un lieu de stockage exige une date de péremption ou un numéro de lot.")).toBeInTheDocument();
     expect(modale.queryByRole("alert")).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });

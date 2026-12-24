@@ -18,7 +18,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Articl
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ContenuPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EntreeRecue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
@@ -70,7 +70,7 @@ class ReceptionCompleteDomaineTest {
     }
 
     private static PhotoNonConformite.Deposee deposee() {
-        return new PhotoNonConformite.Deposee(new PhotoId(UUID.randomUUID()), ContenuPhoto.admettre(PhotosEssai.png()),
+        return new PhotoNonConformite.Deposee(new PhotoId(UUID.randomUUID()), AdmissionPhoto.admettre(PhotosEssai.png()),
                 new Acte(CommandeFabrique.CHEF, ReceptionFabrique.RECUE));
     }
 
