@@ -273,7 +273,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
         List<TypeIdentifiantVue> liste = lectureTypes.lister(locataire, false);
 
         // Assert
-        assertThat(liste).extracting(TypeIdentifiantVue::code).containsExactly("NAM", "NAS");
+        assertThat(liste).extracting(TypeIdentifiantVue::code).containsExactly("MATRICULE", "NAS");
     }
 
     @Test
@@ -321,7 +321,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
 
     private void deuxTypes() {
         types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nas()));
-        types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nam()));
+        types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.matricule()));
     }
 
     private static CriteresLectureCatalogue tous(Catalogue catalogue) {

@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Offres d'essai : transport incluse, alertes en option, 10 licences incluses. */
+/** Offres d'essai : transport inclus, alertes en option, 10 licences incluses. */
 public final class OffreFabrique {
 
     public static final CompositionOffre COMPOSITION = new CompositionOffre(Set.of(new CodeModule("transport")),

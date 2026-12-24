@@ -88,15 +88,15 @@ class GestionnairesTypeIdentifiantTest {
     @Test
     void doitDesactiverUnType() {
         // Arrange
-        TypeIdentifiant nam = TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nam());
-        types.ajouter(nam);
+        TypeIdentifiant matricule = TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.matricule());
+        types.ajouter(matricule);
         DesactiverTypeIdentifiantGestionnaire desactivation = new DesactiverTypeIdentifiantGestionnaire(types);
 
         // Act
-        desactivation.traiter(new DesactiverTypeIdentifiantCommande(locataire, nam.id()));
+        desactivation.traiter(new DesactiverTypeIdentifiantCommande(locataire, matricule.id()));
 
         // Assert
-        assertThat(types.charger(locataire, nam.id())).get().extracting(type -> type.activation().estActif())
+        assertThat(types.charger(locataire, matricule.id())).get().extracting(type -> type.activation().estActif())
                 .isEqualTo(false);
     }
 

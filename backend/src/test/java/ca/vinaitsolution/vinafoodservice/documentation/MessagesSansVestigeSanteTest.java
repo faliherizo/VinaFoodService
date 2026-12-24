@@ -22,6 +22,9 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -40,6 +43,10 @@ class MessagesSansVestigeSanteTest {
     private static final String PREFIXE_EXCEPTION_ESSAI = "essai.exception.";
     /** Dossier courant des essais du serveur (backend) : les racines et les fichiers admis lui sont relatifs. */
     private static final Path DOSSIER_SERVEUR = Path.of("");
+    private static final Path GARDE_DU_CLIENT = Path.of("..", "frontend", "src", "test", "termesHorsDomaine.json");
+    /** Fichiers lus comme du texte ; un fichier sans extension (script) l'est aussi. Les images et archives ne sont pas lues. */
+    private static final Set<String> EXTENSIONS_TEXTE = Set.of("java", "ts", "tsx", "js", "json", "md", "jmx", "csv", "sh", "properties",
+            "yml", "yaml", "txt", "sql", "xml", "feature");
 
     @ParameterizedTest
     @ValueSource(strings = {"/messages.properties", "/messages_en.properties"})
@@ -103,11 +110,11 @@ class MessagesSansVestigeSanteTest {
         Properties garde = charger(GARDE);
         Path essais = Files.createDirectories(dossier.resolve("src/test"));
         Files.writeString(essais.resolve("CataloguesTest.java"), "catalogue(\"allergene\");\ncatalogue(\"Pathogene\", \"SIL-P\");\n");
-        Files.writeString(essais.resolve("MotDePasseTest.java"), "String BON = \"Hopital-2026\";\nrecepteurs.patienter();\n");
+        Files.writeString(essais.resolve("MotDePasseTest.java"), "String BON = \"Hopital-2026\";\nrecepteurs.patienter();\n"
+                + "nettoyer(\"désinfection\", \"toxi-infection alimentaire\");\n");
         Files.writeString(essais.resolve("Admis.java"), "role(\"approbation-depistage\");\n");
-        Properties limitee = new Properties();
-        garde.stringPropertyNames().stream().filter(nom -> nom.startsWith(PREFIXE_TERME_ESSAI))
-                .forEach(nom -> limitee.setProperty(nom, garde.getProperty(nom)));
+        Files.write(essais.resolve("photo.jpg"), "SIL-P".getBytes(StandardCharsets.UTF_8));
+        Properties limitee = termesSeulement(garde);
         limitee.setProperty(PREFIXE_RACINE_ESSAI + "1", "src/test");
         limitee.setProperty(PREFIXE_EXCEPTION_ESSAI + "src/test/Admis.java", "Échantillon admis");
 
@@ -125,14 +132,28 @@ class MessagesSansVestigeSanteTest {
         Properties garde = charger(GARDE);
         Map<String, String> admis = exceptions(garde, PREFIXE_EXCEPTION_ESSAI);
 
+        List<String> racines = racinesDesEssais(garde);
+
         // Act
-        List<String> introuvables = Stream.concat(racinesDesEssais(garde).stream(), admis.keySet().stream())
-                .filter(chemin -> !Files.exists(DOSSIER_SERVEUR.resolve(chemin))).sorted().toList();
+        List<String> introuvables = introuvables(racines, admis.keySet());
 
         // Assert
-        assertThat(racinesDesEssais(garde)).isNotEmpty();
+        assertThat(racines).isNotEmpty();
         assertThat(admis).isNotEmpty().allSatisfy((chemin, motif) -> assertThat(motif).isNotBlank());
-        assertThat(introuvables).isEmpty();
+        assertThat(introuvables).as("chemins relatifs au dossier backend, depuis lequel Maven joue les essais").isEmpty();
+    }
+
+    @Test
+    void doitRefuserDansLesEssaisLesMemesTermesQueLaGardeDuClient() throws IOException {
+        // Arrange
+        Properties garde = charger(GARDE);
+        JsonNode client = JsonMapper.builder().build().readTree(Files.readString(GARDE_DU_CLIENT));
+
+        // Act
+        List<String> termesDuClient = client.get("termesEssais").valueStream().map(JsonNode::asString).toList();
+
+        // Assert
+        assertThat(enOrdre(garde, PREFIXE_TERME_ESSAI)).isEqualTo(termesDuClient);
     }
 
     private static List<String> vestiges(Properties messages, Properties garde) {
@@ -168,6 +189,26 @@ class MessagesSansVestigeSanteTest {
                 .map(terme -> chemin + ":" + (rang + 1) + " — " + terme.pattern()));
     }
 
+    /** Copie de la garde réduite à ses termes d'essai (sans racine ni fichier admis). */
+    private static Properties termesSeulement(Properties garde) {
+        Properties termes = new Properties();
+        garde.stringPropertyNames().stream().filter(nom -> nom.startsWith(PREFIXE_TERME_ESSAI))
+                .forEach(nom -> termes.setProperty(nom, garde.getProperty(nom)));
+        return termes;
+    }
+
+    /** Racines et fichiers admis absents du dossier du serveur, triés. */
+    private static List<String> introuvables(List<String> racines, Set<String> admis) {
+        return Stream.concat(racines.stream(), admis.stream()).filter(chemin -> !Files.exists(DOSSIER_SERVEUR.resolve(chemin)))
+                .sorted().toList();
+    }
+
+    private static boolean estDuTexte(Path fichier) {
+        String nom = fichier.getFileName().toString();
+        int point = nom.lastIndexOf('.');
+        return point <= 0 || EXTENSIONS_TEXTE.contains(nom.substring(point + 1));
+    }
+
     private static List<String> racinesDesEssais(Properties garde) {
         return enOrdre(garde, PREFIXE_RACINE_ESSAI);
     }
@@ -181,7 +222,7 @@ class MessagesSansVestigeSanteTest {
 
     private static List<Path> fichiers(Path racine) {
         try (Stream<Path> parcours = Files.walk(racine)) {
-            return parcours.filter(Files::isRegularFile).toList();
+            return parcours.filter(Files::isRegularFile).filter(MessagesSansVestigeSanteTest::estDuTexte).toList();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

@@ -7,7 +7,7 @@ import { TypesIdentifiantMemoire } from "../../../test/TypesIdentifiantMemoire";
 
 const TYPES = new TypesIdentifiantMemoire([
   { id: "t-nas", code: "NAS", libelles: { "fr-CA": "Numéro d'assurance sociale", "en-CA": "Social insurance number" }, sensibilite: "ELEVEE", estActif: false },
-  { id: "t-nam", code: "NAM", libelles: { "fr-CA": "Numéro d'assurance maladie" }, sensibilite: "MODEREE", estActif: true },
+  { id: "t-matricule", code: "MATRICULE", libelles: { "fr-CA": "Matricule d'employé" }, sensibilite: "MODEREE", estActif: true },
 ]);
 
 describe("PageTypesIdentifiant", () => {
@@ -18,7 +18,7 @@ describe("PageTypesIdentifiant", () => {
     // Assert
     const lignes = within(await screen.findByRole("table")).getAllByRole("row");
     expect(lignes[1]).toHaveTextContent("NASNuméro d'assurance socialeÉlevéeInactif");
-    expect(lignes[2]).toHaveTextContent("NAMNuméro d'assurance maladieModéréeActif");
+    expect(lignes[2]).toHaveTextContent("MATRICULEMatricule d'employéModéréeActif");
     expect(await violations(container)).toEqual([]);
   });
 

@@ -137,11 +137,11 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    const id = await catalogues.creerValeur("c/1", { code: "GLUTEN", libelles: { francais: "GLUTEN", anglais: "WHT-1" }, ordre: "", effetDu: "" });
+    const id = await catalogues.creerValeur("c/1", { code: "GLUTEN", libelles: { francais: "Gluten", anglais: "Gluten" }, ordre: "", effetDu: "" });
 
     // Assert
     expect(id).toBe("v-2");
-    expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/valeurs`, corps: { code: "GLUTEN", libelles: { "fr-CA": "GLUTEN", "en-CA": "WHT-1" } } }]);
+    expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/valeurs`, corps: { code: "GLUTEN", libelles: { "fr-CA": "Gluten", "en-CA": "Gluten" } } }]);
   });
 
   it("retire une valeur à une date", async () => {

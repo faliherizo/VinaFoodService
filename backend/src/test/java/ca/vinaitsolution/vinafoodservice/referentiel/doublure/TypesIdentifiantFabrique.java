@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Fabrique de données de test : types d'identifiant typiques (NAS, NAM, numéro de dossier). */
+/** Fabrique de données de test : types d'identifiant typiques (NAS, matricule d'employé). */
 public final class TypesIdentifiantFabrique {
 
     private TypesIdentifiantFabrique() {
@@ -27,8 +27,8 @@ public final class TypesIdentifiantFabrique {
                 new CaracteresVisibles(3), true, true);
     }
 
-    public static DefinitionTypeIdentifiant nam() {
-        return new DefinitionTypeIdentifiant(new CodeTypeIdentifiant("NAM"), new Libelles(Map.of("fr-CA", "NAM")),
+    public static DefinitionTypeIdentifiant matricule() {
+        return new DefinitionTypeIdentifiant(new CodeTypeIdentifiant("MATRICULE"), new Libelles(Map.of("fr-CA", "MATRICULE")),
                 PorteeIdentifiant.LOCATAIRE, new RegleValidation("MOTIF", Optional.of("[A-Z]{4}[0-9]{8}")),
                 Sensibilite.MODEREE, new CaracteresVisibles(3), true, false);
     }

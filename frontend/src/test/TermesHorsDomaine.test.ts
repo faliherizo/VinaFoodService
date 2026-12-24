@@ -45,6 +45,12 @@ function vestigesDesEssais(fichiers: Readonly<Record<string, string>>, admis: Re
       .filter((terme) => terme.test(ligne)).map((terme) => `${chemin}:${String(rang + 1)} — ${terme.source}`)));
 }
 
+/** Fichiers admis absents du dossier du client ou sans motif. */
+function fichiersAdmisOrphelins(dossier: string, admis: Readonly<Record<string, string>>): string[] {
+  return Object.entries(admis).filter(([chemin, motif]) => !existsSync(join(dossier, chemin)) || motif.trim().length === 0)
+    .map(([chemin]) => chemin);
+}
+
 /**
  * VF-54 : le socle vient d'un produit de santé (ADR 0100) ; ses libellés ne doivent pas réapparaître dans VinaFoodService. La liste
  * des termes est une donnée (termesHorsDomaine.json) ; une exception y nomme la clé et son motif. VF-86 : ses données d'essai non plus.
@@ -100,7 +106,7 @@ describe("essais du client sans vestige du domaine de la santé (VF-86)", () => 
       "src/a/Catalogue.test.ts": "catalogue(\"allergene\");\ncatalogue(\"Pathogene\", \"SIL-P\");\n",
       "src/a/Admis.test.ts": "role(\"approbation-depistage\");\n",
       "src/a/Ecran.tsx": "Hôpital de Hull\n",
-      "src/test/Doublure.ts": "const BON = \"Hopital-2026\";\nrecepteurs.patienter();\n",
+      "src/test/Doublure.ts": "const BON = \"Hopital-2026\";\nrecepteurs.patienter();\nnettoyer(\"désinfection\", \"toxi-infection alimentaire\");\n",
     };
 
     // Act
@@ -113,8 +119,7 @@ describe("essais du client sans vestige du domaine de la santé (VF-86)", () => 
 
   it("chaque fichier admis est motivé et existe encore", () => {
     // Act
-    const orphelins = Object.entries(EXCEPTIONS_ESSAIS)
-      .filter(([chemin, motif]) => !existsSync(join(process.cwd(), chemin)) || motif.trim().length === 0);
+    const orphelins = fichiersAdmisOrphelins(process.cwd(), EXCEPTIONS_ESSAIS);
 
     // Assert
     expect(orphelins).toEqual([]);

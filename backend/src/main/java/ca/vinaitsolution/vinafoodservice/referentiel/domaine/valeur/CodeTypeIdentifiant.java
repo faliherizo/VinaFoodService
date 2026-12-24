@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code stable choisi par le tenant (ex. {@code NAS}, {@code NAM}, {@code DOSSIER-HULL}) ; unique dans le tenant. */
+/** Code stable choisi par le tenant (ex. {@code NAS}, {@code MATRICULE}, {@code SITE-HULL}) ; unique dans le tenant. */
 public record CodeTypeIdentifiant(String valeur) {
 
     static final String INVALIDE = "referentiel.type-identifiant.code-invalide";

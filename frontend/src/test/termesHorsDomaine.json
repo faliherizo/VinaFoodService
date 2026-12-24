@@ -25,7 +25,7 @@
     "eclinibase"
   ],
   "exceptions": {},
-  "_descriptionEssais": "VF-86 — les mêmes vestiges, refusés aussi dans les essais du client (fichiers *.test.ts, *.test.tsx et doublures de src/test), ligne à ligne. Même liste que backend/src/test/resources/documentation/termes-hors-domaine.properties (essai.terme.<n>). Le vocabulaire courant des services alimentaires n'y figure pas : surveillance de l'inventaire, refus des usagers, santé d'un connecteur, laboratoire d'un fournisseur, micro-organismes pathogènes de la salubrité. Une exception nomme le fichier (chemin relatif au dossier du client) et son motif ; jamais un terme affaibli.",
+  "_descriptionEssais": "VF-86 — les mêmes vestiges, refusés aussi dans les essais du client (fichiers *.test.ts, *.test.tsx et doublures de src/test), ligne à ligne. Même liste, dans le même ordre, que backend/src/test/resources/documentation/termes-hors-domaine.properties (essai.terme.<n>), ce qu'un essai du serveur vérifie. Le vocabulaire courant des services alimentaires n'y figure pas : surveillance de l'inventaire, refus des usagers, santé d'un connecteur, laboratoire d'un fournisseur, désinfection et toxi-infection alimentaire (exclues du terme « infection »). « pathogène » est refusé : un usage alimentaire légitime (micro-organismes pathogènes) demande un fichier admis (chemin relatif au dossier du client) avec son motif ; jamais un terme affaibli.",
   "termesEssais": [
     "\\bpatients?\\b",
     "antibio",
@@ -36,7 +36,7 @@
     "\\bmllp\\b",
     "clinique",
     "chirurg",
-    "infection",
+    "(?<!d[ée]s)(?<!toxi-)infection",
     "[ée]closion",
     "d[ée]pistage",
     "h[ôo]pital",
@@ -47,7 +47,9 @@
     "\\bSARM\\b",
     "\\bMRSA\\b",
     "staphylo",
-    "type-precaution"
+    "type-precaution",
+    "assurance maladie",
+    "health insurance"
   ],
   "exceptionsEssais": {
     "src/test/TermesHorsDomaine.test.ts": "Échantillons de la garde : un vestige doit être signalé pour prouver qu'elle mord.",
