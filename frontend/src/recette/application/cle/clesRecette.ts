@@ -1,3 +1,4 @@
+import type { DemandeCoutVersion } from "../../domaine/modele/Cout";
 import type { FiltresBottin, Substitutions } from "../../domaine/modele/Recette";
 
 /** Paramètres d'une lecture de version : portions à produire (absentes : celles de base) et composantes choisies (EF-02). */
@@ -20,6 +21,11 @@ export const clesRecette = {
   nutritions: (locataire: string) => ["recette", locataire, "nutrition", "versions"] as const,
   nutrition: (locataire: string, id: string, numero: number, substitutions: Substitutions) =>
     ["recette", locataire, "nutrition", "versions", id, numero, substitutions] as const,
+  sitesCout: (locataire: string) => ["recette", locataire, "cout", "sites"] as const,
+  coutsBottin: (locataire: string, siteId: string, recetteIds: readonly string[]) =>
+    ["recette", locataire, "cout", "bottin", siteId, recetteIds] as const,
+  coutVersion: (locataire: string, id: string, numero: number, demande: DemandeCoutVersion) =>
+    ["recette", locataire, "cout", "version", id, numero, demande.siteId, demande.portions, demande.substitutions] as const,
   photos: (locataire: string, id: string) => ["recette", locataire, "recette", id, "photos"] as const,
   /** Le binaire d'une photographie ne change jamais : seul son texte se modifie. */
   contenuPhoto: (locataire: string, id: string, photoId: string) => ["recette", locataire, "recette", id, "photos", photoId, "contenu"] as const,

@@ -3129,7 +3129,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Bornes du coût par portion des types de plat bornés (EF-12)",
+        "summary" : "Bornes du coût par portion des types de plat bornés (EF-12), dans la devise de tenue du tenant",
         "tags" : [ "intervalles-cout-controller" ]
       }
     },
@@ -3230,6 +3230,126 @@
         },
         "summary" : "Coût de revient des recettes actives à un site et à une date (EF-08, EF-10)",
         "tags" : [ "cout-recettes-controller" ]
+      }
+    },
+    "/api/v1/couts/recettes/selection" : {
+      "get" : {
+        "operationId" : "listerCoutsSelection",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recetteId",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CoutRecetteReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Coût de revient des recettes nommées (recetteId répétable, 1 à 100 : une page du bottin) au site et à la date ; une recette sans version active est absente (EF-08)",
+        "tags" : [ "cout-variantes-controller" ]
+      }
+    },
+    "/api/v1/couts/recettes/{recetteId}/versions/{numero}" : {
+      "get" : {
+        "operationId" : "lireCoutVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "recetteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "portions",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "substitution",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CoutVarianteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Coût d'une version de recette au site et à la date, et de son lot (portions) ; substitution=rang:denreeId (répétable) chiffre une variante d'un gabarit, comme la fiche et la valeur nutritive (EF-02, EF-05, EF-08)",
+        "tags" : [ "cout-variantes-controller" ]
       }
     },
     "/api/v1/couts/sites/{siteId}/fournisseurs" : {
@@ -17945,6 +18065,9 @@
           "borneHaute" : {
             "type" : "number"
           },
+          "devise" : {
+            "type" : "string"
+          },
           "typePlatId" : {
             "type" : "string",
             "format" : "uuid"
@@ -19756,6 +19879,9 @@
           "coutParPortion" : {
             "type" : "number"
           },
+          "devise" : {
+            "type" : "string"
+          },
           "estPartiel" : {
             "type" : "boolean"
           },
@@ -19836,6 +19962,17 @@
           },
           "montant" : {
             "type" : "number"
+          }
+        }
+      },
+      "CoutVarianteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "$ref" : "#/components/schemas/CoutRecetteReponse"
+          },
+          "lot" : {
+            "$ref" : "#/components/schemas/LotCout"
           }
         }
       },
@@ -23458,6 +23595,18 @@
           },
           "statut" : {
             "type" : "string"
+          }
+        }
+      },
+      "LotCout" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "type" : "number"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -29167,6 +29316,9 @@
             "items" : {
               "$ref" : "#/components/schemas/AllergenePresenceReponse"
             }
+          },
+          "estGabarit" : {
+            "type" : "boolean"
           },
           "etat" : {
             "type" : "string"

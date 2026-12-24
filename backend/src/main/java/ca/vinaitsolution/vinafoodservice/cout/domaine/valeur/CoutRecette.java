@@ -31,6 +31,20 @@ public record CoutRecette(int portionsBase, List<CoutLigne> lignes) {
         return somme().divide(BigDecimal.valueOf(portionsBase), MathContext.DECIMAL128).setScale(CoutLigne.CENTS, RoundingMode.HALF_UP);
     }
 
+    /**
+     * Coût du lot mis à l'échelle (VF-88, EF-05, EF-08) : la somme exacte des lignes × portions à produire ÷ portions de base, arrondie
+     * au cent une seule fois, comme les quantités mises à l'échelle (ADR 0113). Partiel, c'est un minimum.
+     *
+     * @throws IllegalArgumentException si les portions ne sont pas positives
+     */
+    public BigDecimal coutPour(int portions) {
+        if (portions < 1) {
+            throw new IllegalArgumentException("Portions à produire non positives");
+        }
+        return somme().multiply(BigDecimal.valueOf(portions)).divide(BigDecimal.valueOf(portionsBase), MathContext.DECIMAL128)
+                .setScale(CoutLigne.CENTS, RoundingMode.HALF_UP);
+    }
+
     /** Intervalle du coût par portion selon les bornes du type de plat ; aucun pour un coût partiel ou un type sans bornes. */
     public Optional<IntervalleCout> intervalle(Optional<Bornes> bornes) {
         return estPartiel() ? Optional.empty() : bornes.map(definies -> definies.classer(coutParPortion()));

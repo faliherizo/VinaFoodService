@@ -71,7 +71,7 @@ public final class RecetteMappeur {
     private static RecetteResumeReponse resume(RecetteResumeVue vue) {
         RecetteResumeVue.Identification recette = vue.identification();
         return new RecetteResumeReponse(recette.id(), recette.nom(), recette.typePlatId(), vue.versions().etat().name(),
-                vue.versions().active().orElse(null), vue.versions().brouillon().orElse(null), vue.portionsBase(),
+                vue.versions().active().orElse(null), vue.versions().brouillon().orElse(null), vue.portionsBase(), vue.estGabarit(),
                 vue.allergenes().stream().map(allergene -> new AllergenePresenceReponse(allergene.allergeneId(), allergene.presence()))
                         .toList());
     }

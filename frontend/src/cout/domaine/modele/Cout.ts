@@ -65,16 +65,20 @@ export interface CoutRecette {
   readonly cout: number;
   readonly coutParPortion: number;
   readonly estPartiel: boolean;
+  /** Devise de tenue du tenant (code ISO 4217, VF-44) dans laquelle s'écrivent les montants. */
+  readonly devise: string;
   /** `null` : coût partiel, ou type de plat sans bornes. */
   readonly intervalle: IntervalleCout | null;
   readonly lignes: readonly LigneCout[];
 }
 
-/** Bornes du coût par portion d'un type de plat et leur version (verrou optimiste, ADR 0040). */
+/** Bornes du coût par portion d'un type de plat, dans la devise de tenue (VF-88), et leur version (verrou optimiste, ADR 0040). */
 export interface Bornes {
   readonly typePlatId: string;
   readonly borneBasse: number;
   readonly borneHaute: number;
+  /** Devise de tenue du tenant (code ISO 4217). */
+  readonly devise: string;
   readonly version: number;
 }
 

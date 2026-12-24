@@ -47,6 +47,7 @@ public final class CoutJeuEssai {
     public final UUID pouletCreme = UUID.randomUUID();
     public final UUID pouding = UUID.randomUUID();
     public final UUID crepes = UUID.randomUUID();
+    public final UUID gabarit = UUID.randomUUID();
     public final UUID pouletNord = UUID.randomUUID();
     public final UUID pouletSud = UUID.randomUUID();
     public final UUID laitNord = UUID.randomUUID();
@@ -193,6 +194,37 @@ public final class CoutJeuEssai {
         ingredient(crepes, 1, new Quantite(farine, "0.25", kg));
         base.sql("UPDATE recette.version_recette SET etat = 'ACTIVE', activee_le = now() WHERE locataire_id = :t AND recette_id IN (:r)")
                 .param("t", locataire).param("r", List.of(saute, pouletCreme, pouding)).update();
+    }
+
+    /**
+     * VF-88 : gabarit actif « Sauté de protéines » (10 portions, casserole) — 1,5 kg de poulet, remplaçable par 2 L de lait (offre de
+     * Nord) ou par 0,5 kg de farine (sans offre active au site). À appeler après {@link #preparer()}.
+     */
+    public CoutJeuEssai gabarit() {
+        recette(gabarit, "Sauté de protéines", casserole);
+        ingredient(gabarit, 1, new Quantite(poulet, "1.5", kg));
+        substitut(gabarit, 1, new Quantite(lait, "2", litre));
+        substitut(gabarit, 2, new Quantite(farine, "0.5", kg));
+        base.sql("UPDATE recette.version_recette SET etat = 'ACTIVE', activee_le = now() WHERE locataire_id = :t AND recette_id = :r")
+                .param("t", locataire).param("r", gabarit).update();
+        return this;
+    }
+
+    private void substitut(UUID recette, int ordre, Quantite quantite) {
+        base.sql("""
+                INSERT INTO recette.substitut (locataire_id, recette_id, numero_version, rang, ordre, denree_id, quantite, unite_id)
+                VALUES (:t, :r, 1, 1, :ordre, :d, :q, :u)
+                """).param("t", locataire).param("r", recette).param("ordre", ordre).param("d", quantite.denree())
+                .param("q", new BigDecimal(quantite.valeur())).param("u", quantite.unite()).update();
+    }
+
+    /** VF-88 : devise de tenue du tenant fixée par la finance (VF-44), lue par le coût au travers du port publié. */
+    public CoutJeuEssai deviseDeTenue(String code) {
+        base.sql("""
+                INSERT INTO finance.parametres (locataire_id, version, modifie_par, modifie_le, devise_tenue)
+                VALUES (:t, 1, 'essai', now(), :devise)
+                """).param("t", locataire).param("devise", code).update();
+        return this;
     }
 
     private void recette(UUID id, String nom, UUID typePlat) {

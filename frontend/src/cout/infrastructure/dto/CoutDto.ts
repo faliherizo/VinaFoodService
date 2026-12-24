@@ -51,6 +51,7 @@ export interface CoutRecetteDto {
   readonly cout: number;
   readonly coutParPortion: number;
   readonly estPartiel: boolean;
+  readonly devise: string;
   readonly intervalle?: string | null;
   readonly lignes?: readonly LigneCoutDto[] | null;
 }
@@ -65,5 +66,6 @@ export interface BornesDto {
   readonly typePlatId: string;
   readonly borneBasse: number;
   readonly borneHaute: number;
+  readonly devise: string;
   readonly version: number;
 }

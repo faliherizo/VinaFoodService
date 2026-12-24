@@ -1,0 +1,18 @@
+{
+  "bottin": "/planification/recettes",
+  "libelles": {
+    "site": "Site des coûts",
+    "coutPortion": "Coût par portion",
+    "intervalle": "Intervalle",
+    "carte": "Coût",
+    "echelle": "Mise à l'échelle",
+    "portions": "Portions à produire",
+    "appliquer": "Mettre à l'échelle"
+  },
+  "textes": {
+    "variable": "Variable",
+    "varianteTofu": "Variable (cette variante :",
+    "lot": "Coût du lot (20 portions)",
+    "portions": "20"
+  }
+}

@@ -1041,12 +1041,20 @@ def version_des_bornes():
 
 
 VF06 = plan("VF-06 — coût de revient : coûts des recettes actives au site (calculés à la lecture), fournisseurs du site, bornes des "
-            "intervalles (jeu « volume »)", [
+            "intervalles ; VF-88 : coûts d'une page du bottin, coût d'une variante et de son lot (jeu « volume »)", [
     groupe("Conseillères et chefs (coûts au site : 1 500 recettes de 8 ingrédients, 5 contrats desservant 4 sites chacun)",
            "${__P(fils,10)}", "${__P(duree,120)}",
-           csv("Sites desservis et pages des coûts", "vf06-couts.csv")
+           # Recettes d'abord : la page des coûts (vf06) remplace celle du bottin (vf04), lue après.
+           csv("Recettes du jeu volume", "vf04-recettes.csv")
+           + csv("Sites desservis et pages des coûts", "vf06-couts.csv")
+           + csv("Pages de 20 recettes du bottin", "vf88-selection.csv")
            + requete("GET /api/v1/couts/recettes", COUTS + "/recettes?siteId=${siteId}&page=${page}&taille=20", "200",
                      enfants=contenu_attendu('"coutParPortion"'))
+           + requete("GET /api/v1/couts/recettes/selection", COUTS + "/recettes/selection?siteId=${siteId}&${selection}", "200",
+                     enfants=contenu_attendu('"devise"'))
+           + requete("GET /api/v1/couts/recettes/{recetteId}/versions/{numero}",
+                     COUTS + "/recettes/${gabaritId}/versions/1?siteId=${siteId}&portions=${portions}&substitution=1%3A${substitutId}",
+                     "200", enfants=contenu_attendu('"lot"'))
            + requete("GET /api/v1/couts/sites/{siteId}/fournisseurs", COUTS + "/sites/${siteId}/fournisseurs", "200",
                      enfants=contenu_attendu('"nom"'))
            + requete("GET /api/v1/couts/intervalles", COUTS + "/intervalles", "200")),

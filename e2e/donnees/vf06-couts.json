@@ -15,8 +15,8 @@
     "carte": "Intervalles de coût",
     "modifierBornes": "Modifier les bornes",
     "typePlat": "Type de plat",
-    "borneBasse": "Borne basse ($ par portion)",
-    "borneHaute": "Borne haute ($ par portion)",
+    "borneBasse": "Borne basse (par portion)",
+    "borneHaute": "Borne haute (par portion)",
     "enregistrerBornes": "Enregistrer les bornes",
     "farineSansPrix": "Farine tout usage : sans prix"
   },

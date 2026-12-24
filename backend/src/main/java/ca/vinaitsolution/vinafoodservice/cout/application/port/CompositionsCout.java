@@ -7,6 +7,8 @@ import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -21,4 +23,22 @@ public interface CompositionsCout {
      * triées par nom puis identifiant ; une recette inconnue, d'un autre tenant ou sans version active n'est pas rendue.
      */
     List<CompositionVue> desRecettes(LocataireId locataire, Set<UUID> recettes);
+
+    /**
+     * Composition effective d'une version quand des composantes substituables sont choisies (VF-88, EF-02) : la même que celle dont le
+     * bottin calcule quantités, allergènes et valeur nutritive. Vide si la recette ou la version est inconnue ou d'un autre tenant.
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee sur {@code substitution} si un choix n'est
+     *         pas prévu par la version
+     */
+    Optional<CompositionVue> variante(LocataireId locataire, Variante variante);
+
+    /** Recette, numéro de version et denrée retenue par rang d'ingrédient (à partir de 1 ; aucun choix : la composition prévue). */
+    record Variante(UUID recette, int numero, Map<Integer, UUID> choix) {
+
+        public Variante {
+            Objects.requireNonNull(recette, "recette");
+            choix = Map.copyOf(choix);
+        }
+    }
 }

@@ -2,7 +2,8 @@
   "id": "EF-08",
   "libelle": "Le coût de revient est calculé pour la recette entière et pour la portion",
   "stories": [
-    "VF-06"
+    "VF-06",
+    "VF-88"
   ],
   "scenarios": [
     {
@@ -232,12 +233,91 @@
       ]
     },
     {
+      "titre": "le bottin lit le coût par portion des recettes de sa page en une requête, dans la devise de tenue",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes?recherche=Saut%C3%A9%20de%20prot%C3%A9ines&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[id={gabaritSaute}].estGabarit",
+              "egal": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/selection?siteId={siteCamp}&date=2026-12-04&recetteId={gabaritSaute}&recetteId={recettePouletCreme}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "longueur": 2
+            },
+            {
+              "chemin": "[recetteId={gabaritSaute}].coutParPortion",
+              "auMoins": 0.78
+            },
+            {
+              "chemin": "[recetteId={gabaritSaute}].coutParPortion",
+              "auPlus": 0.79
+            },
+            {
+              "chemin": "[recetteId={gabaritSaute}].devise",
+              "existe": true
+            },
+            {
+              "chemin": "[recetteId={recettePouletCreme}].estPartiel",
+              "egal": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/selection?siteId={siteCamp}"
+          },
+          "statut": 400,
+          "texteContient": [
+            "cout.recettes.selection-invalide"
+          ]
+        }
+      ]
+    },
+    {
       "titre": "le fournisseur ne lit pas le coût de revient",
       "etapes": [
         {
           "api": {
             "methode": "GET",
             "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        }
+      ]
+    },
+    {
+      "titre": "le fournisseur ne lit ni le coût du bottin ni celui d'une version",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/selection?siteId={siteCamp}&recetteId={gabaritSaute}",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/{gabaritSaute}/versions/1?siteId={siteCamp}",
             "population": "fournisseur"
           },
           "statut": 403

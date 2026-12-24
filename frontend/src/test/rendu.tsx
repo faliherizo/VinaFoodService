@@ -58,8 +58,10 @@ import { CatalogueMemoire } from "./CatalogueMemoire";
 import type { TarificationGateway } from "../tarification/application/port/TarificationGateway";
 import { TarificationMemoire } from "./TarificationMemoire";
 import type { NutritionGateway } from "../recette/application/port/NutritionGateway";
+import type { CoutRecetteGateway } from "../recette/application/port/CoutRecetteGateway";
 import type { RecetteGateway } from "../recette/application/port/RecetteGateway";
 import { NutritionMemoire } from "./NutritionMemoire";
+import { CoutRecetteMemoire } from "./CoutRecetteMemoire";
 import { RecetteMemoire } from "./RecetteMemoire";
 import type { CoutGateway } from "../cout/application/port/CoutGateway";
 import { CoutMemoire } from "./CoutMemoire";
@@ -131,6 +133,7 @@ interface Options {
   readonly tarification?: TarificationGateway;
   readonly recette?: RecetteGateway;
   readonly nutrition?: NutritionGateway;
+  readonly coutRecette?: CoutRecetteGateway;
   readonly cout?: CoutGateway;
   readonly production?: ProductionGateway;
   readonly inventaire?: InventaireGateway;
@@ -168,6 +171,7 @@ function defauts() {
     tarification: new TarificationMemoire(),
     recette: new RecetteMemoire(),
     nutrition: new NutritionMemoire(),
+    coutRecette: new CoutRecetteMemoire(),
     cout: new CoutMemoire(),
     production: new ProductionMemoire(),
     inventaire: new InventaireMemoire(),

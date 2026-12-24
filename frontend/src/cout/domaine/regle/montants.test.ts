@@ -8,7 +8,7 @@ const SANS_PRIX: LigneCout = { ...CHIFFREE, rang: 2, cout: null, cause: "SANS_PR
 
 function recette(estPartiel: boolean, lignes: readonly LigneCout[]): CoutRecette {
   return { recetteId: "r", nom: "Sauté", typePlatId: "t", version: 1, portions: 10, cout: 7.87, coutParPortion: 0.79, estPartiel,
-    intervalle: null, lignes };
+    devise: "CAD", intervalle: null, lignes };
 }
 
 describe("montants", () => {

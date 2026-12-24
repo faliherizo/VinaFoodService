@@ -265,6 +265,11 @@
       "titre": "Bottin de recettes"
     },
     {
+      "nom": "Bottin de recettes au site des coûts",
+      "chemin": "/planification/recettes?site=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Bottin de recettes"
+    },
+    {
       "nom": "Fiche recette",
       "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a1",
       "titre": "Poulet à la crème"
@@ -272,6 +277,11 @@
     {
       "nom": "Fiche d'un gabarit",
       "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a4",
+      "titre": "Sauté de protéines"
+    },
+    {
+      "nom": "Fiche d'un gabarit au site des coûts",
+      "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a4?site=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Sauté de protéines"
     },
     {

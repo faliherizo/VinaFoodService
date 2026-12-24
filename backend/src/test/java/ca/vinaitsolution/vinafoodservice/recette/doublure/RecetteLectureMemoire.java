@@ -71,6 +71,7 @@ public final class RecetteLectureMemoire implements RecetteLecture {
     private static RecetteResumeVue resume(Recette recette) {
         VersionRecette affichee = affichee(recette);
         return new RecetteResumeVue(identification(recette), numeros(recette), affichee.contenu().portionnement().portionsBase().valeur(),
+                affichee.contenu().estGabarit(),
                 affichee.contenu().ingredients().stream().map(ingredient -> ingredient.denree().valeur()).distinct().toList(), List.of());
     }
 

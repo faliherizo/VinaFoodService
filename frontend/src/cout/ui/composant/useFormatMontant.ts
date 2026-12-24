@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { formaterMontant } from "../../../commun/domaine/regle/formatsLocaux";
 
-/** Montant en dollars canadiens, écrit selon la langue de l'interface. */
-export function useFormatMontant(): (montant: number) => string {
+/** Montant dans la devise donnée (code ISO 4217 ; la devise de tenue du tenant, VF-88), écrit selon la langue. */
+export function useFormatMontant(devise: string): (montant: number) => string {
   const { i18n } = useTranslation();
-  const format = new Intl.NumberFormat(i18n.language, { style: "currency", currency: "CAD" });
-  return (montant: number) => format.format(montant);
+  return (montant: number) => formaterMontant(montant, devise, i18n.language);
 }

@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.port.BornesLecture;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.SitesCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.DenreesCout;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.DeviseCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.FournisseursSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.TypesPlatCout;
@@ -14,7 +15,9 @@ import ca.vinaitsolution.vinafoodservice.cout.application.service.ChiffrageDesRe
 import ca.vinaitsolution.vinafoodservice.cout.application.service.ContexteLecture;
 import ca.vinaitsolution.vinafoodservice.cout.application.validator.BornesValidation;
 import ca.vinaitsolution.vinafoodservice.cout.application.service.SourcesCout;
+import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.CoutVarianteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.CoutsRecettesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.CoutsSelectionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.FournisseursSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.ListerBornesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.politique.PolitiqueOffreLaMoinsChere;
@@ -43,14 +46,23 @@ public class ConfigurationCout {
     }
 
     @Bean
-    ChiffrageDesRecettes chiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul) {
-        return new ChiffrageDesRecettes(sources, bornes, calcul);
+    ChiffrageDesRecettes chiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul, DeviseCout devise) {
+        return new ChiffrageDesRecettes(sources, bornes, calcul, devise);
     }
 
     @Bean
-    CoutsRecettesGestionnaire coutsRecettesGestionnaire(SourcesCout sources, BornesLecture bornes,
-                                                        CalculCoutRecette calcul, ContexteLecture contexte) {
-        return new CoutsRecettesGestionnaire(sources, bornes, calcul, contexte);
+    CoutsRecettesGestionnaire coutsRecettesGestionnaire(ChiffrageDesRecettes chiffrage, ContexteLecture contexte) {
+        return new CoutsRecettesGestionnaire(chiffrage, contexte);
+    }
+
+    @Bean
+    CoutsSelectionGestionnaire coutsSelectionGestionnaire(ChiffrageDesRecettes chiffrage, ContexteLecture contexte) {
+        return new CoutsSelectionGestionnaire(chiffrage, contexte);
+    }
+
+    @Bean
+    CoutVarianteGestionnaire coutVarianteGestionnaire(ChiffrageDesRecettes chiffrage, ContexteLecture contexte) {
+        return new CoutVarianteGestionnaire(chiffrage, contexte);
     }
 
     @Bean
@@ -59,8 +71,8 @@ public class ConfigurationCout {
     }
 
     @Bean
-    ListerBornesGestionnaire listerBornesGestionnaire(BornesLecture bornes) {
-        return new ListerBornesGestionnaire(bornes);
+    ListerBornesGestionnaire listerBornesGestionnaire(BornesLecture bornes, DeviseCout devise) {
+        return new ListerBornesGestionnaire(bornes, devise);
     }
 
     @Bean

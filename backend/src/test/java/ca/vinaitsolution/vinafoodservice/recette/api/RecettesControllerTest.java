@@ -295,7 +295,8 @@ class RecettesControllerTest extends IntegrationPostgres {
         ResultActions sansLait = envoyer(get(RECETTES + "?allergeneExcluId=" + laitAllergene), chef);
 
         // Assert
-        sansLait.andExpect(status().isOk()).andExpect(jsonPath("$.elements[*].nom", contains("Crêpes")));
+        sansLait.andExpect(status().isOk()).andExpect(jsonPath("$.elements[*].nom", contains("Crêpes")))
+                .andExpect(jsonPath("$.elements[0].estGabarit").value(false));
         envoyer(get(RECETTES + "?etat=ACTIVE"), chef).andExpect(jsonPath("$.elements[*].nom", contains("Poulet à la crème")))
                 .andExpect(jsonPath("$.elements[0].allergenes[0].presence").value("CONTIENT"));
         envoyer(get(RECETTES + "?recherche=CRÊPE"), chef).andExpect(jsonPath("$.total").value(1));

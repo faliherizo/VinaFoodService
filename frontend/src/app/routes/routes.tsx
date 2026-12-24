@@ -419,14 +419,15 @@ function ConnecteursReprise() {
 /** Bottin de recettes (VF-04) : création proposée seulement avec `recette.ecrire`. */
 function BottinRecettes() {
   const permissions = usePermissions();
-  return <PageBottinRecettes peutEcrire={permissions?.has("recette.ecrire") === true} />;
+  return <PageBottinRecettes peutEcrire={permissions?.has("recette.ecrire") === true} peutLireCouts={permissions?.has("cout.lire") === true} />;
 }
 
 /** Fiche recette (VF-04) : fiche avec `recette.ecrire`, versions avec `recette.proposer`, activation avec `recette.approuver`. */
 function FicheRecette() {
   const permissions = usePermissions();
   return <PageFicheRecette peutEcrire={permissions?.has("recette.ecrire") === true}
-    peutProposer={permissions?.has("recette.proposer") === true} peutApprouver={permissions?.has("recette.approuver") === true} />;
+    peutProposer={permissions?.has("recette.proposer") === true} peutApprouver={permissions?.has("recette.approuver") === true}
+    peutLireCouts={permissions?.has("cout.lire") === true} />;
 }
 
 /**

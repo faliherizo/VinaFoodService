@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formaterDateCivile, formaterListe, formaterNombre } from "./formatsLocaux";
+import { formaterDateCivile, formaterListe, formaterMontant, formaterNombre } from "./formatsLocaux";
 
 describe("formats selon la langue", () => {
   it.each([
@@ -23,6 +23,15 @@ describe("formats selon la langue", () => {
     // Assert
     expect(texte).toBe(attendu);
   });
+
+  it.each([["fr-CA", "CAD", "1 234,50 $"], ["en-CA", "CAD", "$1,234.50"], ["fr-CA", "EUR", "1 234,50 €"]])(
+    "écrit un montant en %s dans la devise %s", (langue, devise, attendu) => {
+      // Act
+      const texte = formaterMontant(1234.5, devise, langue);
+
+      // Assert
+      expect(texte.replace(/\s/g, " ")).toBe(attendu);
+    });
 
   it.each([
     ["fr-CA", "A, B et C"],

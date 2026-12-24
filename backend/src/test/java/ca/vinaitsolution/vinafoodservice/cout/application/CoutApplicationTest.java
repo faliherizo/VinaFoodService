@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.ConversionsDenree;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.DenreesCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.FournisseursSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
+import ca.vinaitsolution.vinafoodservice.cout.application.service.ChiffrageDesRecettes;
 import ca.vinaitsolution.vinafoodservice.cout.application.service.ContexteLecture;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.CoutsRecettesRequete;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.FournisseursSiteRequete;
@@ -27,6 +28,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.service.SourcesCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.CoutsRecettesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.FournisseursSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.gestionnaire.ListerBornesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.BornesDuTenantVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.BornesIntervalleVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutRecetteVue;
@@ -105,7 +107,7 @@ class CoutApplicationTest {
         CoutRecetteVue cout = page.elements().getFirst();
         assertThat(cout.recette()).isEqualTo(new CoutRecetteVue.Recette(UUID.fromString("00000000-0000-0000-0000-0000000000aa"), "Sauté",
                 CASSEROLE, 2, 10));
-        assertThat(cout.montants()).isEqualTo(new CoutRecetteVue.Montants(new BigDecimal("7.46"), new BigDecimal("0.75"), true));
+        assertThat(cout.montants()).isEqualTo(new CoutRecetteVue.Montants(new BigDecimal("7.46"), new BigDecimal("0.75"), true, "CAD"));
         assertThat(cout.intervalle()).isEmpty();
         assertThat(cout.lignes()).extracting(LigneCoutVue::cause).containsExactly(Optional.empty(), Optional.of(CauseSansCout.SANS_CONVERSION));
         assertThat(cout.lignes().getFirst().offre()).get().satisfies(offre -> {
@@ -121,8 +123,8 @@ class CoutApplicationTest {
     void doitClasserUneRecetteCompleteEtNommerVideUnFournisseurInconnu() {
         // Arrange
         remplacer(TOUT_LE_TENANT, "0.10", "0.50", VersionAgregat.INITIALE);
-        CoutsRecettesGestionnaire gestionnaire = new CoutsRecettesGestionnaire(sources(List.of(ingredient(1, POULET))), bornes,
-                new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()), new ContexteLecture(TOUT_LE_TENANT, SITES_DU_TENANT, horloge));
+        CoutsRecettesGestionnaire gestionnaire = new CoutsRecettesGestionnaire(chiffrage(sources(List.of(ingredient(1, POULET)))),
+                new ContexteLecture(TOUT_LE_TENANT, SITES_DU_TENANT, horloge));
 
         // Act
         CoutRecetteVue cout = gestionnaire.traiter(requete(Optional.empty())).elements().getFirst();
@@ -187,8 +189,9 @@ class CoutApplicationTest {
 
         // Assert
         assertThat(version.version()).isEqualTo(2);
-        assertThat(new ListerBornesGestionnaire(bornes).traiter(new ListerBornesRequete(LOCATAIRE)))
-                .containsExactly(new BornesIntervalleVue(CASSEROLE, new BigDecimal("0.80"), new BigDecimal("1.30"), 2));
+        assertThat(new ListerBornesGestionnaire(bornes, locataire -> "EUR").traiter(new ListerBornesRequete(LOCATAIRE)))
+                .isEqualTo(new BornesDuTenantVue("EUR", List.of(new BornesIntervalleVue(CASSEROLE, new BigDecimal("0.80"),
+                        new BigDecimal("1.30"), 2))));
     }
 
     @Test
@@ -204,7 +207,8 @@ class CoutApplicationTest {
                 VersionAgregat.INITIALE, AUTEUR));
 
         // Act
-        List<BornesIntervalleVue> liste = new ListerBornesGestionnaire(bornes).traiter(new ListerBornesRequete(LOCATAIRE));
+        List<BornesIntervalleVue> liste = new ListerBornesGestionnaire(bornes, locataire -> "CAD").traiter(new ListerBornesRequete(LOCATAIRE))
+                .bornes();
 
         // Assert
         assertThat(liste).extracting(BornesIntervalleVue::typePlatId).containsExactly(premier, second);
@@ -256,12 +260,18 @@ class CoutApplicationTest {
                 () -> new ContexteLecture(null, SITES_DU_TENANT, new HorlogeReglable(MAINTENANT)),
                 () -> new ContexteLecture(TOUT_LE_TENANT, null, new HorlogeReglable(MAINTENANT)),
                 () -> new ContexteLecture(TOUT_LE_TENANT, SITES_DU_TENANT, null), () -> new BornesValidation(null),
-                () -> new DenreeCoutVue(POULET, "Poulet", null));
+                () -> new DenreeCoutVue(POULET, "Poulet", null),
+                () -> new ChiffrageDesRecettes(new SourcesCout(fournisseurs, compositions, denrees, offres), (locataire) -> List.of(),
+                        new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()), null));
     }
 
     private CoutsRecettesGestionnaire couts(PorteeUtilisateur portee) {
-        return new CoutsRecettesGestionnaire(sources(List.of(ingredient(1, POULET), ingredient(2, RETIREE))), bornes,
-                new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()), new ContexteLecture(portee, SITES_DU_TENANT, horloge));
+        return new CoutsRecettesGestionnaire(chiffrage(sources(List.of(ingredient(1, POULET), ingredient(2, RETIREE)))),
+                new ContexteLecture(portee, SITES_DU_TENANT, horloge));
+    }
+
+    private ChiffrageDesRecettes chiffrage(SourcesCout sources) {
+        return new ChiffrageDesRecettes(sources, bornes, new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()), locataire -> "CAD");
     }
 
     /** Une recette « Sauté » de 10 portions ; le poulet a une offre de Nord (89,50 $ les 18 kg), la denrée retirée aucune. */

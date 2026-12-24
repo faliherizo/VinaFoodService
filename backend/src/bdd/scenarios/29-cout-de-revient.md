@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-08 (coût de revient par recette et par portion), EF-10 (coût selon le fournisseur et le site), EF-12 (intervalles de coût) — [VF-06](../../../docs/stories/VF-06.md) | [`cout-de-revient.json`](../resources/donnees/cout-de-revient.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-08 (coût de revient par recette et par portion), EF-10 (coût selon le fournisseur et le site), EF-12 (intervalles de coût) — [VF-06](../../../docs/stories/VF-06.md) ; EF-02 (coût de la variante d'un gabarit), EF-05 (coût du lot), EF-08 (coût au bottin) — [VF-88](../../../docs/stories/VF-88.md) | [`cout-de-revient.json`](../resources/donnees/cout-de-revient.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** Le coût d'un plat dépend du site où il est servi : le fournisseur qui dessert ce site fixe le prix
 des ingrédients. La conseillère en alimentation voit, au site, le coût de chaque recette et de chaque portion, et le classe
@@ -123,5 +123,74 @@ Fonctionnalité: Coût de revient des recettes au site
 
   Scénario: EF-12 — Le chef de cuisine lit les coûts sans fixer les bornes
     Quand « chef de cuisine » effectue « les bornes de la casserole » du jeu « cout-de-revient »
+    Alors la réponse a le statut 403
+```
+
+## Coût d'une version, de sa variante et de son lot ; coût d'une page du bottin (EF-02, EF-05, EF-08 — VF-88)
+
+**Ce que le client attend.** La fiche d'une recette dit son coût, et le coût du lot qu'on met à l'échelle. Pour un gabarit, la
+variante choisie recalcule le coût sans créer de recette, comme elle recalcule les allergènes et la valeur nutritive : un substitut
+qu'aucun fournisseur du site ne vend rend le coût partiel, jamais compté à 0 $. Le bottin montre le coût de chaque recette de la page
+en une seule lecture.
+
+```gherkin
+  Scénario: EF-05 — Le coût du lot de 20 portions est le double du coût de la recette de 10 portions, arrondi une fois
+    Quand « chef de cuisine » effectue « le coût de la version 1 au camp pour 20 portions » du jeu « cout-de-revient »
+    Alors la réponse a le statut 200
+    Et le champ « $.cout.cout » vaut « 7.46 »
+    Et le champ « $.cout.devise » vaut « CAD »
+    Et le champ « $.lot.portions » vaut « 20 »
+    Et le champ « $.lot.cout » vaut « 14.92 »
+
+  Scénario: EF-02 — Le gabarit tel que prévu est chiffré au prix du poulet
+    Étant donné « conseillère en alimentation » a effectué « le tofu ferme » du jeu « cout-de-revient »
+    Et « conseillère en alimentation » a effectué « l'ouverture de la version 2 » du jeu « recettes »
+    Et « conseillère en alimentation » a effectué « le gabarit de la protéine en version 2 » du jeu « cout-de-revient »
+    Quand « chef de cuisine » effectue « le coût du gabarit tel que prévu au camp » du jeu « cout-de-revient »
+    Alors la réponse a le statut 200
+    Et le champ « $.cout.version » vaut « 2 »
+    Et le champ « $.cout.cout » vaut « 7.46 »
+    Et le champ « $.cout.estPartiel » vaut « false »
+
+  Scénario: EF-02 — La variante au tofu recalcule le coût sans créer de recette : sans prix au camp, il est partiel
+    Étant donné « conseillère en alimentation » a effectué « le tofu ferme » du jeu « cout-de-revient »
+    Et « conseillère en alimentation » a effectué « l'ouverture de la version 2 » du jeu « recettes »
+    Et « conseillère en alimentation » a effectué « le gabarit de la protéine en version 2 » du jeu « cout-de-revient »
+    Quand « chef de cuisine » effectue « le coût de la variante au tofu au camp » du jeu « cout-de-revient »
+    Alors la réponse a le statut 200
+    Et le champ « $.cout.estPartiel » vaut « true »
+    Et le champ « $.cout.lignes[0].denreeId » vaut « ${tofu} »
+    Et le champ « $.cout.lignes[0].quantite » vaut « 1.2 »
+    Et le champ « $.cout.lignes[0].cause » vaut « SANS_PRIX »
+    Et le champ « $.cout.intervalle » vaut « null »
+
+  Scénario: EF-02 — Une denrée qui n'est pas un substitut déclaré ne fait pas de variante
+    Quand « chef de cuisine » effectue « le coût de la version 1 avec un substitut non prévu » du jeu « cout-de-revient »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « substitution » avec le code « recette.substitution.non-prevue »
+
+  Scénario: EF-05 — Des portions à produire hors bornes sont refusées
+    Quand « chef de cuisine » effectue « le coût de la version 1 pour 0 portion » du jeu « cout-de-revient »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « portions » avec le code « cout.portions.invalides »
+
+  Scénario: EF-08 — Le coût d'une version inconnue est introuvable
+    Quand « chef de cuisine » effectue « le coût de la version 9 au camp » du jeu « cout-de-revient »
+    Alors la réponse a le statut 404
+
+  Scénario: EF-08 — Le bottin lit le coût de sa page en une lecture ; une recette inconnue en est absente
+    Quand « chef de cuisine » effectue « le coût des recettes de la page du bottin au camp » du jeu « cout-de-revient »
+    Alors la réponse a le statut 200
+    Et le champ « $ » compte 1 élément
+    Et le champ « $[0].coutParPortion » vaut « 0.75 »
+    Et le champ « $[0].devise » vaut « CAD »
+
+  Scénario: EF-08 — Une page du bottin sans recette est refusée
+    Quand « chef de cuisine » effectue « le coût de la page du bottin sans recette » du jeu « cout-de-revient »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « recetteId » avec le code « cout.recettes.selection-invalide »
+
+  Scénario: EF-08 — Le fournisseur ne lit pas le coût d'une recette
+    Quand « fournisseur du portail » effectue « le coût de la version 1 au camp pour 20 portions » du jeu « cout-de-revient »
     Alors la réponse a le statut 403
 ```

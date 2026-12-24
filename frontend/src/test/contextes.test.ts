@@ -26,6 +26,7 @@ import { useMenuGateway } from "../menu/application/cas-utilisation/useMenuGatew
 import { useCatalogueGateway } from "../catalogue/application/cas-utilisation/useCatalogueGateway";
 import { useTarificationGateway } from "../tarification/application/cas-utilisation/useTarificationGateway";
 import { useNutritionGateway } from "../recette/application/cas-utilisation/useNutrition";
+import { useCoutRecetteGateway } from "../recette/application/cas-utilisation/useCoutRecette";
 import { useRecetteGateway } from "../recette/application/cas-utilisation/useRecetteGateway";
 import { useCoutGateway } from "../cout/application/cas-utilisation/useCoutGateway";
 import { useProductionGateway } from "../production/application/cas-utilisation/useProductionGateway";
@@ -48,7 +49,7 @@ describe("contextes de composition", () => {
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway], ["fédération", useFederationGateway], ["licences", useLicencesGateway],
     ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
-    ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway],
+    ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût des recettes", useCoutRecetteGateway], ["coût", useCoutGateway],
     ["production", useProductionGateway], ["inventaire", useInventaireGateway],
     ["approvisionnement", useApprovisionnementGateway], ["pilotage", usePilotageGateway],
     ["reprise", useRepriseGateway], ["echanges", useEchangesGateway], ["connecteur financier", useConnecteurFinancierGateway], ["traiteur", useTraiteurGateway], ["contrôle des prix", useControlePrixGateway], ["budgets", useBudgetsGateway]])(

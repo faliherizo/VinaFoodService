@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.CompositionsRecettes;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesRecettes;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
 import org.springframework.stereotype.Component;
 
@@ -15,14 +16,19 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Recettes actives vues du coût : la composition prévue de leur version active, publiée par le bottin. */
+/**
+ * Recettes vues du coût : la composition prévue de leur version active, et la composition effective d'une variante (VF-88), publiées
+ * par le bottin.
+ */
 @Component
 public class CompositionsCoutAdaptateur implements CompositionsCout {
 
     private final CompositionsRecettes compositions;
+    private final VariantesRecettes variantes;
 
-    public CompositionsCoutAdaptateur(CompositionsRecettes compositions) {
+    public CompositionsCoutAdaptateur(CompositionsRecettes compositions, VariantesRecettes variantes) {
         this.compositions = compositions;
+        this.variantes = variantes;
     }
 
     @Override
@@ -37,6 +43,12 @@ public class CompositionsCoutAdaptateur implements CompositionsCout {
             return List.of();
         }
         return compositions.desRecettes(locataire, recettes).stream().map(CompositionsCoutAdaptateur::composition).toList();
+    }
+
+    @Override
+    public Optional<CompositionVue> variante(LocataireId locataire, Variante variante) {
+        return variantes.variante(locataire, new VariantesRecettes.Demande(variante.recette(), variante.numero(), variante.choix()))
+                .map(CompositionsCoutAdaptateur::composition);
     }
 
     static CompositionVue composition(CompositionRecetteVue recette) {

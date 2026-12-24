@@ -23,9 +23,10 @@ function articleRetenu(ligne: LigneCout): string {
   return [ligne.offre.codeProduit, ligne.offre.format].filter((partie) => partie !== "").join(" — ");
 }
 
-function LigneDetail({ ligne, unites }: { readonly ligne: LigneCout; readonly unites: readonly Reference[] }) {
+function LigneDetail({ ligne, unites, devise }: { readonly ligne: LigneCout; readonly unites: readonly Reference[];
+  readonly devise: string }) {
   const { t } = useTranslation();
-  const formater = useFormatMontant();
+  const formater = useFormatMontant(devise);
   const offre = ligne.offre;
   return (
     <tr>
@@ -51,9 +52,9 @@ export function ModaleDetailCout({ cout, unites, onFermer }: Proprietes) {
     <ModaleDialogue titre={t("cout.detail.titre", { nom: cout.nom })} onFermer={onFermer}>
       <p>{t("cout.detail.resume", { version: cout.version, portions: formaterNombre(cout.portions, i18n.language) })}</p>
       <p>
-        {t("cout.detail.total")} <strong><Montant valeur={cout.cout} estMinimum={cout.estPartiel} /></strong>
+        {t("cout.detail.total")} <strong><Montant valeur={cout.cout} devise={cout.devise} estMinimum={cout.estPartiel} /></strong>
         {" · "}
-        {t("cout.detail.parPortion")} <strong><Montant valeur={cout.coutParPortion} estMinimum={cout.estPartiel} /></strong>
+        {t("cout.detail.parPortion")} <strong><Montant valeur={cout.coutParPortion} devise={cout.devise} estMinimum={cout.estPartiel} /></strong>
       </p>
       {cout.estPartiel && <p className="avertissement">{t("cout.detail.partiel")}</p>}
       {/* Sans zone défilante (une région défilante devrait recevoir le focus) : sous 36 rem, les lignes s'empilent en cartes. */}
@@ -70,7 +71,7 @@ export function ModaleDetailCout({ cout, unites, onFermer }: Proprietes) {
               <th scope="col" className="nombre">{t("cout.detail.colonne.cout")}</th>
             </tr>
           </thead>
-          <tbody>{cout.lignes.map((ligne) => <LigneDetail key={ligne.rang} ligne={ligne} unites={unites} />)}</tbody>
+          <tbody>{cout.lignes.map((ligne) => <LigneDetail key={ligne.rang} ligne={ligne} unites={unites} devise={cout.devise} />)}</tbody>
       </table>
     </ModaleDialogue>
   );

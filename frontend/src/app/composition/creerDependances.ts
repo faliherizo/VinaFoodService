@@ -66,8 +66,10 @@ import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/Catalo
 import type { TarificationGateway } from "../../tarification/application/port/TarificationGateway";
 import { TarificationGatewayHttp } from "../../tarification/infrastructure/http/TarificationGatewayHttp";
 import type { NutritionGateway } from "../../recette/application/port/NutritionGateway";
+import type { CoutRecetteGateway } from "../../recette/application/port/CoutRecetteGateway";
 import type { RecetteGateway } from "../../recette/application/port/RecetteGateway";
 import { NutritionGatewayHttp } from "../../recette/infrastructure/http/NutritionGatewayHttp";
+import { CoutRecetteGatewayHttp } from "../../recette/infrastructure/http/CoutRecetteGatewayHttp";
 import { RecetteGatewayHttp } from "../../recette/infrastructure/http/RecetteGatewayHttp";
 import type { CoutGateway } from "../../cout/application/port/CoutGateway";
 import { CoutGatewayHttp } from "../../cout/infrastructure/http/CoutGatewayHttp";
@@ -131,6 +133,8 @@ export interface Dependances {
   readonly recette: RecetteGateway;
   /** Valeur nutritive des recettes et unité « gramme » du tenant (VF-05b). */
   readonly nutrition: NutritionGateway;
+  /** Coût des recettes vu du bottin et de la fiche (VF-88). */
+  readonly coutRecette: CoutRecetteGateway;
   /** Coût de revient des recettes au site et bornes des intervalles (VF-06). */
   readonly cout: CoutGateway;
   /** Production planifiée, produite, servie ; registres des surplus et des pertes (VF-13). */
@@ -160,7 +164,7 @@ export interface Dependances {
 
 /** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
 type PasserellesMetier = Pick<Dependances, "prevision" | "presences" | "menu" | "catalogueDenrees"
-  | "tarification" | "recette" | "nutrition" | "cout"
+  | "tarification" | "recette" | "nutrition" | "coutRecette" | "cout"
   | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "echanges" | "connecteurFinancier" | "traiteur" | "finance" | "controlePrix" | "budgets">;
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -202,6 +206,7 @@ function passerellesMetier(http: ClientHttpFetch): PasserellesMetier {
     tarification: new TarificationGatewayHttp(http),
     recette: new RecetteGatewayHttp(http),
     nutrition: new NutritionGatewayHttp(http),
+    coutRecette: new CoutRecetteGatewayHttp(http),
     cout: new CoutGatewayHttp(http),
     production: new ProductionGatewayHttp(http),
     inventaire: new InventaireGatewayHttp(http),

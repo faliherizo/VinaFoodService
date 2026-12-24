@@ -37,6 +37,7 @@ export interface RecetteResumeDto {
   readonly versionActive?: number | null;
   readonly versionBrouillon?: number | null;
   readonly portionsBase: number;
+  readonly estGabarit?: boolean | null;
   readonly allergenes?: readonly AllergeneDto[] | null;
 }
 

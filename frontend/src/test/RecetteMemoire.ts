@@ -353,6 +353,7 @@ export class RecetteMemoire implements RecetteGateway {
     const contenu = affichee(recette);
     return { id: recette.id, nom: recette.nom, typePlatId: recette.typePlatId, etat: etatDe(recette),
       versionActive: numeroDe(recette, "ACTIVE"), versionBrouillon: numeroDe(recette, "BROUILLON"), portionsBase: contenu?.portionsBase ?? 0,
+      estGabarit: contenu?.ingredients.some((ingredient) => (ingredient.substituts ?? []).length > 0) === true,
       allergenes: contenu === undefined ? [] : allergenesDe(contenu).map(({ allergeneId, presence }) => ({ allergeneId, presence })) };
   }
 

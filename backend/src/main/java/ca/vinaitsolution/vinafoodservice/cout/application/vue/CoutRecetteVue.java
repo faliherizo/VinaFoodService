@@ -17,8 +17,11 @@ public record CoutRecetteVue(Recette recette, Montants montants, Optional<Interv
     public record Recette(UUID id, String nom, UUID typePlatId, int version, int portionsBase) {
     }
 
-    /** Coût de la recette et par portion, au cent ; partiel : minimum, au moins une ligne n'est pas chiffrée. */
-    public record Montants(BigDecimal cout, BigDecimal coutParPortion, boolean estPartiel) {
+    /**
+     * Coût de la recette et par portion, au cent, dans la devise de tenue du tenant (code ISO 4217, VF-88) ; partiel : minimum, au
+     * moins une ligne n'est pas chiffrée.
+     */
+    public record Montants(BigDecimal cout, BigDecimal coutParPortion, boolean estPartiel, String devise) {
     }
 
     public CoutRecetteVue {

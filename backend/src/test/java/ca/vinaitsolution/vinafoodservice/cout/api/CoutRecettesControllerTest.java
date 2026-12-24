@@ -242,6 +242,7 @@ class CoutRecettesControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$[0].typePlatId").value(casserole))
                 .andExpect(jsonPath("$[0].borneBasse").value(0.75))
                 .andExpect(jsonPath("$[0].borneHaute").value(1.25))
+                .andExpect(jsonPath("$[0].devise").value("CAD"))
                 .andExpect(jsonPath("$[0].version").value(2));
     }
 

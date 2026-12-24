@@ -25,7 +25,7 @@ public final class RecetteVueMappeur {
         Optional<VersionRecette> brouillon = lues.stream().filter(VersionRecette::estBrouillon).findFirst();
         VersionRecette affichee = active.or(() -> brouillon).orElse(lues.getLast());
         return new RecetteResumeVue(identification(recette), numeros(active, brouillon),
-                affichee.contenu().portionnement().portionsBase().valeur(),
+                affichee.contenu().portionnement().portionsBase().valeur(), affichee.contenu().estGabarit(),
                 affichee.contenu().ingredients().stream().map(ingredient -> ingredient.denree().valeur()).distinct().toList(), List.of());
     }
 

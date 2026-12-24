@@ -3,12 +3,13 @@
   "libelle": "Un gabarit de recette a des composantes substituables ; la variante recalcule coût et valeurs nutritives sans nouvelle recette",
   "stories": [
     "VF-05",
-    "VF-05b"
+    "VF-05b",
+    "VF-88"
   ],
   "ecarts": [
     {
-      "description": "Le coût de la variante choisie n'est pas recalculé : le coût de revient et le coût prévisionnel chiffrent la composition prévue du gabarit (point ouvert « variante servie d'un gabarit »).",
-      "story": "VF-08"
+      "description": "La variante servie d'un gabarit n'est pas encore chiffrée au menu ni à la prévision : le coût prévisionnel et le coût par convive chiffrent la composition prévue du gabarit. Le coût de la variante choisie sur la fiche est livré (VF-88).",
+      "story": "VF-89"
     }
   ],
   "scenarios": [
@@ -178,6 +179,97 @@
             {
               "chemin": "total",
               "egal": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la variante recalcule le coût de revient et le coût du lot, sans créer de recette",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/{gabaritSaute}/versions/1?siteId={siteCamp}&date=2026-12-04&portions=20"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "cout.lignes[rang=1].denreeId",
+              "egal": "{denreePoulet}"
+            },
+            {
+              "chemin": "cout.cout",
+              "auMoins": 7.86
+            },
+            {
+              "chemin": "cout.cout",
+              "auPlus": 7.88
+            },
+            {
+              "chemin": "lot.portions",
+              "egal": 20
+            },
+            {
+              "chemin": "lot.cout",
+              "auMoins": 15.73
+            },
+            {
+              "chemin": "lot.cout",
+              "auPlus": 15.75
+            },
+            {
+              "chemin": "cout.devise",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/{gabaritSaute}/versions/1?siteId={siteCamp}&date=2026-12-04&portions=20&substitution=1:6b2e0d7c-0000-4000-8000-0000000002a5"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "cout.lignes[rang=1].denreeId",
+              "egal": "6b2e0d7c-0000-4000-8000-0000000002a5"
+            },
+            {
+              "chemin": "cout.lignes[rang=1].quantite",
+              "existe": true
+            },
+            {
+              "chemin": "lot.portions",
+              "egal": 20
+            },
+            {
+              "chemin": "cout.recetteId",
+              "egal": "{gabaritSaute}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes/{gabaritSaute}/versions/1?siteId={siteCamp}&substitution=1:6b2e0d7c-0000-4000-8000-0000000002a3"
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.substitution.non-prevue"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "versions",
+              "longueur": 1
             }
           ]
         }

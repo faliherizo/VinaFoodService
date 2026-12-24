@@ -38,10 +38,10 @@ function LigneTableau({ cout, onDetail }: { readonly cout: CoutRecette; readonly
   return (
     <tr>
       <th scope="row"><Link to={`/planification/recettes/${encodeURIComponent(cout.recetteId)}`}>{cout.nom}</Link></th>
-      <td className="nombre" data-libelle={t("cout.colonne.cout")}><Montant valeur={cout.cout} estMinimum={cout.estPartiel} /></td>
+      <td className="nombre" data-libelle={t("cout.colonne.cout")}><Montant valeur={cout.cout} devise={cout.devise} estMinimum={cout.estPartiel} /></td>
       <td className="nombre" data-libelle={t("cout.colonne.portions")}>{formaterNombre(cout.portions, i18n.language)}</td>
       <td className="nombre" data-libelle={t("cout.colonne.coutParPortion")}>
-        <Montant valeur={cout.coutParPortion} estMinimum={cout.estPartiel} />
+        <Montant valeur={cout.coutParPortion} devise={cout.devise} estMinimum={cout.estPartiel} />
       </td>
       <td data-libelle={t("cout.colonne.intervalle")}>{t(`cout.intervalle.${cleIntervalle(cout)}`)}</td>
       <td data-libelle={t("cout.colonne.sansCout")}><PastillesSansCout cout={cout} /></td>
