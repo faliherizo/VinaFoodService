@@ -16,8 +16,10 @@ public final class DecoupageParLots {
     public static final int TAILLE = 1_000;
 
     /**
-     * Ordre de {@code order by} sur une colonne {@code uuid} de PostgreSQL : octets non signés de gauche à droite. L'ordre naturel de
-     * {@link UUID} compare des {@code long} signés et diffère dès que le bit de poids fort d'une moitié est posé.
+     * Ordre des identifiants retenu par un port qui réassemble des lots : octets non signés de gauche à droite, appliqué en Java pour
+     * ne dépendre ni du SGBD ni du nombre de lots (ADR 0189). Il coïncide avec {@code order by} sur une colonne {@code uuid} de
+     * PostgreSQL ; l'ordre naturel de {@link UUID}, qui compare des {@code long} signés, en diffère dès que le bit de poids fort d'une
+     * moitié est posé.
      */
     public static final Comparator<UUID> ORDRE_UUID = Comparator.comparing(UUID::getMostSignificantBits, Long::compareUnsigned)
             .thenComparing(UUID::getLeastSignificantBits, Long::compareUnsigned);

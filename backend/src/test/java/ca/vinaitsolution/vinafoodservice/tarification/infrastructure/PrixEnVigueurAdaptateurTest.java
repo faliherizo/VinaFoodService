@@ -93,19 +93,29 @@ class PrixEnVigueurAdaptateurTest extends IntegrationPostgres {
                 entree -> entree.getValue().valeur()))).isEqualTo(enUneFois);
     }
 
-    /** VF-87 : au-delà de 65 535 identifiants, le dépôt seul est refusé par le pilote ; l'adaptateur les sert par lots. */
+    /** VF-87 : au-delà de 65 535 identifiants, l'adaptateur les sert par lots. */
     @Test
     void doitServirPlusDIdentifiantsQueLaLimiteDuPilote() {
+        // Arrange
+        ListePrix liste = appliqueeTroisArticles();
+        Set<ArticleId> demandes = avecInconnus(articles(liste), 70_000);
+
+        // Act
+        Map<ArticleId, Montant> parLots = prix.prix(liste.entete().locataire(), demandes, TarificationFabrique.AUJOURDHUI);
+
+        // Assert
+        assertThat(parLots).containsOnlyKeys(articles(liste));
+    }
+
+    /** Preuve du défaut corrigé (VF-87) : la même liste lue en une requête est refusée par le pilote PostgreSQL. */
+    @Test
+    void doitEtreRefuseeParLePiloteEnUneSeuleRequeteAuDelaDe65535Parametres() {
         // Arrange
         ListePrix liste = appliqueeTroisArticles();
         LocataireId locataire = liste.entete().locataire();
         Set<ArticleId> demandes = avecInconnus(articles(liste), 70_000);
 
-        // Act
-        Map<ArticleId, Montant> parLots = prix.prix(locataire, demandes, TarificationFabrique.AUJOURDHUI);
-
-        // Assert
-        assertThat(parLots).containsOnlyKeys(articles(liste));
+        // Act & Assert
         assertThatThrownBy(() -> transactions.execute(statut -> enUneRequete(locataire, demandes)))
                 .hasStackTraceContaining("at most 65,535 parameters");
     }

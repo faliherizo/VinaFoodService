@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.DecoupageParLots;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.DecoupageParLots;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ArticleId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Montant;

@@ -90,6 +90,5 @@ class DecoupageParLotsTest {
 
         // Assert
         assertThat(uuids).containsExactly(petit, secondeMoitie, bitDePoidsFort);
-        assertThat(bitDePoidsFort.compareTo(petit)).as("l'ordre naturel de UUID diffère").isNegative();
     }
 }

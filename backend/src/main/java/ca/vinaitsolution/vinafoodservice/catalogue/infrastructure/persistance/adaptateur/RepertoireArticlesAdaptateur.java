@@ -42,7 +42,11 @@ public class RepertoireArticlesAdaptateur implements RepertoireArticles, Article
             order by d.id, ar.fournisseurId, ar.codeProduit
             """;
 
-    /** Ordre du contrat, hors code produit : une paire (denrée, fournisseur) vient d'une seule requête, triée par code en base. */
+    /**
+     * Ordre du contrat, appliqué en Java quel que soit le nombre de lots et le SGBD : denrée puis fournisseur selon
+     * {@link DecoupageParLots#ORDRE_UUID}. Le tri est stable et ne compare pas le code produit : une paire (denrée, fournisseur) vient
+     * d'une seule requête, où la base a rangé les codes selon sa collation.
+     */
     private static final Comparator<ArticleConditionneVue> DENREE_PUIS_FOURNISSEUR = Comparator
             .comparing(ArticleConditionneVue::denreeId, DecoupageParLots.ORDRE_UUID)
             .thenComparing(ArticleConditionneVue::fournisseurId, DecoupageParLots.ORDRE_UUID);
@@ -74,17 +78,14 @@ public class RepertoireArticlesAdaptateur implements RepertoireArticles, Article
         }
         portee.appliquer(locataire);
         List<List<UUID>> lotsFournisseurs = DecoupageParLots.lots(fournisseurs);
-        List<List<UUID>> lotsDenrees = DecoupageParLots.lots(denrees);
         List<ArticleConditionneVue> articles = new ArrayList<>();
-        for (List<UUID> lotDenrees : lotsDenrees) {
+        for (List<UUID> lotDenrees : DecoupageParLots.lots(denrees)) {
             for (List<UUID> lotFournisseurs : lotsFournisseurs) {
                 articles.addAll(entites.createQuery(DES_DENREES, ArticleConditionneVue.class).setParameter("locataire", locataire.valeur())
                         .setParameter("fournisseurs", lotFournisseurs).setParameter("denrees", lotDenrees).getResultList());
             }
         }
-        if (lotsFournisseurs.size() * lotsDenrees.size() > 1) {
-            articles.sort(DENREE_PUIS_FOURNISSEUR);
-        }
+        articles.sort(DENREE_PUIS_FOURNISSEUR);
         return List.copyOf(articles);
     }
 }

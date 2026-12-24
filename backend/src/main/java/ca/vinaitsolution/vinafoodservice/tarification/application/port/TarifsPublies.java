@@ -14,7 +14,13 @@ import java.util.UUID;
  */
 public interface TarifsPublies {
 
-    /** Fournisseurs des contrats non échus au jour qui desservent ce site (UUID textuel) ; vide si aucun. */
+    /**
+     * Fournisseurs des contrats non échus au jour qui desservent ce site (UUID textuel) ; vide si aucun. Au plus
+     * {@value ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne#MAXIMUM} (VF-87).
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.FournisseursVisiblesTropNombreux au-delà (422),
+     *                                                                                plutôt qu'une liste tronquée
+     */
     Set<UUID> fournisseursDesservant(LocataireId locataire, String site, LocalDate jour);
 
     /**

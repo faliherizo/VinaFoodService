@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Cedule;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Contingent;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.CeduleDejaDefinie;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.LectureCedulesTropVaste;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.NomContingentDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.CeduleRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ContingentRepository;
@@ -20,7 +21,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Contrat des ports d'écriture du module prevision, exécuté contre la doublure et contre PostgreSQL (LSP). */
 public interface ContingentRepositoryContrat {
@@ -166,9 +166,9 @@ public interface ContingentRepositoryContrat {
                 .mapToObj(rang -> new ContingentId(UUID.randomUUID())).toList();
         LocataireId locataire = new LocataireId(UUID.randomUUID());
 
-        // Act & Assert (l'adaptateur @Repository traduit l'IllegalArgumentException en InvalidDataAccessApiUsageException)
-        assertThatThrownBy(() -> cedules().desContingents(locataire, demandes)).isInstanceOf(RuntimeException.class)
-                .hasMessage("Au plus " + CeduleRepository.CONTINGENTS_MAX + " contingents par lecture");
+        // Act & Assert
+        assertThatExceptionOfType(LectureCedulesTropVaste.class).isThrownBy(() -> cedules().desContingents(locataire, demandes))
+                .satisfies(refus -> assertThat(refus.code()).isEqualTo(LectureCedulesTropVaste.CODE));
     }
 
     @Test

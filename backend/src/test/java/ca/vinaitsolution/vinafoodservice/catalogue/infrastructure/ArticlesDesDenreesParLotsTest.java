@@ -64,12 +64,13 @@ class ArticlesDesDenreesParLotsTest {
         assertThat(articles).extracting(ArticleConditionneVue::codeProduit).containsExactly("Z", "A", "Z", "A", "Z", "A", "Z", "A");
     }
 
+    /** L'ordre du port ne dépend ni du SGBD ni du nombre de lots : même une seule requête est rangée par ORDRE_UUID. */
     @Test
-    void doitRendreUnSeulLotTelQueLaBaseLeRange() {
+    void doitRangerUnSeulLotSelonLOrdreDuPortEtGarderLOrdreDesCodes() {
         // Arrange
         UUID denree = new UUID(0xD0, 1);
         UUID fournisseurPetit = new UUID(0xF0, 1);
-        UUID fournisseurGrand = new UUID(0xF0, 2);
+        UUID fournisseurGrand = new UUID(0x80000000000000F0L, 2);
         denreesReelles.add(denree);
         fournisseursReels.addAll(List.of(fournisseurGrand, fournisseurPetit));
 
@@ -79,19 +80,28 @@ class ArticlesDesDenreesParLotsTest {
 
         // Assert
         assertThat(requetes).singleElement();
-        assertThat(articles).extracting(ArticleConditionneVue::fournisseurId)
-                .containsExactly(fournisseurGrand, fournisseurGrand, fournisseurPetit, fournisseurPetit);
+        assertThat(articles).extracting(ArticleConditionneVue::fournisseurId, ArticleConditionneVue::codeProduit)
+                .containsExactly(tuple(fournisseurPetit, "Z"), tuple(fournisseurPetit, "A"), tuple(fournisseurGrand, "Z"),
+                        tuple(fournisseurGrand, "A"));
     }
 
     @Test
-    void doitNeRienDemanderSansDenreeNiFournisseur() {
+    void doitNeRienDemanderSansDenree() {
         // Act
-        List<ArticleConditionneVue> sansDenree = adaptateur.articlesDesDenrees(LOCATAIRE, Set.of(new UUID(0xF0, 1)), Set.of());
-        List<ArticleConditionneVue> sansFournisseur = adaptateur.articlesDesDenrees(LOCATAIRE, Set.of(), Set.of(new UUID(0xD0, 1)));
+        List<ArticleConditionneVue> articles = adaptateur.articlesDesDenrees(LOCATAIRE, Set.of(new UUID(0xF0, 1)), Set.of());
 
         // Assert
-        assertThat(sansDenree).isEmpty();
-        assertThat(sansFournisseur).isEmpty();
+        assertThat(articles).isEmpty();
+        assertThat(requetes).isEmpty();
+    }
+
+    @Test
+    void doitNeRienDemanderSansFournisseur() {
+        // Act
+        List<ArticleConditionneVue> articles = adaptateur.articlesDesDenrees(LOCATAIRE, Set.of(), Set.of(new UUID(0xD0, 1)));
+
+        // Assert
+        assertThat(articles).isEmpty();
         assertThat(requetes).isEmpty();
     }
 
