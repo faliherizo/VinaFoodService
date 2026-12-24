@@ -33,6 +33,24 @@ test.describe("VF-89 — coûts des menus", () => {
     await controlerPage(page);
   });
 
+  test("la modale du choix du repas présente les variantes servies d'un gabarit ajouté, sans enregistrer (EF-02, EF-11)", async ({ page }) => {
+    // Arrange
+    await page.goto(CYCLE);
+    await page.getByRole("button", { name: VF08.composer }).click();
+    const modale = page.getByRole("dialog", { name: VF08.titreChoix });
+    await modale.getByRole("combobox", { name: L.typePlat }).selectOption({ label: X.casserole });
+
+    // Act
+    await modale.getByRole("button", { name: L.ajouterGabarit, exact: true }).click();
+
+    // Assert
+    const section = modale.getByRole("region", { name: L.variantes });
+    await expect(section.getByRole("group", { name: X.gabarit })).toBeVisible();
+    await expect(section.getByRole("combobox", { name: L.composanteProteine })).toBeVisible();
+    await verifierConformite(page);
+    await verifierSansSuperposition(page, "dialog[open]");
+  });
+
   test("l'écran des règles présente la stratégie du coût par convive (EF-11)", async ({ page }) => {
     // Arrange
     const chemin = VF08.reglesChemin;
