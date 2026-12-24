@@ -13,6 +13,9 @@ import java.util.UUID;
  */
 public interface ArticlesConditionnes {
 
-    /** Triés par denrée, fournisseur puis code ; au plus {@link RepertoireDenrees#IDENTIFIANTS_MAX} denrées (une page de recettes). */
+    /**
+     * Triés par denrée et fournisseur (octets non signés de leurs identifiants), puis par code ; lus par lots, sans borne sur le nombre de
+     * denrées ni de fournisseurs demandés (VF-87).
+     */
     List<ArticleConditionneVue> articlesDesDenrees(LocataireId locataire, Set<UUID> fournisseurs, Set<UUID> denrees);
 }

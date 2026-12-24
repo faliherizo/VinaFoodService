@@ -26,7 +26,11 @@ public interface ContratLecture {
 
     /**
      * Fournisseurs des contrats non échus au jour qui desservent au moins un de ces sites (périmètre d'un chef de site ou d'un
-     * prestataire, ADR 0139) ; vide si aucun.
+     * prestataire, ADR 0139) ; vide si aucun. Au plus {@value ReferentielBorne#MAXIMUM} : ce résultat devient une liste {@code IN} des
+     * lectures de listes de prix (VF-87).
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.FournisseursVisiblesTropNombreux au-delà de la borne,
+     *                                                                                plutôt qu'une liste tronquée
      */
     @ReferentielBorne
     Set<FournisseurId> fournisseursDesservant(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui);

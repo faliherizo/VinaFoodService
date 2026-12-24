@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Cedule;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Contingent;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.CeduleDejaDefinie;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.LectureCedulesTropVaste;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.NomContingentDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.CeduleRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ContingentRepository;
@@ -66,6 +67,9 @@ public final class ContingentRepositoryMemoire implements ContingentRepository, 
 
     @Override
     public List<Cedule> desContingents(LocataireId locataire, Collection<ContingentId> contingents) {
+        if (contingents.size() > CeduleRepository.CONTINGENTS_MAX) {
+            throw new LectureCedulesTropVaste();
+        }
         return trier(cedules.stream().filter(cedule -> cedule.locataire().equals(locataire)
                 && contingents.contains(cedule.contingent())).toList());
     }

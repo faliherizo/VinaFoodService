@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.tarification.application;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -13,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.LignePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ResumeQuarantaineVue;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.FournisseursVisiblesTropNombreux;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
@@ -98,8 +100,13 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
     @Override
     public Set<FournisseurId> fournisseursDesservant(LocataireId tenant, Set<SiteId> sites, LocalDate aujourdhui) {
         appels.add(List.of("desservant", tenant, sites, aujourdhui));
-        return dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant) && !desserte.fin().isBefore(aujourdhui)
-                && sites.contains(desserte.site())).map(Desserte::fournisseur).collect(Collectors.toSet());
+        Set<FournisseurId> fournisseurs = dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant)
+                && !desserte.fin().isBefore(aujourdhui) && sites.contains(desserte.site())).map(Desserte::fournisseur)
+                .collect(Collectors.toSet());
+        if (fournisseurs.size() > ReferentielBorne.MAXIMUM) {
+            throw new FournisseursVisiblesTropNombreux();
+        }
+        return fournisseurs;
     }
 
     @Override

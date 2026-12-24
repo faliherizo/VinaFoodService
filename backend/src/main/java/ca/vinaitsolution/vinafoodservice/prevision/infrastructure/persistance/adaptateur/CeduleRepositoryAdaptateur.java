@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Cedule;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.CeduleDejaDefinie;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.exception.LectureCedulesTropVaste;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.CeduleRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContingentId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
@@ -47,6 +48,9 @@ public class CeduleRepositoryAdaptateur implements CeduleRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Cedule> desContingents(LocataireId locataire, Collection<ContingentId> contingents) {
+        if (contingents.size() > CONTINGENTS_MAX) {
+            throw new LectureCedulesTropVaste();
+        }
         portee.appliquer(locataire);
         return depot.findFirst1000ByLocataireIdAndContingentIdInOrderByPremiereArriveeAscIdAsc(locataire.valeur(),
                 contingents.stream().map(ContingentId::valeur).toList()).stream().map(PrevisionPersistanceMappeur::cedule).toList();
