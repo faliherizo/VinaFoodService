@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.Pla
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.ReceptionAttesteeFigee;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.ReceptionDejaCommencee;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.SansReliquat;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.SubstitutDejaAttendu;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
@@ -26,11 +27,13 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Numero
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifSoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroDemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ProduitSubstitue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Reliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SoldeReliquat;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
@@ -176,10 +179,15 @@ public final class Reception {
      *
      * @throws ReceptionAttesteeFigee si la réception est attestée
      * @throws LigneIntrouvable       si la denrée n'est pas commandée
+     * @throws SubstitutDejaAttendu   si le produit substitué est d'une autre denrée attendue ou déjà substituée à un autre article
      */
     public void constater(DenreeId denree, ConstatArticle constat, Modification modification) {
         Revision suivante = exigerEnCours(modification);
         article(denree);
+        if (constat.substitution().flatMap(Substitution::produit).map(ProduitSubstitue::denree)
+                .filter(substitut -> !substitut.equals(denree) && dejaAttendue(denree, substitut)).isPresent()) {
+            throw new SubstitutDejaAttendu();
+        }
         ConstatSaisi saisi = new ConstatSaisi(denree, constat, new Acte(modification.auteur(), modification.le()));
         constats.put(denree, saisi);
         nouveaux.add(saisi);
@@ -273,6 +281,14 @@ public final class Reception {
             throw new ReceptionAttesteeFigee();
         }
         return suivante;
+    }
+
+    /** La denrée substituée est attendue ailleurs dans la réception, ou déjà substituée au constat d'un autre article. */
+    private boolean dejaAttendue(DenreeId constatee, DenreeId substitut) {
+        return entete.articles().stream().anyMatch(article -> article.denree().equals(substitut))
+                || constats.values().stream().filter(saisi -> !saisi.denree().equals(constatee))
+                .flatMap(saisi -> saisi.constat().substitution().flatMap(Substitution::produit).stream())
+                .anyMatch(produit -> produit.denree().equals(substitut));
     }
 
     private ArticleAttendu article(DenreeId denree) {

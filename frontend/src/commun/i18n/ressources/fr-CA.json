@@ -996,6 +996,7 @@
       "approvisionnement.reception.photo-format-invalide": "Choisissez une photo JPEG ou PNG.",
       "approvisionnement.reception.photo-illisible": "Cette photo est illisible.",
       "approvisionnement.reception.photo-sans-non-conformite": "Une photo ne se joint qu'à un article non conforme.",
+      "approvisionnement.reception.substitut-deja-attendu": "Ce produit est d'une denrée déjà attendue dans la réception : constatez-le sur son article.",
       "approvisionnement.reception.plafond-photos": "Cet article a déjà 3 photos.",
       "approvisionnement.reception.photo-requise": "Choisissez une photo.",
       "approvisionnement.reception.photo-introuvable": "Cette photo est introuvable."

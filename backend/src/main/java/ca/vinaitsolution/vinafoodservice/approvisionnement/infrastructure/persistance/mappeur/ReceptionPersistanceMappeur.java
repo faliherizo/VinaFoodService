@@ -88,7 +88,8 @@ public final class ReceptionPersistanceMappeur {
     public static ReceptionJpa entite(Reception reception) {
         Reception.Entete entete = reception.entete();
         return new ReceptionJpa(new ReceptionJpa.Cle(reception.locataire().valeur(), reception.id().valeur()),
-                entete.origine().commande().valeur(), new ReceptionJpa.Bon(entete.bon().numero().numero(), entete.bon().livreLe()),
+                entete.origine().commande().valeur(), new ReceptionJpa.Bon(entete.bon().numero().numero(), entete.bon().livreLe(),
+                        entete.rang()),
                 new ReceptionJpa.Debut(reception.etat().name(), reception.revision().version().numero(), entete.commencee().par().sujet(),
                         entete.commencee().le()));
     }

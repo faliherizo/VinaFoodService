@@ -63,11 +63,6 @@ public class ReceptionJpa {
 
     /** Numéro du bon de livraison, jour de la livraison et rang de la livraison dans la commande (1 pour la première, VF-91). */
     public record Bon(String numero, LocalDate livreLe, int rang) {
-
-        /** Bon de la première livraison. */
-        public Bon(String numero, LocalDate livreLe) {
-            this(numero, livreLe, 1);
-        }
     }
 
     /** Reliquat de la réception attestée (VF-91) : AUCUN, ATTENDU ou SOLDE, et son solde (nuls tant qu'il n'est pas soldé). */

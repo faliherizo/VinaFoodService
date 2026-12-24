@@ -1175,11 +1175,18 @@ VF09 = plan("VF-09 — commandes aux fournisseurs : besoins calculés à la lect
 ])
 
 VF10 = plan("VF-10 — réception des commandes : commandes envoyées à recevoir et état de leur réception, motifs de retour du "
-            "catalogue désigné (jeu « volume », lecture seule ; les écritures se mesurent en fin de semaine sur des commandes envoyées)", [
-    groupe("Chefs (commandes à recevoir au site et dans tout le tenant, motifs de retour)", "${__P(fils,10)}", "${__P(duree,120)}",
+            "catalogue désigné, lieux et substituts proposés au constat (VF-91) (jeu « volume », lecture seule ; les écritures se "
+            "mesurent en fin de semaine sur des commandes envoyées)", [
+    groupe("Chefs (commandes à recevoir au site et dans tout le tenant, motifs de retour, lieux et substituts au constat)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Sites desservis du jeu volume", "vf06-couts.csv")
            + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?siteId=${siteId}&page=1&taille=20",
-                     "200", enfants=contenu_attendu('"elements"'))
+                     "200", enfants=contenu_attendu('"elements"') + extraire("commandeVf91", "$.elements[0].commande.id"))
+           + requete("GET /api/v1/approvisionnement/commandes/{id}/reception/lieux",
+                     APPROVISIONNEMENT + "/commandes/${commandeVf91}/reception/lieux", "200", enfants=contenu_attendu('"lieux"'))
+           + requete("GET /api/v1/approvisionnement/commandes/{id}/reception/substituts",
+                     APPROVISIONNEMENT + "/commandes/${commandeVf91}/reception/substituts?recherche=po", "200",
+                     enfants=contenu_attendu('"substituts"'))
            + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?page=1&taille=20", "200")
            + requete("GET /api/v1/approvisionnement/receptions/references", APPROVISIONNEMENT + "/receptions/references", "200",
                      enfants=contenu_attendu('"motifsRetour"'))),

@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-8 table(s), 18 opération(s) d'API.
+10 table(s), 18 opération(s) d'API.
 
 ## Exigences servies
 
@@ -31,6 +31,26 @@
 | [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 
 ## Tables
+
+### `approvisionnement.article_attendu`
+
+- Créée par le changeset `vinafood:approvisionnement:vf91-reception-par-livraison` — ADR 0203, EF-41, VF-91
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `reception_id` | UUID | oui |  |
+| `denree_id` | UUID | oui |  |
+| `quantite` | NUMERIC(8, 3) | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `article_attendu_pk` | clé primaire | `PRIMARY KEY (locataire_id, reception_id, denree_id)` |
+| `article_attendu_reception_fk` | clé étrangère | `FOREIGN KEY (locataire_id, reception_id) REFERENCES approvisionnement.reception (locataire_id, id)` |
+| `article_attendu_quantite_ck` | vérification | `CHECK (quantite > 0 AND quantite <= 99999)` |
 
 ### `approvisionnement.canal_fournisseur`
 
@@ -117,7 +137,7 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 
 ### `approvisionnement.constat_reception`
 
-- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, EF-39, EF-41, EF-42, VF-10, VF-55
+- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, EF-39, EF-41, EF-42, VF-10, VF-55, VF-91
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -139,6 +159,15 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `saisi_par` | VARCHAR(255) | oui |  |
 | `saisi_le` | TIMESTAMPTZ | oui |  |
 | `numero_lot` | VARCHAR(40) | non |  |
+| `lieu_id` | UUID | non |  |
+| `substitut_denree_id` | UUID | non |  |
+| `substitut_nom` | VARCHAR(150) | non |  |
+| `substitut_unite_id` | UUID | non |  |
+| `substitut_article_id` | UUID | non |  |
+| `substitut_code_produit` | VARCHAR(60) | non |  |
+| `substitut_format` | VARCHAR(120) | non |  |
+| `substitut_facteur` | NUMERIC(14, 6) | non |  |
+| `substitut_prix` | NUMERIC(14, 4) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -148,6 +177,8 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `constat_reception_retour_ck` | vérification | `CHECK ((quantite_retournee > 0) = (motif_retour_id IS NOT NULL))` |
 | `constat_reception_substitution_ck` | vérification | `CHECK ((substitution IS NULL) = (substitution_acceptee IS NULL) AND (substitution IS NOT NULL OR prix_substitution IS NULL) AND (prix_substitution IS NULL OR prix_substitution > 0) AND (substitution_acceptee IS NOT FALSE OR quantite_retournee = quantite_livree))` |
 | `constat_reception_numero_lot_ck` | vérification | `CHECK (numero_lot IS NULL OR numero_lot ~ '^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}$')` |
+| `constat_reception_lieu_ck` | vérification | `CHECK (lieu_id IS NULL OR peremption_le IS NOT NULL OR numero_lot IS NOT NULL)` |
+| `constat_reception_substitut_ck` | vérification | `CHECK ((substitut_denree_id IS NULL) = (substitut_nom IS NULL) AND (substitut_denree_id IS NULL) = (substitut_unite_id IS NULL) AND (substitut_denree_id IS NULL) = (substitut_article_id IS NULL) AND (substitut_denree_id IS NULL) = (substitut_code_produit IS NULL) AND (substitut_denree_id IS NULL) = (substitut_format IS NULL) AND (substitut_denree_id IS NULL) = (substitut_facteur IS NULL) AND (substitut_denree_id IS NULL) = (substitut_prix IS NULL) AND (substitut_denree_id IS NULL OR substitution IS NOT NULL) AND (substitut_facteur IS NULL OR substitut_facteur > 0) AND (substitut_prix IS NULL OR substitut_prix > 0))` |
 
 ### `approvisionnement.demande_remboursement`
 
@@ -206,12 +237,41 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `ligne_commande_commande_fk` | clé étrangère | `FOREIGN KEY (locataire_id, commande_id) REFERENCES approvisionnement.commande (locataire_id, id)` |
 | `ligne_commande_quantites_ck` | vérification | `CHECK (facteur > 0 AND prix > 0 AND proposee >= 0 AND commandee >= 0 AND commandee <= 99999 AND besoin_menus >= 0 AND stock >= 0 AND en_attente >= 0)` |
 
-### `approvisionnement.reception`
+### `approvisionnement.photo_constat`
 
-- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, EF-39, EF-42, VF-10
+- Créée par le changeset `vinafood:approvisionnement:vf91-photo-constat` — ADR 0203, EF-39, VF-91
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, attestee_par, attestee_le)
+- Droits du rôle applicatif : INSERT, SELECT
+- Déclencheur `photo_constat_ouverte` before insert
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `reception_id` | UUID | oui |  |
+| `denree_id` | UUID | oui |  |
+| `type_media` | VARCHAR(20) | oui |  |
+| `taille` | INTEGER | oui |  |
+| `empreinte` | CHAR(64) | oui |  |
+| `deposee_par` | VARCHAR(255) | oui |  |
+| `deposee_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `photo_constat_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `photo_constat_reception_fk` | clé étrangère | `FOREIGN KEY (locataire_id, reception_id) REFERENCES approvisionnement.reception (locataire_id, id)` |
+| `photo_constat_type_ck` | vérification | `CHECK (type_media IN ('image/jpeg', 'image/png'))` |
+| `photo_constat_taille_ck` | vérification | `CHECK (taille BETWEEN 1 AND 5242880)` |
+
+Index : `photo_constat_article_ix` (locataire_id, reception_id, denree_id)
+
+### `approvisionnement.reception`
+
+- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, ADR 0203, EF-39, EF-41, EF-42, VF-10, VF-91
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, attestee_par, attestee_le), UPDATE (reliquat, reliquat_solde_par, reliquat_solde_le, motif_solde)
 - Déclencheur `reception_transition` before update
 
 | Colonne | Type | Obligatoire | Défaut |
@@ -229,15 +289,22 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `modifie_le` | TIMESTAMPTZ | oui |  |
 | `attestee_par` | VARCHAR(255) | non |  |
 | `attestee_le` | TIMESTAMPTZ | non |  |
+| `rang` | SMALLINT | oui | 1 |
+| `reliquat` | VARCHAR(10) | oui | 'AUCUN' |
+| `reliquat_solde_par` | VARCHAR(255) | non |  |
+| `reliquat_solde_le` | TIMESTAMPTZ | non |  |
+| `motif_solde` | VARCHAR(500) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `reception_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
-| `reception_commande_uk` | unicité | `UNIQUE (locataire_id, commande_id)` |
 | `reception_commande_fk` | clé étrangère | `FOREIGN KEY (locataire_id, commande_id) REFERENCES approvisionnement.commande (locataire_id, id)` |
 | `reception_etat_ck` | vérification | `CHECK (etat IN ('EN_COURS', 'ATTESTEE'))` |
 | `reception_version_ck` | vérification | `CHECK (version >= 0)` |
 | `reception_attestation_ck` | vérification | `CHECK ((etat = 'ATTESTEE') = (attestee_le IS NOT NULL AND attestee_par IS NOT NULL))` |
+| `reception_commande_rang_uk` | unicité | `UNIQUE (locataire_id, commande_id, rang)` |
+| `reception_rang_ck` | vérification | `CHECK (rang >= 1)` |
+| `reception_reliquat_ck` | vérification | `CHECK (reliquat IN ('AUCUN', 'ATTENDU', 'SOLDE') AND (reliquat = 'AUCUN' OR etat = 'ATTESTEE') AND ((reliquat = 'SOLDE') = (reliquat_solde_par IS NOT NULL AND reliquat_solde_le IS NOT NULL AND motif_solde IS NOT NULL)) AND (reliquat_solde_par IS NOT NULL OR (reliquat_solde_le IS NULL AND motif_solde IS NULL)))` |
 
 Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/receptions` ; `GET /api/v1/approvisionnement/receptions/references`
 

@@ -71,12 +71,13 @@ saisies (Q-38). Elles sont livrées sur la même méthode, sans attendre le clie
 ## Suite de l'audit du 24 décembre : réception complète (VF-91)
 
 La réception d'une livraison partielle, le lieu de stockage, la substitution par une autre denrée et la photo de non-conformité
-(EF-39, EF-41) sont livrés sur deux hypothèses que l'appel ne tranche pas.
+(EF-39, EF-41) sont livrés sur trois hypothèses que l'appel ne tranche pas.
 
 | Question | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
 |---|---|---|---|---|---|
 | Lieu de stockage d'un article sans lot | Un lot d'inventaire doit rester identifiable par sa péremption ou son numéro de lot (contrainte `lot_identifiable_ck`, ADR 0132) | Le chef ne peut pas ranger au quai ; ou deux lots indiscernables au même lieu | Le lieu choisi au constat **exige une péremption ou un numéro de lot** ; sinon refus sous le champ (`lieu-sans-lot`) ; sans lieu, le constat reste admis comme avant | Lieu sans lot permis : lever la règle du constat et la contrainte `constat_reception_lieu_ck`, et identifier le lot par son lieu (ADR 0132 à revoir) | VF-91 · [ADR 0203](../adr/0203-reception-par-livraison-reliquat-substitut-et-photo-de-non-conformite.md) |
 | Engagement d'une commande dont le reliquat est attendu | L'engagement budgétaire tombe à zéro à l'attestation de la réception (ADR 0160) | Un reliquat attendu cesse d'être engagé jusqu'à sa réception | L'engagement tombe à la **première** attestation, comme avant ; la réception suivante produit son compte à payer | Engagement du reliquat : un événement « reliquat attendu » publié à l'attestation et un abonné de la finance qui réengage la part restante | VF-91 · [ADR 0203](../adr/0203-reception-par-livraison-reliquat-substitut-et-photo-de-non-conformite.md), [ADR 0160](../adr/0160-journal-budgetaire-abonnes-apres-validation-et-previsionnel-calcule.md) |
+| Substitut d'une denrée déjà attendue | L'inventaire n'admet qu'un mouvement par denrée et par origine (`mouvement_origine_uk`) : une seconde entrée de la même denrée pour la même réception serait ignorée comme rejouée | Une quantité reçue disparaît de l'inventaire sans erreur | Le substitut **ne peut être une denrée attendue ailleurs dans la réception, ni une denrée déjà substituée à un autre article** : refus 409 `substitut-deja-attendu` ; le surplus d'une denrée commandée se constate sur son article | Substitut d'une denrée attendue admis : regrouper les entrées d'une même denrée à l'attestation (quantités, coût moyen pondéré, lots distincts) | VF-91 · [ADR 0203](../adr/0203-reception-par-livraison-reliquat-substitut-et-photo-de-non-conformite.md) |
 
 ## Ce qui reste à confirmer avec le client
 

@@ -44,6 +44,9 @@ plutôt qu'une référence vivante au catalogue, pour que l'entrée en stock et 
   elle entre en stock sous la denrée, l'unité principale et le facteur du substitut, au prix effectif (saisi, sinon convenu du
   substitut, sinon commandé). La lecture publie l'écart (prix et facteurs, prix unitaires) : recommandation explicable (ADR 0104).
   Les achats publiés comptent le substitut sous sa propre denrée.
+  Une denrée n'entre qu'une fois en inventaire par réception (`mouvement_origine_uk`) : le substitut ne peut être ni une autre
+  denrée attendue dans la réception, ni la denrée déjà substituée à un autre article (409 `substitut-deja-attendu`) ; ce qui est
+  livré d'une denrée commandée se constate sur son propre article.
 - **Photo de non-conformité** : binaire brut JPEG ou PNG, 5 Mio au plus, 3 au plus par article, sur un article dont le dernier
   constat porte un retour, réception en cours. `ContenuPhoto` analyse la structure, **retire les métadonnées** (EXIF, texte, XMP,
   commentaires) et garde l'empreinte SHA-256. Le binaire va au `StockageBinaires` du socle (fichiers ou objet, configuration
