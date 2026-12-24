@@ -8,14 +8,14 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.Comma
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionResumeVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** Commandes envoyées visibles de l'utilisateur, paginées, avec l'état de leur réception (VF-10). */
+/** Commandes envoyées visibles de l'utilisateur, paginées, avec l'état de leur réception (VF-10 ; reliquat, VF-91). */
 public class ListerReceptionsGestionnaire {
 
     private final ListerCommandesGestionnaire commandes;
@@ -29,9 +29,9 @@ public class ListerReceptionsGestionnaire {
     public Page<ReceptionResumeVue> traiter(ListerReceptionsRequete requete) {
         Page<CommandeVue> envoyees = commandes.traiter(new ListerCommandesRequete(requete.locataire(), new CriteresCommandes.Filtres(
                 requete.site(), requete.fournisseur(), Optional.of(EtatCommandeFournisseur.ENVOYEE)), requete.pagination()));
-        Map<CommandeId, EtatReception> etats = receptions.etats(requete.locataire(), envoyees.elements().stream()
+        Map<CommandeId, EtatReceptionCommande> etats = receptions.etats(requete.locataire(), envoyees.elements().stream()
                 .map(commande -> new CommandeId(commande.id())).collect(Collectors.toSet()));
         return envoyees.convertir(commande -> new ReceptionResumeVue(commande, Optional.ofNullable(etats.get(new CommandeId(commande.id())))
-                .map(EtatReception::name).orElse(ReceptionResumeVue.A_RECEVOIR)));
+                .orElse(EtatReceptionCommande.A_RECEVOIR).name()));
     }
 }
