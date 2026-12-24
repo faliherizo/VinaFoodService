@@ -511,7 +511,7 @@
       "licences.intervalle.inverse": "The first day must come before the last day: correct “From” or “To”.",
       "cout.site.introuvable": "This site cannot be found or is outside your scope.",
       "cout.site.requis": "Choose a site.",
-      "cout.bornes.borne-invalide": "Enter an amount from $0.01 to $10,000, to the cent (e.g. 0.70).",
+      "cout.bornes.borne-invalide": "Enter an amount from 0.01 to 10,000 in the reporting currency, to the cent (e.g. 0.70).",
       "cout.bornes.ordre": "The upper bound must exceed the lower bound.",
       "cout.bornes.type-plat-inconnu": "Choose a dish type in effect.",
       "cout.bornes.hors-portee": "Only a person who manages all sites can change the cost range bounds.",
@@ -984,7 +984,11 @@
       "finance.transfert.lot-invalide": "Choose a lot in stock, once per line.",
       "finance.transfert.lots-excedent": "Lot quantities exceed the line quantity.",
       "finance.transfert.lot-insuffisant": "The lot no longer has enough quantity available.",
-      "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site."
+      "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site.",
+      "cout.recette.introuvable": "This recipe or version cannot be found.",
+      "cout.substitution.invalide": "The component choice is malformed: reload the recipe card.",
+      "cout.portions.invalides": "Enter a whole number of servings to produce from 1 to 100,000.",
+      "cout.recettes.selection-invalide": "Cost is read for 1 to 100 recipes at a time: reload the page."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -4867,7 +4871,9 @@
       "typePlat": "Dish type",
       "portions": "Base servings",
       "allergenes": "Allergens",
-      "etat": "State"
+      "etat": "State",
+      "coutPortion": "Cost per serving",
+      "intervalle": "Range"
     },
     "etat": {
       "ACTIVE": "Active",
@@ -5144,6 +5150,39 @@
       "retraitTitre": "Remove the photo",
       "retraitConfirmation": "The photo “{{texte}}” will be permanently removed from the recipe.",
       "confirmerRetrait": "Remove permanently"
+    },
+    "cout": {
+      "titre": "Cost",
+      "site": "Costing site",
+      "aideSite": "Today's prices from this site's suppliers.",
+      "aucunSite": "No site (costs hidden)",
+      "choisirSite": "Choose a site to read the cost at its suppliers' prices.",
+      "auMoins": "at least",
+      "nonDisponible": "Not available",
+      "minimum": "Minimum:",
+      "manque": "No price: {{denrees}}",
+      "ingredientInconnu": "Ingredient {{rang}}",
+      "fournisseurInconnu": "unknown supplier",
+      "variable": "Variable",
+      "variableAvec": "Variable (this variant: {{intervalle}})",
+      "intervalle": {
+        "MOINS_CHER": "Cheaper",
+        "NEUTRE": "Neutral",
+        "PLUS_CHER": "More expensive",
+        "AUCUN": "None"
+      },
+      "recette": "Recipe cost ({{portions}} servings)",
+      "parPortion": "Cost per serving",
+      "intervalleTitre": "Range",
+      "lignes": "Costed ingredients",
+      "ligne": "{{denree}} — {{fournisseur}}: {{montant}}",
+      "cause": {
+        "SANS_PRIX": "{{denree}}: no price at this site",
+        "SANS_CONVERSION": "{{denree}}: unit cannot be converted"
+      },
+      "prixDuJour": "Today's prices; cheapest offer per unit from the site's suppliers.",
+      "lot": "Batch cost ({{portions}} servings):",
+      "auMoinsSymbole": "≥"
     }
   },
   "federation": {
@@ -5309,11 +5348,12 @@
     "bornes": {
       "titre": "Cost range bounds",
       "typePlat": "Dish type",
-      "basse": "Lower bound ($ per serving)",
-      "haute": "Upper bound ($ per serving)",
-      "aide": "From $0.01 to $10,000, to the cent; the upper bound exceeds the lower bound.",
+      "basse": "Lower bound (per serving)",
+      "haute": "Upper bound (per serving)",
+      "aide": "From 0.01 to 10,000 in the reporting currency, to the cent; the upper bound exceeds the lower bound.",
       "enregistrer": "Save the bounds"
-    }
+    },
+    "auMoinsSymbole": "≥"
   },
   "production": {
     "portions": "{{quantite}} portions",

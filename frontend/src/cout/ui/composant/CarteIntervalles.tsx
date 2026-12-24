@@ -4,7 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useBornes } from "../../application/cas-utilisation/useCouts";
 import type { Reference } from "../../domaine/modele/Cout";
 import { libelleReference } from "../../domaine/regle/references";
-import { useFormatMontant } from "./useFormatMontant";
+import { formaterMontant } from "../../domaine/regle/montants";
 
 interface Proprietes {
   readonly typesPlat: readonly Reference[];
@@ -12,12 +12,11 @@ interface Proprietes {
   readonly onModifier: () => void;
 }
 
-/** Bornes du coût par portion des types de plat bornés (EF-12) ; les bornes elles-mêmes sont neutres. */
+/** Bornes du coût par portion des types de plat bornés (EF-12), dans la devise de tenue ; les bornes elles-mêmes sont neutres. */
 export function CarteIntervalles({ typesPlat, peutEcrire, onModifier }: Proprietes) {
   const { t, i18n } = useTranslation();
   const titre = useId();
   const bornes = useBornes();
-  const formater = useFormatMontant();
   return (
     <section className="indicateur" aria-labelledby={titre}>
       <h2 id={titre}>{t("cout.intervalles.titre")}</h2>
@@ -29,7 +28,8 @@ export function CarteIntervalles({ typesPlat, peutEcrire, onModifier }: Propriet
         <ul>
           {bornes.data.map((borne) => (
             <li key={borne.typePlatId}>{t("cout.intervalles.bornes", { type: libelleReference(typesPlat, borne.typePlatId, i18n.language),
-              basse: formater(borne.borneBasse), haute: formater(borne.borneHaute) })}</li>
+              basse: formaterMontant(borne.borneBasse, borne.devise, i18n.language),
+              haute: formaterMontant(borne.borneHaute, borne.devise, i18n.language) })}</li>
           ))}
         </ul>
       )}

@@ -8,9 +8,10 @@ import java.util.UUID;
 
 /**
  * Ligne du bottin : la recette, son état, ses numéros de version active et de brouillon, et, pour la version affichée (l'active,
- * sinon le brouillon), ses portions de base, les denrées de ses ingrédients et ses allergènes calculés.
+ * sinon le brouillon), ses portions de base, s'il est un gabarit (EF-02 : son coût varie selon les composantes choisies, VF-88), les
+ * denrées de ses ingrédients et ses allergènes calculés.
  */
-public record RecetteResumeVue(Identification identification, Versions versions, int portionsBase, List<UUID> denrees,
+public record RecetteResumeVue(Identification identification, Versions versions, int portionsBase, boolean estGabarit, List<UUID> denrees,
                                List<AllergenePresenceVue> allergenes) {
 
     /** Recette et type de plat. */
@@ -31,6 +32,6 @@ public record RecetteResumeVue(Identification identification, Versions versions,
     }
 
     public RecetteResumeVue avecAllergenes(List<AllergenePresenceVue> calcules) {
-        return new RecetteResumeVue(identification, versions, portionsBase, denrees, calcules);
+        return new RecetteResumeVue(identification, versions, portionsBase, estGabarit, denrees, calcules);
     }
 }

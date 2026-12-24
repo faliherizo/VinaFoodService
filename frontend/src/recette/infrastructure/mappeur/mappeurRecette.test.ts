@@ -54,16 +54,16 @@ describe("mappeur des lectures", () => {
 
     // Assert
     expect(page).toEqual({ elements: [{ id: "r", nom: "Crêpes", typePlatId: "t", etat: "BROUILLON", versionActive: null,
-      versionBrouillon: null, portionsBase: 12, allergenes: [] }], page: 0, totalPages: 1, total: 1 });
+      versionBrouillon: null, portionsBase: 12, estGabarit: false, allergenes: [] }], page: 0, totalPages: 1, total: 1 });
   });
 
   it("lit les allergènes d'une ligne du bottin", () => {
     // Act
     const resume = versResume({ id: "r", nom: "P", typePlatId: "t", etat: "ACTIVE", versionActive: 2, versionBrouillon: null, portionsBase: 10,
-      allergenes: [{ allergeneId: "a", presence: "CONTIENT" }] });
+      estGabarit: true, allergenes: [{ allergeneId: "a", presence: "CONTIENT" }] });
 
     // Assert
-    expect([resume.versionActive, resume.allergenes]).toEqual([2, [{ allergeneId: "a", presence: "CONTIENT" }]]);
+    expect([resume.versionActive, resume.estGabarit, resume.allergenes]).toEqual([2, true, [{ allergeneId: "a", presence: "CONTIENT" }]]);
   });
 
   it("lit une recette, versions triées", () => {

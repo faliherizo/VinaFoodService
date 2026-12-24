@@ -214,6 +214,68 @@ class CoutDomaineTest {
     }
 
     @Test
+    void doitChiffrerLeLotDUnePortion() {
+        // Arrange
+        CoutRecette recette = new CoutRecette(4, List.of(new CoutLigne(ligne(POULET, "1"), Optional.of(offre(PETIT, PETIT, "1", "3")))));
+
+        // Act
+        BigDecimal lot = recette.coutPour(1);
+
+        // Assert
+        assertThat(lot).isEqualTo(new BigDecimal("0.08"));
+    }
+
+    @Test
+    void doitChiffrerLeLotSurLaSommeExacteArrondieUneSeuleFois() {
+        // Arrange
+        Offre tiers = offre(PETIT, PETIT, "1", "3");
+        CoutRecette recette = new CoutRecette(3, List.of(new CoutLigne(ligne(POULET, "1"), Optional.of(tiers))));
+
+        // Act
+        BigDecimal lot = recette.coutPour(10);
+
+        // Assert
+        assertThat(recette.cout()).isEqualTo(new BigDecimal("0.33"));
+        assertThat(lot).isEqualTo(new BigDecimal("1.11"));
+    }
+
+    @Test
+    void doitChiffrerLeLotDesPortionsDeBaseAuCoutDeLaRecette() {
+        // Arrange
+        CoutRecette recette = new CoutRecette(4, List.of(new CoutLigne(ligne(POULET, "1"), Optional.of(offre(PETIT, PETIT, "7.455", "1")))));
+
+        // Act
+        BigDecimal lot = recette.coutPour(4);
+
+        // Assert
+        assertThat(lot).isEqualTo(recette.cout()).isEqualTo(new BigDecimal("7.46"));
+    }
+
+    @Test
+    void doitChiffrerUnLotPartielCommeUnMinimum() {
+        // Arrange
+        CoutRecette partiel = new CoutRecette(2, List.of(new CoutLigne(ligne(POULET, "1"), Optional.of(offre(PETIT, PETIT, "3", "1"))),
+                new CoutLigne(ligne(LAIT, "1"), Optional.empty())));
+
+        // Act
+        BigDecimal lot = partiel.coutPour(5);
+
+        // Assert
+        assertThat(lot).isEqualTo(new BigDecimal("7.50"));
+        assertThat(partiel.estPartiel()).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void doitRefuserUnLotSansPortion(int portions) {
+        // Arrange
+        CoutRecette recette = new CoutRecette(1, List.of());
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> recette.coutPour(portions));
+    }
+
+    @Test
     void doitRefuserUneRecetteSansPortion() {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new CoutRecette(0, List.of()));

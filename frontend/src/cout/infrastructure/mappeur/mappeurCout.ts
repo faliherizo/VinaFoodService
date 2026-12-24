@@ -46,7 +46,7 @@ function versLigne(dto: LigneCoutDto): LigneCout {
 
 export function versCoutRecette(dto: CoutRecetteDto): CoutRecette {
   return { recetteId: dto.recetteId, nom: dto.nom, typePlatId: dto.typePlatId, version: dto.version, portions: dto.portions, cout: dto.cout,
-    coutParPortion: dto.coutParPortion, estPartiel: dto.estPartiel, intervalle: versIntervalle(dto.intervalle),
+    coutParPortion: dto.coutParPortion, estPartiel: dto.estPartiel, devise: dto.devise, intervalle: versIntervalle(dto.intervalle),
     lignes: (dto.lignes ?? []).map(versLigne) };
 }
 
@@ -55,7 +55,7 @@ export function versPageCouts(dto: PageCoutsDto): PageListe<CoutRecette> {
 }
 
 export function versBornes(dto: BornesDto): Bornes {
-  return { typePlatId: dto.typePlatId, borneBasse: dto.borneBasse, borneHaute: dto.borneHaute, version: dto.version };
+  return { typePlatId: dto.typePlatId, borneBasse: dto.borneBasse, borneHaute: dto.borneHaute, devise: dto.devise, version: dto.version };
 }
 
 export function versDemandeBornes(saisie: SaisieBornes): { readonly borneBasse: number | null; readonly borneHaute: number | null } {

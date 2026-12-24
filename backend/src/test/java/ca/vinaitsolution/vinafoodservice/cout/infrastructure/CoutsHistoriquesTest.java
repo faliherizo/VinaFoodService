@@ -68,7 +68,7 @@ class CoutsHistoriquesTest {
     private final List<LocalDate> joursDesPrix = new ArrayList<>();
     private final List<Set<SiteId>> sitesDesFournisseurs = new ArrayList<>();
     private final ChiffrageDesRecettes chiffrage = new ChiffrageDesRecettes(sources(), locataire -> List.of(),
-            new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()));
+            new CalculCoutRecette(new PolitiqueOffreLaMoinsChere()), locataire -> "CAD");
     /** Nord dessert le site ; aucun fournisseur ne dessert « ailleurs ». */
     private final FournisseursDesSites fournisseurs = (locataire, sites, jour) -> {
         sitesDesFournisseurs.add(sites);

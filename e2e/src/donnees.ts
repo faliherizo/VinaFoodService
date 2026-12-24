@@ -75,6 +75,7 @@ import vf04b from "../donnees/vf04b-photos.json" with { type: "json" };
 import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
+import vf88 from "../donnees/vf88-cout-bottin.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
@@ -876,6 +877,15 @@ export const VF06 = {
 };
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF06.date), "vf06.date au format AAAA-MM-JJ");
 exiger(/^[0-9a-f-]{36}$/.test(VF06.farineId), "vf06.farineId en UUID");
+
+/** VF-88 — coût au bottin et sur la fiche du gabarit de démonstration, au site choisi (EF-02, EF-05, EF-08). */
+export const VF88 = {
+  bottin: texte(vf88.bottin, "vf88.bottin"),
+  libelles: textes(vf88.libelles, "vf88.libelles"),
+  textes: textes(vf88.textes, "vf88.textes"),
+};
+exiger(/^[1-9]\d*$/.test(VF88.textes.portions) && VF88.textes.lot.includes(VF88.textes.portions),
+  "vf88.textes.portions : entier positif, repris dans le libellé du lot");
 
 /** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
 export function titreVf04(gabarit: string, numero: number): string {

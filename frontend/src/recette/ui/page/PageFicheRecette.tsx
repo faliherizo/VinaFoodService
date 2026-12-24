@@ -35,11 +35,16 @@ function commandesAlbum(peutEcrire: boolean, ouvrir: (modale: ModalePhoto) => vo
     onRetirer: (photo) => { ouvrir({ nature: "retrait", photo }); } };
 }
 
+/** Droits de la fiche : ceux de la recette, et `cout.lire` pour le coût de revient (VF-88). */
+export interface DroitsFiche extends Droits {
+  readonly peutLireCouts: boolean;
+}
+
 interface ProprietesFiche {
   readonly recette: Recette;
   readonly references: References;
   readonly numero: number;
-  readonly droits: Droits;
+  readonly droits: DroitsFiche;
 }
 
 /** Fiche d'une version : en-tête, commandes (sauf sur une version remplacée, en lecture seule), modales et contenu. */
@@ -57,7 +62,8 @@ function Fiche({ recette, references, numero, droits }: ProprietesFiche) {
       {!estRemplacee && <CommandesRecette recette={recette} droits={droits} onActiver={() => { setModale("activation"); }}
         onModifierFiche={() => { setModale("fiche"); }} />}
       <ContenuVersion key={numero} recette={recette} references={references} numero={numero} commandesPhotos={commandesPhotos}
-        onDesignerUniteMasse={droits.peutApprouver ? () => { setModale("uniteMasse"); } : null} />
+        onDesignerUniteMasse={droits.peutApprouver ? () => { setModale("uniteMasse"); } : null}
+        peutLireCouts={droits.peutLireCouts} />
       {modalePhoto !== null && <ModalesPhotos recetteId={recette.id} modale={modalePhoto} onFermer={() => { setModalePhoto(null); }} />}
       {modale === "uniteMasse" && <ModaleUniteMasse references={references} onFermer={fermer} />}
       {modale === "fiche" && <ModaleModificationFiche recette={recette} references={references} onFermer={fermer} />}
@@ -72,7 +78,7 @@ function Fiche({ recette, references, numero, droits }: ProprietesFiche) {
  * Fiche recette (VF-04, CA-12 à CA-14, CA-17 ; EF-01, EF-03 à EF-06) : `?version=n` ouvre une version ; sinon l'active, sinon le
  * brouillon. Les commandes suivent les permissions (le serveur refuse de toute façon).
  */
-export function PageFicheRecette(droits: Droits) {
+export function PageFicheRecette(droits: DroitsFiche) {
   const { t } = useTranslation();
   const id = String(useParams()["id"]);
   const [parametres] = useSearchParams();

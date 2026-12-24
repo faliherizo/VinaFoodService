@@ -29,6 +29,7 @@ import { ContexteMenu } from "../../menu/application/cas-utilisation/useMenuGate
 import { ContexteCatalogue } from "../../catalogue/application/cas-utilisation/useCatalogueGateway";
 import { ContexteTarification } from "../../tarification/application/cas-utilisation/useTarificationGateway";
 import { ContexteNutrition } from "../../recette/application/cas-utilisation/useNutrition";
+import { ContexteCoutRecette } from "../../recette/application/cas-utilisation/useCoutRecette";
 import { ContexteRecette } from "../../recette/application/cas-utilisation/useRecetteGateway";
 import { ContexteCout } from "../../cout/application/cas-utilisation/useCoutGateway";
 import { ContexteProduction } from "../../production/application/cas-utilisation/useProductionGateway";
@@ -80,6 +81,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteCatalogue, dependances.catalogueDenrees),
     avec(ContexteTarification, dependances.tarification),
     avec(ContexteRecette, dependances.recette), avec(ContexteNutrition, dependances.nutrition),
+    avec(ContexteCoutRecette, dependances.coutRecette),
     avec(ContexteCout, dependances.cout), avec(ContexteProduction, dependances.production),
     avec(ContexteInventaire, dependances.inventaire), avec(ContexteApprovisionnement, dependances.approvisionnement),
     avec(ContextePilotage, dependances.pilotage), avec(ContexteReprise, dependances.reprise),

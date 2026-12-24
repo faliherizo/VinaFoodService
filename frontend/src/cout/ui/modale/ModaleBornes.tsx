@@ -50,7 +50,7 @@ function ChampsBornes({ courantes, erreur }: { readonly courantes: Bornes | unde
   );
 }
 
-/** Bornes du coût par portion d'un type de plat (EF-12, `cout.ecrire`) : 0,01 $ ≤ basse < haute ≤ 10 000 $, au cent. */
+/** Bornes du coût par portion d'un type de plat (EF-12, `cout.ecrire`) : 0,01 ≤ basse < haute ≤ 10 000 dans la devise de tenue, au cent. */
 export function ModaleBornes({ typesPlat, onFermer }: Proprietes) {
   const { t, i18n } = useTranslation();
   const id = useId();

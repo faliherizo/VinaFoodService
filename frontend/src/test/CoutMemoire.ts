@@ -22,7 +22,7 @@ export interface ContenuCout {
   readonly panne?: Error;
 }
 
-/** Une borne valide : positive, au plus 10 000 $, au cent (mêmes règles que le domaine). */
+/** Une borne valide : positive, au plus 10 000, au cent (mêmes règles que le domaine). */
 function estBorneValide(valeur: number | null): valeur is number {
   return valeur !== null && valeur > 0 && valeur <= MAXIMUM && Math.round(valeur * 100) === valeur * 100;
 }
@@ -87,7 +87,7 @@ export class CoutMemoire implements CoutGateway {
       return Promise.reject(new ErreurApi(400, INVALIDE, erreursBornes(basse, haute)));
     }
     this.bornes = [...this.bornes.filter((borne) => borne.typePlatId !== typePlatId),
-      { typePlatId, borneBasse: basse, borneHaute: haute, version: version + 1 }];
+      { typePlatId, borneBasse: basse, borneHaute: haute, devise: courante?.devise ?? "CAD", version: version + 1 }];
     return Promise.resolve();
   }
 }

@@ -45,6 +45,8 @@ export interface RecetteResume {
   readonly versionActive: number | null;
   readonly versionBrouillon: number | null;
   readonly portionsBase: number;
+  /** La version affichée a au moins une composante substituable (EF-02) : son coût dépend de la variante servie. */
+  readonly estGabarit: boolean;
   readonly allergenes: readonly AllergeneRecette[];
 }
 

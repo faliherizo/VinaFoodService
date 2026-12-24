@@ -71,8 +71,7 @@ quantité à produire), le reste dans une ligne secondaire. 768 px : une colonne
 Livrés avec [VF-04](../../stories/VF-04.md). Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
 
 - **Photographies** (EF-07) : écart refermé par [VF-04b](../../stories/VF-04b.md) (voir « Écarts de la livraison VF-04b »).
-- **Coût** (EF-08) : absent du bottin et de la fiche, qui n'ont ni colonne « coût par portion », ni « intervalle de coût », ni
-  coût du lot à la mise à l'échelle, ni état « partiel ». Il dépend des prix de VF-03 et du calcul de VF-06.
+- **Coût** (EF-08) : écart refermé par [VF-88](../../stories/VF-88.md) (voir « Écarts de la livraison VF-88 »).
 - **Composante substituable** (EF-02) : écart refermé par [VF-05](../../stories/VF-05.md) (voir « Écarts de la livraison VF-05 »).
 - **« Imprimer »** : écart refermé par [VF-04b](../../stories/VF-04b.md).
 - **Recette en cuisine sur la tablette** (`/planification/recettes/:id/cuisine`, hors ligne, cases « Préparé ») : reportée à
@@ -109,8 +108,8 @@ Livrés avec [VF-05](../../stories/VF-05.md).
 - **Choix de la composante** : une liste déroulante sous le nom de l'ingrédient, plutôt qu'une ligne de texte qui énumère les
   substituts. Le choix relit la version : quantités mises à l'échelle et allergènes calculés suivent la variante. La recette
   ne change pas.
-- **Coût et nutrition de la variante** : absents. Le coût attend VF-06 (intervalle « Variable » d'un gabarit au bottin compris),
-  et la nutrition attend VF-05b, qui doit désigner une unité de masse du tenant.
+- **Coût et nutrition de la variante** : la nutrition est refermée par VF-05b ; le coût par [VF-88](../../stories/VF-88.md)
+  (intervalle « Variable » d'un gabarit au bottin compris).
 - **Substituts dans le brouillon** : un groupe « Substituts de l'ingrédient n » sous chaque ingrédient, avec recherche de la
   denrée, quantité, unité, « Retirer » et « Ajouter un substitut » (au plus 10).
 
@@ -144,3 +143,21 @@ Livrés avec [VF-05b](../../stories/VF-05b.md).
   masse », qui ouvre une modale `<dialog>` : liste des unités en vigueur, aide, verrou de version. La commande est retirée de la
   page imprimée.
 - **Variante** : la carte suit la composante choisie, comme les quantités et les allergènes.
+
+## Écarts de la livraison VF-88
+
+Livrés avec [VF-88](../../stories/VF-88.md). Réservés à qui détient `cout.lire` ; un fournisseur n'en voit rien.
+
+- **Site des coûts** : une liste « Site des coûts » au-dessus de la liste du bottin et en tête de la carte « Coût » de la fiche
+  (la maquette parle du « site du sélecteur » sans le placer). Le site est porté dans l'adresse (`?site=`) : il suit le lien
+  du bottin vers la fiche et survit aux filtres. Prix **du jour** : la date des prix reste à l'écran 07.
+- **Bottin** : colonnes « Coût par portion » et « Intervalle » après les portions de base, seulement quand un site est choisi.
+  Un gabarit affiche « Variable » et le coût de sa composition prévue. « Non disponible » pour une recette sans version
+  active et pour un coût partiel ; le coût partiel écrit aussi son minimum (« au moins … ») et les ingrédients sans prix. Les
+  coûts de la page se lisent en une requête.
+- **Carte « Coût »** dans la colonne de droite, après la valeur nutritive : coût de la recette (portions de base), coût par
+  portion, intervalle (« Variable (cette variante : …) » pour un gabarit), liste des ingrédients chiffrés avec leur fournisseur,
+  ou la cause d'une ligne sans coût. Le **coût par ligne** est dans cette carte plutôt qu'en quatrième colonne du tableau des
+  ingrédients : le tableau garde sa largeur à 390 px (1.4.10).
+- **Mise à l'échelle** : « Coût du lot (N portions) : … » sous le facteur ; un lot partiel est un minimum.
+- **Devise** : les montants s'écrivent dans la devise de tenue du tenant (VF-44), au bottin, sur la fiche et à l'écran 07.

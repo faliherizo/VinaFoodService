@@ -33,7 +33,8 @@ export function versPage<D, T>(dto: PageDto<D>, convertir: (element: D) => T): P
 
 export function versResume(dto: RecetteResumeDto): RecetteResume {
   return { id: dto.id, nom: dto.nom, typePlatId: dto.typePlatId, etat: dto.etat, versionActive: dto.versionActive ?? null,
-    versionBrouillon: dto.versionBrouillon ?? null, portionsBase: dto.portionsBase, allergenes: versAllergenes(dto.allergenes) };
+    versionBrouillon: dto.versionBrouillon ?? null, portionsBase: dto.portionsBase, estGabarit: dto.estGabarit === true,
+    allergenes: versAllergenes(dto.allergenes) };
 }
 
 function versJalons(dto: JalonsVersionDto): JalonsVersion {

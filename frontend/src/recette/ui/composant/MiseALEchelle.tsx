@@ -1,4 +1,4 @@
-import { useId, useState, type SyntheticEvent } from "react";
+import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { formaterNombre } from "../../../commun/domaine/regle/formatsLocaux";
 import { valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
@@ -11,13 +11,15 @@ interface Proprietes {
   /** Vrai une fois des portions demandées et la version recalculée reçue : les quantités sont alors annoncées. */
   readonly estRecalculee: boolean;
   readonly onAppliquer: (portions: number) => void;
+  /** Coût du lot au site des coûts (VF-88), pour qui détient `cout.lire`. */
+  readonly coutLot?: ReactNode;
 }
 
 /**
  * Mise à l'échelle (CA-14, EF-05) : les portions à produire (1 à 100 000) relancent la lecture de la version ; le facteur est
  * affiché et les quantités recalculées sont annoncées (`role="status"`, poli).
  */
-export function MiseALEchelle({ version, estRecalculee, onAppliquer }: Proprietes) {
+export function MiseALEchelle({ version, estRecalculee, onAppliquer, coutLot }: Proprietes) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [estInvalide, setEstInvalide] = useState(false);
@@ -45,6 +47,7 @@ export function MiseALEchelle({ version, estRecalculee, onAppliquer }: Propriete
         <div className="actions"><button type="submit">{t("recette.echelle.appliquer")}</button></div>
       </form>
       <p className="facteur-echelle">{t("recette.echelle.facteur", { facteur })}</p>
+      {coutLot}
       <p role="status">{estRecalculee ? t("recette.echelle.annonce", { portions, facteur }) : ""}</p>
     </section>
   );

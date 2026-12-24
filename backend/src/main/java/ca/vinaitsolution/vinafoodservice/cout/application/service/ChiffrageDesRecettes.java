@@ -1,9 +1,14 @@
 package ca.vinaitsolution.vinafoodservice.cout.application.service;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.BornesLecture;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.DeviseCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
+import ca.vinaitsolution.vinafoodservice.cout.application.requete.CoutVarianteRequete;
+import ca.vinaitsolution.vinafoodservice.cout.application.requete.CoutsRecettesRequete;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutLotVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutRecetteVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.FournisseurSiteVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.service.CalculCoutRecette;
@@ -31,12 +36,13 @@ import java.util.stream.Collectors;
  * port publié {@link ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsPublies} (des recettes nommées) et le port publié
  * {@link ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsHistoriques} (plusieurs sites à la fois).
  */
-public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul) {
+public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul, DeviseCout devise) {
 
     public ChiffrageDesRecettes {
         Objects.requireNonNull(sources, "sources");
         Objects.requireNonNull(bornes, "bornes");
         Objects.requireNonNull(calcul, "calcul");
+        Objects.requireNonNull(devise, "devise");
     }
 
     /** Recettes actives parmi celles demandées, chiffrées ; une recette sans version active n'est pas rendue. */
@@ -45,6 +51,24 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
             return List.of();
         }
         return chiffrerCompositions(locataire, site, jour, sources.compositions().desRecettes(locataire, recettes));
+    }
+
+    /** Page de recettes actives chiffrées au site et à la date des prix (écran du coût, VF-06). */
+    public Page<CoutRecetteVue> chiffrerPage(CoutsRecettesRequete requete, LocalDate jour) {
+        List<FournisseurSiteVue> fournisseurs = sources.fournisseurs().fournisseurs(requete.locataire(), requete.site(), jour);
+        Page<CompositionVue> page = sources.compositions().actives(requete.locataire(), requete.typePlat(), requete.pagination());
+        Chiffrage prepare = preparer(requete.locataire(), page.elements(), fournisseurs, jour);
+        return page.convertir(composition -> prepare.chiffrer(composition, calcul));
+    }
+
+    /**
+     * Composition effective d'une version, variante comprise, chiffrée avec son lot (VF-88) : les portions demandées, sinon celles de
+     * base. Vide si la recette ou la version est inconnue.
+     */
+    public Optional<CoutLotVue> chiffrerVariante(CoutVarianteRequete requete, LocalDate jour) {
+        return sources.compositions().variante(requete.locataire(), requete.variante()).map(lue -> preparer(requete.locataire(), List.of(lue),
+                        sources.fournisseurs().fournisseurs(requete.locataire(), requete.site(), jour), jour)
+                .chiffrerLot(lue, calcul, requete.portions().orElse(lue.portionsBase())));
     }
 
     /** Chiffre des compositions déjà lues au site et à la date des prix. */
@@ -78,7 +102,7 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
         return parSite;
     }
 
-    /** Denrées, offres des fournisseurs du site, noms des fournisseurs et bornes du tenant pour ces compositions. */
+    /** Denrées, offres des fournisseurs du site, noms des fournisseurs, bornes et devise de tenue du tenant pour ces compositions. */
     public Chiffrage preparer(LocataireId locataire, Collection<CompositionVue> compositions, List<FournisseurSiteVue> fournisseurs,
                              LocalDate jour) {
         Set<DenreeId> denrees = compositions.stream().flatMap(composition -> composition.ingredients().stream())
@@ -88,6 +112,6 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
         return new Chiffrage(sources.denrees().denrees(locataire, denrees),
                 sources.offres().offres(locataire, new OffresSite.Criteres(noms.keySet(), denrees, jour)), noms,
                 bornes.toutes(locataire).stream().collect(Collectors.toMap(lues -> new TypePlatId(lues.typePlatId()),
-                        lues -> new Bornes(lues.borneBasse(), lues.borneHaute()))));
+                        lues -> new Bornes(lues.borneBasse(), lues.borneHaute()))), devise.devise(locataire));
     }
 }

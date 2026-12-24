@@ -55,9 +55,9 @@ public class IntervallesCoutController {
 
     @GetMapping(INTERVALLES)
     @ReferentielBorne
-    @Operation(operationId = "listerBornesIntervalles", summary = "Bornes du coût par portion des types de plat bornés (EF-12)")
+    @Operation(operationId = "listerBornesIntervalles", summary = "Bornes du coût par portion des types de plat bornés (EF-12), dans la devise de tenue du tenant")
     public List<BornesReponse> listerBornes() {
-        return liste.traiter(new ListerBornesRequete(contexte.locataireId())).stream().map(CoutMappeur::bornes).toList();
+        return CoutMappeur.bornes(liste.traiter(new ListerBornesRequete(contexte.locataireId())));
     }
 
     @PutMapping(INTERVALLES + "/{typePlatId}")

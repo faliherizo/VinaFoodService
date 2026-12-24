@@ -3,13 +3,18 @@ package ca.vinaitsolution.vinafoodservice.cout.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.infrastructure.recette.adaptateur.CompositionsCoutAdaptateur;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesRecettes;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.LigneCompositionVue;
 import ca.vinaitsolution.vinafoodservice.recette.doublure.CompositionsRecettesFixes;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,7 +35,12 @@ class CompositionsCoutAdaptateurTest {
             List.of(new LigneCompositionVue(1, FARINE, new BigDecimal("0.25"), KG)));
     private final CompositionRecetteVue soupe = new CompositionRecetteVue(UUID.randomUUID(), "Soupe", TYPE, 1, 20, List.of());
     private final CompositionsRecettesFixes bottin = new CompositionsRecettesFixes(List.of(soupe, crepes));
-    private final CompositionsCoutAdaptateur compositions = new CompositionsCoutAdaptateur(bottin);
+    private final List<VariantesRecettes.Demande> demandes = new ArrayList<>();
+    private final VariantesRecettes variantes = (locataire, demande) -> {
+        demandes.add(demande);
+        return demande.recette().equals(crepes.id()) ? Optional.of(crepes) : Optional.empty();
+    };
+    private final CompositionsCoutAdaptateur compositions = new CompositionsCoutAdaptateur(bottin, variantes);
 
     @Test
     void doitLireLesRecettesDemandeesEnUneLectureParIdentifiants() {
@@ -55,5 +65,32 @@ class CompositionsCoutAdaptateurTest {
         // Assert
         assertThat(lues).isEmpty();
         assertThat(bottin.lecturesParIdentifiants()).isEmpty();
+    }
+
+    @Test
+    void doitTransmettreLaVarianteDemandeeAuBottinEtTraduireSaComposition() {
+        // Arrange
+        UUID tofu = UUID.randomUUID();
+        CompositionsCout.Variante variante = new CompositionsCout.Variante(crepes.id(), 2, Map.of(1, tofu));
+
+        // Act
+        Optional<CompositionVue> lue = compositions.variante(LOCATAIRE, variante);
+
+        // Assert
+        assertThat(lue).contains(new CompositionVue(crepes.id(), "Crêpes", TYPE, 2, 10,
+                List.of(new CompositionVue.Ingredient(1, FARINE, new BigDecimal("0.25"), KG))));
+        assertThat(demandes).containsExactly(new VariantesRecettes.Demande(crepes.id(), 2, Map.of(1, tofu)));
+    }
+
+    @Test
+    void doitNeRienRendrePourUneVarianteInconnueDuBottin() {
+        // Arrange
+        CompositionsCout.Variante variante = new CompositionsCout.Variante(soupe.id(), 1, Map.of());
+
+        // Act
+        Optional<CompositionVue> lue = compositions.variante(LOCATAIRE, variante);
+
+        // Assert
+        assertThat(lue).isEmpty();
     }
 }

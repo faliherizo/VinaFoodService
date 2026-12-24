@@ -5,7 +5,7 @@ import { CoutGatewayHttp } from "./CoutGatewayHttp";
 const OFFRE = { fournisseurId: "f", fournisseur: "Distribution Nord", articleId: "a", codeProduit: "P-1", format: "Caisse 10 kg", prix: 52,
   coutUnitaire: 5.2 };
 const COUT = { recetteId: "r", nom: "Sauté", typePlatId: "t", version: 2, portions: 10, cout: 7.87, coutParPortion: 0.79, estPartiel: false,
-  intervalle: "NEUTRE", lignes: [{ rang: 1, denreeId: "d", denree: "Poulet", quantite: 1.5, uniteId: "kg", cout: 7.8, cause: null, offre: OFFRE }] };
+  devise: "CAD", intervalle: "NEUTRE", lignes: [{ rang: 1, denreeId: "d", denree: "Poulet", quantite: 1.5, uniteId: "kg", cout: 7.8, cause: null, offre: OFFRE }] };
 
 function gateway() {
   const http = new ClientHttpFactice({
@@ -17,7 +17,7 @@ function gateway() {
     "/api/v1/couts/recettes?siteId=s&date=2026-12-04&typePlatId=t&page=2&taille=20": () => ({ elements: [{ ...COUT, estPartiel: true,
       intervalle: "INCONNU", lignes: [{ rang: 1, denreeId: "d", cause: "SANS_CONVERSION" }, { rang: 2, denreeId: "e", cause: "AUTRE",
         offre: { ...OFFRE, fournisseur: null, format: null } }] }, { ...COUT, intervalle: null, lignes: null }], page: 2, totalPages: 0 }),
-    "/api/v1/couts/intervalles": () => [{ typePlatId: "t", borneBasse: 0.7, borneHaute: 1.2, version: 3 }],
+    "/api/v1/couts/intervalles": () => [{ typePlatId: "t", borneBasse: 0.7, borneHaute: 1.2, devise: "EUR", version: 3 }],
     "PUT /api/v1/couts/intervalles/t%2F1": () => undefined,
   });
   return { http, cout: new CoutGatewayHttp(http) };
@@ -86,7 +86,7 @@ describe("CoutGatewayHttp", () => {
     const bornes = await cout.listerBornes();
 
     // Assert
-    expect(bornes).toEqual([{ typePlatId: "t", borneBasse: 0.7, borneHaute: 1.2, version: 3 }]);
+    expect(bornes).toEqual([{ typePlatId: "t", borneBasse: 0.7, borneHaute: 1.2, devise: "EUR", version: 3 }]);
   });
 
   it("remplace les bornes sur la version lue, saisie à la française", async () => {

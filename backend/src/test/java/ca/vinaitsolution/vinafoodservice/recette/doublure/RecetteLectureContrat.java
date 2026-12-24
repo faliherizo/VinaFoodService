@@ -73,9 +73,25 @@ public interface RecetteLectureContrat {
         assertThat(resume.versions().active()).contains(1);
         assertThat(resume.versions().brouillon()).isEmpty();
         assertThat(resume.portionsBase()).isEqualTo(10);
+        assertThat(resume.estGabarit()).isFalse();
         assertThat(resume.denrees()).containsExactly(RecetteFabrique.POULET.valeur(), RecetteFabrique.LAIT.valeur(),
                 RecetteFabrique.FARINE.valeur());
         assertThat(resume.allergenes()).isEmpty();
+    }
+
+    @Test
+    default void doitSignalerAuBottinUnGabaritParSaVersionAffichee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Recette recette = brouillon(locataire, "Sauté de protéines");
+        recettes().mettreAJour(recette.modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(0))
+                .activerBrouillon(RecetteFabrique.modification(1)), VersionAgregat.INITIALE);
+
+        // Act
+        Page<RecetteResumeVue> page = lecture().recettes(locataire, CriteresRecettes.AUCUN, new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.elements()).extracting(RecetteResumeVue::estGabarit).containsExactly(true);
     }
 
     @Test

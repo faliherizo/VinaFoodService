@@ -511,7 +511,7 @@
       "licences.intervalle.inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au ».",
       "cout.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
       "cout.site.requis": "Choisissez un site.",
-      "cout.bornes.borne-invalide": "Saisissez un montant de 0,01 $ à 10 000 $, au cent (ex. 0,70).",
+      "cout.bornes.borne-invalide": "Saisissez un montant de 0,01 à 10 000 dans la devise de tenue, au cent (ex. 0,70).",
       "cout.bornes.ordre": "La borne haute doit dépasser la borne basse.",
       "cout.bornes.type-plat-inconnu": "Choisissez un type de plat en vigueur.",
       "cout.bornes.hors-portee": "Seule une personne qui gère tous les sites modifie les bornes des intervalles.",
@@ -984,7 +984,11 @@
       "finance.transfert.lot-invalide": "Choisissez un lot en stock, une seule fois par ligne.",
       "finance.transfert.lots-excedent": "Les quantités des lots dépassent la quantité de la ligne.",
       "finance.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible.",
-      "inventaire.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible au site émetteur."
+      "inventaire.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible au site émetteur.",
+      "cout.recette.introuvable": "Cette recette ou cette version est introuvable.",
+      "cout.substitution.invalide": "Le choix de composante est mal formé : rechargez la fiche.",
+      "cout.portions.invalides": "Saisissez un nombre entier de portions à produire de 1 à 100 000.",
+      "cout.recettes.selection-invalide": "Le coût se lit pour 1 à 100 recettes à la fois : rechargez la page."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -4867,7 +4871,9 @@
       "typePlat": "Type de plat",
       "portions": "Portions de base",
       "allergenes": "Allergènes",
-      "etat": "État"
+      "etat": "État",
+      "coutPortion": "Coût par portion",
+      "intervalle": "Intervalle"
     },
     "etat": {
       "ACTIVE": "Active",
@@ -5144,6 +5150,39 @@
       "retraitTitre": "Retirer la photo",
       "retraitConfirmation": "La photo « {{texte}} » sera retirée définitivement de la recette.",
       "confirmerRetrait": "Retirer définitivement"
+    },
+    "cout": {
+      "titre": "Coût",
+      "site": "Site des coûts",
+      "aideSite": "Prix du jour chez les fournisseurs de ce site.",
+      "aucunSite": "Aucun site (coûts masqués)",
+      "choisirSite": "Choisissez un site pour lire le coût aux prix de ses fournisseurs.",
+      "auMoins": "au moins",
+      "nonDisponible": "Non disponible",
+      "minimum": "Minimum :",
+      "manque": "Sans prix : {{denrees}}",
+      "ingredientInconnu": "Ingrédient {{rang}}",
+      "fournisseurInconnu": "fournisseur inconnu",
+      "variable": "Variable",
+      "variableAvec": "Variable (cette variante : {{intervalle}})",
+      "intervalle": {
+        "MOINS_CHER": "Moins cher",
+        "NEUTRE": "Neutre",
+        "PLUS_CHER": "Plus cher",
+        "AUCUN": "Aucun"
+      },
+      "recette": "Coût de la recette ({{portions}} portions)",
+      "parPortion": "Coût par portion",
+      "intervalleTitre": "Intervalle",
+      "lignes": "Ingrédients chiffrés",
+      "ligne": "{{denree}} — {{fournisseur}} : {{montant}}",
+      "cause": {
+        "SANS_PRIX": "{{denree}} : aucun prix au site",
+        "SANS_CONVERSION": "{{denree}} : unité non convertible"
+      },
+      "prixDuJour": "Prix du jour ; offre la moins chère par unité chez les fournisseurs du site.",
+      "lot": "Coût du lot ({{portions}} portions) :",
+      "auMoinsSymbole": "≥"
     }
   },
   "federation": {
@@ -5309,11 +5348,12 @@
     "bornes": {
       "titre": "Bornes des intervalles de coût",
       "typePlat": "Type de plat",
-      "basse": "Borne basse ($ par portion)",
-      "haute": "Borne haute ($ par portion)",
-      "aide": "De 0,01 $ à 10 000 $, au cent ; la borne haute dépasse la borne basse.",
+      "basse": "Borne basse (par portion)",
+      "haute": "Borne haute (par portion)",
+      "aide": "De 0,01 à 10 000 dans la devise de tenue, au cent ; la borne haute dépasse la borne basse.",
       "enregistrer": "Enregistrer les bornes"
-    }
+    },
+    "auMoinsSymbole": "≥"
   },
   "production": {
     "portions": "{{quantite}} portions",

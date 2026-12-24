@@ -26,7 +26,8 @@ public class ReglesAccesCout implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, COUTS + "/recettes", COUTS + "/sites/*/fournisseurs", INTERVALLES)
+        autorisations.requestMatchers(HttpMethod.GET, COUTS + "/recettes", COUTS + "/recettes/selection",
+                        COUTS + "/recettes/*/versions/*", COUTS + "/sites/*/fournisseurs", INTERVALLES)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.PUT, INTERVALLES + "/*").hasAuthority(ECRIRE);
     }

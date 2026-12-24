@@ -14,16 +14,16 @@ const DESSERT = { id: "t-des", code: "DESSERT", libelles: { "fr-CA": "Dessert" }
 const KG = { id: "u-kg", code: "KG", libelles: { "fr-CA": "kg" } };
 const OFFRE = { fournisseur: "Distribution Nord", codeProduit: "P-100", format: "Caisse 10 kg", prix: 52, coutUnitaire: 5.2 };
 const SAUTE: CoutRecette = { recetteId: "r-saute", nom: "Sauté de poulet", typePlatId: "t-cas", version: 2, portions: 10, cout: 7.87,
-  coutParPortion: 0.79, estPartiel: false, intervalle: "NEUTRE",
+  coutParPortion: 0.79, estPartiel: false, devise: "CAD", intervalle: "NEUTRE",
   lignes: [{ rang: 1, denreeId: "d-poulet", denree: "Poulet", quantite: 1.5, uniteId: "u-kg", cout: 7.87, cause: null, offre: OFFRE }] };
 const CREME: CoutRecette = { recetteId: "r-creme", nom: "Poulet à la crème", typePlatId: "t-cas", version: 1, portions: 8, cout: 8.14,
-  coutParPortion: 1.02, estPartiel: true, intervalle: null,
+  coutParPortion: 1.02, estPartiel: true, devise: "CAD", intervalle: null,
   lignes: [{ rang: 1, denreeId: "d-poulet", denree: "Poulet", quantite: 1.5, uniteId: "u-kg", cout: 8.14, cause: null, offre: OFFRE },
     { rang: 2, denreeId: "d-farine", denree: "Farine", quantite: 0.2, uniteId: "u-kg", cout: null, cause: "SANS_PRIX", offre: null },
     { rang: 3, denreeId: "d-retiree", denree: null, quantite: null, uniteId: null, cout: null, cause: "SANS_CONVERSION",
       offre: { ...OFFRE, fournisseur: "", format: "" } }] };
 const POUDING: CoutRecette = { ...SAUTE, recetteId: "r-pouding", nom: "Pouding", typePlatId: "t-des", intervalle: null, lignes: [] };
-const BORNES: Bornes = { typePlatId: "t-cas", borneBasse: 0.7, borneHaute: 1.2, version: 3 };
+const BORNES: Bornes = { typePlatId: "t-cas", borneBasse: 0.7, borneHaute: 1.2, devise: "CAD", version: 3 };
 
 function contenu(surcharge: ContenuCout = {}): ContenuCout {
   return { sites: [{ id: "s-camp", code: "CAMP-NORD", nom: "Camp Nord" }], references: { typesPlat: [CASSEROLE, DESSERT], unites: [KG] },
@@ -94,6 +94,27 @@ describe("PageCoutsRecettes", () => {
     expect(screen.getByText("Choisissez un site pour calculer le coût de ses recettes.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Recalculer" })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("écrit les bornes dans la devise de tenue qu'elles portent (VF-88)", async () => {
+    // Act
+    rendreRoute(CHEMIN, { cout: new CoutMemoire(contenu({ bornes: [{ ...BORNES, devise: "EUR" }] })) });
+
+    // Assert
+    expect(await screen.findByText("Casserole : neutre de 0,70 € à 1,20 € par portion")).toBeInTheDocument();
+  });
+
+  it("écrit les montants dans la devise de tenue du tenant portée par le coût (VF-88)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { cout: new CoutMemoire(contenu({ couts: [{ ...SAUTE, devise: "EUR" }] })) });
+
+    // Act
+    await choisirSite(utilisateur);
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Coût des recettes au site" });
+    expect(rangee(tableau, 1)).toHaveTextContent("Sauté de poulet7,87 €100,79 €NeutreAucun");
   });
 
   it("chiffre les recettes du site et signale les coûts partiels sans les compter à 0 $", async () => {
@@ -327,7 +348,7 @@ describe("PageCoutsRecettes", () => {
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { cout: new CoutMemoire(contenu()), configuration: gestionnaire() });
     const modale = await ouvrirBornes(utilisateur);
-    const basse = within(modale).getByLabelText("Borne basse ($ par portion)");
+    const basse = within(modale).getByLabelText("Borne basse (par portion)");
     await within(modale).findByDisplayValue("0,70");
     expect(await violations(container)).toEqual([]);
     await utilisateur.clear(basse);
@@ -347,15 +368,15 @@ describe("PageCoutsRecettes", () => {
     const { container } = rendreRoute(CHEMIN, { cout: new CoutMemoire(contenu()), configuration: gestionnaire() });
     const modale = await ouvrirBornes(utilisateur);
     await utilisateur.selectOptions(within(modale).getByLabelText("Type de plat"), "Dessert");
-    await utilisateur.type(within(modale).getByLabelText("Borne basse ($ par portion)"), "2");
-    await utilisateur.type(within(modale).getByLabelText("Borne haute ($ par portion)"), "1");
+    await utilisateur.type(within(modale).getByLabelText("Borne basse (par portion)"), "2");
+    await utilisateur.type(within(modale).getByLabelText("Borne haute (par portion)"), "1");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les bornes" }));
 
     // Assert
     expect(await within(modale).findByText("La borne haute doit dépasser la borne basse.")).toBeInTheDocument();
-    expect(within(modale).getByLabelText("Borne haute ($ par portion)")).toHaveAttribute("aria-invalid", "true");
+    expect(within(modale).getByLabelText("Borne haute (par portion)")).toHaveAttribute("aria-invalid", "true");
     expect(within(modale).queryByRole("alert")).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -365,13 +386,13 @@ describe("PageCoutsRecettes", () => {
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { cout: new CoutMemoire(contenu({ bornes: [] })), configuration: gestionnaire() });
     const modale = await ouvrirBornes(utilisateur);
-    await utilisateur.type(within(modale).getByLabelText("Borne basse ($ par portion)"), "0,005");
+    await utilisateur.type(within(modale).getByLabelText("Borne basse (par portion)"), "0,005");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les bornes" }));
 
     // Assert
-    expect(await within(modale).findAllByText("Saisissez un montant de 0,01 $ à 10 000 $, au cent (ex. 0,70).")).toHaveLength(2);
+    expect(await within(modale).findAllByText("Saisissez un montant de 0,01 à 10 000 dans la devise de tenue, au cent (ex. 0,70).")).toHaveLength(2);
   });
 
   it("annonce une modification concurrente et relit la version courante", async () => {
