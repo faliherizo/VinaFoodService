@@ -189,22 +189,8 @@ public final class CycleMenus {
         Revision suivante = suivi.revision().succeder(modification);
         List<RecetteId> avant = repas.getOrDefault(repasDuCycle, List.of());
         VariantesRepas variantesAvant = variantes.getOrDefault(repasDuCycle, VariantesRepas.AUCUNE);
-        SortedMap<RepasDuCycle, List<RecetteId>> apres = new TreeMap<>(repas);
-        Map<RepasDuCycle, VariantesRepas> variantesApres = new HashMap<>(variantes);
-        apres.remove(repasDuCycle);
-        variantesApres.remove(repasDuCycle);
-        if (!choix.estVide()) {
-            apres.put(repasDuCycle, choix.mets());
-        }
-        if (!composition.variantes().estVide()) {
-            variantesApres.put(repasDuCycle, composition.variantes());
-        }
-        if (apres.values().stream().flatMap(List::stream).distinct().count() > METS_MAX) {
-            throw ValidationEchouee.surLeChamp("choix", METS_TROP_NOMBREUX);
-        }
-        if (variantesApres.values().stream().flatMap(servies -> servies.parMets().entrySet().stream()).distinct().count() > METS_MAX) {
-            throw ValidationEchouee.surLeChamp("variantes", VARIANTES_TROP_NOMBREUSES);
-        }
+        SortedMap<RepasDuCycle, List<RecetteId>> apres = repasApres(repasDuCycle, choix);
+        Map<RepasDuCycle, VariantesRepas> variantesApres = variantesApres(repasDuCycle, composition.variantes());
         repas.clear();
         repas.putAll(apres);
         variantes.clear();
@@ -214,6 +200,32 @@ public final class CycleMenus {
                 composition.variantes()), motif, new Acte(modification.auteur(), modification.le()));
         modifications.add(trace);
         return trace;
+    }
+
+    /** Repas du cycle une fois ce repas recomposé ; au-delà de {@value #METS_MAX} mets distincts, refus sur {@code choix}. */
+    private SortedMap<RepasDuCycle, List<RecetteId>> repasApres(RepasDuCycle repasDuCycle, ChoixRepas choix) {
+        SortedMap<RepasDuCycle, List<RecetteId>> apres = new TreeMap<>(repas);
+        apres.remove(repasDuCycle);
+        if (!choix.estVide()) {
+            apres.put(repasDuCycle, choix.mets());
+        }
+        if (apres.values().stream().flatMap(List::stream).distinct().count() > METS_MAX) {
+            throw ValidationEchouee.surLeChamp("choix", METS_TROP_NOMBREUX);
+        }
+        return apres;
+    }
+
+    /** Variantes du cycle une fois ce repas recomposé ; au-delà de {@value #METS_MAX} variantes distinctes, refus sur {@code variantes}. */
+    private Map<RepasDuCycle, VariantesRepas> variantesApres(RepasDuCycle repasDuCycle, VariantesRepas servies) {
+        Map<RepasDuCycle, VariantesRepas> apres = new HashMap<>(variantes);
+        apres.remove(repasDuCycle);
+        if (!servies.estVide()) {
+            apres.put(repasDuCycle, servies);
+        }
+        if (apres.values().stream().flatMap(lues -> lues.parMets().entrySet().stream()).distinct().count() > METS_MAX) {
+            throw ValidationEchouee.surLeChamp("variantes", VARIANTES_TROP_NOMBREUSES);
+        }
+        return apres;
     }
 
     /**

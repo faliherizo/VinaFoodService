@@ -5,13 +5,15 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Paginatio
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.CompositionsRecettes;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesRecettes;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
-import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -58,12 +60,12 @@ public class CompositionsCoutAdaptateur implements CompositionsCout {
     }
 
     @Override
-    public List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteServie> demandes) {
+    public List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteDemandeeVue> demandes) {
         if (demandes.isEmpty()) {
             return List.of();
         }
         List<VarianteServieVue> lues = servies.variantes(locataire, demandes.stream()
-                .map(demande -> new VariantesServies.Demande(demande.recette(), demande.choix())).toList());
+                .map(demande -> new DemandeVarianteVue(demande.recette(), demande.choix())).toList());
         return IntStream.range(0, demandes.size()).mapToObj(rang -> new VarianteServieLueVue(demandes.get(rang),
                 VarianteServieLueVue.Etat.valueOf(lues.get(rang).etat().name()),
                 lues.get(rang).composition().map(CompositionsCoutAdaptateur::composition))).toList();

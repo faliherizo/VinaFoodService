@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinafoodservice.cout.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.BornesLecture;
-import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.DeviseCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.CoutVarianteRequete;
@@ -13,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutLotVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutRecetteVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.FournisseurSiteVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteChiffreeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.service.CalculCoutRecette;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Bornes;
@@ -79,7 +79,7 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
      * groupée), puis chiffrées comme les recettes, en une préparation pour toutes. Une variante qui ne s'applique pas n'a pas de coût.
      */
     public List<VarianteChiffreeVue> chiffrerVariantesServies(LocataireId locataire, SiteId site, LocalDate jour,
-                                                              List<CompositionsCout.VarianteServie> variantes) {
+                                                              List<VarianteDemandeeVue> variantes) {
         List<VarianteServieLueVue> lues = sources.compositions().variantesServies(locataire, variantes);
         List<CompositionVue> applicables = lues.stream().flatMap(lue -> lue.composition().stream()).toList();
         if (applicables.isEmpty()) {

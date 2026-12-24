@@ -18,7 +18,10 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CompositionFabrique;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Map;
@@ -28,10 +31,12 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Variante servie d'un gabarit au menu (VF-89, EF-02, ADR 0204) : valeurs, menus du cycle et composition d'un repas. */
 class VariantesServiesTest {
@@ -59,18 +64,26 @@ class VariantesServiesTest {
     }
 
     @Test
-    void doitRefuserUnRangNulOuInferieurAUnOuUneDenreeAbsente() {
+    void doitRefuserUnRangNulOuInferieurAUn() {
         // Arrange
         SortedMap<Integer, UUID> rangZero = new TreeMap<>(Map.of(0, lait));
-        SortedMap<Integer, UUID> denreeAbsente = new TreeMap<>();
-        denreeAbsente.put(1, null);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(rangZero))
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("variantes", VarianteServie.INVALIDE));
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(denreeAbsente));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteServie(null));
+    }
+
+    @Test
+    void doitRefuserUneDenreeAbsente() {
+        // Arrange
+        SortedMap<Integer, UUID> denreeAbsente = new TreeMap<>();
+        denreeAbsente.put(1, null);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(denreeAbsente))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("variantes", VarianteServie.INVALIDE));
     }
 
     @Test
@@ -193,11 +206,21 @@ class VariantesServiesTest {
         // Act
         cycle.composer(repas, new ChoixRepas(List.of(soupe, saute)), Optional.empty(), CompositionFabrique.modification(1,
                 CompositionFabrique.CHEF));
-        cycle.composer(new RepasDuCycle(2, diner), new ChoixRepas(List.of(saute)), Optional.empty(), CompositionFabrique.modification(2,
-                CompositionFabrique.CHEF));
 
         // Assert
         assertThat(cycle.variantes(repas).de(saute)).isEqualTo(auLait);
+    }
+
+    @Test
+    void doitNePorterAucuneVarianteSurUnRepasComposeParSesSeulsChoix() {
+        // Arrange
+        CycleMenus cycle = brouillon();
+
+        // Act
+        cycle.composer(new RepasDuCycle(2, diner), new ChoixRepas(List.of(saute)), Optional.empty(), CompositionFabrique.modification(0,
+                CompositionFabrique.CHEF));
+
+        // Assert
         assertThat(cycle.variantes(new RepasDuCycle(2, diner))).isEqualTo(VariantesRepas.AUCUNE);
     }
 
@@ -222,10 +245,13 @@ class VariantesServiesTest {
         CycleMenus.Composition composition = new CycleMenus.Composition(new ChoixRepas(List.of(soupe)),
                 new VariantesRepas(Map.of(saute, auLait)));
 
-        // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> cycle.composer(repas, composition, Optional.empty(),
-                        CompositionFabrique.modification(0, CompositionFabrique.CHEF)))
-                .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+        // Act
+        Throwable refus = catchThrowable(() -> cycle.composer(repas, composition, Optional.empty(),
+                CompositionFabrique.modification(0, CompositionFabrique.CHEF)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ValidationEchouee.class).extracting(erreur -> ((ValidationEchouee) erreur).erreurs())
+                .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("variantes", CycleMenus.VARIANTE_METS_ABSENT));
         assertThat(cycle.repas()).isEmpty();
     }
@@ -236,10 +262,9 @@ class VariantesServiesTest {
         CycleMenus cycle = brouillon();
         List<RepasDuCycle> repasDuCycle = IntStream.rangeClosed(1, 7).boxed().flatMap(jour -> IntStream.range(0, 72)
                 .mapToObj(rang -> new RepasDuCycle(jour, CompositionFabrique.typeRepas()))).toList();
-        for (int version = 0; version < CycleMenus.METS_MAX; version++) {
-            cycle.composer(repasDuCycle.get(version), composition(saute, variante(1, UUID.randomUUID())), Optional.empty(),
-                    CompositionFabrique.modification(version, CompositionFabrique.CHEF));
-        }
+        IntStream.range(0, CycleMenus.METS_MAX).forEach(version -> cycle.composer(repasDuCycle.get(version),
+                composition(saute, variante(1, UUID.randomUUID())), Optional.empty(),
+                CompositionFabrique.modification(version, CompositionFabrique.CHEF)));
         CycleMenus.Composition derniere = composition(saute, variante(1, UUID.randomUUID()));
 
         // Act & Assert
@@ -262,16 +287,19 @@ class VariantesServiesTest {
         assertThat(cycle.variantes(new RepasDuCycle(2, diner))).isEqualTo(VariantesRepas.AUCUNE);
     }
 
-    @Test
-    void doitRefuserUneCompositionIncomplete() {
+    @ParameterizedTest(name = "{index}")
+    @MethodSource("incompletes")
+    void doitRefuserUneCompositionIncomplete(ThrowingCallable construction) {
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new CycleMenus.Composition(null, VariantesRepas.AUCUNE));
-        assertThatNullPointerException().isThrownBy(() -> new CycleMenus.Composition(new ChoixRepas(List.of()), null));
-        assertThatNullPointerException().isThrownBy(() -> new ModificationMenu.Changement(List.of(), List.of(), null,
-                VariantesRepas.AUCUNE));
-        assertThatNullPointerException().isThrownBy(() -> new ModificationMenu.Changement(List.of(), List.of(), VariantesRepas.AUCUNE,
-                null));
-        assertThatNullPointerException().isThrownBy(() -> new VariantesRepas(null));
+        assertThatNullPointerException().isThrownBy(construction);
+    }
+
+    static Stream<ThrowingCallable> incompletes() {
+        return Stream.of(() -> new CycleMenus.Composition(null, VariantesRepas.AUCUNE),
+                () -> new CycleMenus.Composition(new ChoixRepas(List.of()), null),
+                () -> new ModificationMenu.Changement(List.of(), List.of(), null, VariantesRepas.AUCUNE),
+                () -> new ModificationMenu.Changement(List.of(), List.of(), VariantesRepas.AUCUNE, null),
+                () -> new VariantesRepas(null), () -> new VarianteServie(null));
     }
 
     private CycleMenus brouillon() {

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.VariantesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.VariantesMetsRequete;
@@ -28,6 +29,7 @@ public class VariantesMetsGestionnaire {
     }
 
     /** @throws ValidationEchouee sur {@code recetteId} pour aucun mets, plus de huit, ou un identifiant absent */
+    @LectureComposeeBornee(borne = "1 à 8 mets")
     public List<GabaritMetsVue> traiter(VariantesMetsRequete requete) {
         List<UUID> recettes = requete.recettes();
         if (recettes.isEmpty() || recettes.size() > ChoixRepas.MAXIMUM || recettes.stream().anyMatch(Objects::isNull)) {

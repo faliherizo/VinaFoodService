@@ -100,6 +100,27 @@ class CoutMenuMappeurTest {
     }
 
     @Test
+    void doitTrierDesVariantesDeMemeLongueurParRangNumeriquePuisParDenree() {
+        // Arrange
+        UUID premiere = UUID.fromString("00000000-0000-0000-0000-00000000000a");
+        UUID seconde = UUID.fromString("00000000-0000-0000-0000-00000000000b");
+        MenusCycle menus = new MenusCycle(new DureeCycle(7), Set.of(), new TreeMap<>(Map.of(repas, List.of(saute))));
+        CoutPrevisionnelVue.Chiffres chiffres = new CoutPrevisionnelVue.Chiffres(Map.of(
+                new MetsServi(saute, new VarianteServie(new TreeMap<>(Map.of(10, premiere)))), new CoutMets(BigDecimal.ONE, false),
+                new MetsServi(saute, new VarianteServie(new TreeMap<>(Map.of(2, seconde)))), new CoutMets(BigDecimal.ONE, false),
+                new MetsServi(saute, new VarianteServie(new TreeMap<>(Map.of(2, premiere)))), new CoutMets(BigDecimal.ONE, false)), Set.of());
+        CoutPrevisionnel cout = new CoutPrevisionnel(new TreeMap<>(), new TreeMap<>(), MontantPrevu.NUL, Set.of());
+
+        // Act
+        CoutPrevisionnelReponse reponse = CoutMenuMappeur.cout(new CoutPrevisionnelVue(LocalDate.parse("2026-12-04"),
+                new CoutPrevisionnelVue.Strategie("parts-egales", "parts-egales"), menus, chiffres, cout));
+
+        // Assert
+        assertThat(reponse.mets()).extracting(mets -> mets.substitutions().getFirst())
+                .containsExactly(new SubstitutionReponse(2, premiere), new SubstitutionReponse(2, seconde), new SubstitutionReponse(10, premiere));
+    }
+
+    @Test
     void doitRendreLesVariantesParMetsPuisParRang() {
         // Arrange
         UUID farine = UUID.randomUUID();

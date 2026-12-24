@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinafoodservice.cout.application.vue;
 
-import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -8,7 +7,7 @@ import java.util.Optional;
 /**
  * Variante servie lue du bottin (VF-89) : la demande, son état et, si elle s'applique à la version active, sa composition effective.
  */
-public record VarianteServieLueVue(CompositionsCout.VarianteServie variante, Etat etat, Optional<CompositionVue> composition) {
+public record VarianteServieLueVue(VarianteDemandeeVue variante, Etat etat, Optional<CompositionVue> composition) {
 
     /** La variante s'applique à la version active, ou pourquoi elle ne s'applique pas. */
     public enum Etat {

@@ -17,7 +17,7 @@ import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.R
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.ModificationMenuJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RepasCycleJpa;
-import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnes;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnesJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.MenuPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -116,7 +116,7 @@ public class CycleMenusRepositoryAdaptateur implements CycleMenusRepository {
                 modification.repas().typeRepas().valeur());
         ModificationMenu.Changement changement = modification.changement();
         List<UUID> apres = identifiants(changement.apres());
-        VariantesColonnes variantesApres = MenuPersistanceMappeur.colonnes(changement.variantesApres());
+        VariantesColonnesJpa variantesApres = MenuPersistanceMappeur.colonnes(changement.variantesApres());
         repas.supprimer(vise);
         if (!apres.isEmpty()) {
             entites.persist(new RepasCycleJpa(vise, apres, variantesApres));

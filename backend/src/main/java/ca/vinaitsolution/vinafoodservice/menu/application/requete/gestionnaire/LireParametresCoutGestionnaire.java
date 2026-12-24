@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ParametresCoutLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.LireParametresCoutRequete;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ParametresCoutVue;
@@ -18,6 +19,7 @@ public class LireParametresCoutGestionnaire {
         this.registre = registre;
     }
 
+    @LectureComposeeBornee(borne = "une ligne par tenant ; stratégies offertes par le logiciel")
     public StrategiesCoutVue traiter(LireParametresCoutRequete requete) {
         ParametresCoutVue retenue = parametres.parametres(requete.locataire());
         return new StrategiesCoutVue(retenue, registre.appliquee(retenue.strategie()).code(),

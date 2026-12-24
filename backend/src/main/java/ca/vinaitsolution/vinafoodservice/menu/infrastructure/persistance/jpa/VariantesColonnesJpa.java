@@ -7,11 +7,11 @@ import java.util.UUID;
  * Variantes servies d'un repas telles qu'elles s'enregistrent (VF-89) : une entrée par substitution, en tableaux parallèles — mets,
  * rang d'ingrédient, denrée servie.
  */
-public record VariantesColonnes(List<UUID> recettes, List<Integer> rangs, List<UUID> denrees) {
+public record VariantesColonnesJpa(List<UUID> recettes, List<Integer> rangs, List<UUID> denrees) {
 
-    public static final VariantesColonnes AUCUNE = new VariantesColonnes(List.of(), List.of(), List.of());
+    public static final VariantesColonnesJpa AUCUNE = new VariantesColonnesJpa(List.of(), List.of(), List.of());
 
-    public VariantesColonnes {
+    public VariantesColonnesJpa {
         recettes = List.copyOf(recettes);
         rangs = List.copyOf(rangs);
         denrees = List.copyOf(denrees);

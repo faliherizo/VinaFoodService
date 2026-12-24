@@ -168,29 +168,43 @@ class CoutsMenusControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitExigerLaVersionLueEtRefuserUneVersionDepassee() throws Exception {
+    void doitExigerLaVersionLue() throws Exception {
+        // Act
+        ResultActions sansVersion = envoyer(put(PARAMETRES), configuratrice, "{\"strategie\": \"parts-egales\"}");
+
+        // Assert
+        sansVersion.andExpect(status().isPreconditionRequired());
+    }
+
+    @Test
+    void doitRefuserUneVersionDepassee() throws Exception {
         // Arrange
         envoyer(put(PARAMETRES).header(SI_CORRESPOND, "\"0\""), configuratrice, "{\"strategie\": \"popularite-observee\"}")
                 .andExpect(status().isNoContent());
 
         // Act
-        ResultActions sansVersion = envoyer(put(PARAMETRES), configuratrice, "{\"strategie\": \"parts-egales\"}");
         ResultActions depassee = envoyer(put(PARAMETRES).header(SI_CORRESPOND, "\"0\""), configuratrice, "{\"strategie\": \"parts-egales\"}");
 
         // Assert
-        sansVersion.andExpect(status().isPreconditionRequired());
         depassee.andExpect(status().isConflict());
     }
 
     @Test
-    void doitRefuserUneStrategieInconnueOuSansPermissionDeConfigurer() throws Exception {
+    void doitRefuserUneStrategieInconnue() throws Exception {
         // Act
         ResultActions inconnue = envoyer(put(PARAMETRES).header(SI_CORRESPOND, "\"0\""), configuratrice, "{\"strategie\": \"au-hasard\"}");
-        ResultActions sansPermission = envoyer(put(PARAMETRES).header(SI_CORRESPOND, "\"0\""), auteur, "{\"strategie\": \"parts-egales\"}");
 
         // Assert
         inconnue.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("strategie"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("menu.parametres-cout.strategie-inconnue"));
+    }
+
+    @Test
+    void doitRefuserLaStrategieSansPermissionDeConfigurer() throws Exception {
+        // Act
+        ResultActions sansPermission = envoyer(put(PARAMETRES).header(SI_CORRESPOND, "\"0\""), auteur, "{\"strategie\": \"parts-egales\"}");
+
+        // Assert
         sansPermission.andExpect(status().isForbidden());
     }
 

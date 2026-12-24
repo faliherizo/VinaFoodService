@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
@@ -63,12 +64,12 @@ public final class CompositionsCoutFixes implements CompositionsCout {
     }
 
     @Override
-    public List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteServie> variantes) {
+    public List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteDemandeeVue> variantes) {
         return variantes.stream().map(this::servie).toList();
     }
 
     /** La composition fixe tient lieu de version active ; un choix non déclaré n'est pas prévu, comme le bottin. */
-    private VarianteServieLueVue servie(VarianteServie variante) {
+    private VarianteServieLueVue servie(VarianteDemandeeVue variante) {
         Optional<CompositionVue> active = compositions.stream().filter(composition -> composition.recetteId().equals(variante.recette()))
                 .findFirst();
         if (active.isEmpty()) {

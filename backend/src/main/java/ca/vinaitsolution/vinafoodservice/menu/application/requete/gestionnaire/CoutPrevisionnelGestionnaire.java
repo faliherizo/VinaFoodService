@@ -52,22 +52,32 @@ public class CoutPrevisionnelGestionnaire {
     private final Strategies strategies;
     private final Horloge horloge;
 
-    /** Ce que le calcul lit des autres modules : coûts, types de plat des mets et popularité prévue. */
-    public record Sources(CoutsMenu couts, MetsMenu mets, PopularitesDuCycle popularites) {
+    /**
+     * Ce que le calcul lit des autres modules : coûts, types de plat des mets et popularité prévue. Classe et non record : les
+     * accesseurs d'un record sont publics, et une lecture publique d'un gestionnaire de requête doit être bornée (ADR 0050).
+     */
+    public static final class Sources {
 
-        public Sources {
-            Objects.requireNonNull(couts, "couts");
-            Objects.requireNonNull(mets, "mets");
-            Objects.requireNonNull(popularites, "popularites");
+        private final CoutsMenu couts;
+        private final MetsMenu mets;
+        private final PopularitesDuCycle popularites;
+
+        public Sources(CoutsMenu couts, MetsMenu mets, PopularitesDuCycle popularites) {
+            this.couts = Objects.requireNonNull(couts, "couts");
+            this.mets = Objects.requireNonNull(mets, "mets");
+            this.popularites = Objects.requireNonNull(popularites, "popularites");
         }
     }
 
-    /** Stratégie retenue par le tenant et stratégies offertes par le logiciel. */
-    public record Strategies(ParametresCoutLecture parametres, RegistreCoutConvive registre) {
+    /** Stratégie retenue par le tenant et stratégies offertes par le logiciel (classe et non record, comme {@link Sources}). */
+    public static final class Strategies {
 
-        public Strategies {
-            Objects.requireNonNull(parametres, "parametres");
-            Objects.requireNonNull(registre, "registre");
+        private final ParametresCoutLecture parametres;
+        private final RegistreCoutConvive registre;
+
+        public Strategies(ParametresCoutLecture parametres, RegistreCoutConvive registre) {
+            this.parametres = Objects.requireNonNull(parametres, "parametres");
+            this.registre = Objects.requireNonNull(registre, "registre");
         }
     }
 
@@ -85,8 +95,8 @@ public class CoutPrevisionnelGestionnaire {
     }
 
     private CoutPrevisionnelVue chiffrer(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date) {
-        String retenue = strategies.parametres().parametres(locataire).strategie();
-        PolitiqueCoutConvive politique = strategies.registre().appliquee(retenue);
+        String retenue = strategies.parametres.parametres(locataire).strategie();
+        PolitiqueCoutConvive politique = strategies.registre.appliquee(retenue);
         MenusCycle menus = cycle.menus();
         CoutPrevisionnelVue.Chiffres chiffres = chiffres(locataire, cycle, date);
         CalculCoutPrevisionnel.Donnees donnees = politique.litPopularite() ? popularite(locataire, cycle, date, chiffres)
@@ -98,34 +108,70 @@ public class CoutPrevisionnelGestionnaire {
     /** Mets servis selon leur composition prévue (une demande), puis mets servis en variante (une demande) ; aucun si aucun. */
     private CoutPrevisionnelVue.Chiffres chiffres(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date) {
         Set<MetsServi> servis = cycle.menus().metsServis();
+        Map<MetsServi, CoutMets> couts = new HashMap<>();
+        Set<MetsServi> nonPrevues = new HashSet<>();
+        Lecture lecture = new Lecture(locataire, cycle, date);
+        chiffrerPrevus(lecture, servis, couts);
+        chiffrerVariantes(lecture, servis, new Lus(couts, nonPrevues));
+        return new CoutPrevisionnelVue.Chiffres(couts, nonPrevues);
+    }
+
+    /** Tenant, cycle et date d'une lecture du coût. */
+    private static final class Lecture {
+
+        private final LocataireId locataire;
+        private final MenusDuCycleVue cycle;
+        private final LocalDate date;
+
+        private Lecture(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date) {
+            this.locataire = locataire;
+            this.cycle = cycle;
+            this.date = date;
+        }
+    }
+
+    private void chiffrerPrevus(Lecture lecture, Set<MetsServi> servis, Map<MetsServi, CoutMets> couts) {
         Set<RecetteId> prevus = servis.stream().filter(servi -> servi.variante().estPrevue()).map(MetsServi::recette)
                 .collect(Collectors.toSet());
-        Set<MetsServi> enVariante = servis.stream().filter(servi -> !servi.variante().estPrevue()).collect(Collectors.toSet());
-        Map<MetsServi, CoutMets> couts = new HashMap<>();
         if (!prevus.isEmpty()) {
-            sources.couts().couts(locataire, cycle.site(), date, prevus).forEach((recette, cout) -> couts.put(MetsServi.prevu(recette),
+            sources.couts.couts(lecture.locataire, lecture.cycle.site(), lecture.date, prevus).forEach((recette, cout) -> couts.put(MetsServi.prevu(recette),
                     new CoutMets(cout.coutParPortion(), cout.estPartiel())));
         }
-        Set<MetsServi> nonPrevues = new HashSet<>();
-        if (enVariante.isEmpty()) {
-            return new CoutPrevisionnelVue.Chiffres(couts, nonPrevues);
+    }
+
+    /** Coûts et variantes non prévues en cours de lecture (mutables). */
+    private static final class Lus {
+
+        private final Map<MetsServi, CoutMets> couts;
+        private final Set<MetsServi> nonPrevues;
+
+        private Lus(Map<MetsServi, CoutMets> couts, Set<MetsServi> nonPrevues) {
+            this.couts = couts;
+            this.nonPrevues = nonPrevues;
         }
-        sources.couts().variantes(locataire, cycle.site(), date, enVariante).forEach((servi, lu) -> {
-            lu.cout().ifPresent(cout -> couts.put(servi, new CoutMets(cout.coutParPortion(), cout.estPartiel())));
+    }
+
+    /** Ajoute aux chiffres lus le coût des mets servis en variante et ceux que la version active ne prévoit plus. */
+    private void chiffrerVariantes(Lecture lecture, Set<MetsServi> servis, Lus chiffres) {
+        Set<MetsServi> enVariante = servis.stream().filter(servi -> !servi.variante().estPrevue()).collect(Collectors.toSet());
+        if (enVariante.isEmpty()) {
+            return;
+        }
+        sources.couts.variantes(lecture.locataire, lecture.cycle.site(), lecture.date, enVariante).forEach((servi, lu) -> {
+            lu.cout().ifPresent(cout -> chiffres.couts.put(servi, new CoutMets(cout.coutParPortion(), cout.estPartiel())));
             if (lu.etat() == CoutVarianteVue.Etat.NON_PREVUE) {
-                nonPrevues.add(servi);
+                chiffres.nonPrevues.add(servi);
             }
         });
-        return new CoutPrevisionnelVue.Chiffres(couts, nonPrevues);
     }
 
     /** Types de plat des mets et parts prévues par type des repas dont la popularité est estimée (fractions de 0 à 1). */
     private CalculCoutPrevisionnel.Donnees popularite(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date,
                                                      CoutPrevisionnelVue.Chiffres chiffres) {
         Map<RecetteId, TypePlatId> types = cycle.menus().mets().isEmpty() ? Map.of()
-                : Controles.types(sources.mets().actifs(locataire, cycle.menus().mets()));
+                : Controles.types(sources.mets.actifs(locataire, cycle.menus().mets()));
         Map<RepasDuCycle, Map<TypePlatId, BigDecimal>> parts = new HashMap<>();
-        for (PopulariteRepasVue lue : sources.popularites().lire(locataire, cycle, date, types)) {
+        for (PopulariteRepasVue lue : sources.popularites.lire(locataire, cycle, date, types)) {
             if (lue.estimation().estimee() && !lue.parts().isEmpty()) {
                 Map<TypePlatId, BigDecimal> fractions = new HashMap<>();
                 lue.parts().forEach((type, pourcentage) -> fractions.put(type, pourcentage.divide(CENT, MathContext.DECIMAL128)));

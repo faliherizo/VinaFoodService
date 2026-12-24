@@ -87,9 +87,9 @@ public class ModificationMenuJpa {
     }
 
     /** Variantes servies avant et après (VF-89). */
-    public record Variantes(VariantesColonnes avant, VariantesColonnes apres) {
+    public record Variantes(VariantesColonnesJpa avant, VariantesColonnesJpa apres) {
 
-        public static final Variantes AUCUNE = new Variantes(VariantesColonnes.AUCUNE, VariantesColonnes.AUCUNE);
+        public static final Variantes AUCUNE = new Variantes(VariantesColonnesJpa.AUCUNE, VariantesColonnesJpa.AUCUNE);
     }
 
     protected ModificationMenuJpa() {
@@ -128,7 +128,7 @@ public class ModificationMenuJpa {
     }
 
     public Variantes variantes() {
-        return new Variantes(new VariantesColonnes(variantesAvantRecettes, variantesAvantRangs, variantesAvantDenrees),
-                new VariantesColonnes(variantesApresRecettes, variantesApresRangs, variantesApresDenrees));
+        return new Variantes(new VariantesColonnesJpa(variantesAvantRecettes, variantesAvantRangs, variantesAvantDenrees),
+                new VariantesColonnesJpa(variantesApresRecettes, variantesApresRangs, variantesApresDenrees));
     }
 }

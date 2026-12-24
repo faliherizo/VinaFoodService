@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.GabaritMetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 import org.springframework.stereotype.Component;
@@ -39,8 +40,8 @@ public class VariantesMenuAdaptateur implements VariantesMenu {
         if (choisies.isEmpty()) {
             return Set.of();
         }
-        List<VariantesServies.Demande> demandes = choisies.entrySet().stream()
-                .map(choisie -> new VariantesServies.Demande(choisie.getKey().valeur(), choisie.getValue().choix())).toList();
+        List<DemandeVarianteVue> demandes = choisies.entrySet().stream()
+                .map(choisie -> new DemandeVarianteVue(choisie.getKey().valeur(), choisie.getValue().choix())).toList();
         return variantes.variantes(locataire, demandes).stream().filter(lue -> lue.etat() != VarianteServieVue.Etat.APPLICABLE)
                 .map(lue -> new RecetteId(lue.demande().recette())).collect(Collectors.toUnmodifiableSet());
     }

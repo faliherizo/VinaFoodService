@@ -26,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.vue.DenreeCoutVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.FournisseurSiteVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.LigneCoutVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteChiffreeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.exception.DemandeDeCoutTropVaste;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.exception.SiteCoutIntrouvable;
@@ -286,9 +287,9 @@ class CoutVarianteApplicationTest {
     @Test
     void doitChiffrerLesVariantesServiesEnUnePreparationEtDireCellesQuiNeSAppliquentPas() {
         // Arrange
-        List<CompositionsCout.VarianteServie> servies = List.of(new CompositionsCout.VarianteServie(SAUTE, Map.of(1, TOFU)),
-                new CompositionsCout.VarianteServie(SAUTE, Map.of(1, UUID.randomUUID())),
-                new CompositionsCout.VarianteServie(UUID.randomUUID(), Map.of(1, TOFU)), new CompositionsCout.VarianteServie(GRATIN, Map.of()));
+        List<VarianteDemandeeVue> servies = List.of(new VarianteDemandeeVue(SAUTE, Map.of(1, TOFU)),
+                new VarianteDemandeeVue(SAUTE, Map.of(1, UUID.randomUUID())),
+                new VarianteDemandeeVue(UUID.randomUUID(), Map.of(1, TOFU)), new VarianteDemandeeVue(GRATIN, Map.of()));
 
         // Act
         List<VarianteChiffreeVue> chiffrees = chiffrage().chiffrerVariantesServies(LOCATAIRE, new SiteId(SITE), LocalDate.parse("2026-12-04"),
@@ -309,7 +310,7 @@ class CoutVarianteApplicationTest {
     void doitNeLireAucunPrixQuandAucuneVarianteServieNeSApplique() {
         // Act
         List<VarianteChiffreeVue> chiffrees = chiffrage().chiffrerVariantesServies(LOCATAIRE, new SiteId(SITE), LocalDate.parse("2026-12-04"),
-                List.of(new CompositionsCout.VarianteServie(SAUTE, Map.of(2, TOFU))));
+                List.of(new VarianteDemandeeVue(SAUTE, Map.of(2, TOFU))));
 
         // Assert
         assertThat(chiffrees).singleElement().satisfies(chiffree -> assertThat(chiffree.cout()).isEmpty());
@@ -336,7 +337,7 @@ class CoutVarianteApplicationTest {
     }
 
     @Test
-    void doitRefuserUneDemandeDeVariantesTropVasteOuIncomplete() {
+    void doitRefuserUneDemandeDeVariantesTropVaste() {
         // Arrange
         List<CoutsVariantesPublies.Variante> trop = IntStream.rangeClosed(0, CoutsPublies.RECETTES_MAX)
                 .mapToObj(rang -> new CoutsVariantesPublies.Variante(UUID.randomUUID(), Map.of())).toList();
@@ -344,29 +345,47 @@ class CoutVarianteApplicationTest {
 
         // Act & Assert
         assertThatExceptionOfType(DemandeDeCoutTropVaste.class).isThrownBy(() -> new CoutsVariantesPublies.Demande(SITE, jour, trop));
-        assertThatNullPointerException().isThrownBy(() -> new CoutsVariantesPublies.Demande(null, jour, List.of()));
-        assertThatNullPointerException().isThrownBy(() -> new CoutsVariantesPublies.Demande(SITE, null, List.of()));
-        assertThatNullPointerException().isThrownBy(() -> new CoutsVariantesPublies.Variante(null, Map.of()));
-        assertThatNullPointerException().isThrownBy(() -> new CompositionsCout.VarianteServie(null, Map.of()));
+    }
+
+    @ParameterizedTest(name = "{index}")
+    @MethodSource("variantesIncompletes")
+    void doitRefuserUneDemandeOuUneVarianteIncomplete(ThrowingCallable construction) {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(construction);
+    }
+
+    static Stream<ThrowingCallable> variantesIncompletes() {
+        LocalDate jour = LocalDate.parse("2026-12-04");
+        VarianteDemandeeVue servie = new VarianteDemandeeVue(SAUTE, Map.of());
+        VarianteServieLueVue applicable = new VarianteServieLueVue(servie, VarianteServieLueVue.Etat.NON_PREVUE, Optional.empty());
+        return Stream.of(() -> new CoutsVariantesPublies.Demande(null, jour, List.of()),
+                () -> new CoutsVariantesPublies.Demande(SITE, null, List.of()), () -> new CoutsVariantesPublies.Variante(null, Map.of()),
+                () -> new VarianteDemandeeVue(null, Map.of()),
+                () -> new VarianteServieLueVue(null, VarianteServieLueVue.Etat.NON_PREVUE, Optional.empty()),
+                () -> new VarianteServieLueVue(servie, null, Optional.empty()),
+                () -> new VarianteServieLueVue(servie, VarianteServieLueVue.Etat.NON_PREVUE, null),
+                () -> new VarianteChiffreeVue(null, Optional.empty()), () -> new VarianteChiffreeVue(applicable, null));
     }
 
     @Test
-    void doitExigerUneCompositionSeulementPourUneVarianteApplicable() {
+    void doitExigerUneCompositionPourUneVarianteApplicable() {
         // Arrange
-        CompositionsCout.VarianteServie servie = new CompositionsCout.VarianteServie(SAUTE, Map.of());
-        VarianteServieLueVue applicable = new VarianteServieLueVue(servie, VarianteServieLueVue.Etat.NON_PREVUE, Optional.empty());
+        VarianteDemandeeVue servie = new VarianteDemandeeVue(SAUTE, Map.of());
 
         // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new VarianteServieLueVue(servie,
                 VarianteServieLueVue.Etat.APPLICABLE, Optional.empty()));
+    }
+
+    @Test
+    void doitRefuserUneCompositionPourUneVarianteNonApplicable() {
+        // Arrange
+        VarianteDemandeeVue servie = new VarianteDemandeeVue(SAUTE, Map.of());
+        Optional<CompositionVue> composition = Optional.of(compositions.desRecettes(LOCATAIRE, Set.of(SAUTE)).getFirst());
+
+        // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new VarianteServieLueVue(servie,
-                VarianteServieLueVue.Etat.SANS_VERSION_ACTIVE, Optional.of(compositions.desRecettes(LOCATAIRE, Set.of(SAUTE)).getFirst())));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteServieLueVue(null, VarianteServieLueVue.Etat.NON_PREVUE,
-                Optional.empty()));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteServieLueVue(servie, null, Optional.empty()));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteServieLueVue(servie, VarianteServieLueVue.Etat.NON_PREVUE, null));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteChiffreeVue(null, Optional.empty()));
-        assertThatNullPointerException().isThrownBy(() -> new VarianteChiffreeVue(applicable, null));
+                VarianteServieLueVue.Etat.SANS_VERSION_ACTIVE, composition));
     }
 
     private CoutVarianteGestionnaire variante(PorteeUtilisateur portee) {

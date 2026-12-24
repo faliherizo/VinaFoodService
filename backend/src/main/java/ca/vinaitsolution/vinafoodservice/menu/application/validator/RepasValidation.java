@@ -53,7 +53,8 @@ public final class RepasValidation {
             erreurs.ajouter("typeRepasId", TYPE_REPAS_INCONNU);
         }
         Optional<ChoixRepas> choix = choix(cycle.locataire(), saisi.choix(), erreurs);
-        VariantesRepas servies = variantes.valider(cycle.locataire(), saisi.choix(), saisi.variantes(), erreurs);
+        VariantesRepas servies = choix.isPresent() ? variantes.valider(cycle.locataire(), saisi.choix(), saisi.variantes(), erreurs)
+                : VariantesRepas.AUCUNE;
         Optional<Optional<Motif>> motif = erreurs.champ(() -> Motif.facultatif(commande.motif()));
         erreurs.verifier();
         return new RepasValidee(new RepasDuCycle(saisi.jour(), new TypeRepasId(saisi.typeRepasId())), choix.orElseThrow(), servies,

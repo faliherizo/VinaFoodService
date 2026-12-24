@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.DenreesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.LigneCompositionVue;
@@ -64,7 +65,7 @@ public final class VariantesServiesMemoire implements VariantesServies {
     }
 
     @Override
-    public List<VarianteServieVue> variantes(LocataireId locataire, List<Demande> demandes) {
+    public List<VarianteServieVue> variantes(LocataireId locataire, List<DemandeVarianteVue> demandes) {
         Set<UUID> demandees = new HashSet<>();
         demandes.forEach(demande -> demandees.add(demande.recette()));
         Map<UUID, Map.Entry<Recette, VersionRecette>> actives = new HashMap<>();
@@ -74,7 +75,7 @@ public final class VariantesServiesMemoire implements VariantesServies {
                 .orElseGet(() -> new VarianteServieVue(demande, VarianteServieVue.Etat.SANS_VERSION_ACTIVE, Optional.empty()))).toList();
     }
 
-    private static VarianteServieVue variante(Demande demande, Recette recette, VersionRecette active) {
+    private static VarianteServieVue variante(DemandeVarianteVue demande, Recette recette, VersionRecette active) {
         if (demande.choix().keySet().stream().anyMatch(rang -> rang < 1 || rang > ContenuVersion.INGREDIENTS_MAX)) {
             return new VarianteServieVue(demande, VarianteServieVue.Etat.NON_PREVUE, Optional.empty());
         }

@@ -57,8 +57,36 @@ public interface CycleMenusLectureContrat {
     }
 
     @Test
-    default void doitLireLesVariantesServiesDuDetailEtDesMenus() {
+    default void doitLireLesVariantesServiesDuDetail() {
         // Arrange
+        CycleServi servi = cycleServantUneVariante();
+
+        // Act
+        Optional<CycleDetailVue> detail = lecture().cycle(servi.cycle().locataire(), servi.cycle().id());
+
+        // Assert
+        assertThat(detail).get().extracting(vue -> vue.repas().getFirst().variantes())
+                .isEqualTo(Map.of(servi.saute().valeur(), Map.of(1, servi.lait())));
+    }
+
+    @Test
+    default void doitLireLesVariantesServiesDesMenus() {
+        // Arrange
+        CycleServi servi = cycleServantUneVariante();
+
+        // Act
+        Optional<MenusDuCycleVue> menus = lecture().menus(servi.cycle().locataire(), servi.cycle().id());
+
+        // Assert
+        assertThat(menus).get().extracting(vue -> vue.menus().servis(servi.diner()))
+                .isEqualTo(List.of(new MetsServi(servi.saute(), new VarianteServie(new TreeMap<>(Map.of(1, servi.lait()))))));
+    }
+
+    /** Cycle enregistré dont le dîner du jour 1 sert le sauté avec du lait au rang 1. */
+    record CycleServi(CycleMenus cycle, RepasDuCycle diner, RecetteId saute, UUID lait) {
+    }
+
+    private CycleServi cycleServantUneVariante() {
         CycleMenus cycle = MenuFabrique.brouillon(new LocataireId(UUID.randomUUID()), MenuFabrique.site(), 7, "2026-11-02");
         cycles().ajouter(cycle);
         CycleMenus lu = cycles().charger(cycle.locataire(), cycle.id()).orElseThrow();
@@ -69,15 +97,7 @@ public interface CycleMenusLectureContrat {
                 new VarianteServie(new TreeMap<>(Map.of(1, lait)))))), Optional.empty(), CompositionFabrique.modification(0,
                 CompositionFabrique.CHEF));
         cycles().enregistrer(lu, VersionAgregat.INITIALE);
-
-        // Act
-        Optional<CycleDetailVue> detail = lecture().cycle(cycle.locataire(), cycle.id());
-        Optional<MenusDuCycleVue> menus = lecture().menus(cycle.locataire(), cycle.id());
-
-        // Assert
-        assertThat(detail).get().extracting(vue -> vue.repas().getFirst().variantes()).isEqualTo(Map.of(saute.valeur(), Map.of(1, lait)));
-        assertThat(menus).get().extracting(vue -> vue.menus().servis(diner))
-                .isEqualTo(List.of(new MetsServi(saute, new VarianteServie(new TreeMap<>(Map.of(1, lait))))));
+        return new CycleServi(cycle, diner, saute, lait);
     }
 
     @Test

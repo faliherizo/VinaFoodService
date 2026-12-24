@@ -61,7 +61,7 @@ public class RepasCycleJpa {
     }
 
     /** Repas dont les mets sont servis selon les variantes données (VF-89). */
-    public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnes variantes) {
+    public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes) {
         this.locataireId = cle.locataireId();
         this.cycleId = cle.cycleId();
         this.jour = cle.jour();
@@ -84,7 +84,7 @@ public class RepasCycleJpa {
         return List.copyOf(choix);
     }
 
-    public VariantesColonnes variantes() {
-        return new VariantesColonnes(varianteRecettes, varianteRangs, varianteDenrees);
+    public VariantesColonnesJpa variantes() {
+        return new VariantesColonnesJpa(varianteRecettes, varianteRangs, varianteDenrees);
     }
 }

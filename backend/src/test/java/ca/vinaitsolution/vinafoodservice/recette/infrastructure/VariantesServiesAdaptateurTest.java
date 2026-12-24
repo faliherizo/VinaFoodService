@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.recette.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
@@ -62,7 +63,7 @@ class VariantesServiesAdaptateurTest extends IntegrationPostgres implements Vari
             }
 
             @Override
-            public List<VarianteServieVue> variantes(LocataireId locataire, List<Demande> demandes) {
+            public List<VarianteServieVue> variantes(LocataireId locataire, List<DemandeVarianteVue> demandes) {
                 return lecture.execute(statut -> adaptateur.variantes(locataire, demandes));
             }
         };

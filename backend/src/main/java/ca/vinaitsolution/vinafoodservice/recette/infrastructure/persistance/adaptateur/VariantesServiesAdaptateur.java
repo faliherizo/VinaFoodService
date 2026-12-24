@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.Decou
 import ca.vinaitsolution.vinafoodservice.recette.application.port.DenreesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.LigneCompositionVue;
@@ -84,7 +85,7 @@ public class VariantesServiesAdaptateur implements VariantesServies {
 
     @Override
     @Transactional(readOnly = true)
-    public List<VarianteServieVue> variantes(LocataireId locataire, List<Demande> demandes) {
+    public List<VarianteServieVue> variantes(LocataireId locataire, List<DemandeVarianteVue> demandes) {
         portee.appliquer(locataire);
         Set<UUID> recettes = new HashSet<>();
         demandes.forEach(demande -> recettes.add(demande.recette()));
@@ -96,7 +97,7 @@ public class VariantesServiesAdaptateur implements VariantesServies {
     }
 
     /** La fiche n'est lue que pour une recette qui a une version active (et la même transaction lit les deux). */
-    private static VarianteServieVue variante(Demande demande, RecetteJpa fiche, VersionRecetteJpa active) {
+    private static VarianteServieVue variante(DemandeVarianteVue demande, RecetteJpa fiche, VersionRecetteJpa active) {
         ContenuVersion contenu = RecettePersistanceMappeur.contenu(active);
         Optional<Substitutions> choix = substitutions(demande.choix());
         if (choix.isEmpty() || !contenu.admet(choix.get())) {

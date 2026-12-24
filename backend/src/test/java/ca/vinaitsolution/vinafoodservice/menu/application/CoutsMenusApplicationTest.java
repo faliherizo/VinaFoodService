@@ -51,6 +51,8 @@ import ca.vinaitsolution.vinafoodservice.menu.doublure.PopularitesMenuFixes;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -154,24 +156,58 @@ class CoutsMenusApplicationTest {
     }
 
     @Test
-    void doitRefuserDesSubstitutionsAbsentesHorsBornesOuTropNombreuses() {
+    void doitRefuserDEntreePlusDeVariantesQueDeMetsPossibles() {
+        // Arrange
+        List<ComposerRepasCommande.VarianteSaisie> saisies = IntStream.rangeClosed(0, ChoixRepas.MAXIMUM)
+                .mapToObj(rang -> new ComposerRepasCommande.VarianteSaisie(saute.valeur(), List.of(substitution(1, lait)))).toList();
+        ComposerRepasCommande commande = commande(saisies);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition().traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("variantes", VariantesValidation.TROP_NOMBREUSES));
+    }
+
+    @Test
+    void doitNeLireAucuneVarianteQuandLesChoixSontRefuses() {
+        // Arrange
+        List<UUID> choix = IntStream.rangeClosed(0, ChoixRepas.MAXIMUM).mapToObj(rang -> UUID.randomUUID()).toList();
+        ComposerRepasCommande commande = new ComposerRepasCommande(locataire, cycle.id(), new ComposerRepasCommande.Repas(1, diner, choix,
+                List.of(new ComposerRepasCommande.VarianteSaisie(choix.getFirst(), List.of(substitution(1, lait))))), Optional.empty(),
+                VersionAgregat.INITIALE, CompositionFabrique.CHEF);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition().traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .noneMatch(erreur -> erreur.champ().startsWith("variantes"));
+    }
+
+    @Test
+    void doitRefuserDesSubstitutionsAbsentesOuTropNombreuses() {
         // Arrange
         List<ComposerRepasCommande.SubstitutionSaisie> tropNombreuses = IntStream.rangeClosed(1, VarianteServie.CHOIX_MAX + 1)
                 .mapToObj(rang -> substitution(rang, lait)).toList();
         ComposerRepasCommande commande = commande(Arrays.asList(new ComposerRepasCommande.VarianteSaisie(saute.valeur(), null),
                 new ComposerRepasCommande.VarianteSaisie(tarte.valeur(), tropNombreuses)));
-        List<List<ComposerRepasCommande.SubstitutionSaisie>> horsBornes = List.of(Collections.singletonList(null),
-                List.of(new ComposerRepasCommande.SubstitutionSaisie(null, lait)), List.of(substitution(0, lait)),
-                List.of(new ComposerRepasCommande.SubstitutionSaisie(2, null)));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition().traiter(commande))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class)).extracting(ErreurChamp::champ)
                 .containsExactly("variantes[0].substitutions", "variantes[1].substitutions");
-        horsBornes.forEach(substitutions -> assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> composition().traiter(composer(substitutions)))
+    }
+
+    @ParameterizedTest(name = "{index}")
+    @ValueSource(ints = {0, 1, 2, 3})
+    void doitRefuserUneSubstitutionHorsBornes(int cas) {
+        // Arrange
+        List<List<ComposerRepasCommande.SubstitutionSaisie>> horsBornes = List.of(Collections.singletonList(null),
+                List.of(new ComposerRepasCommande.SubstitutionSaisie(null, lait)), List.of(substitution(0, lait)),
+                List.of(new ComposerRepasCommande.SubstitutionSaisie(2, null)));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition().traiter(composer(horsBornes.get(cas))))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class)).extracting(ErreurChamp::champ)
-                .containsExactly("variantes[0].substitutions"));
+                .containsExactly("variantes[0].substitutions");
     }
 
     @Test
@@ -226,10 +262,21 @@ class CoutsMenusApplicationTest {
 
         // Act
         CoutPrevisionnelVue vue = cout(TOUT_LE_TENANT, restreint).traiter(requete()).orElseThrow();
-        StrategiesCoutVue lue = new LireParametresCoutGestionnaire(parametres, restreint).traiter(new LireParametresCoutRequete(locataire));
 
         // Assert
         assertThat(vue.strategie()).isEqualTo(new CoutPrevisionnelVue.Strategie(PolitiqueCoutConvivePopularite.CODE, "parts-egales"));
+    }
+
+    @Test
+    void doitPublierLesPartsEgalesCommeAppliqueesQuandLaStrategieRetenueNEstPlusOfferte() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+        RegistreCoutConvive restreint = new RegistreCoutConvive(List.of(new PolitiqueCoutConvivePartsEgales()));
+
+        // Act
+        StrategiesCoutVue lue = new LireParametresCoutGestionnaire(parametres, restreint).traiter(new LireParametresCoutRequete(locataire));
+
+        // Assert
         assertThat(lue.appliquee()).isEqualTo("parts-egales");
         assertThat(lue.offertes()).containsExactly("parts-egales");
     }
@@ -248,23 +295,49 @@ class CoutsMenusApplicationTest {
     }
 
     @Test
-    void doitRefuserUneStrategieInconnueUneVersionDepasseeOuUnePorteeRestreinte() {
+    void doitRefuserUneStrategieInconnue() {
         // Arrange
         retenir(PolitiqueCoutConvivePopularite.CODE);
-        RemplacerParametresCoutCommande inconnue = new RemplacerParametresCoutCommande(locataire, "au-hasard", new VersionAgregat(1),
-                CompositionFabrique.CHEF);
-        RemplacerParametresCoutCommande absente = new RemplacerParametresCoutCommande(locataire, null, new VersionAgregat(1),
-                CompositionFabrique.CHEF);
-        RemplacerParametresCoutCommande depassee = new RemplacerParametresCoutCommande(locataire, "parts-egales", VersionAgregat.INITIALE,
-                CompositionFabrique.CHEF);
+        RemplacerParametresCoutCommande inconnue = remplacerPar("au-hasard", new VersionAgregat(1));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> remplacement(TOUT_LE_TENANT).traiter(inconnue))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
                 .containsExactly(new ErreurChamp("strategie", RemplacerParametresCoutGestionnaire.STRATEGIE_INCONNUE));
+    }
+
+    @Test
+    void doitRefuserUneStrategieAbsente() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+        RemplacerParametresCoutCommande absente = remplacerPar(null, new VersionAgregat(1));
+
+        // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> remplacement(TOUT_LE_TENANT).traiter(absente));
+    }
+
+    @Test
+    void doitRefuserUneVersionDepasseeDesParametres() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+        RemplacerParametresCoutCommande depassee = remplacerPar("parts-egales", VersionAgregat.INITIALE);
+
+        // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> remplacement(TOUT_LE_TENANT).traiter(depassee));
-        assertThatExceptionOfType(ParametrageHorsPortee.class).isThrownBy(() -> remplacement(UN_SITE).traiter(inconnue));
+    }
+
+    @Test
+    void doitRefuserLeRemplacementSousUnePorteeRestreinte() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+        RemplacerParametresCoutCommande commande = remplacerPar("parts-egales", new VersionAgregat(1));
+
+        // Act & Assert
+        assertThatExceptionOfType(ParametrageHorsPortee.class).isThrownBy(() -> remplacement(UN_SITE).traiter(commande));
+    }
+
+    private RemplacerParametresCoutCommande remplacerPar(String strategie, VersionAgregat versionLue) {
+        return new RemplacerParametresCoutCommande(locataire, strategie, versionLue, CompositionFabrique.CHEF);
     }
 
     @Test
@@ -281,18 +354,26 @@ class CoutsMenusApplicationTest {
         assertThat(gabarits).extracting(GabaritMetsVue::recetteId).containsExactly(autre.valeur(), saute.valeur());
     }
 
-    @Test
-    void doitRefuserUneSelectionDeMetsVideTropGrandeOuIncomplete() {
+    @ParameterizedTest(name = "{index}")
+    @ValueSource(ints = {0, ChoixRepas.MAXIMUM + 1})
+    void doitRefuserUneSelectionDeMetsVideOuTropGrande(int nombre) {
         // Arrange
         VariantesMetsGestionnaire gestionnaire = new VariantesMetsGestionnaire(bottin);
-        List<UUID> neuf = IntStream.range(0, ChoixRepas.MAXIMUM + 1).mapToObj(rang -> UUID.randomUUID()).toList();
+        List<UUID> recettes = IntStream.range(0, nombre).mapToObj(rang -> UUID.randomUUID()).toList();
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> gestionnaire.traiter(new VariantesMetsRequete(locataire,
-                        List.of())))
+                        recettes)))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
                 .containsExactly(new ErreurChamp("recetteId", VariantesMetsGestionnaire.SELECTION_INVALIDE));
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> gestionnaire.traiter(new VariantesMetsRequete(locataire, neuf)));
+    }
+
+    @Test
+    void doitRefuserUneSelectionDeMetsIncomplete() {
+        // Arrange
+        VariantesMetsGestionnaire gestionnaire = new VariantesMetsGestionnaire(bottin);
+
+        // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> gestionnaire.traiter(new VariantesMetsRequete(locataire,
                 Collections.singletonList(null))));
     }

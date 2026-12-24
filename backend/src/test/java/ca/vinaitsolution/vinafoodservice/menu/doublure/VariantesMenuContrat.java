@@ -61,30 +61,50 @@ public interface VariantesMenuContrat {
     }
 
     @Test
-    default void doitAdmettreLeSubstitutEtLaDenreePrevue() {
+    default void doitAdmettreLeSubstitut() {
         // Arrange
         JeuVariantes jeu = jeuVariantes();
 
         // Act
         Set<RecetteId> substitut = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(1, jeu.substitut())));
-        Set<RecetteId> prevue = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(1, jeu.prevue())));
 
         // Assert
         assertThat(substitut).isEmpty();
+    }
+
+    @Test
+    default void doitAdmettreLaDenreePrevue() {
+        // Arrange
+        JeuVariantes jeu = jeuVariantes();
+
+        // Act
+        Set<RecetteId> prevue = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(1, jeu.prevue())));
+
+        // Assert
         assertThat(prevue).isEmpty();
     }
 
     @Test
-    default void doitNommerLaVarianteDUneDenreeOuDUnRangQueLaVersionActiveNePrevoitPas() {
+    default void doitNommerLaVarianteDUneDenreeQueLaVersionActiveNePrevoitPas() {
         // Arrange
         JeuVariantes jeu = jeuVariantes();
 
         // Act
         Set<RecetteId> autreDenree = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(1, UUID.randomUUID())));
-        Set<RecetteId> autreRang = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(2, jeu.substitut())));
 
         // Assert
         assertThat(autreDenree).containsExactly(jeu.gabarit());
+    }
+
+    @Test
+    default void doitNommerLaVarianteDUnRangQueLaVersionActiveNePrevoitPas() {
+        // Arrange
+        JeuVariantes jeu = jeuVariantes();
+
+        // Act
+        Set<RecetteId> autreRang = variantes().nonPrevues(jeu.locataire(), Map.of(jeu.gabarit(), variante(2, jeu.substitut())));
+
+        // Assert
         assertThat(autreRang).containsExactly(jeu.gabarit());
     }
 

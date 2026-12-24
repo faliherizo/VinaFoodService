@@ -1,12 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.recette.application.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,14 +32,6 @@ public interface VariantesServies {
      * Pour chaque demande, dans l'ordre : la composition effective de la version active (domaine, {@code ContenuVersion.substituer}),
      * ou l'état {@code NON_PREVUE} (un rang ou une denrée que la version active ne déclare pas) ou {@code SANS_VERSION_ACTIVE}.
      */
-    List<VarianteServieVue> variantes(LocataireId locataire, List<Demande> demandes);
+    List<VarianteServieVue> variantes(LocataireId locataire, List<DemandeVarianteVue> demandes);
 
-    /** Recette et denrée retenue par rang d'ingrédient (à partir de 1 ; aucun choix : la composition prévue). */
-    record Demande(UUID recette, Map<Integer, UUID> choix) {
-
-        public Demande {
-            Objects.requireNonNull(recette, "recette");
-            choix = Map.copyOf(choix);
-        }
-    }
 }

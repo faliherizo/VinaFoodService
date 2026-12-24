@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.LigneCompositionVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
@@ -56,8 +57,8 @@ public interface VariantesServiesContrat {
         return active;
     }
 
-    private static VariantesServies.Demande demande(Recette recette, Map<Integer, UUID> choix) {
-        return new VariantesServies.Demande(recette.id().valeur(), choix);
+    private static DemandeVarianteVue demande(Recette recette, Map<Integer, UUID> choix) {
+        return new DemandeVarianteVue(recette.id().valeur(), choix);
     }
 
     @Test
@@ -136,10 +137,10 @@ public interface VariantesServiesContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Recette recette = gabarit(locataire, "Sauté de protéines", false);
-        List<VariantesServies.Demande> demandes = List.of(demande(recette, Map.of()),
+        List<DemandeVarianteVue> demandes = List.of(demande(recette, Map.of()),
                 demande(recette, Map.of(2, RecetteFabrique.TOFU.valeur())), demande(recette, Map.of(9, RecetteFabrique.TOFU.valeur())),
                 demande(recette, Map.of(0, RecetteFabrique.TOFU.valeur())), demande(recette, Map.of(61, RecetteFabrique.TOFU.valeur())),
-                new VariantesServies.Demande(UUID.randomUUID(), Map.of()));
+                new DemandeVarianteVue(UUID.randomUUID(), Map.of()));
 
         // Act
         List<VarianteServieVue> lues = variantes().variantes(locataire, demandes);
@@ -168,7 +169,7 @@ public interface VariantesServiesContrat {
     @Test
     default void doitExigerUneCompositionSeulementPourUneVarianteApplicable() {
         // Arrange
-        VariantesServies.Demande demande = new VariantesServies.Demande(UUID.randomUUID(), Map.of());
+        DemandeVarianteVue demande = new DemandeVarianteVue(UUID.randomUUID(), Map.of());
 
         // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class)

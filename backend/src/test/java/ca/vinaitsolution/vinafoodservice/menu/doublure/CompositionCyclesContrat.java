@@ -170,14 +170,14 @@ public interface CompositionCyclesContrat {
 
         // Act
         Page<ModificationMenuVue> page = historique().modifications(composition.locataire(), composition.id(), new Pagination(1, 10));
-        CycleMenus relu = cycles().charger(composition.locataire(), composition.id()).orElseThrow();
 
         // Assert
         assertThat(page.elements().getFirst().choix().variantesAvant()).isEqualTo(Map.of(saute.valeur(), Map.of(1, lait, 3, farine),
                 soupe.valeur(), Map.of(2, lait)));
         assertThat(page.elements().getFirst().choix().variantesApres()).isEmpty();
         assertThat(page.elements().getLast().choix().variantesAvant()).isEmpty();
-        assertThat(relu.variantes(Composition.DINER_JOUR_1)).isEqualTo(VariantesRepas.AUCUNE);
+        assertThat(cycles().charger(composition.locataire(), composition.id())).get()
+                .extracting(relu -> relu.variantes(Composition.DINER_JOUR_1)).isEqualTo(VariantesRepas.AUCUNE);
     }
 
     @Test

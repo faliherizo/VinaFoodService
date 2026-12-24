@@ -22,21 +22,21 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
-import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnes;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.JourneeExceptionJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RepasCycleJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnesJpa;
 
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /** Entités JPA ⇄ agrégats et vues du module menu. */
@@ -94,7 +94,7 @@ public final class MenuPersistanceMappeur {
     }
 
     /** Variantes d'un repas telles qu'elles s'enregistrent : par mets puis par rang croissants. */
-    public static VariantesColonnes colonnes(VariantesRepas variantes) {
+    public static VariantesColonnesJpa colonnes(VariantesRepas variantes) {
         List<UUID> recettes = new ArrayList<>();
         List<Integer> rangs = new ArrayList<>();
         List<UUID> denrees = new ArrayList<>();
@@ -104,17 +104,17 @@ public final class MenuPersistanceMappeur {
                     rangs.add(rang);
                     denrees.add(denree);
                 }));
-        return new VariantesColonnes(recettes, rangs, denrees);
+        return new VariantesColonnesJpa(recettes, rangs, denrees);
     }
 
     /** Variantes d'un repas relues de leurs colonnes. */
-    public static VariantesRepas variantes(VariantesColonnes colonnes) {
+    public static VariantesRepas variantes(VariantesColonnesJpa colonnes) {
         return new VariantesRepas(parMets(colonnes).entrySet().stream().collect(Collectors.toMap(servie -> new RecetteId(servie.getKey()),
                 servie -> new VarianteServie(new TreeMap<>(servie.getValue())))));
     }
 
     /** Variantes d'un repas par mets (rang → denrée), pour les vues. */
-    public static Map<UUID, Map<Integer, UUID>> parMets(VariantesColonnes colonnes) {
+    public static Map<UUID, Map<Integer, UUID>> parMets(VariantesColonnesJpa colonnes) {
         Map<UUID, Map<Integer, UUID>> parMets = new HashMap<>();
         for (int indice = 0; indice < colonnes.recettes().size(); indice++) {
             parMets.computeIfAbsent(colonnes.recettes().get(indice), mets -> new TreeMap<>())

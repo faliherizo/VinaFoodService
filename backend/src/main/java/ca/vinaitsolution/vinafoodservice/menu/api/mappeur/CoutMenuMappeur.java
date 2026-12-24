@@ -22,8 +22,10 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Traduction du coût prévisionnel (EF-11, VF-89) et des variantes servies en réponses de l'API. */
 public final class CoutMenuMappeur {
@@ -54,12 +56,18 @@ public final class CoutMenuMappeur {
                         entree.getValue().estPartiel()))
                 .sorted(Comparator.comparing(CoutPrevisionnelReponse.Mets::recetteId)
                         .thenComparingInt(servi -> servi.substitutions().size())
-                        .thenComparing(servi -> servi.substitutions().toString())).toList();
+                        .thenComparing(servi -> cleDOrdre(servi.substitutions()))).toList();
         CoutPrevisionnelReponse.Facteurs facteurs = new CoutPrevisionnelReponse.Facteurs(vue.strategie().retenue(),
                 cout.repasPonderes(Ponderation.POPULARITE), cout.repasPonderes(Ponderation.PARTS_EGALES));
         return new CoutPrevisionnelReponse(vue.date(), vue.strategie().appliquee(), facteurs, cout.cycle().arrondi(),
                 cout.cycle().estPartiel(), moyenne.arrondi(), jours, mets,
                 cout.metsIncomplets().stream().map(RecetteId::valeur).sorted().toList());
+    }
+
+    /** Clé d'ordre explicite d'une variante : rang sur trois chiffres puis denrée, substitution après substitution. */
+    private static String cleDOrdre(List<SubstitutionReponse> substitutions) {
+        return substitutions.stream().map(substitution -> String.format(Locale.ROOT, "%03d:%s", substitution.rang(), substitution.denreeId()))
+                .collect(Collectors.joining(","));
     }
 
     private static CoutPrevisionnelReponse.Repas repas(CoutPrevisionnelVue vue, RepasDuCycle repas) {

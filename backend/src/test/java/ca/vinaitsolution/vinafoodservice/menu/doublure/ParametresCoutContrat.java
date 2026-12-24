@@ -11,7 +11,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutCon
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ParametresCoutRepository;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,11 +33,10 @@ public interface ParametresCoutContrat {
 
         // Act
         ParametresCoutVue lus = lecture().parametres(locataire);
-        Optional<ParametresCoutConvive> charges = repository().charger(locataire);
 
         // Assert
         assertThat(lus).isEqualTo(new ParametresCoutVue(PolitiqueCoutConvivePartsEgales.CODE, 0));
-        assertThat(charges).isEmpty();
+        assertThat(repository().charger(locataire)).isEmpty();
     }
 
     @Test
