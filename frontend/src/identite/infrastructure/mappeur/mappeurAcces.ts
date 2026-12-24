@@ -14,9 +14,10 @@ export function versDemandeAttribution(nouvelle: NouvelleAttribution): Record<st
   };
 }
 
+/** Seul DONNEUR_ORDRE désigne le donneur d'ordre ; un partenaire sans identifiant reste un partenaire, inconnu (ADR 0201). */
 function versCible(rattachement: PeriodeAppartenanceDto["rattachement"], partenaireId: string | null | undefined): CibleRattachement {
-  return rattachement === "DONNEUR_ORDRE" || partenaireId === null || partenaireId === undefined ? { nature: "DONNEUR_ORDRE" }
-    : { nature: "ORGANISATION_PARTENAIRE", partenaireId };
+  return rattachement === "DONNEUR_ORDRE" ? { nature: "DONNEUR_ORDRE" }
+    : { nature: "ORGANISATION_PARTENAIRE", partenaireId: partenaireId ?? "" };
 }
 
 function versPeriode(dto: PeriodeAppartenanceDto): PeriodeRattachement {

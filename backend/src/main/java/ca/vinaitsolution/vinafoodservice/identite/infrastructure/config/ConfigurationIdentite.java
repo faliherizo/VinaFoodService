@@ -101,8 +101,7 @@ public class ConfigurationIdentite {
     ResoudrePermissionsGestionnaire resoudrePermissionsGestionnaire(AccesLecture lecture, RegistreLocataires registre,
                                                                     AppartenanceOrganisationLecture appartenances,
                                                                     OrganisationsPartenaires organisations) {
-        return new ResoudrePermissionsGestionnaire(lecture, registre,
-                new ResoudrePermissionsGestionnaire.Appartenances(appartenances, organisations, horloge));
+        return new ResoudrePermissionsGestionnaire(lecture, registre, appartenances, organisations);
     }
 
     @Bean

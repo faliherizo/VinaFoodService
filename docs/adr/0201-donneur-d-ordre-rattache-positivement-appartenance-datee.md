@@ -52,7 +52,8 @@ travaille pour un prestataire, ni pour qui elle travaillait avant ; la portée n
   rattachement ; seul `ResoudrePermissionsGestionnaire` le pose, d'après l'appartenance **en vigueur au jour**.
 - **Sans appartenance en vigueur** (jamais rattaché, rattachement terminé, pas encore commencé) : `SansAppartenance`, **aucune
   permission**, part `Aucune`. L'administrateur initial (MT-01) garde `identite.lire` et `identite.administrer`, et eux seuls : il peut
-  toujours rattacher les comptes.
+  toujours rattacher les comptes, **le sien compris** — il peut donc se rattacher lui-même au donneur d'ordre, comme il peut déjà
+  s'attribuer un rôle tant qu'il est seul (MT-01) ; ce pouvoir est antérieur à cette décision et reste journalisé.
 - Une appartenance à un partenaire garde la règle de l'ADR 0101/0107/0139/0195 : rôles restreints aux sites desservis au jour, sans
   `identite.*`, fournisseur ou prestataire selon la nature.
 - Un compte inscrit par l'administratrice ou provisionné par SCIM naît **sans appartenance** : on le rattache explicitement.
@@ -70,13 +71,22 @@ travaille pour un prestataire, ni pour qui elle travaillait avant ; la portée n
 - La demande ne porte aucune date : aucun rattachement rétroactif ni anticipé, aucune assignation de masse.
 
 **Migration.** Deux changesets nouveaux, avec retour arrière, sans toucher aux changesets publiés :
-- `vf85-appartenance-datee` date les appartenances existantes (début = jour UTC de leur dernière modification : seul fait connu ;
-  avant, rien n'est affirmé) ;
+- `vf85-appartenance-datee` date les appartenances existantes (début = jour civil de la plateforme de leur dernière modification :
+  seul fait connu ; avant, rien n'est affirmé) ;
 - `vf85-reprise-donneur-ordre` rattache **explicitement** au donneur d'ordre chaque utilisateur qui n'avait aucune appartenance
-  (début = jour UTC de son inscription) : c'est l'état que le code supposait, désormais écrit.
-- Les deux s'exécutent tenant par tenant sous la portée RLS de chaque tenant (le propriétaire d'une base gérée n'est pas dispensé
-  de la RLS forcée). Les jeux publiés qui écrivent la table sans les nouvelles colonnes restent valides par les défauts
-  (`gen_random_uuid()`, `CURRENT_DATE`, `donneur_ordre = false`, côté fermé). Le compte de démonstration inscrit plus tard par
+  (début = jour civil de la plateforme de son inscription) : c'est l'état que le code supposait, désormais écrit.
+- Les jours sont lus dans le **fuseau de l'horloge de la plateforme** (paramètre Liquibase `fuseau_plateforme`, valeur de
+  `vinafood.fuseau-horaire`, ADR 0198), comme le jour de résolution : un compte inscrit le soir n'est pas daté du lendemain, ce qui
+  le priverait de tout accès jusqu'à minuit.
+- La reprise des lignes existantes lève la RLS forcée le temps de sa transaction (`NO FORCE`, puis `FORCE`) pour dater **toutes**
+  les lignes, même celles d'un tenant absent du registre : sans quoi la nouvelle clé primaire échouerait sur un identifiant nul. Le
+  rattachement des autres utilisateurs au donneur d'ordre s'exécute tenant par tenant, sous la portée RLS de chaque tenant inscrit
+  (le propriétaire d'une base gérée n'est pas dispensé de la RLS forcée). Les jeux publiés qui écrivent la table sans les nouvelles colonnes restent valides par les défauts
+  (`gen_random_uuid()`, jour civil de la plateforme, `donneur_ordre = false`, côté fermé).
+- Le retour arrière d'un SQL formaté est découpé par Liquibase à chaque point-virgule, bloc `DO` compris : il lève la RLS forcée
+  le temps de sa transaction (`NO FORCE`, puis `FORCE`), au lieu de boucler sur les tenants.
+- **Déploiement : arrêt puis redémarrage**, pas de déploiement progressif : la clé `(locataire_id, utilisateur_id)` disparaît, et une
+  instance de l'ancienne version échouerait (500, côté fermé) sur l'historique. Le compte de démonstration inscrit plus tard par
   `traiteur` est rattaché par un changeset du contexte `demo`.
 
 **Lecture d'une date passée : non livrée (β).** La portée et la part publiées sont celles **du jour** ; une appartenance qui commence
@@ -100,6 +110,7 @@ Les dates enregistrées par cette décision en sont la première donnée.
   adapté).
 - (−) Le début des appartenances reprises est le jour de leur dernière modification, et celui des donneurs d'ordre repris le jour de
   l'inscription du compte : approximations assumées, sans effet tant que la lecture passée n'est pas livrée.
-- (−) Deux changements simultanés du rattachement d'une même personne : l'un est refusé (409), à reprendre.
+- (−) Deux changements simultanés du rattachement d'une même personne : l'un est refusé (409), à reprendre — sauf deux
+  corrections de la période ouverte le jour même, où la dernière l'emporte (une seule période, état cohérent).
 - **Si la lecture passée est demandée** : dater les attributions de rôles, publier une portée « à une date » au socle, puis borner la
   part du prestataire à ses jours d'appartenance (nouvel ADR).

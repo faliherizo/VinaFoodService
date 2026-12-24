@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AccesLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AppartenanceOrganisationLecture;
@@ -28,6 +29,8 @@ public class LireOrganisationUtilisateurGestionnaire {
         this.horloge = horloge;
     }
 
+    /** L'historique est borné comme celui du port : 200 périodes au plus, la plus récente d'abord. */
+    @ReferentielBorne
     public OrganisationUtilisateurVue traiter(LireOrganisationUtilisateurRequete requete) {
         utilisateurs.utilisateur(requete.locataire(), requete.utilisateur()).orElseThrow(UtilisateurIntrouvable::new);
         List<AppartenanceVue> historique = appartenances.historique(requete.locataire(), requete.utilisateur());

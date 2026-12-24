@@ -74,6 +74,7 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
         var base = proprietaire();
         base.sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) VALUES (:t, :id, :s, 'AD', true)")
                 .param("t", tenant).param("id", utilisateur).param("s", sujet).update();
+        Jetons.rattacherAuDonneurDOrdre(tenant, utilisateur);
         base.sql("INSERT INTO identite.role (locataire_id, id, code, nom) VALUES (:t, :r, :c, 'Lecteur AD')")
                 .param("t", tenant).param("r", role).param("c", "ad-" + role.toString().substring(0, 8)).update();
         base.sql("INSERT INTO identite.permission_role (locataire_id, role_id, permission) VALUES (:t, :r, 'identite.lire')")

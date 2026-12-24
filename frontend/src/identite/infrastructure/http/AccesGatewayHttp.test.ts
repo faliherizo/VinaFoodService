@@ -180,8 +180,9 @@ describe("AccesGatewayHttp — organisation d'un utilisateur (VF-01c)", () => {
   });
 
   it.each([[{ rattachement: "DONNEUR_ORDRE", depuis: "2026-01-05", periodes: [] }, { nature: "DONNEUR_ORDRE" }],
-    [{ rattachement: "ORGANISATION_PARTENAIRE", partenaireId: null, depuis: "2026-01-05", periodes: [] }, { nature: "DONNEUR_ORDRE" }]])(
-    "lit le donneur d'ordre %j", async (lue, cible) => {
+    [{ rattachement: "ORGANISATION_PARTENAIRE", partenaireId: null, depuis: "2026-01-05", periodes: [] },
+      { nature: "ORGANISATION_PARTENAIRE", partenaireId: "" }]])(
+    "ne déduit le donneur d'ordre que de DONNEUR_ORDRE %j", async (lue, cible) => {
       // Arrange
       const { acces } = gatewayOrganisation(lue);
 

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.doublure;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AppartenanceOrganisationLecture;
@@ -8,7 +9,6 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrg
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AppartenanceModifieeEntreTemps;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.AppartenanceOrganisationRepository;
-import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances.Changement;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.AppartenanceId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.CibleAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
@@ -40,19 +40,19 @@ public final class AppartenanceOrganisationMemoire implements AppartenanceOrgani
     }
 
     @Override
-    public void appliquer(LocataireId locataire, Changement changement) {
+    public void appliquer(LocataireId locataire, ChangementAppartenance changement) {
         switch (changement) {
-            case Changement.Aucun aucun -> {
+            case ChangementAppartenance.Aucun aucun -> {
                 // Rien à écrire.
             }
-            case Changement.Ouverture(AppartenanceOrganisation ouverte) -> ouvrir(ouverte);
-            case Changement.Correction(AppartenanceOrganisation corrigee) -> remplacerEnCours(locataire, corrigee);
-            case Changement.Succession(AppartenanceOrganisation terminee, AppartenanceOrganisation ouverte) -> {
+            case ChangementAppartenance.Ouverture(AppartenanceOrganisation ouverte) -> ouvrir(ouverte);
+            case ChangementAppartenance.Correction(AppartenanceOrganisation corrigee) -> remplacerEnCours(locataire, corrigee);
+            case ChangementAppartenance.Succession(AppartenanceOrganisation terminee, AppartenanceOrganisation ouverte) -> {
                 remplacerEnCours(locataire, terminee);
                 ouvrir(ouverte);
             }
-            case Changement.Terminaison(AppartenanceOrganisation terminee) -> remplacerEnCours(locataire, terminee);
-            case Changement.Retrait(AppartenanceOrganisation retiree) -> {
+            case ChangementAppartenance.Terminaison(AppartenanceOrganisation terminee) -> remplacerEnCours(locataire, terminee);
+            case ChangementAppartenance.Retrait(AppartenanceOrganisation retiree) -> {
                 AppartenanceOrganisation existante = enCoursDeMemeId(locataire, retiree.id());
                 appartenances.remove(existante);
             }

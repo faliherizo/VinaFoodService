@@ -1,10 +1,10 @@
 package ca.vinaitsolution.vinafoodservice.identite.domaine;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AppartenanceModifieeEntreTemps;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances;
-import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances.Changement;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.AppartenanceId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.CibleAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
@@ -160,10 +160,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation demandee = appartenance(DONNEUR_ORDRE, JUILLET);
 
         // Act
-        Changement changement = SuccessionAppartenances.rattacher(Optional.empty(), demandee);
+        ChangementAppartenance changement = SuccessionAppartenances.rattacher(Optional.empty(), demandee);
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Ouverture(demandee));
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Ouverture(demandee));
     }
 
     @Test
@@ -172,10 +172,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation actuelle = appartenance(BOREALE, JANVIER);
 
         // Act
-        Changement changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), appartenance(BOREALE, JUILLET));
+        ChangementAppartenance changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), appartenance(BOREALE, JUILLET));
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Aucun());
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Aucun());
     }
 
     @Test
@@ -184,10 +184,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation actuelle = appartenance(DONNEUR_ORDRE, JUILLET);
 
         // Act
-        Changement changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), appartenance(BOREALE, JUILLET));
+        ChangementAppartenance changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), appartenance(BOREALE, JUILLET));
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Correction(actuelle.corrigee(BOREALE)));
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Correction(actuelle.corrigee(BOREALE)));
     }
 
     @Test
@@ -197,10 +197,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation demandee = appartenance(BOREALE, JUILLET);
 
         // Act
-        Changement changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), demandee);
+        ChangementAppartenance changement = SuccessionAppartenances.rattacher(Optional.of(actuelle), demandee);
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Succession(actuelle.termineeLe(JUILLET), demandee));
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Succession(actuelle.termineeLe(JUILLET), demandee));
     }
 
     @Test
@@ -215,10 +215,10 @@ class AppartenanceDateeDomaineTest {
     @Test
     void doitNeRienTerminerSansPeriodeEnCours() {
         // Act
-        Changement changement = SuccessionAppartenances.terminer(Optional.empty(), JUILLET);
+        ChangementAppartenance changement = SuccessionAppartenances.terminer(Optional.empty(), JUILLET);
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Aucun());
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Aucun());
     }
 
     @Test
@@ -227,10 +227,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation actuelle = appartenance(BOREALE, JUILLET);
 
         // Act
-        Changement changement = SuccessionAppartenances.terminer(Optional.of(actuelle), JUILLET);
+        ChangementAppartenance changement = SuccessionAppartenances.terminer(Optional.of(actuelle), JUILLET);
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Retrait(actuelle));
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Retrait(actuelle));
     }
 
     @Test
@@ -239,10 +239,10 @@ class AppartenanceDateeDomaineTest {
         AppartenanceOrganisation actuelle = appartenance(BOREALE, JANVIER);
 
         // Act
-        Changement changement = SuccessionAppartenances.terminer(Optional.of(actuelle), JUILLET);
+        ChangementAppartenance changement = SuccessionAppartenances.terminer(Optional.of(actuelle), JUILLET);
 
         // Assert
-        assertThat(changement).isEqualTo(new Changement.Terminaison(actuelle.termineeLe(JUILLET)));
+        assertThat(changement).isEqualTo(new ChangementAppartenance.Terminaison(actuelle.termineeLe(JUILLET)));
     }
 
     @Test

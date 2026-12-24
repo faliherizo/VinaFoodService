@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.application;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
@@ -14,7 +15,6 @@ import ca.vinaitsolution.vinafoodservice.identite.application.vue.RoleVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.UtilisateurVue;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
-import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.AppartenanceId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.CibleAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
@@ -64,7 +64,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).contains(ATTRIBUEES.duDonneurDOrdre());
@@ -76,7 +76,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.empty()), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
@@ -88,7 +88,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.empty()), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::toutesPortees)
@@ -102,7 +102,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -121,7 +121,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -138,7 +138,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -156,7 +156,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -173,7 +173,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
@@ -186,7 +186,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
@@ -202,7 +202,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(administrateur)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::toutesPortees).isEqualTo(Set.of("organisation.lire"));
@@ -216,7 +216,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -238,13 +238,12 @@ class ResoudrePermissionsTest {
     private void ouvrir(String sujet, CibleAppartenance cible, PeriodeAppartenance periode) {
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(LOCATAIRE, sujet);
         appartenances.connaitre(utilisateur);
-        appartenances.appliquer(LOCATAIRE, new SuccessionAppartenances.Changement.Ouverture(new AppartenanceOrganisation(
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
                 new AppartenanceId(UUID.randomUUID()), LOCATAIRE, utilisateur.id(), cible, periode)));
     }
 
     private ResoudrePermissionsGestionnaire resolution(AccesLecture lecture, boolean estAdministrateurInitial) {
-        return new ResoudrePermissionsGestionnaire(lecture, registre(estAdministrateurInitial),
-                new ResoudrePermissionsGestionnaire.Appartenances(appartenances, organisations, horloge));
+        return new ResoudrePermissionsGestionnaire(lecture, registre(estAdministrateurInitial), appartenances, organisations);
     }
 
     private static RegistreLocataires registre(boolean estAdministrateurInitial) {
@@ -298,7 +297,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -313,7 +312,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -327,7 +326,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -341,7 +340,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -358,7 +357,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -372,7 +371,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.SiteEntier());
@@ -384,7 +383,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).contains(PermissionsEffectivesVue.sansAppartenance());
@@ -396,7 +395,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
@@ -409,7 +408,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "ancien"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "ancien", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).contains(PermissionsEffectivesVue.sansAppartenance());
@@ -422,7 +421,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "futur"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "futur", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -435,7 +434,7 @@ class ResoudrePermissionsTest {
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).contains(new PermissionsEffectivesVue(Set.of("identite.lire", "identite.administrer"), Map.of(),
@@ -450,16 +449,16 @@ class ResoudrePermissionsTest {
         organisations.inscrire(LOCATAIRE, actuel, Set.of(CAMP));
         Utilisateur cheffe = IdentiteFabrique.utilisateur(LOCATAIRE, "cheffe");
         appartenances.connaitre(cheffe);
-        appartenances.appliquer(LOCATAIRE, new SuccessionAppartenances.Changement.Ouverture(new AppartenanceOrganisation(
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
                 new AppartenanceId(UUID.randomUUID()), LOCATAIRE, cheffe.id(),
                 new CibleAppartenance.Partenaire(new OrganisationPartenaireId(ancien)), new PeriodeAppartenance(DEBUT, Optional.of(AUJOURDHUI)))));
-        appartenances.appliquer(LOCATAIRE, new SuccessionAppartenances.Changement.Ouverture(new AppartenanceOrganisation(
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
                 new AppartenanceId(UUID.randomUUID()), LOCATAIRE, cheffe.id(),
                 new CibleAppartenance.Partenaire(new OrganisationPartenaireId(actuel)), PeriodeAppartenance.depuis(AUJOURDHUI))));
         ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "cheffe"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "cheffe", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.DuPrestataire(actuel));

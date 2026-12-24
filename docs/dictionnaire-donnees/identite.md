@@ -38,7 +38,7 @@
 | `modifie_le` | TIMESTAMPTZ | oui | now() |
 | `id` | UUID | oui | gen_random_uuid() |
 | `donneur_ordre` | BOOLEAN | oui | false |
-| `debut` | DATE | oui | CURRENT_DATE |
+| `debut` | DATE | oui | (now() AT TIME ZONE '${fuseau_plateforme}')::date |
 | `fin` | DATE | non |  |
 
 | Contrainte | Nature | Définition |

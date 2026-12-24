@@ -66,6 +66,7 @@ class AppartenanceDateeMigrationTest extends IntegrationPostgres {
         base.setDatabaseChangeLogLockTableName("essai_verrou_" + suffixe);
         liquibase = new Liquibase(FICHIER, new ClassLoaderResourceAccessor(), base);
         liquibase.setChangeLogParameter("role_application", ROLE_APPLICATION);
+        liquibase.setChangeLogParameter("fuseau_plateforme", "America/Toronto");
         liquibase.changeLogSync(new Contexts(), new LabelExpression());
         executer("INSERT INTO locataire.locataire (locataire_id, code, nom, langues_actives, fuseau_horaire, administrateur_initial) "
                 + "VALUES ('" + locataire + "', 'vf85-" + locataire.toString().substring(0, 8) + "', 'Tenant VF-85', 'fr-CA', "
@@ -99,7 +100,7 @@ class AppartenanceDateeMigrationTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitDaterLesAppartenancesExistantesEtRattacherExplicitementLesAutresUtilisateursAuDonneurDOrdre() throws Exception {
+    void doitDaterAuJourCivilDeLaPlateformeEtRattacherExplicitementLesAutresUtilisateursAuDonneurDOrdre() throws Exception {
         // Arrange
         liquibase.rollback(2, new Contexts(), new LabelExpression());
         executer("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id, modifie_le) VALUES ('"
@@ -113,8 +114,8 @@ class AppartenanceDateeMigrationTest extends IntegrationPostgres {
                 + "|| ' ' || coalesce(fin::text, '-') || ' ' || (id = md5(locataire_id::text || utilisateur_id::text || "
                 + "CASE WHEN donneur_ordre THEN 'vf85-donneur-ordre' ELSE 'vf85-appartenance' END)::uuid) "
                 + "FROM identite.appartenance_organisation WHERE locataire_id = '" + locataire + "' ORDER BY donneur_ordre"))
-                .containsExactly(cheffe + " false " + partenaire + " 2026-03-05 - true",
-                        gestionnaire + " true - 2025-11-03 - true");
+                .containsExactly(cheffe + " false " + partenaire + " 2026-03-04 - true",
+                        gestionnaire + " true - 2025-11-02 - true");
     }
 
     @Test
@@ -240,7 +241,8 @@ class AppartenanceDateeMigrationTest extends IntegrationPostgres {
         try (InputStream flux = AppartenanceDateeMigrationTest.class.getClassLoader().getResourceAsStream(FICHIER)) {
             String texte = new String(flux.readAllBytes(), StandardCharsets.UTF_8);
             int debut = texte.indexOf("\nDO $$", texte.indexOf(REPRISE)) + 1;
-            return texte.substring(debut, texte.indexOf("\n$$;", debut) + "\n$$;".length());
+            return texte.substring(debut, texte.indexOf("\n$$;", debut) + "\n$$;".length())
+                    .replace("${fuseau_plateforme}", "America/Toronto");
         }
     }
 }

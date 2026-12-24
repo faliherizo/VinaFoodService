@@ -87,7 +87,10 @@ public class EtapesConnexion {
         return reponse;
     }
 
-    /** Utilisateur actif du tenant muni d'un rôle « identite.lire » (une session ne porte aucune permission : résolues au serveur). */
+    /**
+     * Utilisateur actif du tenant, rattaché au donneur d'ordre (ADR 0201), muni d'un rôle « identite.lire » (une session ne porte
+     * aucune permission : résolues au serveur).
+     */
     private UUID roleDeLecture() {
         UUID role = UUID.randomUUID();
         var base = ContexteBdd.base();
@@ -97,6 +100,8 @@ public class EtapesConnexion {
                 .param("t", monde.locataire()).param("r", role).param("c", "lect-" + role.toString().substring(0, 8)).update();
         base.sql("INSERT INTO identite.permission_role (locataire_id, role_id, permission) VALUES (:t, :r, 'identite.lire')")
                 .param("t", monde.locataire()).param("r", role).update();
+        attendu(204, appeler(administrateur(), "PUT", "/api/v1/acces/utilisateurs/" + utilisateur + "/organisation",
+                corps().put("donneurOrdre", true)));
         return role;
     }
 

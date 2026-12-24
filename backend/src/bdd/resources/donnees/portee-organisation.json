@@ -75,6 +75,13 @@
         "partenaireId": "00000000-0000-4000-8000-000000000000"
       }
     },
+    "le rattachement de la gestionnaire au donneur d'ordre": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {
+        "donneurOrdre": true
+      }
+    },
     "le détachement de la gestionnaire": {
       "methode": "DELETE",
       "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation"

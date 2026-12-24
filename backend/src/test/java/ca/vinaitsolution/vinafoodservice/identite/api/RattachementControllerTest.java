@@ -16,6 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,6 +41,8 @@ class RattachementControllerTest extends IntegrationPostgres {
         String role = idCree(envoyer(administrateur, ACCES + "/roles", "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", "
                 + "\"permissions\": [\"organisation.lire\"]}"));
         idCree(envoyer(administrateur, ACCES + "/utilisateurs/" + compte + "/attributions", "{\"roleId\": \"" + role + "\"}"));
+        mvc.perform(put(ACCES + "/utilisateurs/" + compte + "/organisation").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"donneurOrdre\": true}")).andExpect(status().isNoContent());
     }
 
     @AfterEach

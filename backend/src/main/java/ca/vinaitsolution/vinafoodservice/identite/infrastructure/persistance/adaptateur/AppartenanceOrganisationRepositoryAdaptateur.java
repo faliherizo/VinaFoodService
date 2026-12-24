@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
@@ -9,7 +10,6 @@ import ca.vinaitsolution.vinafoodservice.identite.application.vue.AppartenanceVu
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AppartenanceModifieeEntreTemps;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.AppartenanceOrganisationRepository;
-import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances.Changement;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.CibleAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.AppartenanceOrganisationDepot;
@@ -50,22 +50,22 @@ public class AppartenanceOrganisationRepositoryAdaptateur implements Appartenanc
 
     @Override
     @Transactional
-    public void appliquer(LocataireId locataire, Changement changement) {
+    public void appliquer(LocataireId locataire, ChangementAppartenance changement) {
         portee.appliquer(locataire);
         switch (changement) {
-            case Changement.Aucun aucun -> {
+            case ChangementAppartenance.Aucun aucun -> {
                 // Rien à écrire : même cible, ou aucune période en cours.
             }
-            case Changement.Ouverture(AppartenanceOrganisation ouverte) -> ouvrir(ouverte);
-            case Changement.Correction(AppartenanceOrganisation corrigee) -> exiger(depot.corriger(locataire.valeur(),
+            case ChangementAppartenance.Ouverture(AppartenanceOrganisation ouverte) -> ouvrir(ouverte);
+            case ChangementAppartenance.Correction(AppartenanceOrganisation corrigee) -> exiger(depot.corriger(locataire.valeur(),
                     corrigee.id().valeur(), AppartenancePersistanceMappeur.estDonneurDOrdre(corrigee.cible()),
                     AppartenancePersistanceMappeur.partenaire(corrigee.cible())));
-            case Changement.Succession(AppartenanceOrganisation terminee, AppartenanceOrganisation ouverte) -> {
+            case ChangementAppartenance.Succession(AppartenanceOrganisation terminee, AppartenanceOrganisation ouverte) -> {
                 terminer(terminee);
                 ouvrir(ouverte);
             }
-            case Changement.Terminaison(AppartenanceOrganisation terminee) -> terminer(terminee);
-            case Changement.Retrait(AppartenanceOrganisation retiree) -> exiger(depot.retirer(locataire.valeur(), retiree.id().valeur()));
+            case ChangementAppartenance.Terminaison(AppartenanceOrganisation terminee) -> terminer(terminee);
+            case ChangementAppartenance.Retrait(AppartenanceOrganisation retiree) -> exiger(depot.retirer(locataire.valeur(), retiree.id().valeur()));
         }
     }
 

@@ -23,6 +23,8 @@ spring:
     contexts: ${VINAFOOD_LIQUIBASE_CONTEXTES:production}
     parameters:
       role_application: ${VINAFOOD_DB_UTILISATEUR:vinafood_application}
+      # Jour civil des dates posées par les migrations : celui de l'horloge de la plateforme (ADR 0198, 0201).
+      fuseau_plateforme: ${vinafood.fuseau-horaire}
   # ADR 0009 : Hibernate ne crée ni ne modifie jamais le schéma (Liquibase en est seul maître) ; aucune session ouverte
   # pendant le rendu de la réponse (chargements paresseux limités à la transaction de l'adaptateur).
   jpa:

@@ -56,7 +56,7 @@ export function useOrganisationsRattachables(): UseQueryResult<readonly Organisa
   return useQuery({ queryKey: clesIdentite.organisationsRattachables(session.locataire()), queryFn: () => gateway.listerOrganisations() });
 }
 
-/** null : l'utilisateur relève du donneur d'ordre. */
+/** Rattachement en vigueur (aucun : aucun accès) et historique daté (ADR 0201). */
 export function useOrganisationUtilisateur(utilisateur: string): UseQueryResult<RattachementUtilisateur> {
   const gateway = useAccesGateway();
   const session = useSession();

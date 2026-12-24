@@ -90,6 +90,17 @@ public final class Jetons {
         return jeton;
     }
 
+    /**
+     * Rattache au donneur d'ordre un utilisateur créé hors de {@link #porteur} (SQL, SCIM, invitation, connexion locale) : sans
+     * appartenance en vigueur, ses rôles n'ouvrent rien (ADR 0201, refus fermé).
+     */
+    public static void rattacherAuDonneurDOrdre(UUID locataire, UUID utilisateur) {
+        IntegrationPostgres.proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, id, utilisateur_id, "
+                        + "donneur_ordre, debut) VALUES (:t, :id, :u, true, :debut)")
+                .param("t", locataire).param("id", UUID.randomUUID()).param("u", utilisateur).param("debut", DEBUT_APPARTENANCE)
+                .update();
+    }
+
     /** Jeton bien signé d'un tenant inscrit, mais sans sujet : personne n'est authentifié (tests de pénétration). */
     public static String porteurSansSujet(UUID locataire, String... permissions) {
         inscrire(locataire);

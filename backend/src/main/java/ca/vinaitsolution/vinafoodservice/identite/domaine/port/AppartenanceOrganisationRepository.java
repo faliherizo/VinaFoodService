@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.identite.domaine.port;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
-import ca.vinaitsolution.vinafoodservice.identite.domaine.service.SuccessionAppartenances;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 
 import java.util.Optional;
@@ -14,10 +14,10 @@ public interface AppartenanceOrganisationRepository {
     Optional<AppartenanceOrganisation> enCours(LocataireId locataire, UtilisateurId utilisateur);
 
     /**
-     * Écrit le changement décidé par {@link SuccessionAppartenances}.
+     * Écrit le changement décidé par {@code SuccessionAppartenances}.
      *
      * @throws ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AppartenanceModifieeEntreTemps si la période en cours
      *         lue n'est plus en cours, ou si une autre l'a précédé
      */
-    void appliquer(LocataireId locataire, SuccessionAppartenances.Changement changement);
+    void appliquer(LocataireId locataire, ChangementAppartenance changement);
 }

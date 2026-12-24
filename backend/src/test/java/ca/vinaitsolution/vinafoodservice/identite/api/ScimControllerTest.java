@@ -146,7 +146,7 @@ class ScimControllerTest extends IntegrationPostgres {
     @Test
     void doitDonnerLesRolesDuGroupeAuMembrePuisLesRetirer() throws Exception {
         // Arrange
-        String jeanne = utilisateur("jtremblay");
+        String jeanne = utilisateurRattache("jtremblay");
         String cuisiniers = groupe("Cuisiniers", jeanne);
         lier(cuisiniers);
         lire(personne("oid-jtremblay"), "/api/v1/installations").andExpect(status().isOk());
@@ -339,7 +339,7 @@ class ScimControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserQuUnMembreDuGroupeChangeLesRolesDeSonPropreGroupe() throws Exception {
         // Arrange
-        String jeanne = utilisateur("jtremblay");
+        String jeanne = utilisateurRattache("jtremblay");
         String administration = groupe("Administration", jeanne);
         String acces = JsonPath.read(envoyer(administrateur, post("/api/v1/acces/roles"), "{\"code\": \"acces\", \"nom\": \"Accès\", "
                 + "\"permissions\": [\"identite.lire\", \"identite.administrer\"]}").andExpect(status().isCreated()).andReturn()
@@ -428,6 +428,14 @@ class ScimControllerTest extends IntegrationPostgres {
 
     private ResultActions lire(String jeton, String chemin) throws Exception {
         return mvc.perform(get(chemin).header(HttpHeaders.AUTHORIZATION, jeton));
+    }
+
+    /** Utilisateur provisionné, puis rattaché au donneur d'ordre par l'administrateur : SCIM ne rattache personne (ADR 0201). */
+    private String utilisateurRattache(String nom) throws Exception {
+        String id = utilisateur(nom);
+        envoyer(administrateur, put("/api/v1/acces/utilisateurs/" + id + "/organisation"), "{\"donneurOrdre\": true}")
+                .andExpect(status().isNoContent());
+        return id;
     }
 
     private ResultActions envoyer(String jeton, MockHttpServletRequestBuilder requete, String corps) throws Exception {
