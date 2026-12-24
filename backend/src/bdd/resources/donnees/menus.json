@@ -99,6 +99,37 @@
     "le retour sans commentaire": {
       "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
       "corps": { "commentaire": "" }
+    },
+    "l'activation du gabarit en version 2": {
+      "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation", "entetes": { "If-Match": "\"4\"" }
+    },
+    "les variantes du poulet à la crème": {
+      "methode": "GET", "chemin": "/api/v1/menu/mets/variantes?recetteId=${recette}"
+    },
+    "le dîner du jour 1 servi au tofu": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"],
+        "variantes": [{ "recetteId": "${recette}", "substitutions": [{ "rang": 1, "denreeId": "${tofu}" }] }],
+        "motif": "Livraison de poulet manquée" }
+    },
+    "le dîner du jour 1 avec une substitution non prévue": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"],
+        "variantes": [{ "recetteId": "${recette}", "substitutions": [{ "rang": 1, "denreeId": "${diner}" }] }] }
+    },
+    "les paramètres du coût par convive": {
+      "methode": "GET", "chemin": "/api/v1/menu/parametres-cout"
+    },
+    "la popularité observée retenue pour le coût par convive": {
+      "methode": "PUT", "chemin": "/api/v1/menu/parametres-cout", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "strategie": "popularite-observee" }
+    },
+    "une stratégie du coût par convive inconnue": {
+      "methode": "PUT", "chemin": "/api/v1/menu/parametres-cout", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "strategie": "au-hasard" }
+    },
+    "la stratégie du coût par convive sans version lue": {
+      "methode": "PUT", "chemin": "/api/v1/menu/parametres-cout", "corps": { "strategie": "popularite-observee" }
     }
   }
 }

@@ -79,6 +79,19 @@ quel site ni quelle date des prix, ni comment chiffrer un gabarit dans une liste
 | Gabarit dans une liste | Le coût d'un gabarit dépend de la variante servie (EF-02) | Un coût unique laisserait croire qu'il est fixe | **Coût de la composition prévue** et intervalle « **Variable** » au bottin ; sur la fiche, le coût suit la variante choisie et l'intervalle de la variante lue est écrit après « Variable » | Fourchette min–max des variantes : combinatoire bornée à calculer, une route de plus | VF-88 · aucun ADR (ADR 0115) |
 | Devise des bornes des intervalles | Les bornes (écran 07, VF-06) se saisissaient en « $ par portion » | Un tenant tenu dans une autre devise lirait des bornes en dollars | Coûts **et** bornes s'expriment dans la **devise de tenue** : chaque réponse la porte (`devise`) ; la saisie des bornes dit « par portion », sans symbole figé | Bornes dans une autre devise que la tenue : une devise par borne, à saisir | VF-88 · aucun ADR |
 
+## Coûts des menus (VF-89)
+
+EF-11 demande le coût prévisionnel de ce qui est servi ; l'appel ne dit ni comment un menu retient la variante d'un gabarit, ni
+comment partager le coût d'un repas qui offre plusieurs choix.
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Variante servie | Le menu chiffrait la composition prévue d'un gabarit ; la variante n'existait que sur la fiche (VF-88) | Le coût d'un cycle au tofu est celui du poulet | La variante est **une donnée du repas du cycle** (rang → denrée), validée contre la version active et tracée ; elle survit à une recommandation ou à un scénario pour les mets restés au repas | Variante par jour de service plutôt que par repas du cycle : une clé de plus sur la même donnée | VF-89 · [ADR 0204](../adr/0204-variante-servie-et-cout-par-convive-pondere-par-la-popularite.md) |
+| Pondération du coût par convive | Parts égales entre les choix (ADR 0121) ; popularité observée connue depuis VF-17 | Un plat cher et peu pris pèse comme un plat pris par tous | **Stratégie du tenant** : `parts-egales` par défaut, `popularite-observee` sur demande ; **repli publié** sur les parts égales pour un repas non estimé, ou dont un choix n'a pas de type, ou qui n'offre qu'un type | Pondération par les effectifs prévus ou les quantités (VF-18) : une stratégie de plus au registre | VF-89 · ADR 0204 |
+| Part d'un mets sans coût | Un mets sans version active ou dont la variante n'est plus prévue n'a pas de coût | Le compter à 0 $ sous-estime le repas sans le dire | Sa part **n'est jamais redistribuée** aux autres choix : le montant est un minimum (« au moins »), le mets est nommé avec sa cause | Redistribuer la part aux mets chiffrés : un changement de la politique, publié dans ses facteurs | VF-89 · ADR 0204 |
+| Coûts par plat dans la grille | La maquette 09 prévoit la case sans dire quand elle est cochée | Sans valeur par défaut, l'écran large reste vide d'information | Case offerte aux porteurs de `cout.lire` ; **cochée d'office à 1 680 px** et plus, décochable ; sous 1 680 px, décochée | Autre seuil, ou préférence mémorisée par personne : une constante, ou une préférence de session | VF-89 · aucun ADR |
+| Production et besoins | Besoins en denrées (VF-09) et fiche de production lisent la composition prévue | Un menu servi au tofu commande du poulet | **Hors périmètre** de VF-89 : suite proposée, par le même port `recette.VariantesServies` | — | VF-89 · ADR 0204 (conséquences) |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33, Q-34, Q-38 et Q-39 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou
