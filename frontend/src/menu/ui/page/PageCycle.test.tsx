@@ -25,11 +25,11 @@ const METS: readonly MetsClasse[] = [
 ];
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [{ jour: 3, journeeThematiqueId: "j-bar" }], version: 2, validation: VALIDATION_VIERGE, repas: [
-    { jour: 1, typeRepasId: "t-diner", choix: [
+    { variantes: [], jour: 1, typeRepasId: "t-diner", choix: [
       { id: "m-pate", nom: "Pâté chinois", typePlatId: "tp-plat", estActif: true },
       { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, estActif: true }] },
-    { jour: 2, typeRepasId: "t-souper", choix: [{ id: "m-ancien", nom: null, typePlatId: null, estActif: false }] },
-    { jour: 9, typeRepasId: "t-souper", choix: [{ id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }] }] };
+    { variantes: [], jour: 2, typeRepasId: "t-souper", choix: [{ id: "m-ancien", nom: null, typePlatId: null, estActif: false }] },
+    { variantes: [], jour: 9, typeRepasId: "t-souper", choix: [{ id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }] }] };
 const SOUMIS: Cycle = { ...HIVER, etat: "EN_VALIDATION", validation: { ...VALIDATION_VIERGE, soumisPar: "Alex Morin", soumisLe: "2026-12-04T14:00:00Z" } };
 const CONTROLES: Controles = { date: "2026-12-05", estBloquant: false, regles: [
   { regleId: "r1", strategie: "non-redondance", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
@@ -40,7 +40,7 @@ const CONTROLES_EXPLIQUES: Controles = { date: "2026-12-05", estBloquant: true, 
   { regleId: "r3", strategie: "equilibre-cout", severite: "AVERTISSEMENT", statut: "CONFORME", violations: [],
     facteurs: [{ code: "nonClasses", valeur: "2" }, { code: "metsNonClasse", valeur: "m-tarte" }, { code: "metsNonClasse", valeur: "m-ancien" }] },
   { regleId: "r4", strategie: "harmonie", severite: "BLOQUANTE", statut: "STRATEGIE_INDISPONIBLE", violations: [], facteurs: [] }] };
-const COUT: CoutPrevisionnel = { date: "2026-12-05", regle: "parts-egales", cout: 15.5, estPartiel: true, moyenneParJour: 7.75,
+const COUT: CoutPrevisionnel = { facteurs: { strategie: "parts-egales", repasParPopularite: 0, repasPartsEgales: 2 }, date: "2026-12-05", regle: "parts-egales", cout: 15.5, estPartiel: true, moyenneParJour: 7.75,
   jours: [{ jour: 1, cout: 8, estPartiel: false, repas: [] }, { jour: 9, cout: 7.5, estPartiel: true, repas: [] }], metsIncomplets: ["m-tarte", "m-ancien"] };
 const CONFLIT = new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Camille Roy", modifieLe: "2026-12-04T15:30:00Z" });
 
@@ -295,7 +295,7 @@ describe("PageCycle", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const huit = Array.from({ length: 8 }, (_, rang) => ({ id: `m-${String(rang)}`, nom: `Mets ${String(rang)}`, typePlatId: null, estActif: true }));
-    rendreRoute(CHEMIN, { menu: menu({ ...HIVER, repas: [{ jour: 4, typeRepasId: "t-diner", choix: huit }] }), configuration: avec("menu.ecrire") });
+    rendreRoute(CHEMIN, { menu: menu({ ...HIVER, repas: [{ variantes: [], jour: 4, typeRepasId: "t-diner", choix: huit }] }), configuration: avec("menu.ecrire") });
 
     // Act
     await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 4" }));
@@ -496,7 +496,7 @@ describe("PageCycle", () => {
   it("lit l'historique : un mets qui n'est plus servi est dit retiré du cycle", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    const contenu: ContenuMenu = { modifications: [{ jour: 1, typeRepasId: "t-diner", avant: ["m-disparu"], apres: ["m-pate", "m-soupe"],
+    const contenu: ContenuMenu = { modifications: [{ variantesAvant: [], variantesApres: [], jour: 1, typeRepasId: "t-diner", avant: ["m-disparu"], apres: ["m-pate", "m-soupe"],
       motif: null, auteur: "Alex Morin", le: "2026-12-04T14:00:00Z" }] };
     const { container } = rendreRoute(CHEMIN, { menu: menu(HIVER, contenu), configuration: avec() });
 

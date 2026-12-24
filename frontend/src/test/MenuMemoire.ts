@@ -1,7 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { MenuGateway } from "../menu/application/port/MenuGateway";
 import {
-  VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type MetsClasse, type ModificationMenu, type PopularitesCycle,
+  VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ModificationMenu, type ParametresCout,
+  type PopularitesCycle,
   type ReferencesMenu, type Regle,
   type SaisieRegle, type SaisieRepas, type Strategie,
 } from "../menu/domaine/modele/Composition";
@@ -53,7 +54,14 @@ export interface ContenuMenu {
   readonly simulations?: ContenuSimulations;
   /** Menu du jour servi pour le site et le jour demandés (VF-42) ; absent : aucun site consultable. */
   readonly menuDuJour?: (siteId: string, jour: string) => MenuDuJour;
+  /** Gabarits des mets à composantes substituables (VF-89) ; absent : aucun. */
+  readonly gabarits?: readonly GabaritMets[];
+  /** Stratégie du coût par convive (VF-89) ; absent : parts égales, jamais fixée. */
+  readonly parametresCout?: ParametresCout;
 }
+
+/** Stratégies du coût par convive offertes côté serveur (VF-89). */
+export const STRATEGIES_COUT_CONVIVE = ["parts-egales", "popularite-observee"] as const;
 
 /** Menu du jour d'un résident sans site consultable. */
 export const MENU_DU_JOUR_SANS_SITE: MenuDuJour = { site: null, sites: [], jour: null, aujourdhui: null, precedent: null, suivant: null,
@@ -89,6 +97,10 @@ export class MenuMemoire implements MenuGateway {
   /** Décisions reçues, telles qu'envoyées par l'écran. */
   readonly decisionsRecues: DecisionAPrendre[] = [];
   private compteur = 0;
+  /** Stratégie courante du coût par convive (VF-89). */
+  parametresCout: ParametresCout;
+  /** Mets demandés aux variantes, dans l'ordre (VF-89). */
+  readonly demandesVariantes: (readonly string[])[] = [];
   /** Périodes demandées au calendrier, dans l'ordre. */
   readonly periodes: { du: string; au: string }[] = [];
   /** Sites et jours demandés au menu du jour, dans l'ordre (VF-42). */
@@ -102,6 +114,8 @@ export class MenuMemoire implements MenuGateway {
     this.regles = [...(contenu.regles ?? [])];
     this.modifications = [...(contenu.modifications ?? [])];
     this.decisions = [...(contenu.decisions ?? [])];
+    this.parametresCout = contenu.parametresCout ?? { strategie: "parts-egales", version: 0, appliquee: "parts-egales",
+      strategies: [...STRATEGIES_COUT_CONVIVE] };
     this.simulations = new SimulationsMemoire({ trouver: (id) => this.trouver(id), remplacer: (cycle) => this.remplacer(cycle) },
       contenu.simulations);
   }
@@ -194,12 +208,15 @@ export class MenuMemoire implements MenuGateway {
       const cycle = this.modifiable(id);
       verifierVersion(cycle.version, version);
       this.validerChoix(saisie.choix);
-      const avant = repasDe(cycle.repas, saisie.jour, saisie.typeRepasId)?.choix.map((mets) => mets.id) ?? [];
+      const precedent = repasDe(cycle.repas, saisie.jour, saisie.typeRepasId);
+      const avant = precedent?.choix.map((mets) => mets.id) ?? [];
       const autres = cycle.repas.filter((repas) => repas.jour !== saisie.jour || repas.typeRepasId !== saisie.typeRepasId);
       const choix = saisie.choix.map((idMets) => ({ id: idMets, nom: this.nomDuMets(idMets), typePlatId: null, estActif: true }));
+      const variantes = choix.length === 0 ? [] : [...saisie.variantes];
       this.remplacer({ ...cycle, version: cycle.version + 1,
-        repas: choix.length === 0 ? autres : [...autres, { jour: saisie.jour, typeRepasId: saisie.typeRepasId, choix }] });
+        repas: choix.length === 0 ? autres : [...autres, { jour: saisie.jour, typeRepasId: saisie.typeRepasId, choix, variantes }] });
       this.modifications.unshift({ jour: saisie.jour, typeRepasId: saisie.typeRepasId, avant, apres: [...saisie.choix],
+        variantesAvant: precedent?.variantes ?? [], variantesApres: variantes,
         motif: saisie.motif.trim() === "" ? null : saisie.motif.trim(), auteur: SUJET, le: "2026-12-05T14:00:00Z" });
     });
   }
@@ -256,6 +273,25 @@ export class MenuMemoire implements MenuGateway {
       this.trouver(id);
       return { elements: this.modifications.slice((page - 1) * TAILLE, page * TAILLE), page,
         totalPages: Math.max(1, Math.ceil(this.modifications.length / TAILLE)) };
+    });
+  }
+
+  lireVariantesMets(recettes: readonly string[]): Promise<readonly GabaritMets[]> {
+    this.demandesVariantes.push([...recettes]);
+    return Promise.resolve((this.contenu.gabarits ?? []).filter((gabarit) => recettes.includes(gabarit.recetteId)));
+  }
+
+  lireParametresCout(): Promise<ParametresCout> {
+    return Promise.resolve(this.parametresCout);
+  }
+
+  remplacerParametresCout(strategie: string, version: number): Promise<void> {
+    return this.executer(() => {
+      verifierVersion(this.parametresCout.version, version);
+      if (!this.parametresCout.strategies.includes(strategie)) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "strategie", code: "menu.parametres-cout.strategie-inconnue" }]);
+      }
+      this.parametresCout = { ...this.parametresCout, strategie, appliquee: strategie, version: this.parametresCout.version + 1 };
     });
   }
 
@@ -384,7 +420,7 @@ export class MenuMemoire implements MenuGateway {
     const autres = cycle.repas.filter((candidat) => candidat !== repas);
     const conserves = (repas?.choix ?? []).filter((mets) => mets.id !== proposition.remplace?.recetteId);
     this.remplacer({ ...cycle, version: cycle.version + 1, repas: [...autres, { jour: proposition.jour, typeRepasId: proposition.typeRepasId,
-      choix: [...conserves, { id: proposition.propose.recetteId, nom: proposition.propose.nom, typePlatId: null, estActif: true }] }] });
+      variantes: (repas?.variantes ?? []).filter((variante) => variante.recetteId !== proposition.remplace?.recetteId), choix: [...conserves, { id: proposition.propose.recetteId, nom: proposition.propose.nom, typePlatId: null, estActif: true }] }] });
   }
 
   private tracer(proposition: Proposition, decision: DecisionAPrendre, version: number): void {

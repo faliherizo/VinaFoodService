@@ -13,7 +13,7 @@ import type { DemandeSimulation, ScenarioResume } from "../../domaine/modele/Sim
 
 const CHEMIN = "/planification/recommandations";
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
-  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ jour: 3, typeRepasId: "t-souper",
+  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], jour: 3, typeRepasId: "t-souper",
     choix: [{ id: "m-saute", nom: "Sauté", typePlatId: null, estActif: true }] }] };
 const APPROUVE: Cycle = { ...HIVER, id: "c-ete", nom: "Cycle été", etat: "APPROUVE" };
 const BOTTIN: readonly MetsClasse[] = Array.from({ length: 12 }, (_, rang) => ({ id: `m-${String(rang + 1)}`,

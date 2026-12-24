@@ -7,10 +7,10 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useComposerRepas, useMets, usePopularites } from "../../application/cas-utilisation/useComposition";
-import type { PopulariteRepas, ReferencesMenu } from "../../domaine/modele/Composition";
+import { useComposerRepas, useMets, usePopularites, useVariantesMets } from "../../application/cas-utilisation/useComposition";
+import type { DenreeGabarit, GabaritMets, PopulariteRepas, ReferencesMenu, VarianteServie } from "../../domaine/modele/Composition";
 import type { Cycle } from "../../domaine/modele/Cycle";
-import { CHOIX_MAXIMUM, deplacer, libelleDe, repasDe } from "../../domaine/regle/composition";
+import { CHOIX_MAXIMUM, deplacer, libelleDe, repasDe, variantesSaisies } from "../../domaine/regle/composition";
 import { formaterPopularite, populariteDuRepas, texteFacteurPopularite } from "../../domaine/regle/popularite";
 import { FiltreTypePlat } from "../composant/FiltreTypePlat";
 
@@ -163,6 +163,80 @@ function SectionPopularite({ cycle, jour, typeRepasId, references }: ProprietesS
   );
 }
 
+/** Rang → denrée retenue, par mets ; seuls les mets en variante y figurent. */
+type ChoixVariantes = ReadonlyMap<string, ReadonlyMap<number, string>>;
+
+function choixInitiaux(variantes: readonly VarianteServie[]): ChoixVariantes {
+  return new Map(variantes.map((variante) => [variante.recetteId, new Map(variante.substitutions.map((sub) => [sub.rang, sub.denreeId]))]));
+}
+
+interface ProprietesVariantes {
+  readonly choix: readonly Choix[];
+  readonly variantes: ChoixVariantes;
+  readonly erreur: unknown;
+  readonly onChanger: (variantes: ChoixVariantes) => void;
+  readonly onGabarits: (gabarits: readonly GabaritMets[]) => void;
+}
+
+function nomDenree(denree: DenreeGabarit, inconnue: string): string {
+  return denree.nom ?? inconnue;
+}
+
+/**
+ * Section « Variantes servies » (VF-89, EF-02) : pour chaque plat choisi qui est un gabarit, une liste par composante substituable
+ * (la denrée prévue d'abord) ; le plat est chiffré au coût de sa variante.
+ */
+function SectionVariantes({ choix, variantes, erreur, onChanger, onGabarits }: ProprietesVariantes) {
+  const { t } = useTranslation();
+  const lus = useVariantesMets(choix.map((element) => element.id));
+  const gabarits = lus.data ?? [];
+  const envoyees = variantesSaisies(variantes, gabarits);
+  const choisir = (recetteId: string, rang: number, denreeId: string) => {
+    const suivante = new Map(variantes);
+    suivante.set(recetteId, new Map(variantes.get(recetteId) ?? []).set(rang, denreeId));
+    onGabarits(gabarits);
+    onChanger(suivante);
+  };
+  if (choix.length === 0) return null;
+  return (
+    <section aria-labelledby="titre-variantes-repas">
+      <h3 id="titre-variantes-repas">{t("menu.variante.titre")}</h3>
+      {lus.isPending && <p role="status">{t("commun.chargement")}</p>}
+      {lus.isError && <AlerteErreur erreur={lus.error} />}
+      {lus.isSuccess && gabarits.length === 0 && <p>{t("menu.variante.aucune")}</p>}
+      {choix.flatMap((element) => {
+        const gabarit = gabarits.find((candidat) => candidat.recetteId === element.id);
+        if (gabarit === undefined) return [];
+        const rangEnvoye = envoyees.findIndex((variante) => variante.recetteId === element.id);
+        const code = erreur instanceof ErreurApi && rangEnvoye >= 0 ? erreur.erreurDuChamp(`variantes[${String(rangEnvoye)}].substitutions`)
+          : undefined;
+        return [(
+          <fieldset key={element.id}>
+            <legend>{element.nom}</legend>
+            {gabarit.composantes.map((composante) => {
+              const inconnue = t("menu.variante.denreeInconnue");
+              const id = `variante-${element.id}-${String(composante.rang)}`;
+              return (
+                <p key={composante.rang} className="champ">
+                  <label htmlFor={id}>{t("menu.variante.composante", { prevue: nomDenree(composante.prevue, inconnue) })}</label>
+                  <select id={id} value={variantes.get(element.id)?.get(composante.rang) ?? composante.prevue.id}
+                    onChange={(evenement) => choisir(element.id, composante.rang, evenement.currentTarget.value)}>
+                    <option value={composante.prevue.id}>{t("menu.variante.prevue", { nom: nomDenree(composante.prevue, inconnue) })}</option>
+                    {composante.substituts.map((substitut) => (
+                      <option key={substitut.id} value={substitut.id}>{nomDenree(substitut, inconnue)}</option>
+                    ))}
+                  </select>
+                </p>
+              );
+            })}
+            {code !== undefined && <p className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
+          </fieldset>
+        )];
+      })}
+    </section>
+  );
+}
+
 /** Erreur hors des champs : conflit de version (relire sans effacer la saisie), sinon le refus annoncé par son code. */
 function ErreurComposition({ erreur, onRecharger, enRechargement }: { readonly erreur: Error; readonly onRecharger: () => void;
   readonly enRechargement: boolean }) {
@@ -182,17 +256,24 @@ export function ModaleChoixRepas({ cycle, jour, typeRepasId, references, onRecha
   const initiaux = (repasDe(cycle.repas, jour, typeRepasId)?.choix ?? [])
     .map((mets) => ({ id: mets.id, nom: mets.nom ?? t("menu.grille.metsInactif") }));
   const [choix, setChoix] = useState<readonly Choix[]>(initiaux);
+  const [variantes, setVariantes] = useState<ChoixVariantes>(choixInitiaux(repasDe(cycle.repas, jour, typeRepasId)?.variantes ?? []));
+  const [gabarits, setGabarits] = useState<readonly GabaritMets[]>([]);
   const repas = libelleDe(references.typesRepas, typeRepasId, i18n.language);
   const enregistrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const motif = valeurDuChamp(new FormData(evenement.currentTarget), "motif");
-    composition.mutate({ saisie: { jour, typeRepasId, choix: choix.map((element) => element.id), motif }, version: cycle.version },
+    const ids = choix.map((element) => element.id);
+    const gardees = new Map([...variantes].filter(([recetteId]) => ids.includes(recetteId)));
+    const servies = gabarits.length > 0 ? variantesSaisies(gardees, gabarits)
+      : (repasDe(cycle.repas, jour, typeRepasId)?.variantes ?? []).filter((variante) => ids.includes(variante.recetteId));
+    composition.mutate({ saisie: { jour, typeRepasId, choix: ids, variantes: servies, motif }, version: cycle.version },
       { onSuccess: onFermer });
   };
   return (
     <ModaleDialogue titre={t("menu.choix.titre", { repas, jour })} onFermer={onFermer}>
       <p>{t("menu.choix.explication")}</p>
       <ListeChoix choix={choix} erreur={composition.error} onChanger={setChoix} />
+      <SectionVariantes choix={choix} variantes={variantes} erreur={composition.error} onChanger={setVariantes} onGabarits={setGabarits} />
       <SectionPopularite cycle={cycle} jour={jour} typeRepasId={typeRepasId} references={references} />
       <AjoutMets references={references} choix={choix} onAjouter={(ajout) => setChoix([...choix, ajout])} />
       <form onSubmit={enregistrer} noValidate>

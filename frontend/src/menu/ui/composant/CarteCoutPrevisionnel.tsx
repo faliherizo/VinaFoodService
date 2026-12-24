@@ -31,8 +31,9 @@ function TableauCoutsJours({ cout, montant }: { readonly cout: CoutPrevisionnel;
 }
 
 /**
- * Carte « Coût prévisionnel » (EF-11, ADR 0121) : coût par convive du cycle et moyenne par jour, puis le coût de chaque jour ; un
- * montant partiel est écrit « au moins », et les mets sans coût complet sont nommés (jamais comptés à 0 $ sans le dire).
+ * Carte « Coût prévisionnel » (EF-11, ADR 0121, 0204) : coût par convive du cycle et moyenne par jour, la stratégie appliquée et le
+ * nombre de repas pondérés par la popularité ou aux parts égales (facteurs, ADR 0104), puis le coût de chaque jour ; un montant
+ * partiel est écrit « au moins », et les mets sans coût complet sont nommés (jamais comptés à 0 $ sans le dire).
  */
 export function CarteCoutPrevisionnel({ cout, noms }: Proprietes) {
   const { t, i18n } = useTranslation();
@@ -54,6 +55,8 @@ export function CarteCoutPrevisionnel({ cout, noms }: Proprietes) {
         </div>
       </dl>
       <p>{t(`menu.cout.regle.${cout.regle}`, { defaultValue: cout.regle })}</p>
+      {cout.facteurs.strategie !== cout.regle && <p>{t("menu.cout.strategieRetenue", { strategie: cout.facteurs.strategie })}</p>}
+      <p>{t("menu.cout.ponderation", { popularite: cout.facteurs.repasParPopularite, partsEgales: cout.facteurs.repasPartsEgales })}</p>
       {incomplets.length > 0 && <p>{t("menu.cout.incomplets", { mets: formaterListe(incomplets, i18n.language) })}</p>}
       {cout.jours.length > 0 && <TableauCoutsJours cout={cout} montant={montant} />}
     </section>

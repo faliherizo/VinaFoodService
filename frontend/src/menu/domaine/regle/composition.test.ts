@@ -59,10 +59,10 @@ describe("composition", () => {
 
   it("trouve le repas d'un jour et d'un type", () => {
     // Act
-    const repas = repasDe([{ jour: 2, typeRepasId: "souper", choix: [] }], 2, "souper");
+    const repas = repasDe([{ variantes: [], jour: 2, typeRepasId: "souper", choix: [] }], 2, "souper");
 
     // Assert
-    expect(repas).toEqual({ jour: 2, typeRepasId: "souper", choix: [] });
+    expect(repas).toEqual({ jour: 2, typeRepasId: "souper", choix: [], variantes: [] });
   });
 
   it.each([[1, "diner", true], [1, "souper", false], [2, "diner", false]])("signale le repas du jour %i (%s) : %s", (jour, type, attendu) => {
@@ -114,7 +114,7 @@ describe("composition", () => {
     const oublie = { ...DINER, id: "brunch", estEnVigueur: false };
 
     // Act
-    const types = typesAffiches([DINER, retire, oublie], [{ jour: 1, typeRepasId: "collation", choix: [] }]);
+    const types = typesAffiches([DINER, retire, oublie], [{ variantes: [], jour: 1, typeRepasId: "collation", choix: [] }]);
 
     // Assert
     expect(types.map((type) => type.id)).toEqual(["diner", "collation"]);
@@ -122,7 +122,7 @@ describe("composition", () => {
 
   it("nomme les mets servis, sauf ceux sans version active", () => {
     // Act
-    const noms = nomsDesMets([{ jour: 1, typeRepasId: "diner", choix: [
+    const noms = nomsDesMets([{ variantes: [], jour: 1, typeRepasId: "diner", choix: [
       { id: "m1", nom: "Pâté chinois", typePlatId: null, estActif: true },
       { id: "m2", nom: null, typePlatId: null, estActif: false },
     ] }]);

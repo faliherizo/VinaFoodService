@@ -1,6 +1,6 @@
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, Regle, SaisieRegle, SaisieRepas,
-  Strategie,
+  Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, Regle,
+  SaisieRegle, SaisieRepas, Strategie,
 } from "../../domaine/modele/Composition";
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
@@ -30,6 +30,8 @@ export interface CompositionGateway {
   lireReferences(): Promise<ReferencesMenu>;
   /** `typePlatId` vide : tous les types de plat. */
   listerMets(typePlatId: string, page: number): Promise<PageListe<MetsClasse>>;
+  /** Gabarits parmi 1 à 8 mets, et leurs composantes substituables (VF-89) ; un mets qui n'en est pas un est absent. */
+  lireVariantesMets(recettes: readonly string[]): Promise<readonly GabaritMets[]>;
   composerRepas(cycle: string, saisie: SaisieRepas, version: number): Promise<void>;
   soumettreCycle(cycle: string, version: number): Promise<void>;
   approuverCycle(cycle: string, version: number): Promise<void>;
@@ -48,6 +50,9 @@ export interface ReglesGateway {
   creerRegle(saisie: SaisieRegle): Promise<string>;
   modifierRegle(id: string, saisie: SaisieRegle, version: number): Promise<void>;
   classerMets(recetteId: string, familles: readonly string[], version: number): Promise<void>;
+  /** Stratégie du coût par convive du tenant (VF-89, ADR 0204). */
+  lireParametresCout(): Promise<ParametresCout>;
+  remplacerParametresCout(strategie: string, version: number): Promise<void>;
 }
 
 /** Recommandations expliquées d'un cycle, décidées par une personne (VF-19 ; EF-26, EF-48, EF-49 ; ADR 0104). */

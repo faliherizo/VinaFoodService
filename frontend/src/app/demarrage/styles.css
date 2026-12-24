@@ -505,6 +505,9 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .choix-principal { font-weight: 700; }
 /* VF-17 : popularité prévue d'un mets sous son nom, en texte courant (contraste du corps), jamais en gras ni par la couleur seule. */
 .popularite-mets { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+.variante-servie { display: block; font-weight: 400; font-style: italic; overflow-wrap: anywhere; }
+.cout-plat { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+.cause-cout { display: block; font-size: 0.875rem; overflow-wrap: anywhere; }
 .colonnes-cycle { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   margin-top: var(--espace); }
 .colonnes-cycle section { margin: 0; }

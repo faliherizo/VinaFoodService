@@ -988,7 +988,14 @@
       "cout.recette.introuvable": "Cette recette ou cette version est introuvable.",
       "cout.substitution.invalide": "Le choix de composante est mal formé : rechargez la fiche.",
       "cout.portions.invalides": "Saisissez un nombre entier de portions à produire de 1 à 100 000.",
-      "cout.recettes.selection-invalide": "Le coût se lit pour 1 à 100 recettes à la fois : rechargez la page."
+      "cout.recettes.selection-invalide": "Le coût se lit pour 1 à 100 recettes à la fois : rechargez la page.",
+      "menu.variante.invalide": "Les substitutions de cette variante sont invalides : un rang (à partir de 1) et une denrée par composante, sans répétition.",
+      "menu.variante.en-double": "Un même mets ne peut avoir qu'une variante par repas.",
+      "menu.variante.non-prevue": "La version active de ce mets ne prévoit pas cette substitution.",
+      "menu.variante.mets-absent": "La variante vise un mets qui n'est pas parmi les choix du repas.",
+      "menu.cycle.variantes-trop-nombreuses": "Le cycle compte déjà 500 variantes servies distinctes.",
+      "menu.variantes.selection-invalide": "Choisissez de 1 à 8 mets.",
+      "menu.parametres-cout.strategie-inconnue": "Cette stratégie du coût par convive n'est pas offerte."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -4093,11 +4100,14 @@
       "moyenne": "Coût moyen par jour",
       "auMoins": "au moins {{montant}}",
       "regle": {
-        "parts-egales": "Chaque choix d'un repas compte à parts égales dans son coût par convive."
+        "parts-egales": "Chaque choix d'un repas compte à parts égales dans son coût par convive.",
+        "popularite-observee": "Chaque choix d'un repas compte selon la popularité observée de son type de plat ; sans popularité estimée, le repas revient aux parts égales."
       },
       "incomplets": "Mets sans coût complet : {{mets}}",
       "jour": "Jour",
-      "coutJour": "Coût par convive"
+      "coutJour": "Coût par convive",
+      "ponderation": "Repas pondérés par la popularité : {{popularite}} ; repas aux parts égales : {{partsEgales}}.",
+      "strategieRetenue": "Stratégie retenue par le tenant : {{strategie}} (elle n'est plus offerte ; les parts égales s'appliquent)."
     },
     "historique": {
       "titre": "Historique des modifications de {{nom}}",
@@ -4496,6 +4506,36 @@
       "aucunRepas": "Aucun repas n'est servi ce jour.",
       "aucunSite": "Aucun site ne vous donne accès à son menu du jour.",
       "demanderTraiteur": "Demander un service de traiteur"
+    },
+    "coutPlat": {
+      "afficher": "Afficher les coûts par plat",
+      "masque": "Coût par portion : ",
+      "nonDisponible": "Non disponible",
+      "cause": {
+        "SANS_VERSION_ACTIVE": "Aucune version active",
+        "VARIANTE_NON_PREVUE": "Variante non prévue par la version active",
+        "COUT_PARTIEL": "Prix manquant pour au moins un ingrédient"
+      }
+    },
+    "variante": {
+      "titre": "Variantes servies",
+      "aucune": "Aucun mets choisi n'offre de composante substituable.",
+      "composante": "Au lieu de {{prevue}}",
+      "prevue": "{{nom}} (prévu)",
+      "remplacement": "{{servie}} au lieu de {{prevue}}",
+      "denreeInconnue": "Denrée inconnue"
+    },
+    "coutConvive": {
+      "titre": "Coût par convive",
+      "explication": "Comment le coût prévisionnel d'un repas partage le coût de ses choix entre les convives ; la stratégie vaut pour tous les cycles du tenant.",
+      "strategie": "Stratégie",
+      "enregistrer": "Enregistrer la stratégie",
+      "enregistree": "Stratégie enregistrée.",
+      "lectureSeule": "Seule une personne qui configure le menu sur tout le tenant peut la changer.",
+      "nom": {
+        "parts-egales": "Parts égales",
+        "popularite-observee": "Popularité observée"
+      }
     }
   },
   "catalogue": {

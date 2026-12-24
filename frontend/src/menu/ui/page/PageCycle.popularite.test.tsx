@@ -21,12 +21,12 @@ const VEGE: ReferenceMenu = { id: "tp-vege", code: "VEGETARIEN", libelles: { "fr
 const REFERENCES: ReferencesMenu = { typesRepas: [DINER, SOUPER], typesPlat: [CASSEROLE, VEGE], familles: [] };
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [], version: 2, validation: VALIDATION_VIERGE, repas: [
-    { jour: 1, typeRepasId: "t-diner", choix: [
+    { variantes: [], jour: 1, typeRepasId: "t-diner", choix: [
       { id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true },
       { id: "m-pouding", nom: "Pouding aux biscuits", typePlatId: "tp-vege", estActif: true },
       { id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] },
-    { jour: 1, typeRepasId: "t-souper", choix: [{ id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true }] },
-    { jour: 2, typeRepasId: "t-diner", choix: [{ id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] }] };
+    { variantes: [], jour: 1, typeRepasId: "t-souper", choix: [{ id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true }] },
+    { variantes: [], jour: 2, typeRepasId: "t-diner", choix: [{ id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] }] };
 const POPULARITES: PopularitesCycle = { date: "2026-12-05", repas: [
   { jour: 1, typeRepasId: "t-diner", dateReference: "2027-01-04", estimee: true, repli: true, observations: 24,
     mets: [{ recetteId: "m-saute", typePlatId: "tp-cass", popularite: 61.8 }, { recetteId: "m-pouding", typePlatId: "tp-vege", popularite: 38.2 },

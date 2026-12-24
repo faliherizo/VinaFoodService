@@ -988,7 +988,14 @@
       "cout.recette.introuvable": "This recipe or version cannot be found.",
       "cout.substitution.invalide": "The component choice is malformed: reload the recipe card.",
       "cout.portions.invalides": "Enter a whole number of servings to produce from 1 to 100,000.",
-      "cout.recettes.selection-invalide": "Cost is read for 1 to 100 recipes at a time: reload the page."
+      "cout.recettes.selection-invalide": "Cost is read for 1 to 100 recipes at a time: reload the page.",
+      "menu.variante.invalide": "This variant's substitutions are invalid: one rank (from 1) and one food item per component, without repetition.",
+      "menu.variante.en-double": "A dish can have only one variant per meal.",
+      "menu.variante.non-prevue": "The active version of this dish does not provide for this substitution.",
+      "menu.variante.mets-absent": "The variant targets a dish that is not among the meal's choices.",
+      "menu.cycle.variantes-trop-nombreuses": "The cycle already has 500 distinct variants served.",
+      "menu.variantes.selection-invalide": "Choose 1 to 8 dishes.",
+      "menu.parametres-cout.strategie-inconnue": "This cost-per-diner strategy is not offered."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -4093,11 +4100,14 @@
       "moyenne": "Average cost per day",
       "auMoins": "at least {{montant}}",
       "regle": {
-        "parts-egales": "Each choice of a meal counts equally in its cost per diner."
+        "parts-egales": "Each choice of a meal counts equally in its cost per diner.",
+        "popularite-observee": "Each meal choice counts according to the observed popularity of its dish type; without an estimated popularity, the meal falls back to equal shares."
       },
       "incomplets": "Dishes without a complete cost: {{mets}}",
       "jour": "Day",
-      "coutJour": "Cost per diner"
+      "coutJour": "Cost per diner",
+      "ponderation": "Meals weighted by popularity: {{popularite}}; meals at equal shares: {{partsEgales}}.",
+      "strategieRetenue": "Strategy chosen by the tenant: {{strategie}} (no longer offered; equal shares apply)."
     },
     "historique": {
       "titre": "Change history of {{nom}}",
@@ -4496,6 +4506,36 @@
       "aucunRepas": "No meal is served on this day.",
       "aucunSite": "No site gives you access to its daily menu.",
       "demanderTraiteur": "Request a catering service"
+    },
+    "coutPlat": {
+      "afficher": "Show costs per dish",
+      "masque": "Cost per serving: ",
+      "nonDisponible": "Not available",
+      "cause": {
+        "SANS_VERSION_ACTIVE": "No active version",
+        "VARIANTE_NON_PREVUE": "Variant not provided for by the active version",
+        "COUT_PARTIEL": "Price missing for at least one ingredient"
+      }
+    },
+    "variante": {
+      "titre": "Variants served",
+      "aucune": "No chosen dish offers a substitutable component.",
+      "composante": "Instead of {{prevue}}",
+      "prevue": "{{nom}} (planned)",
+      "remplacement": "{{servie}} instead of {{prevue}}",
+      "denreeInconnue": "Unknown food item"
+    },
+    "coutConvive": {
+      "titre": "Cost per diner",
+      "explication": "How a meal's projected cost shares the cost of its choices among diners; the strategy applies to all of the tenant's cycles.",
+      "strategie": "Strategy",
+      "enregistrer": "Save the strategy",
+      "enregistree": "Strategy saved.",
+      "lectureSeule": "Only a person who configures the menu for the whole tenant can change it.",
+      "nom": {
+        "parts-egales": "Equal shares",
+        "popularite-observee": "Observed popularity"
+      }
     }
   },
   "catalogue": {

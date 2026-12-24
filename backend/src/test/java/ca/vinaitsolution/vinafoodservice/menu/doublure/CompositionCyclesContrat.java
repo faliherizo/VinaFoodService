@@ -166,7 +166,7 @@ public interface CompositionCyclesContrat {
         composition.composer(new CycleMenus.Composition(new ChoixRepas(List.of(saute, soupe)), variantes),
                 CompositionFabrique.modification(0, CompositionFabrique.CHEF));
         composition.composer(new CycleMenus.Composition(new ChoixRepas(List.of(saute)), VariantesRepas.AUCUNE),
-                CompositionFabrique.modification(1, CompositionFabrique.CHEF));
+                new Modification(new VersionAgregat(1), CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT.plusSeconds(60)));
 
         // Act
         Page<ModificationMenuVue> page = historique().modifications(composition.locataire(), composition.id(), new Pagination(1, 10));
