@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-1 table(s), 4 opération(s) d'API.
+1 table(s), 6 opération(s) d'API.
 
 ## Exigences servies
 
@@ -65,4 +65,6 @@
 | GET | `/api/v1/couts/intervalles` | `listerBornesIntervalles` |
 | PUT | `/api/v1/couts/intervalles/{typePlatId}` | `remplacerBornesIntervalle` |
 | GET | `/api/v1/couts/recettes` | `listerCoutsRecettes` |
+| GET | `/api/v1/couts/recettes/selection` | `listerCoutsSelection` |
+| GET | `/api/v1/couts/recettes/{recetteId}/versions/{numero}` | `lireCoutVersion` |
 | GET | `/api/v1/couts/sites/{siteId}/fournisseurs` | `listerFournisseursSite` |
