@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FormatPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -16,6 +17,16 @@ import java.util.Objects;
  */
 public record PhotoNonConformite(PhotoId id, LocataireId locataire, ReceptionId reception, DenreeId denree, Fichier fichier,
                                  Acte depot) {
+
+    /** Photo déposée, avant d'être jointe : identifiant, binaire admis, qui la dépose et quand. */
+    public record Deposee(PhotoId id, PhotoAdmise admise, Acte par) {
+
+        public Deposee {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(admise, "admise");
+            Objects.requireNonNull(par, "par");
+        }
+    }
 
     /** Format, taille en octets et empreinte du binaire déposé. */
     public record Fichier(FormatPhoto format, int taille, String empreinte) {

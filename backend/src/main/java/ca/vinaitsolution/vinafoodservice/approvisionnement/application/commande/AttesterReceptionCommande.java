@@ -11,9 +11,4 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
  */
 public record AttesterReceptionCommande(LocataireId locataire, CommandeId commande, boolean atteste, VersionAgregat versionLue,
                                         Acteur auteur, boolean reliquatAttendu) {
-
-    /** Attestation qui solde la commande (VF-10). */
-    public AttesterReceptionCommande(LocataireId locataire, CommandeId commande, boolean atteste, VersionAgregat versionLue, Acteur auteur) {
-        this(locataire, commande, atteste, versionLue, auteur, false);
-    }
 }

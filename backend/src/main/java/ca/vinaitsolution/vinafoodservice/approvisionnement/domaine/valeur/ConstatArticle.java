@@ -39,12 +39,6 @@ public record ConstatArticle(QuantiteRecue livree, Optional<Retour> retour, Opti
         }
     }
 
-    /** Constat sans lieu de stockage (VF-10, VF-55). */
-    public ConstatArticle(QuantiteRecue livree, Optional<Retour> retour, Optional<Substitution> substitution, Optional<LocalDate> peremption,
-                          Optional<NumeroLotFournisseur> lot) {
-        this(livree, retour, substitution, peremption, lot, Optional.empty());
-    }
-
     private static boolean estToutRetourne(QuantiteRecue livree, Optional<Retour> retour) {
         return retour.filter(rendu -> rendu.quantite().valeur().compareTo(livree.valeur()) == 0).isPresent();
     }

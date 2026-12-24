@@ -3,14 +3,12 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.confi
 import ca.vinaitsolution.vinafoodservice.integration.application.port.AvisLivraisonPublies;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.AttesterReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.CommencerReceptionGestionnaire;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ConstaterArticleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReferencesApprovisionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LireReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ListerReceptionsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ReferencesReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesReceptions;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.application.validator.ConstatValidation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.DeciderCommandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ModifierQuantiteGestionnaire;
@@ -49,6 +47,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.Calcu
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.PreparationLignes;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.adaptateur.CommandeRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.adaptateur.ReceptionRepositoryAdaptateur;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ArticleAttenduDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ConstatReceptionDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.LigneCommandeDepot;
@@ -75,8 +74,13 @@ public class ConfigurationApprovisionnement {
 
     @Bean
     ReceptionRepositoryAdaptateur.Depots depotsReception(ReceptionDepot receptions, ConstatReceptionDepot constats,
-                                                         RemboursementDepot remboursements, LigneCommandeDepot lignes) {
-        return new ReceptionRepositoryAdaptateur.Depots(receptions, constats, remboursements, lignes);
+                                                         RemboursementDepot remboursements, ReceptionRepositoryAdaptateur.Attendus attendus) {
+        return new ReceptionRepositoryAdaptateur.Depots(receptions, constats, remboursements, attendus);
+    }
+
+    @Bean
+    ReceptionRepositoryAdaptateur.Attendus attendusReception(LigneCommandeDepot lignes, ArticleAttenduDepot suivantes) {
+        return new ReceptionRepositoryAdaptateur.Attendus(lignes, suivantes);
     }
 
     @Bean
@@ -199,12 +203,6 @@ public class ConfigurationApprovisionnement {
     CommencerReceptionGestionnaire commencerReceptionGestionnaire(AccesCommandes acces, ReceptionRepository receptions, Horloge horloge,
                                                                   GenerateurIdentifiant generateur) {
         return new CommencerReceptionGestionnaire(acces, receptions, new CommencerReceptionGestionnaire.Services(horloge, generateur));
-    }
-
-    @Bean
-    ConstaterArticleGestionnaire constaterArticleGestionnaire(AccesReceptions acces, ReferencesApprovisionnement references,
-                                                              Horloge horloge) {
-        return new ConstaterArticleGestionnaire(acces, new ConstatValidation(references), horloge);
     }
 
     @Bean

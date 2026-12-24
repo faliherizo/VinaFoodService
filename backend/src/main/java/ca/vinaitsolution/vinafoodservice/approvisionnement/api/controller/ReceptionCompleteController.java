@@ -82,8 +82,9 @@ public class ReceptionCompleteController {
             content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PhotoJointeReponse.class)))
     public ResponseEntity<PhotoJointeReponse> joindre(@PathVariable UUID id, @PathVariable UUID denreeId, InputStream corps)
             throws IOException {
-        UUID photo = gestionnaires.ajout().traiter(new AjouterPhotoConstatCommande(contexte.locataireId(), new CommandeId(id),
-                new DenreeId(denreeId), corps.readNBytes(OCTETS_LUS), utilisateur.acteur()));
+        UUID photo = gestionnaires.ajout().traiter(new AjouterPhotoConstatCommande(
+                new AjouterPhotoConstatCommande.Article(contexte.locataireId(), new CommandeId(id), new DenreeId(denreeId)),
+                corps.readNBytes(OCTETS_LUS), utilisateur.acteur()));
         return ResponseEntity.created(URI.create(CONTENU.replace("{id}", id.toString()).replace("{photoId}", photo.toString())))
                 .body(new PhotoJointeReponse(photo));
     }

@@ -46,8 +46,8 @@ public class AjouterPhotoConstatGestionnaire {
         PhotoAdmise admise = ContenuPhoto.admettre(commande.octets());
         Reception reception = acces.exiger(commande.locataire(), commande.commande(), PermissionApprovisionnement.RECEVOIR);
         int deja = photos.inscrites().nombre(commande.locataire(), reception.id(), commande.denree());
-        PhotoNonConformite photo = reception.photographier(new PhotoId(services.identifiants().nouveau()), commande.denree(), admise,
-                deja, new Acte(commande.auteur(), services.horloge().maintenant()));
+        PhotoNonConformite photo = reception.photographier(commande.denree(), new PhotoNonConformite.Deposee(
+                new PhotoId(services.identifiants().nouveau()), admise, new Acte(commande.auteur(), services.horloge().maintenant())), deja);
         photos.stockage().deposer(photo, admise.octets());
         photos.inscrites().ajouter(photo);
         return photo.id().valeur();

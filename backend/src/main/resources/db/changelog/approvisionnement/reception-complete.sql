@@ -85,7 +85,8 @@ ALTER TABLE approvisionnement.constat_reception ADD CONSTRAINT constat_reception
 
 --changeset vinafood:approvisionnement:vf91-photo-constat splitStatements:false
 -- VF-91 (EF-39, ADR 0203) : photos de non-conformité, en ajout seul ; le binaire est au stockage du socle sous une clé faite des seuls
--- identifiants. Aucune photo ne s'ajoute à une réception attestée (défense en profondeur, droits de l'appelant sous sa RLS).
+-- identifiants. Aucune photo ne s'ajoute à une réception attestée, ni au-delà de trois par article : la réception est verrouillée
+-- avant le compte, ce qui sérialise deux dépôts simultanés (défense en profondeur, droits de l'appelant sous sa RLS).
 CREATE TABLE approvisionnement.photo_constat (
     locataire_id UUID         NOT NULL,
     id           UUID         NOT NULL,
@@ -111,10 +112,17 @@ CREATE POLICY isolation_locataire ON approvisionnement.photo_constat
 GRANT SELECT, INSERT ON approvisionnement.photo_constat TO ${role_application};
 CREATE FUNCTION approvisionnement.photo_constat_ouverte() RETURNS TRIGGER LANGUAGE plpgsql
     SET search_path = pg_catalog, pg_temp AS $$
+DECLARE
+    etat_reception VARCHAR(20);
 BEGIN
-    IF EXISTS (SELECT 1 FROM approvisionnement.reception r WHERE r.locataire_id = NEW.locataire_id AND r.id = NEW.reception_id
-            AND r.etat <> 'EN_COURS') THEN
+    SELECT r.etat INTO etat_reception FROM approvisionnement.reception r
+        WHERE r.locataire_id = NEW.locataire_id AND r.id = NEW.reception_id FOR UPDATE;
+    IF etat_reception <> 'EN_COURS' THEN
         RAISE EXCEPTION 'approvisionnement.photo_constat : la réception est attestée' USING ERRCODE = '23514';
+    END IF;
+    IF (SELECT count(*) FROM approvisionnement.photo_constat p WHERE p.locataire_id = NEW.locataire_id
+            AND p.reception_id = NEW.reception_id AND p.denree_id = NEW.denree_id) >= 3 THEN
+        RAISE EXCEPTION 'approvisionnement.photo_constat : trois photos au plus par article' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
 END;

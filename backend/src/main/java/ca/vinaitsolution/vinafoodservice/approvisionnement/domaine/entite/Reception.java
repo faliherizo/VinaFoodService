@@ -26,7 +26,6 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Numero
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifSoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroDemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Reliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
@@ -240,7 +239,7 @@ public final class Reception {
      * @throws PhotoSansNonConformite si l'article n'est pas constaté non conforme
      * @throws PlafondPhotos          si l'article a déjà toutes ses photos
      */
-    public PhotoNonConformite photographier(PhotoId photo, DenreeId denree, PhotoAdmise admise, int dejaJointes, Acte par) {
+    public PhotoNonConformite photographier(DenreeId denree, PhotoNonConformite.Deposee deposee, int dejaJointes) {
         if (suivi.etat() == EtatReception.ATTESTEE) {
             throw new ReceptionAttesteeFigee();
         }
@@ -251,8 +250,9 @@ public final class Reception {
         if (dejaJointes >= PHOTOS_MAXIMUM) {
             throw new PlafondPhotos();
         }
-        return new PhotoNonConformite(photo, locataire, id, denree,
-                new PhotoNonConformite.Fichier(admise.format(), admise.taille(), admise.empreinte()), par);
+        PhotoAdmise admise = deposee.admise();
+        return new PhotoNonConformite(deposee.id(), locataire, id, denree,
+                new PhotoNonConformite.Fichier(admise.format(), admise.taille(), admise.empreinte()), deposee.par());
     }
 
     /** Articles qui restent à livrer après les constats (attendu − livré, au moins zéro), aux quantités restantes (VF-91). */

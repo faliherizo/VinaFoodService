@@ -31,9 +31,4 @@ public record EntreeRecue(DenreeId denree, Quantite quantite, BigDecimal coutUni
         Objects.requireNonNull(lieu, "lieu");
     }
 
-    /** Entrée sans lieu de stockage (VF-10, VF-55). */
-    public EntreeRecue(DenreeId denree, Quantite quantite, BigDecimal coutUnitaire, Optional<LocalDate> peremption,
-                       Optional<NumeroLotFournisseur> lot) {
-        this(denree, quantite, coutUnitaire, peremption, lot, Optional.empty());
-    }
 }

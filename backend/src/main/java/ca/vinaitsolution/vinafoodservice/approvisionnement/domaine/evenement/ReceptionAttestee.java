@@ -57,12 +57,6 @@ public record ReceptionAttestee(LocataireId locataire, Origine origine, Attestat
             Objects.requireNonNull(numeroLot, "numeroLot");
             Objects.requireNonNull(lieu, "lieu");
         }
-
-        /** Entrée sans lieu de stockage (VF-10, VF-55). */
-        public Entree(UUID denree, BigDecimal quantite, UUID unite, BigDecimal coutUnitaire, Optional<LocalDate> peremption,
-                      Optional<String> numeroLot) {
-            this(denree, quantite, unite, coutUnitaire, peremption, numeroLot, Optional.empty());
-        }
     }
 
     public ReceptionAttestee {

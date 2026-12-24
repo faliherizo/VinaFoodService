@@ -77,9 +77,4 @@ public record ReceptionVue(UUID id, Bon bon, Suivi suivi, List<ConstatSaisi> con
         Objects.requireNonNull(livraison, "livraison");
         photos = List.copyOf(photos);
     }
-
-    /** Première réception, sans photo (VF-10). */
-    public ReceptionVue(UUID id, Bon bon, Suivi suivi, List<ConstatSaisi> constats, Optional<RemboursementVue> remboursement) {
-        this(id, bon, suivi, constats, remboursement, Livraison.PREMIERE, List.of());
-    }
 }
