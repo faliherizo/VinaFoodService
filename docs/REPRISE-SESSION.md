@@ -9,10 +9,23 @@ SaaS multi-tenant de gestion des services alimentaires. Premier appel visé : un
 [la validation de l'appel](dossier-analyse/01_analyse/03_validation_appel_offres.md). Les exigences minimales 4 et 5
 sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou premier client en production avant le dépôt.
 
-## État au 23 décembre 2026
+## État au 24 décembre 2026
 
-90 stories faites ; le détail et ce qui reste sont dans le [carnet](stories/README.md#reste-à-faire). Dernière série (branche
-`feature/integration-21-dec`) :
+97 stories faites ; le détail et ce qui reste sont dans le [carnet](stories/README.md#reste-à-faire). Série du 23 au
+24 décembre (branche `feature/integration-21-dec`) :
+- lectures tous sites du pilotage (VF-81) ; listes `IN` découpées par lots ou bornées (VF-87) ;
+- chaîne d'approvisionnement : images signées et attestées, balayage planifié, Dependabot, journaux d'accès expirés
+  (VF-82, ADR 0200) ;
+- export CSV des anomalies et conservation du journal des saisies, sur hypothèses Q-38 et Q-39 (VF-83) ;
+- jeton de la plateforme refusé en 403 sur les routes de session, index des fournisseurs facturés, maquettes du bandeau
+  (VF-84) ;
+- donneur d'ordre rattaché positivement, appartenance datée, refus fermé sans appartenance (VF-85, ADR 0201) ;
+- données d'essai recalées sur le domaine alimentaire, gardes de termes étendues aux essais (VF-86).
+
+Les commits se font avec l'identité `Admin <admin@macbookpro.home>` passée par variables d'environnement
+(`GIT_AUTHOR_*`, `GIT_COMMITTER_*`) : git ne détecte plus l'adresse du poste.
+
+Série précédente (VF-66 à VF-80) :
 - migration JPA/HQL terminée, lots 1 à 5 de l'[ADR 0189](adr/0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)
   (VF-66 à VF-74) : la liste `acces-sgbd-a-migrer.txt` est vide, le code propre à PostgreSQL est sous `…dialecte.postgresql` ;
 - compteur des avis poussé par SSE (VF-77, ADR 0194) ; part du budget du prestataire (VF-75, ADR 0195) ; détection des
