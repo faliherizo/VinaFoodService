@@ -986,7 +986,7 @@
       "finance.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible.",
       "inventaire.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible au site émetteur.",
       "approvisionnement.reception.lieu-inconnu": "Ce lieu de stockage n'existe pas ou n'est plus en vigueur.",
-      "approvisionnement.reception.lieu-sans-lot": "Un lieu de stockage ne s'applique qu'à un article gardé.",
+      "approvisionnement.reception.lieu-sans-lot": "Un lieu de stockage exige une date de péremption ou un numéro de lot.",
       "approvisionnement.reception.substitut-incomplet": "Choisissez la denrée livrée à la place, ou retirez-la.",
       "approvisionnement.reception.substitut-inconnu": "Cette denrée n'est pas au catalogue du fournisseur.",
       "approvisionnement.reception.sans-reliquat": "Tout est livré : il n'y a aucun reliquat à attendre.",

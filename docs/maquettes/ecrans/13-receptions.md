@@ -109,7 +109,7 @@ désormais être reçue en plusieurs livraisons.
   denrée, son code, son format et son prix convenu ; l'article choisi affiche l'écart de prix avec l'article commandé et peut
   être retiré. La carte résume ensuite la denrée substituée et l'écart de prix détaillé (prix convenus, facteurs, prix unitaires).
 - **Lieu de stockage** : liste « Lieu de stockage (facultatif) » des lieux du site dans la modale du constat ; la carte annonce
-  « Rangé à : {lieu} ». Un lieu donné à un article dont rien n'est gardé est refusé sous le champ.
+  « Rangé à : {lieu} ». Un lieu donné sans date de péremption ni numéro de lot est refusé sous le champ (le lot doit rester identifiable, ADR 0132).
 
 Écarts retenus après VF-91 :
 

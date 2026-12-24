@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.Commande
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
@@ -169,16 +170,16 @@ public interface ReceptionRepositoryContrat {
         CommandeId recue = reception.entete().origine().commande();
 
         // Act
-        Map<CommandeId, EtatReception> etats = lecture().etats(locataire, Set.of(recue, sansReception));
+        Map<CommandeId, EtatReceptionCommande> etats = lecture().etats(locataire, Set.of(recue, sansReception));
 
         // Assert
-        assertThat(etats).containsExactly(Map.entry(recue, EtatReception.EN_COURS));
+        assertThat(etats).containsExactly(Map.entry(recue, EtatReceptionCommande.EN_COURS));
     }
 
     @Test
     default void doitNeRienLirePourAucuneCommande() {
         // Act
-        Map<CommandeId, EtatReception> etats = lecture().etats(new LocataireId(UUID.randomUUID()), Set.of());
+        Map<CommandeId, EtatReceptionCommande> etats = lecture().etats(new LocataireId(UUID.randomUUID()), Set.of());
 
         // Assert
         assertThat(etats).isEmpty();

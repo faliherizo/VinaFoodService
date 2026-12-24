@@ -250,12 +250,12 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     return saisie.quantiteLivree;
   }
 
-  /** Motif d'une non-conformité, retour au plus égal au livré, lieu seulement pour ce qui est gardé. */
+  /** Motif d'une non-conformité, retour au plus égal au livré, lieu seulement pour un lot identifiable (péremption ou lot). */
   private validerRetourEtLieu(saisie: SaisieConstat, livree: number, retournee: number): void {
     if (!saisie.estConforme && saisie.motifRetourId === "") {
       throw new ErreurApi(400, INVALIDE, [{ champ: "motifRetourId", code: "approvisionnement.reception.motif-requis" }]);
     }
-    if (saisie.lieuStockageId !== "" && livree - retournee <= 0) {
+    if (saisie.lieuStockageId !== "" && saisie.peremptionLe === "" && saisie.numeroLot === "") {
       throw new ErreurApi(400, INVALIDE, [{ champ: "lieuStockageId", code: "approvisionnement.reception.lieu-sans-lot" }]);
     }
     if (retournee > livree) {

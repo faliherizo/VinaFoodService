@@ -25,7 +25,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.Receptio
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PeriodeBesoins;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
@@ -155,10 +155,10 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        Map<CommandeId, EtatReception> etats = lectureReceptions.etats(locataire, Set.of(recue, sansReception));
+        Map<CommandeId, EtatReceptionCommande> etats = lectureReceptions.etats(locataire, Set.of(recue, sansReception));
 
         // Assert
-        assertThat(etats).containsExactly(Map.entry(recue, EtatReception.ATTESTEE));
+        assertThat(etats).containsExactly(Map.entry(recue, EtatReceptionCommande.ATTESTEE));
         assertThat(mesures.getPrepareStatementCount()).isOne();
     }
 

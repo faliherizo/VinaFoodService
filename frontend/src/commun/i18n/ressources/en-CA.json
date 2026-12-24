@@ -986,7 +986,7 @@
       "finance.transfert.lot-insuffisant": "The lot no longer has enough quantity available.",
       "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site.",
       "approvisionnement.reception.lieu-inconnu": "This storage location does not exist or is no longer in effect.",
-      "approvisionnement.reception.lieu-sans-lot": "A storage location applies only to a kept item.",
+      "approvisionnement.reception.lieu-sans-lot": "A storage location requires a best-before date or a lot number.",
       "approvisionnement.reception.substitut-incomplet": "Choose the food item delivered instead, or remove it.",
       "approvisionnement.reception.substitut-inconnu": "This food item is not in the supplier's catalogue.",
       "approvisionnement.reception.sans-reliquat": "Everything is delivered: there is no backorder to wait for.",
