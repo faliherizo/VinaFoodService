@@ -6,7 +6,7 @@ import { rendreAvecTraductions } from "../../../test/rendu";
 import { NavigationListe } from "./NavigationListe";
 import { useListePaginee } from "./useListePaginee";
 
-const INSTALLATIONS = Array.from({ length: 23 }, (_, rang) => `INST-${String(rang).padStart(2, "0")}`).concat(["Hôpital de Hull"]);
+const INSTALLATIONS = Array.from({ length: 23 }, (_, rang) => `INST-${String(rang).padStart(2, "0")}`).concat(["Cafétéria de Hull"]);
 
 function Liste({ elements }: { readonly elements: readonly string[] }) {
   const liste = useListePaginee(elements, (element) => element);
@@ -39,10 +39,10 @@ describe("NavigationListe", () => {
     await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
 
     // Act
-    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste" }), "hopital");
+    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste" }), "cafeteria");
 
     // Assert
-    expect(screen.getAllByRole("listitem").map((element) => element.textContent)).toEqual(["Hôpital de Hull"]);
+    expect(screen.getAllByRole("listitem").map((element) => element.textContent)).toEqual(["Cafétéria de Hull"]);
     expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
   });
 

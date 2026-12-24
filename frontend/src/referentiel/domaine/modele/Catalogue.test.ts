@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { changementPossible, etatValeur, peutEtreRetiree, type ValeurCatalogue } from "./Catalogue";
 
 const EN_VIGUEUR: ValeurCatalogue = {
-  id: "v", catalogueId: "c", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 0, effetDu: "2020-01-01", effetAu: null,
+  id: "v", catalogueId: "c", code: "SESAME", libelles: { "fr-CA": "SESAME" }, ordre: 0, effetDu: "2020-01-01", effetAu: null,
   estEnVigueur: true, estSuspendue: false,
 };
 const SUSPENDUE: ValeurCatalogue = { ...EN_VIGUEUR, estEnVigueur: false, estSuspendue: true };

@@ -8,21 +8,21 @@ import { rendreRoute } from "../../../test/rendu";
 import type { Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue";
 
 const CHEMIN = "/administration/catalogues";
-const PATHOGENES: Catalogue = { id: "c-path", code: "pathogene", libelles: { "fr-CA": "Pathogènes", "en-CA": "Pathogens" },
+const ALLERGENES: Catalogue = { id: "c-allergenes", code: "allergene", libelles: { "fr-CA": "Allergènes", "en-CA": "Allergens" },
   version: 0 };
 
 function valeur(code: string, ordre: number, retrait: string | null = null, estSuspendue = false): ValeurCatalogue {
-  return { id: `v-${code}`, catalogueId: PATHOGENES.id, code, libelles: { "fr-CA": `Libellé ${code}` }, ordre, effetDu: "2020-01-01",
+  return { id: `v-${code}`, catalogueId: ALLERGENES.id, code, libelles: { "fr-CA": `Libellé ${code}` }, ordre, effetDu: "2020-01-01",
     effetAu: retrait, estEnVigueur: retrait === null && !estSuspendue, estSuspendue };
 }
 
-const SARM = valeur("SARM", 1);
-const ERV = valeur("ERV", 2);
-const EPC = valeur("EPC", 3, "2025-01-01");
-const KPC = valeur("KPC", 4, null, true);
+const SESAME = valeur("SESAME", 1);
+const GLUTEN = valeur("GLUTEN", 2);
+const CREVETTE = valeur("CREVETTE", 3, "2025-01-01");
+const LAIT = valeur("LAIT", 4, null, true);
 
-function memoire(valeurs: readonly ValeurCatalogue[] = [SARM]): CataloguesMemoire {
-  return new CataloguesMemoire([PATHOGENES], valeurs);
+function memoire(valeurs: readonly ValeurCatalogue[] = [SESAME]): CataloguesMemoire {
+  return new CataloguesMemoire([ALLERGENES], valeurs);
 }
 
 function modale(): HTMLElement {
@@ -42,9 +42,9 @@ describe("PageCatalogues", () => {
     const { container } = rendreRoute(CHEMIN, { catalogues: memoire() });
 
     // Assert
-    expect(await screen.findByRole("cell", { name: "pathogene — Pathogènes" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Valeurs de pathogene" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Correspondances de pathogene" })).toBeInTheDocument();
+    expect(await screen.findByRole("cell", { name: "allergene — Allergènes" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Valeurs de allergene" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Correspondances de allergene" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -67,14 +67,14 @@ describe("PageCatalogues", () => {
   it("crée un catalogue dont le code est normalisé, puis l'affiche", async () => {
     // Arrange
     const { utilisateur } = await ouvrir("Nouveau catalogue");
-    await utilisateur.type(within(modale()).getByLabelText("Code"), " Type-Precaution ");
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Types de précaution");
+    await utilisateur.type(within(modale()).getByLabelText("Code"), " Type-Preparation ");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Types de préparation");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le catalogue" }));
 
     // Assert
-    expect(await screen.findByRole("cell", { name: "type-precaution — Types de précaution" })).toBeInTheDocument();
+    expect(await screen.findByRole("cell", { name: "type-preparation — Types de préparation" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -95,8 +95,8 @@ describe("PageCatalogues", () => {
   it("refuse un code de catalogue déjà utilisé", async () => {
     // Arrange
     const { utilisateur } = await ouvrir("Nouveau catalogue");
-    await utilisateur.type(within(modale()).getByLabelText("Code"), "pathogene");
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Pathogènes");
+    await utilisateur.type(within(modale()).getByLabelText("Code"), "allergene");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Allergènes");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le catalogue" }));
@@ -107,32 +107,32 @@ describe("PageCatalogues", () => {
 
   it("liste les valeurs, retirées comprises, avec leur période et leur état", async () => {
     // Act
-    const { container } = await ouvrir("Valeurs de pathogene", memoire([SARM, EPC]));
+    const { container } = await ouvrir("Valeurs de allergene", memoire([SESAME, CREVETTE]));
 
     // Assert
-    const [, sarm, epc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(sarm).toHaveTextContent("SARM — Libellé SARM1Depuis le 2020-01-01En vigueurModifier SARMSuspendre SARMRetirer SARM");
-    expect(epc).toHaveTextContent("EPC — Libellé EPC3Du 2020-01-01 jusqu'au 2025-01-01 (exclu)Hors vigueurModifier EPC");
-    expect(within(modale()).queryByRole("button", { name: "Retirer EPC" })).not.toBeInTheDocument();
+    const [, sesame, crevette] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(sesame).toHaveTextContent("SESAME — Libellé SESAME1Depuis le 2020-01-01En vigueurModifier SESAMESuspendre SESAMERetirer SESAME");
+    expect(crevette).toHaveTextContent("CREVETTE — Libellé CREVETTE3Du 2020-01-01 jusqu'au 2025-01-01 (exclu)Hors vigueurModifier CREVETTE");
+    expect(within(modale()).queryByRole("button", { name: "Retirer CREVETTE" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("pagine les valeurs du catalogue", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene", memoire([SARM, ERV, EPC]));
+    const { utilisateur } = await ouvrir("Valeurs de allergene", memoire([SESAME, GLUTEN, CREVETTE]));
     await within(modale()).findByRole("table");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Page suivante" }));
 
     // Assert
-    expect(await within(modale()).findByRole("cell", { name: "EPC — Libellé EPC" })).toBeInTheDocument();
+    expect(await within(modale()).findByRole("cell", { name: "CREVETTE — Libellé CREVETTE" })).toBeInTheDocument();
     expect(within(modale()).getByText("Page 2 sur 2")).toBeInTheDocument();
   });
 
   it("indique un catalogue sans valeur", async () => {
     // Act
-    await ouvrir("Valeurs de pathogene", memoire([]));
+    await ouvrir("Valeurs de allergene", memoire([]));
 
     // Assert
     expect(await within(modale()).findByText("Aucune valeur dans ce catalogue.")).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("PageCatalogues", () => {
     catalogues.listerValeurs = () => Promise.reject(new ErreurApi(404, "referentiel.catalogue.introuvable"));
 
     // Act
-    await ouvrir("Valeurs de pathogene", catalogues);
+    await ouvrir("Valeurs de allergene", catalogues);
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Ce catalogue est introuvable.");
@@ -152,24 +152,24 @@ describe("PageCatalogues", () => {
 
   it("ajoute une valeur au catalogue et vide le formulaire", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene", memoire([]));
-    await utilisateur.type(within(modale()).getByLabelText("Code"), "erv");
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Entérocoque résistant");
+    const { utilisateur } = await ouvrir("Valeurs de allergene", memoire([]));
+    await utilisateur.type(within(modale()).getByLabelText("Code"), "gluten");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Gluten de blé");
     await utilisateur.type(within(modale()).getByLabelText("Ordre d'affichage (facultatif)"), "4");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la valeur" }));
 
     // Assert
-    expect(await within(modale()).findByRole("cell", { name: "ERV — Entérocoque résistant" })).toBeInTheDocument();
+    expect(await within(modale()).findByRole("cell", { name: "GLUTEN — Gluten de blé" })).toBeInTheDocument();
     expect(within(modale()).getByLabelText("Code")).toHaveValue("");
   });
 
   it("refuse une valeur dont le code est déjà dans le catalogue", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene");
-    await utilisateur.type(within(modale()).getByLabelText("Code"), "SARM");
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "SARM");
+    const { utilisateur } = await ouvrir("Valeurs de allergene");
+    await utilisateur.type(within(modale()).getByLabelText("Code"), "SESAME");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "SESAME");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la valeur" }));
@@ -180,23 +180,23 @@ describe("PageCatalogues", () => {
 
   it("retire une valeur puis revient aux valeurs du catalogue", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene");
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer SARM" }));
+    const { utilisateur } = await ouvrir("Valeurs de allergene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer SESAME" }));
     await utilisateur.type(within(modale()).getByLabelText("Date de retrait"), "2026-01-01");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer la valeur" }));
 
     // Assert
-    expect(await screen.findByRole("heading", { name: "Valeurs de pathogene" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Valeurs de allergene" })).toBeInTheDocument();
     expect(await within(modale()).findByText("Du 2020-01-01 jusqu'au 2026-01-01 (exclu)")).toBeInTheDocument();
-    expect(within(modale()).queryByRole("button", { name: "Retirer SARM" })).not.toBeInTheDocument();
+    expect(within(modale()).queryByRole("button", { name: "Retirer SESAME" })).not.toBeInTheDocument();
   });
 
   it("exige une date pour retirer une valeur", async () => {
     // Arrange
-    const { utilisateur, container } = await ouvrir("Valeurs de pathogene");
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer SARM" }));
+    const { utilisateur, container } = await ouvrir("Valeurs de allergene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer SESAME" }));
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer la valeur" }));
@@ -208,7 +208,7 @@ describe("PageCatalogues", () => {
 
   it("indique un catalogue sans correspondance", async () => {
     // Act
-    await ouvrir("Correspondances de pathogene");
+    await ouvrir("Correspondances de allergene");
 
     // Assert
     expect(await within(modale()).findByText("Aucune correspondance dans ce catalogue.")).toBeInTheDocument();
@@ -216,28 +216,28 @@ describe("PageCatalogues", () => {
 
   it("crée une correspondance vers une valeur en vigueur, puis l'affiche", async () => {
     // Arrange
-    const { utilisateur, container } = await ouvrir("Correspondances de pathogene", memoire([SARM, EPC]));
-    await utilisateur.type(within(modale()).getByLabelText("Système source"), "sil-p");
-    await utilisateur.type(within(modale()).getByLabelText("Code source"), "MRSA");
+    const { utilisateur, container } = await ouvrir("Correspondances de allergene", memoire([SESAME, CREVETTE]));
+    await utilisateur.type(within(modale()).getByLabelText("Système source"), "fourn-a");
+    await utilisateur.type(within(modale()).getByLabelText("Code source"), "SES-1");
     const cible = within(modale()).getByLabelText("Valeur du catalogue");
-    await within(cible).findByRole("option", { name: "SARM — Libellé SARM" });
-    await utilisateur.selectOptions(cible, "SARM — Libellé SARM");
+    await within(cible).findByRole("option", { name: "SESAME — Libellé SESAME" });
+    await utilisateur.selectOptions(cible, "SESAME — Libellé SESAME");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la correspondance" }));
 
     // Assert
     const [, ligne] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(ligne).toHaveTextContent("SIL-P : MRSASARMDepuis le 2026-11-10En vigueur");
-    expect(within(cible).queryByRole("option", { name: "EPC — Libellé EPC" })).not.toBeInTheDocument();
+    expect(ligne).toHaveTextContent("FOURN-A : SES-1SESAMEDepuis le 2026-11-10En vigueur");
+    expect(within(cible).queryByRole("option", { name: "CREVETTE — Libellé CREVETTE" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("explique une cible manquante sous la liste des valeurs", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Correspondances de pathogene");
-    await utilisateur.type(within(modale()).getByLabelText("Système source"), "SIL-P");
-    await utilisateur.type(within(modale()).getByLabelText("Code source"), "MRSA");
+    const { utilisateur } = await ouvrir("Correspondances de allergene");
+    await utilisateur.type(within(modale()).getByLabelText("Système source"), "FOURN-A");
+    await utilisateur.type(within(modale()).getByLabelText("Code source"), "SES-1");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la correspondance" }));
@@ -250,15 +250,15 @@ describe("PageCatalogues", () => {
 
   it("garde dans l'historique une correspondance remplacée, hors vigueur", async () => {
     // Arrange
-    const remplacee = { id: "k-1", catalogueId: PATHOGENES.id, systemeSource: "SIL-P", codeSource: "MRSA", valeurId: SARM.id,
-      codeValeur: "SARM", effetDu: "2020-01-01", effetAu: "2026-01-01", estEnVigueur: false };
+    const remplacee = { id: "k-1", catalogueId: ALLERGENES.id, systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: SESAME.id,
+      codeValeur: "SESAME", effetDu: "2020-01-01", effetAu: "2026-01-01", estEnVigueur: false };
 
     // Act
-    await ouvrir("Correspondances de pathogene", new CataloguesMemoire([PATHOGENES], [SARM], undefined, [remplacee]));
+    await ouvrir("Correspondances de allergene", new CataloguesMemoire([ALLERGENES], [SESAME], undefined, [remplacee]));
 
     // Assert
     const [, ligne] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(ligne).toHaveTextContent("SIL-P : MRSASARMDu 2020-01-01 jusqu'au 2026-01-01 (exclu)Hors vigueur");
+    expect(ligne).toHaveTextContent("FOURN-A : SES-1SESAMEDu 2020-01-01 jusqu'au 2026-01-01 (exclu)Hors vigueur");
   });
 
   it("annonce une erreur de lecture des correspondances", async () => {
@@ -267,7 +267,7 @@ describe("PageCatalogues", () => {
     catalogues.listerCorrespondances = () => Promise.reject(new ErreurApi(500, "commun.erreur-interne"));
 
     // Act
-    await ouvrir("Correspondances de pathogene", catalogues);
+    await ouvrir("Correspondances de allergene", catalogues);
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
@@ -289,37 +289,37 @@ describe("PageCatalogues", () => {
     rendreRoute(CHEMIN, { catalogues: memoire(), langue: "en-CA" });
 
     // Assert
-    expect(await screen.findByRole("cell", { name: "pathogene — Pathogens" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Mappings of pathogene" })).toBeInTheDocument();
+    expect(await screen.findByRole("cell", { name: "allergene — Allergens" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mappings of allergene" })).toBeInTheDocument();
   });
 
   it("préremplit les libellés du catalogue à modifier, sans violation", async () => {
     // Act
-    const { container } = await ouvrir("Modifier pathogene");
+    const { container } = await ouvrir("Modifier allergene");
 
     // Assert
-    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Pathogènes");
-    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Pathogens");
+    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Allergènes");
+    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Allergens");
     expect(await violations(container)).toEqual([]);
   });
 
   it("modifie les libellés d'un catalogue sans changer son code (MT-04 bis, CA-1)", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Modifier pathogene");
+    const { utilisateur } = await ouvrir("Modifier allergene");
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Allergènes alimentaires");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
 
     // Assert
-    expect(await screen.findByRole("cell", { name: "pathogene — Organismes" })).toBeInTheDocument();
+    expect(await screen.findByRole("cell", { name: "allergene — Allergènes alimentaires" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("explique sous le champ un libellé français manquant (MT-04 bis, CA-2)", async () => {
     // Arrange
-    const { utilisateur, container } = await ouvrir("Modifier pathogene");
+    const { utilisateur, container } = await ouvrir("Modifier allergene");
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
 
     // Act
@@ -334,10 +334,10 @@ describe("PageCatalogues", () => {
   it("nomme l'auteur et l'heure de la version courante lors d'une édition concurrente, sans violation (EF-03)", async () => {
     // Arrange
     const catalogues = memoire();
-    const { utilisateur, container } = await ouvrir("Modifier pathogene", catalogues);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    const { utilisateur, container } = await ouvrir("Modifier allergene", catalogues);
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Allergènes alimentaires");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
@@ -347,15 +347,15 @@ describe("PageCatalogues", () => {
     expect(alerte).toHaveTextContent("Modifié entre-temps par une autre personne");
     expect(alerte).toHaveTextContent(/Dre Alice Tremblay a enregistré une autre version le 27 novembre 2026/);
     expect(alerte).toHaveTextContent("Votre saisie est conservée.");
-    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Organismes");
+    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Allergènes alimentaires");
     expect(await violations(container)).toEqual([]);
   });
 
   it("recharge la version courante sans effacer la saisie, sans violation (EF-03)", async () => {
     // Arrange
     const catalogues = memoire();
-    const { utilisateur, container } = await ouvrir("Modifier pathogene", catalogues);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    const { utilisateur, container } = await ouvrir("Modifier allergene", catalogues);
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
     await utilisateur.type(within(modale()).getByLabelText("Libellé anglais (facultatif)"), " (mine)");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
 
@@ -363,21 +363,21 @@ describe("PageCatalogues", () => {
     await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
 
     // Assert
-    const rappel = await within(modale()).findByText("Version courante — libellé français : Pathogènes révisés ; libellé anglais : (aucun)");
+    const rappel = await within(modale()).findByText("Version courante — libellé français : Allergènes révisés ; libellé anglais : (aucun)");
     expect(within(modale()).getByRole("status")).toContainElement(rappel);
     expect(rappel.parentElement).toHaveFocus();
     expect(within(modale()).queryByRole("alert")).not.toBeInTheDocument();
-    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Pathogens (mine)");
+    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Allergens (mine)");
     expect(await violations(container)).toEqual([]);
   });
 
   it("enregistre la saisie sur la version rechargée (EF-03)", async () => {
     // Arrange
     const catalogues = memoire();
-    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    const { utilisateur } = await ouvrir("Modifier allergene", catalogues);
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Allergènes alimentaires");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
     await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
     await within(modale()).findByText(/Version courante rechargée/);
@@ -386,19 +386,19 @@ describe("PageCatalogues", () => {
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
 
     // Assert
-    expect(await screen.findByRole("cell", { name: "pathogene — Organismes" })).toBeInTheDocument();
+    expect(await screen.findByRole("cell", { name: "allergene — Allergènes alimentaires" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("efface le rappel de la version rechargée lors d'un second conflit (EF-03)", async () => {
     // Arrange
     const catalogues = memoire();
-    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    const { utilisateur } = await ouvrir("Modifier allergene", catalogues);
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
     await utilisateur.click(await within(modale()).findByRole("button", { name: "Recharger la version courante" }));
     await within(modale()).findByText(/Version courante rechargée/);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes encore révisés", "Bob Gagnon", "2026-11-27T15:10:00Z");
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes encore révisés", "Bob Gagnon", "2026-11-27T15:10:00Z");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
@@ -411,8 +411,8 @@ describe("PageCatalogues", () => {
   it("annonce l'échec de la relecture de la version courante (EF-03)", async () => {
     // Arrange
     const catalogues = memoire();
-    const { utilisateur } = await ouvrir("Modifier pathogene", catalogues);
-    catalogues.modifierParAutrui(PATHOGENES.id, "Pathogènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
+    const { utilisateur } = await ouvrir("Modifier allergene", catalogues);
+    catalogues.modifierParAutrui(ALLERGENES.id, "Allergènes révisés", "Dre Alice Tremblay", "2026-11-27T14:03:00Z");
     catalogues.echouerRelecture(new ErreurApi(403, "commun.securite.acces-refuse"));
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
 
@@ -425,10 +425,10 @@ describe("PageCatalogues", () => {
 
   it("préremplit l'ordre de la valeur à modifier, sans violation", async () => {
     // Arrange
-    const { utilisateur, container } = await ouvrir("Valeurs de pathogene");
+    const { utilisateur, container } = await ouvrir("Valeurs de allergene");
 
     // Act
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SESAME" }));
 
     // Assert
     expect(within(modale()).getByLabelText("Ordre d'affichage (facultatif)")).toHaveValue("1");
@@ -437,10 +437,10 @@ describe("PageCatalogues", () => {
 
   it("modifie le libellé et l'ordre d'une valeur puis revient aux valeurs (MT-04 bis, CA-7)", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene");
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+    const { utilisateur } = await ouvrir("Valeurs de allergene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SESAME" }));
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
-    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Staphylocoque résistant");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Graines de sésame");
     await utilisateur.clear(within(modale()).getByLabelText("Ordre d'affichage (facultatif)"));
     await utilisateur.type(within(modale()).getByLabelText("Ordre d'affichage (facultatif)"), "5");
 
@@ -448,15 +448,15 @@ describe("PageCatalogues", () => {
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la valeur" }));
 
     // Assert
-    expect(await screen.findByRole("heading", { name: "Valeurs de pathogene" })).toBeInTheDocument();
-    const [, sarm] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(sarm).toHaveTextContent("SARM — Staphylocoque résistant5");
+    expect(await screen.findByRole("heading", { name: "Valeurs de allergene" })).toBeInTheDocument();
+    const [, sesame] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(sesame).toHaveTextContent("SESAME — Graines de sésame5");
   });
 
   it("refuse une valeur modifiée sans libellé français", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene");
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+    const { utilisateur } = await ouvrir("Valeurs de allergene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SESAME" }));
     await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
 
     // Act
@@ -468,55 +468,55 @@ describe("PageCatalogues", () => {
 
   it("suspend une valeur, affichée « Suspendue » et retirée des cibles proposées (MT-04 bis, CA-3)", async () => {
     // Arrange
-    const catalogues = memoire([SARM, ERV]);
-    const { utilisateur, container } = await ouvrir("Valeurs de pathogene", catalogues);
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+    const catalogues = memoire([SESAME, GLUTEN]);
+    const { utilisateur, container } = await ouvrir("Valeurs de allergene", catalogues);
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SESAME" }));
 
     // Act
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SARM" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SESAME" }));
 
     // Assert
-    const [, sarm] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(sarm).toHaveTextContent("SuspendueModifier SARMRéactiver SARMRetirer SARM");
-    expect(await catalogues.listerValeursEnVigueur(PATHOGENES.id)).toEqual([ERV]);
+    const [, sesame] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(sesame).toHaveTextContent("SuspendueModifier SESAMERéactiver SESAMERetirer SESAME");
+    expect(await catalogues.listerValeursEnVigueur(ALLERGENES.id)).toEqual([GLUTEN]);
     expect(await violations(container)).toEqual([]);
   });
 
   it("explique l'effet d'une suspension avant de la confirmer, sans violation", async () => {
     // Arrange
-    const { utilisateur, container } = await ouvrir("Valeurs de pathogene");
+    const { utilisateur, container } = await ouvrir("Valeurs de allergene");
 
     // Act
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SESAME" }));
 
     // Assert
-    expect(within(modale()).getByRole("heading", { name: "Suspendre la valeur SARM" })).toBeInTheDocument();
+    expect(within(modale()).getByRole("heading", { name: "Suspendre la valeur SESAME" })).toBeInTheDocument();
     expect(within(modale()).getByText(/Les données qui l'emploient déjà restent intactes/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("réactive une valeur suspendue (MT-04 bis, CA-5)", async () => {
     // Arrange
-    const { utilisateur } = await ouvrir("Valeurs de pathogene", memoire([KPC]));
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Réactiver KPC" }));
+    const { utilisateur } = await ouvrir("Valeurs de allergene", memoire([LAIT]));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Réactiver LAIT" }));
 
     // Act
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Réactiver KPC" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Réactiver LAIT" }));
 
     // Assert
-    const [, kpc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(kpc).toHaveTextContent("En vigueurModifier KPCSuspendre KPC");
+    const [, lait] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(lait).toHaveTextContent("En vigueurModifier LAITSuspendre LAIT");
   });
 
   it("explique le refus d'une suspension (MT-04 bis, CA-6)", async () => {
     // Arrange
     const catalogues = memoire();
     catalogues.changerDisponibilite = () => Promise.reject(new ErreurApi(422, "referentiel.valeur.deja-suspendue"));
-    const { utilisateur, container } = await ouvrir("Valeurs de pathogene", catalogues);
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+    const { utilisateur, container } = await ouvrir("Valeurs de allergene", catalogues);
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SESAME" }));
 
     // Act
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SARM" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SESAME" }));
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Cette valeur est déjà suspendue.");
@@ -525,24 +525,24 @@ describe("PageCatalogues", () => {
 
   it("ne propose ni suspension ni réactivation d'une valeur retirée", async () => {
     // Act
-    await ouvrir("Valeurs de pathogene", memoire([EPC]));
+    await ouvrir("Valeurs de allergene", memoire([CREVETTE]));
 
     // Assert
     await within(modale()).findByRole("table");
-    expect(within(modale()).queryByRole("button", { name: "Suspendre EPC" })).not.toBeInTheDocument();
-    expect(within(modale()).queryByRole("button", { name: "Réactiver EPC" })).not.toBeInTheDocument();
+    expect(within(modale()).queryByRole("button", { name: "Suspendre CREVETTE" })).not.toBeInTheDocument();
+    expect(within(modale()).queryByRole("button", { name: "Réactiver CREVETTE" })).not.toBeInTheDocument();
   });
 
   it("affiche l'état suspendu et ses actions en anglais", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute(CHEMIN, { catalogues: memoire([KPC]), langue: "en-CA" });
+    rendreRoute(CHEMIN, { catalogues: memoire([LAIT]), langue: "en-CA" });
 
     // Act
-    await utilisateur.click(await screen.findByRole("button", { name: "Values of pathogene" }));
+    await utilisateur.click(await screen.findByRole("button", { name: "Values of allergene" }));
 
     // Assert
-    const [, kpc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(kpc).toHaveTextContent("SuspendedEdit KPCReactivate KPC");
+    const [, lait] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(lait).toHaveTextContent("SuspendedEdit LAITReactivate LAIT");
   });
 });

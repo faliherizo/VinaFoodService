@@ -12,9 +12,9 @@ describe("normaliserCodes", () => {
 
   it("met un code de valeur ou de système en majuscules sans espaces de bord", () => {
     // Act
-    const code = normaliserCodeMajuscule(" sil-p ");
+    const code = normaliserCodeMajuscule(" fourn-a ");
 
     // Assert
-    expect(code).toBe("SIL-P");
+    expect(code).toBe("FOURN-A");
   });
 });

@@ -24,5 +24,35 @@
     "\\bSIL-P\\b",
     "eclinibase"
   ],
-  "exceptions": {}
+  "exceptions": {},
+  "_descriptionEssais": "VF-86 — les mêmes vestiges, refusés aussi dans les essais du client (fichiers *.test.ts, *.test.tsx et doublures de src/test), ligne à ligne. Même liste, dans le même ordre, que backend/src/test/resources/documentation/termes-hors-domaine.properties (essai.terme.<n>), ce qu'un essai du serveur vérifie. Le vocabulaire courant des services alimentaires n'y figure pas : surveillance de l'inventaire, refus des usagers, santé d'un connecteur, laboratoire d'un fournisseur, désinfection et toxi-infection alimentaire (exclues du terme « infection »). « pathogène » est refusé : un usage alimentaire légitime (micro-organismes pathogènes) demande un fichier admis (chemin relatif au dossier du client) avec son motif ; jamais un terme affaibli.",
+  "termesEssais": [
+    "\\bpatients?\\b",
+    "antibio",
+    "antimicrob",
+    "microbiolog",
+    "pharmac",
+    "\\bhl7\\b",
+    "\\bmllp\\b",
+    "clinique",
+    "chirurg",
+    "(?<!d[ée]s)(?<!toxi-)infection",
+    "[ée]closion",
+    "d[ée]pistage",
+    "h[ôo]pital",
+    "m[ée]decin",
+    "pathog[eè]ne",
+    "\\bSIL-P\\b",
+    "eclinibase",
+    "\\bSARM\\b",
+    "\\bMRSA\\b",
+    "staphylo",
+    "type-precaution",
+    "assurance maladie",
+    "health insurance"
+  ],
+  "exceptionsEssais": {
+    "src/test/TermesHorsDomaine.test.ts": "Échantillons de la garde : un vestige doit être signalé pour prouver qu'elle mord.",
+    "src/test/termesHorsDomaine.json": "La garde elle-même : liste des termes refusés et de leurs motifs."
+  }
 }

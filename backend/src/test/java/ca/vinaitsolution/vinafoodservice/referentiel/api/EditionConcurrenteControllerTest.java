@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 
 import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.CATALOGUES;
-import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.PRECAUTIONS;
+import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.PREPARATIONS;
 import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.idCree;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,8 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class EditionConcurrenteControllerTest extends IntegrationPostgres {
 
-    private static final String LIBELLES_A = "{\"libelles\": {\"fr-CA\": \"Précautions de A\"}}";
-    private static final String LIBELLES_B = "{\"libelles\": {\"fr-CA\": \"Précautions de B\"}}";
+    private static final String LIBELLES_A = "{\"libelles\": {\"fr-CA\": \"Préparations de A\"}}";
+    private static final String LIBELLES_B = "{\"libelles\": {\"fr-CA\": \"Préparations de B\"}}";
     private static final String[] PERMISSIONS_A = {"referentiel.lire", "referentiel.administrer"};
     private static final String[] PERMISSIONS_B = {"referentiel.lire", "referentiel.administrer", "identite.lire"};
 
@@ -48,7 +48,7 @@ class EditionConcurrenteControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, "\"0\""))
-                .andExpect(jsonPath("$.code").value("type-precaution"))
+                .andExpect(jsonPath("$.code").value("type-preparation"))
                 .andExpect(jsonPath("$.version").value(0));
     }
 
@@ -93,14 +93,14 @@ class EditionConcurrenteControllerTest extends IntegrationPostgres {
         modifier(sessionA, catalogue, "\"0\"", LIBELLES_A).andExpect(status().isNoContent());
         modifier(sessionB, catalogue, "\"0\"", LIBELLES_B).andExpect(status().isConflict());
         lire(sessionB, catalogue).andExpect(header().string(HttpHeaders.ETAG, "\"1\""))
-                .andExpect(jsonPath("$.libelles.fr-CA").value("Précautions de A"));
+                .andExpect(jsonPath("$.libelles.fr-CA").value("Préparations de A"));
 
         // Act
         ResultActions reponse = modifier(sessionB, catalogue, "\"1\"", LIBELLES_B);
 
         // Assert
         reponse.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"2\""));
-        lire(sessionA, catalogue).andExpect(jsonPath("$.libelles.fr-CA").value("Précautions de B"));
+        lire(sessionA, catalogue).andExpect(jsonPath("$.libelles.fr-CA").value("Préparations de B"));
     }
 
     @Test
@@ -199,7 +199,7 @@ class EditionConcurrenteControllerTest extends IntegrationPostgres {
 
     private String creerParA() throws Exception {
         return idCree(mvc.perform(post(CATALOGUES).header(HttpHeaders.AUTHORIZATION, sessionA)
-                .contentType(MediaType.APPLICATION_JSON).content(PRECAUTIONS)));
+                .contentType(MediaType.APPLICATION_JSON).content(PREPARATIONS)));
     }
 
     private ResultActions lire(String session, String catalogue) throws Exception {

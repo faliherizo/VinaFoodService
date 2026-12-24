@@ -19,7 +19,7 @@ class ValeursCatalogueTest {
     private static final LocalDate DEBUT = LocalDate.parse("2026-01-01");
 
     @ParameterizedTest
-    @ValueSource(strings = {"pathogene", "type-installation", "a", "0123456789012345678901234567890123456789"})
+    @ValueSource(strings = {"allergene", "type-installation", "a", "0123456789012345678901234567890123456789"})
     void doitAccepterUnCodeDeCatalogueConforme(String code) {
         // Act
         CodeCatalogue valeur = new CodeCatalogue(code);
@@ -30,7 +30,7 @@ class ValeursCatalogueTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"Pathogene", "-pathogene", "type installation", "01234567890123456789012345678901234567890"})
+    @ValueSource(strings = {"Allergene", "-allergene", "type installation", "01234567890123456789012345678901234567890"})
     void doitRefuserUnCodeDeCatalogueNonConforme(String code) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CodeCatalogue(code))
@@ -41,7 +41,7 @@ class ValeursCatalogueTest {
     @Test
     void doitRapporterUnCodeDeCatalogueNonConformeSurLeChampDeLaDemande() {
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> CodeCatalogue.duChamp("catalogue", "Pathogène"))
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> CodeCatalogue.duChamp("catalogue", "Allergène"))
                 .extracting(ValidationEchouee::erreurs).asList()
                 .containsExactly(new ErreurChamp("catalogue", CodeCatalogue.INVALIDE));
     }
@@ -49,14 +49,14 @@ class ValeursCatalogueTest {
     @Test
     void doitAccepterUnCodeDeCatalogueConformeDuChampDeLaDemande() {
         // Act
-        CodeCatalogue code = CodeCatalogue.duChamp("catalogue", "pathogene");
+        CodeCatalogue code = CodeCatalogue.duChamp("catalogue", "allergene");
 
         // Assert
-        assertThat(code).isEqualTo(new CodeCatalogue("pathogene"));
+        assertThat(code).isEqualTo(new CodeCatalogue("allergene"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SARM", "C.DIFF", "ERV_VANA", "A-1", "Z"})
+    @ValueSource(strings = {"SESAME", "BLE.ENTIER", "GLUTEN_BLE", "A-1", "Z"})
     void doitAccepterUnCodeDeValeurConforme(String code) {
         // Act
         CodeValeur valeur = new CodeValeur(code);
@@ -67,7 +67,7 @@ class ValeursCatalogueTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"sarm", ".SARM", "SA RM", "A12345678901234567890123456789012345678901"})
+    @ValueSource(strings = {"sesame", ".SESAME", "SE SAME", "A12345678901234567890123456789012345678901"})
     void doitRefuserUnCodeDeValeurNonConforme(String code) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CodeValeur(code))
@@ -95,7 +95,7 @@ class ValeursCatalogueTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SIL-P", "ECLINIBASE", "RENAL_INSIGHT"})
+    @ValueSource(strings = {"FOURN-A", "COMPTA", "FOURN_B"})
     void doitAccepterUnSystemeSourceConforme(String systeme) {
         // Act
         SystemeSource valeur = new SystemeSource(systeme);
@@ -106,7 +106,7 @@ class ValeursCatalogueTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"sil-p", "-SILP", "SIL P", "A123456789012345678901234567890"})
+    @ValueSource(strings = {"fourn-a", "-FOURNA", "FOURN A", "A123456789012345678901234567890"})
     void doitRefuserUnSystemeSourceNonConforme(String systeme) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new SystemeSource(systeme))
@@ -115,7 +115,7 @@ class ValeursCatalogueTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"MRSA", "x", "94309-2", "Staph aureus R-meti", "260373001"})
+    @ValueSource(strings = {"SES-1", "x", "06289-1", "Sesame grille 1 kg", "062891001"})
     void doitConserverLeCodeSourceALIdentique(String code) {
         // Act
         CodeSource valeur = new CodeSource(code);
@@ -126,7 +126,7 @@ class ValeursCatalogueTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" MRSA", "MRSA ", "MR\tSA", "éphémère"})
+    @ValueSource(strings = {" SES-1", "SES-1 ", "SES\t-1", "éphémère"})
     void doitRefuserUnCodeSourceNonImprimable(String code) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CodeSource(code))

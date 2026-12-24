@@ -145,7 +145,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
     @Test
     void doitLireUnePageDeCorrespondancesAvecLeCodeDeLaValeur() {
         // Arrange
-        Catalogue catalogue = correspondancesCroisees("organismes");
+        Catalogue catalogue = correspondancesCroisees("allergenes");
 
         // Act
         Page<CorrespondanceVue> page = lecture.correspondances(locataire, tous(catalogue), new Pagination(1, 3));
@@ -160,7 +160,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
     @Test
     void doitLireUnePageDeCorrespondancesEnDeuxRequetes() {
         // Arrange
-        Catalogue catalogue = correspondancesCroisees("organismes");
+        Catalogue catalogue = correspondancesCroisees("allergenes");
         mesures.clear();
 
         // Act
@@ -221,7 +221,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
         Catalogue catalogue = catalogue("especes");
         ValeurCatalogue cible = CatalogueFabrique.valeur(catalogue, "POULET");
         valeurs.ajouter(cible);
-        Correspondance.Origine origine = CatalogueFabrique.origine("SIL", "CHK");
+        Correspondance.Origine origine = CatalogueFabrique.origine("FOURN", "CHK");
         correspondances.ajouter(CatalogueFabrique.correspondance(cible, origine));
 
         // Act
@@ -273,7 +273,7 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
         List<TypeIdentifiantVue> liste = lectureTypes.lister(locataire, false);
 
         // Assert
-        assertThat(liste).extracting(TypeIdentifiantVue::code).containsExactly("NAM", "NAS");
+        assertThat(liste).extracting(TypeIdentifiantVue::code).containsExactly("MATRICULE", "NAS");
     }
 
     @Test
@@ -315,13 +315,13 @@ class LecturesReferentielPostgresTest extends IntegrationPostgres {
         List<ValeurCatalogue> cibles = IntStream.range(0, 4).mapToObj(rang -> CatalogueFabrique.valeur(catalogue, "C" + rang)).toList();
         cibles.forEach(valeurs::ajouter);
         IntStream.range(0, 4).forEach(rang -> correspondances.ajouter(CatalogueFabrique.correspondance(cibles.get(rang),
-                CatalogueFabrique.origine("SIL", "S" + (3 - rang)))));
+                CatalogueFabrique.origine("FOURN", "S" + (3 - rang)))));
         return catalogue;
     }
 
     private void deuxTypes() {
         types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nas()));
-        types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nam()));
+        types.ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.matricule()));
     }
 
     private static CriteresLectureCatalogue tous(Catalogue catalogue) {

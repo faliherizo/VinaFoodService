@@ -109,13 +109,13 @@ class ContratApiDocumentationTest extends IntegrationPostgres {
         // Arrange
         String document = String.join("\n", "## 2. Classes", "| `GET /api/v1/hors-paragraphe` | L1 |",
                 "## 3. Engagements", "| Opération | Classe |", "|---|---|", "| `GET /api/v1/a` | L1 | note `x` |",
-                "| `POST /api/v1/b` · `POST /api/v1/c` (plafond) | E1 |", "| Dépistage | E1 |", "## 4. Volume", "| `GET /api/v1/apres` | L1 |");
+                "| `POST /api/v1/b` · `POST /api/v1/c` (plafond) | E1 |", "| Réception | E1 |", "## 4. Volume", "| `GET /api/v1/apres` | L1 |");
 
         // Act
         List<String> engagees = operationsEngagees(document);
 
         // Assert
-        assertThat(engagees).containsExactly("GET /api/v1/a", "POST /api/v1/b", "POST /api/v1/c", "Dépistage");
+        assertThat(engagees).containsExactly("GET /api/v1/a", "POST /api/v1/b", "POST /api/v1/c", "Réception");
     }
 
     @Test

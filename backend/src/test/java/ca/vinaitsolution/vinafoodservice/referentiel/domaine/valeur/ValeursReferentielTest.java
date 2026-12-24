@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ValeursReferentielTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"NAS", "NAM", "DOSSIER-HULL", "ID_SOURCE2"})
+    @ValueSource(strings = {"NAS", "MATRICULE", "SITE-HULL", "ID_SOURCE2"})
     void doitAccepterUnCodeConforme(String code) {
         // Act
         CodeTypeIdentifiant valeur = new CodeTypeIdentifiant(code);

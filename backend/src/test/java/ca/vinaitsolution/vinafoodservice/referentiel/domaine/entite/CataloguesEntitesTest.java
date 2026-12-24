@@ -24,47 +24,47 @@ class CataloguesEntitesTest {
     private static final LocalDate RETRAIT = LocalDate.parse("2026-01-01");
     private static final ErreurChamp CIBLE_INVALIDE = new ErreurChamp("valeurId", ValeurCatalogue.CIBLE_INVALIDE);
 
-    private final Catalogue pathogenes = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "pathogene");
-    private final ValeurCatalogue sarm = CatalogueFabrique.valeur(pathogenes, "SARM");
-    private final Correspondance.Origine mrsa = CatalogueFabrique.origine("SIL-P", "MRSA");
+    private final Catalogue allergenes = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "allergene");
+    private final ValeurCatalogue sesame = CatalogueFabrique.valeur(allergenes, "SESAME");
+    private final Correspondance.Origine sesameFournisseur = CatalogueFabrique.origine("FOURN-A", "SES-1");
 
     @Test
     void doitAjouterUneValeurEnVigueurAuCatalogueDuTenant() {
         // Act
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(pathogenes, "ERV");
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(allergenes, "GLUTEN");
 
         // Assert
-        assertThat(valeur.locataire()).isEqualTo(pathogenes.locataire());
-        assertThat(valeur.appartientA(pathogenes.id())).isTrue();
+        assertThat(valeur.locataire()).isEqualTo(allergenes.locataire());
+        assertThat(valeur.appartientA(allergenes.id())).isTrue();
         assertThat(valeur.periode()).isEqualTo(PeriodeEffet.ouverteLe(CatalogueFabrique.DEBUT));
     }
 
     @Test
     void doitModifierLaPresentationSansToucherAuCode() {
         // Act
-        sarm.modifier(CatalogueFabrique.presentation("Staphylococcus aureus résistant", 3));
+        sesame.modifier(CatalogueFabrique.presentation("Graines de sésame", 3));
 
         // Assert
-        assertThat(sarm.presentation()).isEqualTo(CatalogueFabrique.presentation("Staphylococcus aureus résistant", 3));
-        assertThat(sarm.identite().code().valeur()).isEqualTo("SARM");
+        assertThat(sesame.presentation()).isEqualTo(CatalogueFabrique.presentation("Graines de sésame", 3));
+        assertThat(sesame.identite().code().valeur()).isEqualTo("SESAME");
     }
 
     @Test
     void doitRetirerUneValeurALaDateDonnee() {
         // Act
-        sarm.retirer(RETRAIT);
+        sesame.retirer(RETRAIT);
 
         // Assert
-        assertThat(sarm.periode().effetAu()).contains(RETRAIT);
+        assertThat(sesame.periode().effetAu()).contains(RETRAIT);
     }
 
     @Test
     void doitRefuserDeRetirerDeuxFois() {
         // Arrange
-        sarm.retirer(RETRAIT);
+        sesame.retirer(RETRAIT);
 
         // Act & Assert
-        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(() -> sarm.retirer(RETRAIT.plusDays(1)))
+        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(() -> sesame.retirer(RETRAIT.plusDays(1)))
                 .extracting(ValeurRetiree::code).isEqualTo("referentiel.valeur.retiree");
     }
 
@@ -72,92 +72,92 @@ class CataloguesEntitesTest {
     void doitRefuserUnRetraitAvantLEntreeEnVigueur() {
         // Act & Assert
         assertThatExceptionOfType(DateEffetInvalide.class)
-                .isThrownBy(() -> sarm.retirer(CatalogueFabrique.DEBUT.minusDays(1)));
+                .isThrownBy(() -> sesame.retirer(CatalogueFabrique.DEBUT.minusDays(1)));
     }
 
     @Test
     void doitCorrespondreAUneValeurEnVigueurDuMemeCatalogue() {
         // Act
-        Correspondance correspondance = sarm.correspondre(new CorrespondanceId(UUID.randomUUID()), pathogenes.id(), mrsa,
+        Correspondance correspondance = sesame.correspondre(new CorrespondanceId(UUID.randomUUID()), allergenes.id(), sesameFournisseur,
                 RETRAIT);
 
         // Assert
-        assertThat(correspondance.cible()).isEqualTo(sarm.id());
-        assertThat(correspondance.locataire()).isEqualTo(sarm.locataire());
-        assertThat(correspondance.appartientA(pathogenes.id())).isTrue();
-        assertThat(correspondance.origine()).isEqualTo(mrsa);
+        assertThat(correspondance.cible()).isEqualTo(sesame.id());
+        assertThat(correspondance.locataire()).isEqualTo(sesame.locataire());
+        assertThat(correspondance.appartientA(allergenes.id())).isTrue();
+        assertThat(correspondance.origine()).isEqualTo(sesameFournisseur);
         assertThat(correspondance.periode()).isEqualTo(PeriodeEffet.ouverteLe(RETRAIT));
     }
 
     @Test
     void doitRefuserPourCibleUneValeurDUnAutreCatalogue() {
         // Arrange
-        Catalogue precautions = CatalogueFabrique.catalogue(pathogenes.locataire(), "type-precaution");
+        Catalogue preparations = CatalogueFabrique.catalogue(allergenes.locataire(), "type-preparation");
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> sarm.correspondre(id, precautions.id(), mrsa, RETRAIT))
+                .isThrownBy(() -> sesame.correspondre(id, preparations.id(), sesameFournisseur, RETRAIT))
                 .extracting(ValidationEchouee::erreurs).asList().containsExactly(CIBLE_INVALIDE);
     }
 
     @Test
     void doitRefuserPourCibleUneValeurRetiree() {
         // Arrange
-        sarm.retirer(RETRAIT);
+        sesame.retirer(RETRAIT);
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> sarm.correspondre(id, pathogenes.id(), mrsa, RETRAIT))
+                .isThrownBy(() -> sesame.correspondre(id, allergenes.id(), sesameFournisseur, RETRAIT))
                 .extracting(ValidationEchouee::erreurs).asList().containsExactly(CIBLE_INVALIDE);
     }
 
     @Test
     void doitFermerLAncienneEtOuvrirLaRemplacanteLeMemeJour() {
         // Arrange
-        Correspondance ancienne = CatalogueFabrique.correspondance(sarm, mrsa);
-        ValeurCatalogue staphylocoque = CatalogueFabrique.valeur(pathogenes, "STAPH");
+        Correspondance ancienne = CatalogueFabrique.correspondance(sesame, sesameFournisseur);
+        ValeurCatalogue soja = CatalogueFabrique.valeur(allergenes, "SOJA");
 
         // Act
-        Correspondance remplacante = ancienne.remplacerPar(staphylocoque, new CorrespondanceId(UUID.randomUUID()),
+        Correspondance remplacante = ancienne.remplacerPar(soja, new CorrespondanceId(UUID.randomUUID()),
                 RETRAIT);
 
         // Assert
         assertThat(ancienne.periode().effetAu()).contains(RETRAIT);
-        assertThat(remplacante.cible()).isEqualTo(staphylocoque.id());
-        assertThat(remplacante.origine()).isEqualTo(mrsa);
+        assertThat(remplacante.cible()).isEqualTo(soja.id());
+        assertThat(remplacante.origine()).isEqualTo(sesameFournisseur);
         assertThat(remplacante.periode()).isEqualTo(PeriodeEffet.ouverteLe(RETRAIT));
     }
 
     @Test
     void doitRefuserDeRemplacerUneCorrespondanceFermee() {
         // Arrange
-        Correspondance ancienne = CatalogueFabrique.correspondance(sarm, mrsa);
-        ancienne.remplacerPar(sarm, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
+        Correspondance ancienne = CatalogueFabrique.correspondance(sesame, sesameFournisseur);
+        ancienne.remplacerPar(sesame, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
 
         // Act & Assert
         assertThatExceptionOfType(CorrespondanceRemplacee.class)
-                .isThrownBy(() -> ancienne.remplacerPar(sarm, id, RETRAIT.plusDays(1)));
+                .isThrownBy(() -> ancienne.remplacerPar(sesame, id, RETRAIT.plusDays(1)));
     }
 
     @Test
     void doitRefuserUnRemplacementAvantLEntreeEnVigueur() {
         // Arrange
-        Correspondance ancienne = CatalogueFabrique.correspondance(sarm, mrsa);
+        Correspondance ancienne = CatalogueFabrique.correspondance(sesame, sesameFournisseur);
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
 
         // Act & Assert
         assertThatExceptionOfType(DateEffetInvalide.class)
-                .isThrownBy(() -> ancienne.remplacerPar(sarm, id, CatalogueFabrique.DEBUT.minusDays(1)));
+                .isThrownBy(() -> ancienne.remplacerPar(sesame, id, CatalogueFabrique.DEBUT.minusDays(1)));
     }
 
     @Test
     void doitLaisserOuverteLaCorrespondanceSiLaNouvelleCibleEstRefusee() {
         // Arrange
-        Correspondance ancienne = CatalogueFabrique.correspondance(sarm, mrsa);
-        ValeurCatalogue retiree = CatalogueFabrique.valeur(pathogenes, "ERV");
+        Correspondance ancienne = CatalogueFabrique.correspondance(sesame, sesameFournisseur);
+        ValeurCatalogue retiree = CatalogueFabrique.valeur(allergenes, "GLUTEN");
         retiree.retirer(CatalogueFabrique.DEBUT);
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
 
@@ -168,7 +168,7 @@ class CataloguesEntitesTest {
     @Test
     void doitRestaurerUneCorrespondanceAvecSonIdentite() {
         // Arrange
-        Correspondance correspondance = CatalogueFabrique.correspondance(sarm, mrsa);
+        Correspondance correspondance = CatalogueFabrique.correspondance(sesame, sesameFournisseur);
 
         // Act
         Correspondance relue = new Correspondance(correspondance.identite(), correspondance.origine(),

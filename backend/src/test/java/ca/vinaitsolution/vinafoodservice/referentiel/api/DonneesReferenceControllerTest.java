@@ -11,8 +11,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.util.UUID;
 
 import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.CATALOGUES;
-import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.CONTACT;
-import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.PRECAUTIONS;
+import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.CRU;
+import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.PREPARATIONS;
 import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.idCree;
 import static ca.vinaitsolution.vinafoodservice.referentiel.api.CatalogueControllerTest.valeurs;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,8 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** MT-04 bis de bout en bout sur PostgreSQL réel : libellés d'un catalogue, suspension et réactivation (CA-1 à CA-9). */
 class DonneesReferenceControllerTest extends IntegrationPostgres {
 
-    private static final String LIBELLES_MODIFIES = "{\"libelles\": {\"fr-CA\": \"Précautions additionnelles\", "
-            + "\"en-CA\": \"Additional precautions\"}}";
+    private static final String LIBELLES_MODIFIES = "{\"libelles\": {\"fr-CA\": \"Préparations des denrées\", "
+            + "\"en-CA\": \"Food preparations\"}}";
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "referentiel.lire", "referentiel.administrer");
@@ -33,25 +33,25 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitModifierLesLibellesDuCatalogueSansChangerSonCode() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\""), LIBELLES_MODIFIES);
 
         // Assert
         reponse.andExpect(status().isNoContent());
-        lire(CATALOGUES).andExpect(jsonPath("$[0].code").value("type-precaution"))
-                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Précautions additionnelles"))
-                .andExpect(jsonPath("$[0].libelles.en-CA").value("Additional precautions"));
+        lire(CATALOGUES).andExpect(jsonPath("$[0].code").value("type-preparation"))
+                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Préparations des denrées"))
+                .andExpect(jsonPath("$[0].libelles.en-CA").value("Food preparations"));
     }
 
     @Test
     void doitRefuserDesLibellesDeCatalogueSansFrancais() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
-        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\""), "{\"libelles\": {\"en-CA\": \"Precautions\"}}");
+        ResultActions reponse = envoyer(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\""), "{\"libelles\": {\"en-CA\": \"Preparations\"}}");
 
         // Assert
         reponse.andExpect(status().isBadRequest())
@@ -62,7 +62,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitIsolerLaModificationDUnCatalogueDUnAutreTenant() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\"")
@@ -76,8 +76,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitSuspendreUneValeurQuiNEstPlusProposee() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = action(catalogue, valeur, "suspension");
@@ -91,13 +91,13 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUneValeurSuspenduePourCibleDeCorrespondance() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         action(catalogue, valeur, "suspension").andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = envoyer(post(CATALOGUES + "/" + catalogue + "/correspondances"),
-                "{\"systemeSource\": \"SIL-P\", \"codeSource\": \"CONT\", \"valeurId\": \"" + valeur + "\"}");
+                "{\"systemeSource\": \"FOURN-A\", \"codeSource\": \"CRU-1\", \"valeurId\": \"" + valeur + "\"}");
 
         // Assert
         reponse.andExpect(status().isBadRequest())
@@ -108,8 +108,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserDeSuspendreDeuxFois() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         action(catalogue, valeur, "suspension").andExpect(status().isNoContent());
 
         // Act
@@ -123,8 +123,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserDeSuspendreUneValeurRetiree() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         envoyer(post(valeurs(catalogue) + "/" + valeur + "/retrait"), "{\"date\": \"2026-01-01\"}")
                 .andExpect(status().isNoContent());
 
@@ -138,8 +138,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitReactiverUneValeurSuspendue() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         action(catalogue, valeur, "suspension").andExpect(status().isNoContent());
 
         // Act
@@ -154,8 +154,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserDeReactiverUneValeurProposee() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = action(catalogue, valeur, "reactivation");
@@ -168,8 +168,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitIsolerLaSuspensionDUneValeurDUnAutreTenant() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = mvc.perform(post(valeurs(catalogue) + "/" + valeur + "/suspension")
@@ -182,7 +182,7 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaModificationDuCatalogueSansPermissionDAdministrer() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + catalogue).header(HttpHeaders.IF_MATCH, "\"0\"")
@@ -196,8 +196,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaSuspensionSansPermissionDAdministrer() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = mvc.perform(post(valeurs(catalogue) + "/" + valeur + "/suspension")
@@ -210,8 +210,8 @@ class DonneesReferenceControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaReactivationSansPermissionDAdministrer() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = mvc.perform(post(valeurs(catalogue) + "/" + valeur + "/reactivation")

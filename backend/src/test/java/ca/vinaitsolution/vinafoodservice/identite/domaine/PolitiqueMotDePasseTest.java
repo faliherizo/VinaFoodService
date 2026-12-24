@@ -50,7 +50,7 @@ class PolitiqueMotDePasseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Hôpital-2026", "Mot de passe 9", "Été2026€€€€"})
+    @ValueSource(strings = {"Cafétéria-26", "Mot de passe 9", "Été2026€€€€"})
     void doitAccepterUnMotDePasseConforme(String saisi) {
         // Act
         List<RegleMotDePasse> regles = POLITIQUE.reglesNonRespectees(new MotDePasse(saisi), IDENTIFIANT);
@@ -74,7 +74,7 @@ class PolitiqueMotDePasseTest {
         PolitiqueMotDePasse douze = new PolitiqueMotDePasse(12);
 
         // Act
-        List<RegleMotDePasse> regles = douze.reglesNonRespectees(new MotDePasse("Hopital-26!"), IDENTIFIANT);
+        List<RegleMotDePasse> regles = douze.reglesNonRespectees(new MotDePasse("Cuisine-26!"), IDENTIFIANT);
 
         // Assert
         assertThat(regles).containsExactly(RegleMotDePasse.LONGUEUR_MINIMALE);
@@ -93,7 +93,7 @@ class PolitiqueMotDePasseTest {
     @Test
     void doitLaisserPasserUnMotDePasseConforme() {
         // Act & Assert
-        assertThatNoException().isThrownBy(() -> POLITIQUE.verifier(new MotDePasse("Hopital-2026"), IDENTIFIANT));
+        assertThatNoException().isThrownBy(() -> POLITIQUE.verifier(new MotDePasse("Cuisine-2026"), IDENTIFIANT));
     }
 
     @ParameterizedTest

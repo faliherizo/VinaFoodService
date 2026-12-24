@@ -1,7 +1,7 @@
 {
   "_description": "Connexion locale, politique de mot de passe, réinitialisation en libre-service, annuaire et second facteur (ENF-08 à ENF-10). Identifiants et mots de passe fictifs.",
   "motsDePasse": {
-    "bon": "Hopital-2026",
+    "bon": "Cuisine-2026",
     "mauvais": "Mauvais-2026",
     "faible": "faible",
     "nouveau": "Nouveau-2026!"

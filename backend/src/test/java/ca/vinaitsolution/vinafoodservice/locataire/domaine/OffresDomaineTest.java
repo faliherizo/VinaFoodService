@@ -33,14 +33,14 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 /** Offres (MT-10 b) : code, nom, licences, composition, modification d'une offre attribuée, accès borné par l'offre. */
 class OffresDomaineTest {
 
-    private static final CodeModule SURVEILLANCE = new CodeModule("surveillance");
+    private static final CodeModule TRANSPORT = new CodeModule("transport");
     private static final CodeModule ALERTE = new CodeModule("alerte");
-    private static final CodeModule ECLOSION = new CodeModule("eclosion");
+    private static final CodeModule BUANDERIE = new CodeModule("buanderie");
     private static final CodeModule IDENTITE = new CodeModule("identite");
     private static final PolitiqueActivationModules POLITIQUE = new PolitiqueActivationModules(
-            Set.of(SURVEILLANCE, ALERTE, ECLOSION, IDENTITE), Set.of(IDENTITE),
-            Map.of(ALERTE, Set.of(SURVEILLANCE), ECLOSION, Set.of(SURVEILLANCE)));
-    private static final CompositionOffre ESSENTIELLE = new CompositionOffre(Set.of(SURVEILLANCE), Set.of(ALERTE));
+            Set.of(TRANSPORT, ALERTE, BUANDERIE, IDENTITE), Set.of(IDENTITE),
+            Map.of(ALERTE, Set.of(TRANSPORT), BUANDERIE, Set.of(TRANSPORT)));
+    private static final CompositionOffre ESSENTIELLE = new CompositionOffre(Set.of(TRANSPORT), Set.of(ALERTE));
     private static final QuotaLicences DIX = new QuotaLicences(10, Optional.empty());
 
     @ParameterizedTest
@@ -127,7 +127,7 @@ class OffresDomaineTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"alerte, true", "surveillance, true", "eclosion, false"})
+    @CsvSource({"alerte, true", "transport, true", "buanderie, false"})
     void doitPermettreLesSeulsModulesDeLOffre(String module, boolean permis) {
         // Act
         boolean resultat = ESSENTIELLE.permet(new CodeModule(module));
@@ -158,7 +158,7 @@ class OffresDomaineTest {
     void doitRefuserDeRecomposerUneOffreAttribuee() {
         // Arrange
         Offre offre = offre();
-        DefinitionOffre recomposee = new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(SURVEILLANCE), Set.of()), DIX);
+        DefinitionOffre recomposee = new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(TRANSPORT), Set.of()), DIX);
 
         // Act & Assert
         assertThatExceptionOfType(OffreEnUsage.class).isThrownBy(() -> offre.modifier(recomposee, true));
@@ -181,13 +181,13 @@ class OffresDomaineTest {
     void doitRecomposerUneOffreNonAttribuee() {
         // Arrange
         Offre offre = offre();
-        DefinitionOffre recomposee = new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(SURVEILLANCE, ECLOSION), Set.of()), DIX);
+        DefinitionOffre recomposee = new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(TRANSPORT, BUANDERIE), Set.of()), DIX);
 
         // Act
         offre.modifier(recomposee, false);
 
         // Assert
-        assertThat(offre.definition().composition().inclus()).containsExactlyInAnyOrder(SURVEILLANCE, ECLOSION);
+        assertThat(offre.definition().composition().inclus()).containsExactlyInAnyOrder(TRANSPORT, BUANDERIE);
     }
 
     @Test
@@ -197,7 +197,7 @@ class OffresDomaineTest {
         ModulesLocataire avant = new ModulesLocataire(new LocataireId(UUID.randomUUID()), Set.of());
 
         // Act
-        ModulesLocataire apres = avant.souscrire(offre, Set.of(ECLOSION)).avecInactifs(Set.of(ALERTE));
+        ModulesLocataire apres = avant.souscrire(offre, Set.of(BUANDERIE)).avecInactifs(Set.of(ALERTE));
 
         // Assert
         assertThat(apres.offre()).contains(offre);
@@ -213,13 +213,13 @@ class OffresDomaineTest {
     @Test
     void doitAccepterUnOptionnelDontLaDependanceEstAussiOptionnelle() {
         // Act & Assert
-        assertThatNoException().isThrownBy(() -> POLITIQUE.verifierComposition(new CompositionOffre(Set.of(), Set.of(SURVEILLANCE, ALERTE))));
+        assertThatNoException().isThrownBy(() -> POLITIQUE.verifierComposition(new CompositionOffre(Set.of(), Set.of(TRANSPORT, ALERTE))));
     }
 
     @Test
     void doitRapporterChaqueErreurDeCompositionSurSonChamp() {
         // Arrange
-        CompositionOffre composition = new CompositionOffre(Set.of(ALERTE, new CodeModule("inconnu")), Set.of(IDENTITE, ECLOSION));
+        CompositionOffre composition = new CompositionOffre(Set.of(ALERTE, new CodeModule("inconnu")), Set.of(IDENTITE, BUANDERIE));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> POLITIQUE.verifierComposition(composition))
@@ -236,13 +236,13 @@ class OffresDomaineTest {
         Set<CodeModule> inactifs = POLITIQUE.inactifsALAttribution(ESSENTIELLE);
 
         // Assert
-        assertThat(inactifs).containsExactlyInAnyOrder(ALERTE, ECLOSION);
+        assertThat(inactifs).containsExactlyInAnyOrder(ALERTE, BUANDERIE);
     }
 
     @Test
     void doitPermettreLeSocleEtLesModulesDeLOffre() {
         // Act & Assert
-        assertThatNoException().isThrownBy(() -> POLITIQUE.verifierAbonnement(Set.of(ECLOSION), ESSENTIELLE));
+        assertThatNoException().isThrownBy(() -> POLITIQUE.verifierAbonnement(Set.of(BUANDERIE), ESSENTIELLE));
     }
 
     @Test

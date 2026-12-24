@@ -44,12 +44,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class CommandesCatalogueTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-10");
-    private static final Map<String, String> LIBELLES = Map.of("fr-CA", "Précautions contact");
+    private static final Map<String, String> LIBELLES = Map.of("fr-CA", "Préparation crue");
 
     private final CataloguesMemoire memoire = new CataloguesMemoire();
-    private final Catalogue precautions = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()),
-            "type-precaution");
-    private final LocataireId locataire = precautions.locataire();
+    private final Catalogue preparations = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()),
+            "type-preparation");
+    private final LocataireId locataire = preparations.locataire();
     private final CreerCatalogueGestionnaire creationCatalogue = new CreerCatalogueGestionnaire(memoire,
             UUID::randomUUID, horloge());
     private final CreerValeurCatalogueGestionnaire creationValeur = new CreerValeurCatalogueGestionnaire(memoire, memoire,
@@ -62,18 +62,18 @@ class CommandesCatalogueTest {
             memoire, UUID::randomUUID);
 
     CommandesCatalogueTest() {
-        memoire.ajouter(precautions);
+        memoire.ajouter(preparations);
     }
 
     @Test
     void doitCreerUnCatalogueDansLeTenant() {
         // Act
-        CatalogueId id = creationCatalogue.traiter(new CreerCatalogueCommande(locataire, "pathogene", LIBELLES,
+        CatalogueId id = creationCatalogue.traiter(new CreerCatalogueCommande(locataire, "allergene", LIBELLES,
                 CatalogueFabrique.CREATRICE));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().satisfies(catalogue -> {
-            assertThat(catalogue.code().valeur()).isEqualTo("pathogene");
+            assertThat(catalogue.code().valeur()).isEqualTo("allergene");
             assertThat(catalogue.revision().version()).isEqualTo(VersionAgregat.INITIALE);
             assertThat(catalogue.revision().auteur()).contains(CatalogueFabrique.CREATRICE);
             assertThat(catalogue.revision().le()).isEqualTo(horloge().maintenant());
@@ -83,7 +83,7 @@ class CommandesCatalogueTest {
     @Test
     void doitRapporterLeCodeEtLesLibellesInvalidesDuCatalogueEnUnePasse() {
         // Arrange
-        CreerCatalogueCommande commande = new CreerCatalogueCommande(locataire, "Pathogène", Map.of(),
+        CreerCatalogueCommande commande = new CreerCatalogueCommande(locataire, "Allergène", Map.of(),
                 CatalogueFabrique.CREATRICE);
 
         // Act & Assert
@@ -95,22 +95,22 @@ class CommandesCatalogueTest {
     @Test
     void doitMettreLaValeurEnVigueurAujourdhuiSansDateFournie() {
         // Act
-        ValeurCatalogueId id = creationValeur.traiter(new CreerValeurCatalogueCommande(locataire, precautions.id(),
-                "CONTACT", LIBELLES, 5, Optional.empty()));
+        ValeurCatalogueId id = creationValeur.traiter(new CreerValeurCatalogueCommande(locataire, preparations.id(),
+                "CRU", LIBELLES, 5, Optional.empty()));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().satisfies(valeur -> {
             assertThat(valeur.periode().effetDu()).isEqualTo(AUJOURDHUI);
             assertThat(valeur.presentation().ordre().valeur()).isEqualTo(5);
-            assertThat(valeur.appartientA(precautions.id())).isTrue();
+            assertThat(valeur.appartientA(preparations.id())).isTrue();
         });
     }
 
     @Test
     void doitMettreLaValeurEnVigueurALaDateFournie() {
         // Act
-        ValeurCatalogueId id = creationValeur.traiter(new CreerValeurCatalogueCommande(locataire, precautions.id(),
-                "CONTACT", LIBELLES, 0, Optional.of(LocalDate.parse("2027-01-01"))));
+        ValeurCatalogueId id = creationValeur.traiter(new CreerValeurCatalogueCommande(locataire, preparations.id(),
+                "CRU", LIBELLES, 0, Optional.of(LocalDate.parse("2027-01-01"))));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(valeur -> valeur.periode().effetDu())
@@ -121,7 +121,7 @@ class CommandesCatalogueTest {
     void doitRapporterTousLesChampsInvalidesDeLaValeurAvantDeChercherLeCatalogue() {
         // Arrange
         CreerValeurCatalogueCommande commande = new CreerValeurCatalogueCommande(locataire,
-                new CatalogueId(UUID.randomUUID()), "contact", Map.of("en-CA", "Contact"), -1, Optional.empty());
+                new CatalogueId(UUID.randomUUID()), "cru", Map.of("en-CA", "Cru"), -1, Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationValeur.traiter(commande))
@@ -133,7 +133,7 @@ class CommandesCatalogueTest {
     void doitRefuserUneValeurDansUnCatalogueDUnAutreTenant() {
         // Arrange
         CreerValeurCatalogueCommande commande = new CreerValeurCatalogueCommande(new LocataireId(UUID.randomUUID()),
-                precautions.id(), "CONTACT", LIBELLES, 0, Optional.empty());
+                preparations.id(), "CRU", LIBELLES, 0, Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(CatalogueIntrouvable.class).isThrownBy(() -> creationValeur.traiter(commande));
@@ -142,22 +142,22 @@ class CommandesCatalogueTest {
     @Test
     void doitModifierLibellesEtOrdreDUneValeur() {
         // Arrange
-        ValeurCatalogue contact = valeur("CONTACT");
+        ValeurCatalogue cru = valeur("CRU");
 
         // Act
-        modification.traiter(new ModifierValeurCatalogueCommande(locataire, precautions.id(), contact.id(),
-                Map.of("fr-CA", "Contact renforcé"), 9));
+        modification.traiter(new ModifierValeurCatalogueCommande(locataire, preparations.id(), cru.id(),
+                Map.of("fr-CA", "Cru lavé"), 9));
 
         // Assert
-        assertThat(memoire.charger(locataire, contact.id())).get().extracting(ValeurCatalogue::presentation)
-                .isEqualTo(CatalogueFabrique.presentation("Contact renforcé", 9));
+        assertThat(memoire.charger(locataire, cru.id())).get().extracting(ValeurCatalogue::presentation)
+                .isEqualTo(CatalogueFabrique.presentation("Cru lavé", 9));
     }
 
     @Test
     void doitRapporterLesLibellesEtLOrdreInvalidesDeLaModification() {
         // Arrange
-        ModifierValeurCatalogueCommande commande = new ModifierValeurCatalogueCommande(locataire, precautions.id(),
-                valeur("CONTACT").id(), Map.of(), 10_000);
+        ModifierValeurCatalogueCommande commande = new ModifierValeurCatalogueCommande(locataire, preparations.id(),
+                valeur("CRU").id(), Map.of(), 10_000);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> modification.traiter(commande))
@@ -169,7 +169,7 @@ class CommandesCatalogueTest {
     void doitRefuserDeModifierUneValeurDUnAutreCatalogue() {
         // Arrange
         ModifierValeurCatalogueCommande commande = new ModifierValeurCatalogueCommande(locataire,
-                new CatalogueId(UUID.randomUUID()), valeur("CONTACT").id(), LIBELLES, 0);
+                new CatalogueId(UUID.randomUUID()), valeur("CRU").id(), LIBELLES, 0);
 
         // Act & Assert
         assertThatExceptionOfType(ValeurCatalogueIntrouvable.class).isThrownBy(() -> modification.traiter(commande));
@@ -178,20 +178,20 @@ class CommandesCatalogueTest {
     @Test
     void doitRetirerUneValeurDuCatalogue() {
         // Arrange
-        ValeurCatalogue contact = valeur("CONTACT");
+        ValeurCatalogue cru = valeur("CRU");
 
         // Act
-        retrait.traiter(new RetirerValeurCatalogueCommande(locataire, precautions.id(), contact.id(), AUJOURDHUI));
+        retrait.traiter(new RetirerValeurCatalogueCommande(locataire, preparations.id(), cru.id(), AUJOURDHUI));
 
         // Assert
-        assertThat(memoire.charger(locataire, contact.id())).get().extracting(valeur -> valeur.periode().effetAu())
+        assertThat(memoire.charger(locataire, cru.id())).get().extracting(valeur -> valeur.periode().effetAu())
                 .isEqualTo(Optional.of(AUJOURDHUI));
     }
 
     @Test
     void doitRefuserDeRetirerUneValeurInconnue() {
         // Arrange
-        RetirerValeurCatalogueCommande commande = new RetirerValeurCatalogueCommande(locataire, precautions.id(),
+        RetirerValeurCatalogueCommande commande = new RetirerValeurCatalogueCommande(locataire, preparations.id(),
                 new ValeurCatalogueId(UUID.randomUUID()), AUJOURDHUI);
 
         // Act & Assert
@@ -201,16 +201,16 @@ class CommandesCatalogueTest {
     @Test
     void doitCreerUneCorrespondanceEnVigueurAujourdhui() {
         // Arrange
-        ValeurCatalogue contact = valeur("CONTACT");
+        ValeurCatalogue cru = valeur("CRU");
 
         // Act
         CorrespondanceId id = creationCorrespondance.traiter(new CreerCorrespondanceCommande(locataire,
-                precautions.id(), "SIL-P", "ISO-C", contact.id(), Optional.empty()));
+                preparations.id(), "FOURN-A", "FRZ-C", cru.id(), Optional.empty()));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().satisfies(correspondance -> {
-            assertThat(correspondance.cible()).isEqualTo(contact.id());
-            assertThat(correspondance.origine()).isEqualTo(CatalogueFabrique.origine("SIL-P", "ISO-C"));
+            assertThat(correspondance.cible()).isEqualTo(cru.id());
+            assertThat(correspondance.origine()).isEqualTo(CatalogueFabrique.origine("FOURN-A", "FRZ-C"));
             assertThat(correspondance.periode().effetDu()).isEqualTo(AUJOURDHUI);
         });
     }
@@ -218,8 +218,8 @@ class CommandesCatalogueTest {
     @Test
     void doitRapporterLeSystemeEtLeCodeSourceInvalidesEnUnePasse() {
         // Arrange
-        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, precautions.id(), "sil p", " ",
-                valeur("CONTACT").id(), Optional.empty());
+        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, preparations.id(), "sil p", " ",
+                valeur("CRU").id(), Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationCorrespondance.traiter(commande))
@@ -231,7 +231,7 @@ class CommandesCatalogueTest {
     void doitRefuserUneCorrespondanceDansUnCatalogueDUnAutreTenant() {
         // Arrange
         CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(new LocataireId(UUID.randomUUID()),
-                precautions.id(), "SIL-P", "ISO-C", valeur("CONTACT").id(), Optional.empty());
+                preparations.id(), "FOURN-A", "FRZ-C", valeur("CRU").id(), Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(CatalogueIntrouvable.class).isThrownBy(() -> creationCorrespondance.traiter(commande));
@@ -240,8 +240,8 @@ class CommandesCatalogueTest {
     @Test
     void doitRefuserUneCibleInconnue() {
         // Arrange
-        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, precautions.id(), "SIL-P",
-                "ISO-C", new ValeurCatalogueId(UUID.randomUUID()), Optional.empty());
+        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, preparations.id(), "FOURN-A",
+                "FRZ-C", new ValeurCatalogueId(UUID.randomUUID()), Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationCorrespondance.traiter(commande))
@@ -252,11 +252,11 @@ class CommandesCatalogueTest {
     @Test
     void doitRemplacerUneCorrespondanceParUneNouvelleCible() {
         // Arrange
-        Correspondance ancienne = correspondance(valeur("CONTACT"));
+        Correspondance ancienne = correspondance(valeur("CRU"));
         ValeurCatalogue gouttelettes = valeur("GOUTTELETTES");
 
         // Act
-        CorrespondanceId id = remplacement.traiter(new RemplacerCorrespondanceCommande(locataire, precautions.id(),
+        CorrespondanceId id = remplacement.traiter(new RemplacerCorrespondanceCommande(locataire, preparations.id(),
                 ancienne.id(), gouttelettes.id(), AUJOURDHUI));
 
         // Assert
@@ -269,7 +269,7 @@ class CommandesCatalogueTest {
     void doitRefuserDeRemplacerUneCorrespondanceDUnAutreCatalogue() {
         // Arrange
         RemplacerCorrespondanceCommande commande = new RemplacerCorrespondanceCommande(locataire,
-                new CatalogueId(UUID.randomUUID()), correspondance(valeur("CONTACT")).id(), valeur("AIR").id(),
+                new CatalogueId(UUID.randomUUID()), correspondance(valeur("CRU")).id(), valeur("AIR").id(),
                 AUJOURDHUI);
 
         // Act & Assert
@@ -279,8 +279,8 @@ class CommandesCatalogueTest {
     @Test
     void doitRefuserUneNouvelleCibleInconnue() {
         // Arrange
-        RemplacerCorrespondanceCommande commande = new RemplacerCorrespondanceCommande(locataire, precautions.id(),
-                correspondance(valeur("CONTACT")).id(), new ValeurCatalogueId(UUID.randomUUID()), AUJOURDHUI);
+        RemplacerCorrespondanceCommande commande = new RemplacerCorrespondanceCommande(locataire, preparations.id(),
+                correspondance(valeur("CRU")).id(), new ValeurCatalogueId(UUID.randomUUID()), AUJOURDHUI);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> remplacement.traiter(commande))
@@ -289,13 +289,13 @@ class CommandesCatalogueTest {
     }
 
     private ValeurCatalogue valeur(String code) {
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(precautions, code);
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(preparations, code);
         memoire.ajouter(valeur);
         return valeur;
     }
 
     private Correspondance correspondance(ValeurCatalogue cible) {
-        Correspondance correspondance = CatalogueFabrique.correspondance(cible, CatalogueFabrique.origine("SIL-P", "C1"));
+        Correspondance correspondance = CatalogueFabrique.correspondance(cible, CatalogueFabrique.origine("FOURN-A", "C1"));
         memoire.ajouter(correspondance);
         return correspondance;
     }

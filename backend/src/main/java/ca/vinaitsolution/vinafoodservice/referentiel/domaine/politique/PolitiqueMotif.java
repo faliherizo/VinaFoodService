@@ -6,8 +6,9 @@ import java.util.regex.PatternSyntaxException;
 
 /**
  * {@code MOTIF} : la valeur normalisée doit correspondre entièrement à une expression régulière fournie par le tenant
- * (ex. NAM : {@code [A-Z]{4}\d{8}}). Le motif est borné en longueur et la valeur l'est aussi (64 caractères), ce qui borne le
- * coût d'évaluation ; les constructions de rétroréférence, sources de retour arrière catastrophique, sont refusées.
+ * (ex. matricule d'employé : {@code [A-Z]{4}\d{8}}). Le motif est borné en longueur et la valeur l'est aussi
+ * (64 caractères), ce qui borne le coût d'évaluation ; les constructions de rétroréférence, sources de retour arrière
+ * catastrophique, sont refusées.
  */
 public final class PolitiqueMotif implements PolitiqueValidationIdentifiant {
 

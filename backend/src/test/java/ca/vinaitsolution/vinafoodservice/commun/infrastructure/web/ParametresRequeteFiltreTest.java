@@ -40,7 +40,7 @@ class ParametresRequeteFiltreTest {
     void doitLaisserPasserUneRequeteAuxParametresLisibles() throws Exception {
         // Arrange
         MockHttpServletRequest requete = new MockHttpServletRequest();
-        requete.addParameter("axe", "MEDECIN");
+        requete.addParameter("axe", "SITE");
         MockFilterChain suite = new MockFilterChain();
 
         // Act

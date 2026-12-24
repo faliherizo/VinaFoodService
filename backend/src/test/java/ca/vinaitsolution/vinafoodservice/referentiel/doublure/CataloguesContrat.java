@@ -41,7 +41,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireUnCatalogueDansSonTenantSeulement() {
         // Arrange
-        Catalogue catalogue = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "pathogene");
+        Catalogue catalogue = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "allergene");
         catalogues().ajouter(catalogue);
 
         // Act
@@ -56,8 +56,8 @@ public interface CataloguesContrat {
     default void doitRefuserUnCodeDeCatalogueDejaUtiliseDansLeTenant() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        catalogues().ajouter(CatalogueFabrique.catalogue(locataire, "pathogene"));
-        Catalogue doublon = CatalogueFabrique.catalogue(locataire, "pathogene");
+        catalogues().ajouter(CatalogueFabrique.catalogue(locataire, "allergene"));
+        Catalogue doublon = CatalogueFabrique.catalogue(locataire, "allergene");
 
         // Act & Assert
         assertThatExceptionOfType(CodeCatalogueDejaUtilise.class).isThrownBy(() -> catalogues().ajouter(doublon))
@@ -67,9 +67,9 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireUneValeurModifieeEtRetiree() {
         // Arrange
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("allergene"), "SESAME");
         valeurs().ajouter(valeur);
-        valeur.modifier(CatalogueFabrique.presentation("SARM — staphylocoque doré", 7));
+        valeur.modifier(CatalogueFabrique.presentation("SESAME — graines de sésame", 7));
         valeur.retirer(RETRAIT);
         valeurs().mettreAJour(valeur);
 
@@ -83,7 +83,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireUneValeurSuspenduePuisReactivee() {
         // Arrange
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("allergene"), "SESAME");
         valeurs().ajouter(valeur);
         valeur.suspendre();
         valeurs().mettreAJour(valeur);
@@ -100,7 +100,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireUneValeurSuspendue() {
         // Arrange
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("allergene"), "SESAME");
         valeurs().ajouter(valeur);
         valeur.suspendre();
         valeurs().mettreAJour(valeur);
@@ -115,8 +115,8 @@ public interface CataloguesContrat {
     @Test
     default void doitModifierLesLibellesDUnCatalogueSansChangerSonCode() {
         // Arrange
-        Catalogue catalogue = catalogue("type-precaution");
-        Catalogue renomme = catalogue.renommer(CatalogueFabrique.libelles("Précautions additionnelles"),
+        Catalogue catalogue = catalogue("type-preparation");
+        Catalogue renomme = catalogue.renommer(CatalogueFabrique.libelles("Préparations des denrées"),
                 CatalogueFabrique.modificationSur(catalogue));
 
         // Act
@@ -129,7 +129,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRefuserLaSecondeModificationPrepareeSurLaMemeVersion() {
         // Arrange
-        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue catalogue = catalogue("type-preparation");
         Catalogue premiere = catalogue.renommer(CatalogueFabrique.libelles("Première"),
                 CatalogueFabrique.modificationSur(catalogue));
         Catalogue seconde = catalogue.renommer(CatalogueFabrique.libelles("Seconde"),
@@ -148,7 +148,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireLAuteurEtLInstantDeLaVersionCourante() {
         // Arrange
-        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue catalogue = catalogue("type-preparation");
 
         // Act
         Optional<Catalogue> relu = catalogues().charger(catalogue.locataire(), catalogue.id());
@@ -161,7 +161,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRefuserLaModificationDUnCatalogueInconnuDuTenantSansToucherLOriginal() {
         // Arrange
-        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue catalogue = catalogue("type-preparation");
         Catalogue autreTenant = new Catalogue(catalogue.id(), new LocataireId(UUID.randomUUID()), catalogue.code(),
                 CatalogueFabrique.libelles("Détourné"), catalogue.revision());
 
@@ -177,7 +177,7 @@ public interface CataloguesContrat {
     @Test
     default void doitNeRelireAucuneValeurDepuisUnAutreTenant() {
         // Arrange
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("allergene"), "SESAME");
         valeurs().ajouter(valeur);
 
         // Act
@@ -190,9 +190,9 @@ public interface CataloguesContrat {
     @Test
     default void doitRefuserUnCodeDeValeurDejaUtiliseDansLeCatalogue() {
         // Arrange
-        Catalogue catalogue = catalogue("pathogene");
-        valeurs().ajouter(CatalogueFabrique.valeur(catalogue, "SARM"));
-        ValeurCatalogue doublon = CatalogueFabrique.valeur(catalogue, "SARM");
+        Catalogue catalogue = catalogue("allergene");
+        valeurs().ajouter(CatalogueFabrique.valeur(catalogue, "SESAME"));
+        ValeurCatalogue doublon = CatalogueFabrique.valeur(catalogue, "SESAME");
 
         // Act & Assert
         assertThatExceptionOfType(CodeCatalogueDejaUtilise.class).isThrownBy(() -> valeurs().ajouter(doublon))
@@ -202,11 +202,11 @@ public interface CataloguesContrat {
     @Test
     default void doitAccepterLeMemeCodeDeValeurDansUnAutreCatalogue() {
         // Arrange
-        Catalogue pathogenes = catalogue("pathogene");
-        valeurs().ajouter(CatalogueFabrique.valeur(pathogenes, "AUTRE"));
-        Catalogue precautions = CatalogueFabrique.catalogue(pathogenes.locataire(), "type-precaution");
-        catalogues().ajouter(precautions);
-        ValeurCatalogue memeCode = CatalogueFabrique.valeur(precautions, "AUTRE");
+        Catalogue allergenes = catalogue("allergene");
+        valeurs().ajouter(CatalogueFabrique.valeur(allergenes, "AUTRE"));
+        Catalogue preparations = CatalogueFabrique.catalogue(allergenes.locataire(), "type-preparation");
+        catalogues().ajouter(preparations);
+        ValeurCatalogue memeCode = CatalogueFabrique.valeur(preparations, "AUTRE");
 
         // Act
         valeurs().ajouter(memeCode);
@@ -218,7 +218,7 @@ public interface CataloguesContrat {
     @Test
     default void doitRelireUneCorrespondanceDansSonTenantSeulement() {
         // Arrange
-        Correspondance correspondance = correspondance(valeur("SARM"), "MRSA");
+        Correspondance correspondance = correspondance(valeur("SESAME"), "SES-1");
 
         // Act
         Optional<Correspondance> autreTenant = correspondances().charger(new LocataireId(UUID.randomUUID()),
@@ -233,9 +233,9 @@ public interface CataloguesContrat {
     @Test
     default void doitRefuserUneSecondeCorrespondanceEnVigueurPourLaMemeOrigine() {
         // Arrange
-        ValeurCatalogue sarm = valeur("SARM");
-        correspondance(sarm, "MRSA");
-        Correspondance seconde = CatalogueFabrique.correspondance(sarm, CatalogueFabrique.origine("SIL-P", "MRSA"));
+        ValeurCatalogue sesame = valeur("SESAME");
+        correspondance(sesame, "SES-1");
+        Correspondance seconde = CatalogueFabrique.correspondance(sesame, CatalogueFabrique.origine("FOURN-A", "SES-1"));
 
         // Act & Assert
         assertThatExceptionOfType(CollisionCorrespondance.class).isThrownBy(() -> correspondances().ajouter(seconde));
@@ -244,9 +244,9 @@ public interface CataloguesContrat {
     @Test
     default void doitFermerLAncienneEtOuvrirLaRemplacante() {
         // Arrange
-        ValeurCatalogue sarm = valeur("SARM");
-        Correspondance ancienne = correspondance(sarm, "MRSA");
-        Correspondance remplacante = ancienne.remplacerPar(sarm, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
+        ValeurCatalogue sesame = valeur("SESAME");
+        Correspondance ancienne = correspondance(sesame, "SES-1");
+        Correspondance remplacante = ancienne.remplacerPar(sesame, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
 
         // Act
         correspondances().remplacer(ancienne, remplacante);
@@ -261,12 +261,12 @@ public interface CataloguesContrat {
     @Test
     default void doitRefuserDeRemplacerUneCorrespondanceDejaRemplacee() {
         // Arrange
-        ValeurCatalogue sarm = valeur("SARM");
-        Correspondance ancienne = correspondance(sarm, "MRSA");
+        ValeurCatalogue sesame = valeur("SESAME");
+        Correspondance ancienne = correspondance(sesame, "SES-1");
         Correspondance copiePerimee = correspondances().charger(ancienne.locataire(), ancienne.id()).orElseThrow();
         correspondances().remplacer(ancienne,
-                ancienne.remplacerPar(sarm, new CorrespondanceId(UUID.randomUUID()), RETRAIT));
-        Correspondance concurrente = copiePerimee.remplacerPar(sarm, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
+                ancienne.remplacerPar(sesame, new CorrespondanceId(UUID.randomUUID()), RETRAIT));
+        Correspondance concurrente = copiePerimee.remplacerPar(sesame, new CorrespondanceId(UUID.randomUUID()), RETRAIT);
 
         // Act & Assert
         assertThatExceptionOfType(CorrespondanceRemplacee.class)
@@ -280,14 +280,14 @@ public interface CataloguesContrat {
     }
 
     private ValeurCatalogue valeur(String code) {
-        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), code);
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("allergene"), code);
         valeurs().ajouter(valeur);
         return valeur;
     }
 
     private Correspondance correspondance(ValeurCatalogue cible, String codeSource) {
         Correspondance correspondance = CatalogueFabrique.correspondance(cible,
-                CatalogueFabrique.origine("SIL-P", codeSource));
+                CatalogueFabrique.origine("FOURN-A", codeSource));
         correspondances().ajouter(correspondance);
         return correspondance;
     }

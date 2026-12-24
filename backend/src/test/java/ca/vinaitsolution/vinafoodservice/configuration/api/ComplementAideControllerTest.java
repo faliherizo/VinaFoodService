@@ -27,7 +27,7 @@ class ComplementAideControllerTest extends IntegrationPostgres {
 
     private final UUID locataire = UUID.randomUUID();
     private final String administratrice = Jetons.porteur(locataire, "configuration.administrer", "audit.configuration.lire");
-    private final String conseillere = Jetons.porteur(locataire, "surveillance.lire");
+    private final String conseillere = Jetons.porteur(locataire, "menu.lire");
 
     @Test
     void doitMontrerAToutesLesSessionsLeComplementDefini() throws Exception {
@@ -73,7 +73,7 @@ class ComplementAideControllerTest extends IntegrationPostgres {
         definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
 
         // Act
-        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "surveillance.lire"), AIDES + "/cas");
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "menu.lire"), AIDES + "/cas");
 
         // Assert
         reponse.andExpect(status().isNotFound());

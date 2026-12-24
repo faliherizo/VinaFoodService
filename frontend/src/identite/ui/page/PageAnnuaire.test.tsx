@@ -294,14 +294,14 @@ describe("PageAnnuaire : plages du réseau interne (VM-06, CA-7)", () => {
     expect(await violations(container)).toEqual([]);
     await utilisateur.clear(within(modale()).getByLabelText("Plage (CIDR)"));
     await utilisateur.type(within(modale()).getByLabelText("Plage (CIDR)"), "10.20.0.0/16");
-    await utilisateur.type(within(modale()).getByLabelText("Libellé"), "Hôpital");
+    await utilisateur.type(within(modale()).getByLabelText("Libellé"), "Cafétéria");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la plage" }));
 
     // Assert
     expect(await screen.findByRole("cell", { name: "10.20.0.0/16" })).toBeInTheDocument();
-    expect(screen.getByRole("cell", { name: "Hôpital" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Cafétéria" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

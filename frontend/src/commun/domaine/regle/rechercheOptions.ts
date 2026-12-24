@@ -1,4 +1,4 @@
-/** Texte comparable : minuscules, sans accents ni espaces superflus (« Hôpital » se trouve en tapant « hopital »). */
+/** Texte comparable : minuscules, sans accents ni espaces superflus (« Cafétéria » se trouve en tapant « cafeteria »). */
 function normaliser(texte: string): string {
   return texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr-CA").trim();
 }

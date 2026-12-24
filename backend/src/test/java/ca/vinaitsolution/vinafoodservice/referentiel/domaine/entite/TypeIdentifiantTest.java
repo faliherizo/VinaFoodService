@@ -26,11 +26,11 @@ class TypeIdentifiantTest {
     @Test
     void doitCreerActifUnTypeDeSensibiliteModeree() {
         // Act
-        TypeIdentifiant nam = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam());
+        TypeIdentifiant matricule = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
+                TypesIdentifiantFabrique.matricule());
 
         // Assert
-        assertThat(nam.activation().estActif()).isTrue();
+        assertThat(matricule.activation().estActif()).isTrue();
     }
 
     @Test
@@ -63,15 +63,15 @@ class TypeIdentifiantTest {
     @Test
     void doitActiverSansJustificationUnTypePeuSensible() {
         // Arrange
-        TypeIdentifiant nam = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam());
-        nam.desactiver();
+        TypeIdentifiant matricule = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
+                TypesIdentifiantFabrique.matricule());
+        matricule.desactiver();
 
         // Act
-        nam.activer(Optional.empty());
+        matricule.activer(Optional.empty());
 
         // Assert
-        assertThat(nam.activation().estActif()).isTrue();
+        assertThat(matricule.activation().estActif()).isTrue();
     }
 
     @Test

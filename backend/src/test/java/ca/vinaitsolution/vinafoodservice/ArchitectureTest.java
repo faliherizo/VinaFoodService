@@ -146,8 +146,8 @@ class ArchitectureTest {
                     annotation -> CADRICIELS.stream().anyMatch(annotation.getRawType().getPackageName()::startsWith)));
 
     // Règle 6 ter — les sockets et le TLS du JDK restent confinés au client LDAPS de l'annuaire (ADR 0045, qui n'ouvre aucun port :
-    // connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket ni n'écoute un port. Le récepteur MLLP
-    // hérité et le dépôt HL7 sortant sont retirés (ADR 0164).
+    // connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket ni n'écoute un port. Le récepteur et le
+    // dépôt d'échanges sortant hérités du socle sont retirés (ADR 0164).
     @ArchTest
     static final ArchRule socketsConfinesALAnnuaire = noClasses().that()
             .resideOutsideOfPackage(RACINE + ".identite.infrastructure.annuaire..")

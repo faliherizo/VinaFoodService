@@ -10,20 +10,13 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 
 | Fichier | Exigences | Spécification · données |
 |---|---|---|
-| [ef025-recherche-identifiant.md](ef025-recherche-identifiant.md) | EF-025, EF-020 | `ef025-recherche-identifiant` · `ef025-recherche-identifiant.json` |
-| [a410-sejours-duree.md](a410-sejours-duree.md) | A.4.10, A.7.1, A.7.2 | `a410-sejours-duree` · `a410-sejours-duree.json` |
-| [st20-sejours-profil.md](st20-sejours-profil.md) | A.7.2 (ST-20, 24 novembre 2026) | `st20-sejours-profil` · `st20-sejours-profil.json` |
-| [refus-par-exigence.md](refus-par-exigence.md) | refus et cas limites des exigences du patient, du parcours et des référentiels (26 novembre 2026) | `ef023-patient-refus`, `ef004-parcours-refus`, `ef012-referentiels-refus` · JSON homonymes |
+| [refus-par-exigence.md](refus-par-exigence.md) | refus et cas limites de la structure et des catalogues (26 novembre 2026, recalé par VF-86) | `ef012-referentiels-refus` · JSON homonyme |
+
+Les scénarios des modules de santé du socle sont retirés avec leurs spécifications (VF-54, VF-86) : ces modules ne font pas partie
+de VinaFoodService.
 
 ## Exécution
 
 ```bash
-cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts --project=largeur-1280   # une spécification, une largeur
-cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts tests/a410-sejours-duree.spec.ts \
-  tests/st20-sejours-profil.spec.ts                                                            # les nouvelles, 4 largeurs
+cd e2e && npx playwright test tests/ef012-referentiels-refus.spec.ts --project=largeur-1280   # une spécification, une largeur
 ```
-
-## Restent hors E2E
-
-Bloqués par une réponse du client : Q-04 (GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission), Q-05
-(chargement historique), Q-51 (ESV2). Ils n'ont pas de scénario E2E tant que le flux ou le champ n'existe pas.

@@ -21,7 +21,7 @@ public interface TypeIdentifiantRepositoryContrat {
     default void doitRelireUnTypeAjouteDansSonTenant() {
         // Arrange
         TypeIdentifiant type = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam());
+                TypesIdentifiantFabrique.matricule());
         repository().ajouter(type);
 
         // Act
@@ -35,7 +35,7 @@ public interface TypeIdentifiantRepositoryContrat {
     default void doitNeRienRelireDepuisUnAutreTenant() {
         // Arrange
         TypeIdentifiant type = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam());
+                TypesIdentifiantFabrique.matricule());
         repository().ajouter(type);
 
         // Act
@@ -49,8 +49,8 @@ public interface TypeIdentifiantRepositoryContrat {
     default void doitRefuserUnCodeDejaUtiliseDansLeTenant() {
         // Arrange
         LocataireId locataire = TypesIdentifiantFabrique.nouveauLocataire();
-        repository().ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nam()));
-        TypeIdentifiant doublon = TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.nam());
+        repository().ajouter(TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.matricule()));
+        TypeIdentifiant doublon = TypesIdentifiantFabrique.type(locataire, TypesIdentifiantFabrique.matricule());
 
         // Act & Assert
         assertThatExceptionOfType(CodeTypeIdentifiantDejaUtilise.class).isThrownBy(() -> repository().ajouter(doublon));
@@ -60,9 +60,9 @@ public interface TypeIdentifiantRepositoryContrat {
     default void doitAccepterLeMemeCodeDansUnAutreTenant() {
         // Arrange
         repository().ajouter(TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam()));
+                TypesIdentifiantFabrique.matricule()));
         TypeIdentifiant ailleurs = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
-                TypesIdentifiantFabrique.nam());
+                TypesIdentifiantFabrique.matricule());
 
         // Act
         repository().ajouter(ailleurs);
@@ -77,7 +77,7 @@ public interface TypeIdentifiantRepositoryContrat {
         TypeIdentifiant type = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
                 TypesIdentifiantFabrique.nas());
         repository().ajouter(type);
-        type.activer(Optional.of(new Justification("Programme de surveillance provincial X")));
+        type.activer(Optional.of(new Justification("Programme provincial de salubrité X")));
 
         // Act
         repository().mettreAJour(type);

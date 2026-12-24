@@ -21,7 +21,7 @@ final class CompteSurTomcat {
 
     static final String PLAGE = "10.0.0.0/8";
     static final String ADRESSE_INTERNE = "10.20.30.40";
-    private static final String MOT_DE_PASSE = "Hopital-2026";
+    private static final String MOT_DE_PASSE = "Cuisine-2026";
 
     private final UUID tenant = UUID.randomUUID();
     private final String sujet = "tomcat-" + UUID.randomUUID().toString().substring(0, 8);
