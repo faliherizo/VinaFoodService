@@ -362,6 +362,8 @@
       "organisation.affectation.fin-invalide": "Choisissez une date de fin postérieure au premier jour de l'affectation.",
       "identite.organisation.introuvable": "Cette organisation partenaire est introuvable. Choisissez-en une de la liste.",
       "identite.organisation.requise": "Choisissez l'organisation partenaire de l'utilisateur.",
+      "identite.appartenance.rattachement-invalide": "Choisissez le donneur d'ordre ou une organisation partenaire.",
+      "identite.appartenance.modifiee": "Le rattachement de cet utilisateur vient d'être modifié par quelqu'un d'autre. Rouvrez la fenêtre et recommencez.",
       "catalogue.denree.code-invalide": "Saisissez un code de 1 à 40 lettres, chiffres, points, traits d'union ou de soulignement.",
       "catalogue.denree.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
       "catalogue.denree.categorie-inconnue": "Choisissez une catégorie en vigueur du catalogue de votre organisation.",
@@ -1382,18 +1384,24 @@
     },
     "organisation": {
       "titre": "Organisation de {{nom}}",
-      "explication": "Un utilisateur rattaché à un prestataire ne voit et n'agit que sur les sites où ce prestataire est affecté, à la date du jour ; un utilisateur d'un fournisseur n'a aucun site. Sans rattachement, il relève du donneur d'ordre et garde la portée de ses rôles.",
-      "actuelle": "Organisation actuelle : {{organisation}}",
-      "donneurOrdre": "le donneur d'ordre (aucune organisation partenaire)",
+      "explication": "Chaque utilisateur doit être rattaché explicitement au donneur d'ordre ou à une organisation partenaire : sans rattachement en vigueur, il n'a aucun accès. Un utilisateur du donneur d'ordre garde la portée de ses rôles ; un utilisateur d'un prestataire ne voit et n'agit que sur les sites où ce prestataire est affecté, à la date du jour ; un utilisateur d'un fournisseur n'a aucun site. Le rattachement prend effet aujourd'hui, selon la date du serveur.",
+      "actuelle": "Rattachement en vigueur : {{organisation}}, depuis le {{debut}}",
+      "aucun": "Aucun rattachement en vigueur : cet utilisateur n'a aucun accès.",
+      "donneurOrdre": "le donneur d'ordre",
       "inconnue": "une organisation partenaire qui n'existe plus",
-      "champ": "Organisation",
+      "choisir": "Choisir le rattachement",
+      "champ": "Rattachement",
       "aide": "La portée change dès la requête suivante de l'utilisateur, sans nouvelle connexion.",
       "option": "{{code}} — {{nom}} ({{nature}})",
       "nature": {
         "PRESTATAIRE": "prestataire",
         "FOURNISSEUR": "fournisseur"
       },
-      "enregistrer": "Enregistrer l'organisation"
+      "enregistrer": "Enregistrer le rattachement",
+      "mettreFin": "Mettre fin au rattachement",
+      "historique": "Historique des rattachements",
+      "periodeEnCours": "{{organisation}} : depuis le {{debut}}",
+      "periodeTerminee": "{{organisation}} : du {{debut}} au {{fin}} (exclu)"
     }
   },
   "integration": {

@@ -45,7 +45,7 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
 
 ```gherkin
   Scénario: ENF-09 — Un rôle attribué par la pilote donne ses droits, retirés à la révocation
-    Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu et lui attribue ce rôle
+    Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu, le rattache au donneur d'ordre et lui attribue ce rôle
     Quand l'utilisateur du jeu tente l'opération « consulter les sites »
     Alors l'opération est « accordée »
     Quand la pilote retire l'attribution du rôle à l'utilisateur
@@ -53,8 +53,19 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
     Alors l'opération est « refusée »
 
   Scénario: ENF-09 — Un utilisateur désactivé perd ses droits
-    Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu et lui attribue ce rôle
+    Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu, le rattache au donneur d'ordre et lui attribue ce rôle
     Quand la pilote désactive l'utilisateur
+    Et l'utilisateur du jeu tente l'opération « consulter les sites »
+    Alors l'opération est « refusée »
+
+  Scénario: ENF-11 — Sans rattachement explicite à une organisation, un rôle n'ouvre aucun droit (VF-85)
+    Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu sans le rattacher et lui attribue ce rôle
+    Quand l'utilisateur du jeu tente l'opération « consulter les sites »
+    Alors l'opération est « refusée »
+    Quand la pilote rattache l'utilisateur au donneur d'ordre
+    Et l'utilisateur du jeu tente l'opération « consulter les sites »
+    Alors l'opération est « accordée »
+    Quand la pilote met fin au rattachement de l'utilisateur
     Et l'utilisateur du jeu tente l'opération « consulter les sites »
     Alors l'opération est « refusée »
 ```

@@ -53,6 +53,10 @@ async function rattacherLaConseillere(request: APIRequestContext, tenant: string
     nomAffiche: MT12A.rattachee.nomAffiche });
   await creer(request, `${ACCES}/utilisateurs/${compte}/attributions`, administrateur(tenant), { roleId: role });
   await creer(request, `${ACCES}/utilisateurs/${compte}/identites`, administrateur(tenant), { sujetExterne: MT12A.rattachee.oid });
+  // Rattachement explicite au donneur d'ordre (ADR 0201) : sans lui, le rôle n'ouvre rien.
+  const rattachement = await request.put(`${ACCES}/utilisateurs/${compte}/organisation`, { headers: administrateur(tenant),
+    data: { donneurOrdre: true } });
+  expect(rattachement.status()).toBe(204);
 }
 
 /**

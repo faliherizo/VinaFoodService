@@ -82,6 +82,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
                 .param("t", tenant).param("r", role).update();
         base.sql("INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id) VALUES (:t, :a, :u, :r)")
                 .param("t", tenant).param("a", UUID.randomUUID()).param("u", id).param("r", role).update();
+        Jetons.rattacherAuDonneurDOrdre(tenant, id);
         return id;
     }
 

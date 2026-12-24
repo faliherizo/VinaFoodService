@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.HexFormat;
@@ -25,7 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Jetons HS256 signés avec le secret du profil de test : la chaîne de sécurité réelle est exercée (pas de jeton simulé).
  * Comme en production, un jeton de tenant n'apporte que l'identité : ses permissions viennent d'un rôle du tenant (MT-07).
- * L'outillage inscrit donc le tenant (MT-01) et dote le sujet du jeton d'un rôle portant exactement les permissions demandées.
+ * L'outillage inscrit donc le tenant (MT-01) et dote le sujet du jeton d'un rôle portant exactement les permissions demandées, et
+ * d'une appartenance en vigueur au donneur d'ordre (ADR 0201), sauf {@link #porteurRattache}.
  */
 public final class Jetons {
 
@@ -35,6 +37,8 @@ public final class Jetons {
     static final String SECRET = "secret-de-test-vinafood-non-confidentiel-de-32-octets";
     private static final String PREFIXE_PLATEFORME = "plateforme.";
     private static final Set<Acces> EN_ATTENTE = ConcurrentHashMap.newKeySet();
+    /** Début des appartenances des utilisateurs d'essai : avant toute date jouée par les essais (horloges réglables comprises). */
+    private static final LocalDate DEBUT_APPARTENANCE = LocalDate.of(2000, 1, 1);
 
     /** Accès à préparer : tenant, sujet, permissions, portée (installation, ou tout le tenant). */
     private record Acces(UUID locataire, boolean inscrireLeTenant, List<String> permissions, Optional<UUID> installation) {
@@ -68,6 +72,33 @@ public final class Jetons {
     /** Jeton doté de ses permissions sans inscrire le tenant : pour vérifier le refus d'un tenant inconnu (MT-01, CA-4). */
     public static String porteurNonInscrit(UUID locataire, String... permissions) {
         return preparer(new Acces(locataire, false, List.of(permissions), Optional.empty()));
+    }
+
+    /**
+     * Jeton du même utilisateur que {@link #porteur}, rattaché à cette organisation partenaire (prestataire ou fournisseur) au lieu
+     * du donneur d'ordre : son historique d'appartenances est remplacé par une seule période en cours (ADR 0201).
+     */
+    public static String porteurRattache(UUID locataire, UUID partenaire, String... permissions) {
+        String jeton = porteur(locataire, permissions);
+        String sujet = sujet(permissions);
+        var base = IntegrationPostgres.proprietaire();
+        base.sql("DELETE FROM identite.appartenance_organisation WHERE locataire_id = :t::uuid AND utilisateur_id = md5(:t || :s)::uuid")
+                .param("t", locataire.toString()).param("s", sujet).update();
+        base.sql("INSERT INTO identite.appartenance_organisation (locataire_id, id, utilisateur_id, donneur_ordre, partenaire_id, debut) "
+                        + "VALUES (:t::uuid, md5(:t || :s || 'appartenance')::uuid, md5(:t || :s)::uuid, false, :p, :debut)")
+                .param("t", locataire.toString()).param("s", sujet).param("p", partenaire).param("debut", DEBUT_APPARTENANCE).update();
+        return jeton;
+    }
+
+    /**
+     * Rattache au donneur d'ordre un utilisateur créé hors de {@link #porteur} (SQL, SCIM, invitation, connexion locale) : sans
+     * appartenance en vigueur, ses rôles n'ouvrent rien (ADR 0201, refus fermé).
+     */
+    public static void rattacherAuDonneurDOrdre(UUID locataire, UUID utilisateur) {
+        IntegrationPostgres.proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, id, utilisateur_id, "
+                        + "donneur_ordre, debut) VALUES (:t, :id, :u, true, :debut)")
+                .param("t", locataire).param("id", UUID.randomUUID()).param("u", utilisateur).param("debut", DEBUT_APPARTENANCE)
+                .update();
     }
 
     /** Jeton bien signé d'un tenant inscrit, mais sans sujet : personne n'est authentifié (tests de pénétration). */
@@ -154,6 +185,10 @@ public final class Jetons {
                         + ":installation) ON CONFLICT DO NOTHING")
                 .param("t", locataire.toString()).param("s", sujet).param("installation", acces.installation().orElse(null))
                 .update();
+        base.sql("INSERT INTO identite.appartenance_organisation (locataire_id, id, utilisateur_id, donneur_ordre, debut) "
+                        + "SELECT :t::uuid, md5(:t || :s || 'appartenance')::uuid, md5(:t || :s)::uuid, true, :debut WHERE NOT EXISTS ("
+                        + "SELECT 1 FROM identite.appartenance_organisation WHERE locataire_id = :t::uuid AND utilisateur_id = md5(:t || :s)::uuid)")
+                .param("t", locataire.toString()).param("s", sujet).param("debut", DEBUT_APPARTENANCE).update();
     }
 
     private static void inscrireMaintenant(UUID locataire) {

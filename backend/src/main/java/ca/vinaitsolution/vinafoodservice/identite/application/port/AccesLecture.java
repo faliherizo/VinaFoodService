@@ -26,6 +26,6 @@ public interface AccesLecture {
     @ReferentielBorne
     List<AttributionVue> attributions(LocataireId locataire, UtilisateurId utilisateur);
 
-    /** Permissions de l'utilisateur actif de ce sujet ; vide s'il est inconnu ou désactivé. */
+    /** Permissions des rôles de l'utilisateur actif de ce sujet, rattachement non résolu ; vide s'il est inconnu ou désactivé. */
     Optional<PermissionsEffectivesVue> permissionsDe(LocataireId locataire, String sujet);
 }

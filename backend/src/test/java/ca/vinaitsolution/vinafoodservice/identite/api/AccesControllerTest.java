@@ -16,6 +16,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -130,7 +131,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUneRouteQueLeRoleNePermetPas() throws Exception {
         // Arrange
-        attribuer(idCree(utilisateur("jtremblay")), idCree(role("gestionnaire-site", "\"referentiel.lire\"")), null);
+        attribuer(inscrit("jtremblay"), idCree(role("gestionnaire-site", "\"referentiel.lire\"")), null);
 
         // Act
         ResultActions reponse = mvc.perform(post("/api/v1/installations").header(HttpHeaders.AUTHORIZATION, Jetons.porteurSujet(locataire,
@@ -143,7 +144,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitAccorderLesPermissionsDuRoleAttribue() throws Exception {
         // Arrange
-        attribuer(idCree(utilisateur("jtremblay")), idCree(role("lecteur", "\"organisation.lire\"")), null);
+        attribuer(inscrit("jtremblay"), idCree(role("lecteur", "\"organisation.lire\"")), null);
 
         // Act
         ResultActions reponse = installationsPar(Jetons.porteurSujet(locataire, "jtremblay"));
@@ -155,7 +156,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaRequeteSuivanteApresRevocation() throws Exception {
         // Arrange
-        String utilisateur = idCree(utilisateur("jtremblay"));
+        String utilisateur = inscrit("jtremblay");
         String attribution = idCree(attribuer(utilisateur, idCree(role("lecteur", "\"organisation.lire\"")), null));
         envoyer(ACCES + "/utilisateurs/" + utilisateur + "/attributions/" + attribution + "/retrait", "{}")
                 .andExpect(status().isNoContent());
@@ -170,7 +171,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaRequeteSuivanteDUnUtilisateurDesactive() throws Exception {
         // Arrange
-        String utilisateur = idCree(utilisateur("jtremblay"));
+        String utilisateur = inscrit("jtremblay");
         attribuer(utilisateur, idCree(role("lecteur", "\"organisation.lire\"")), null);
         envoyer(ACCES + "/utilisateurs/" + utilisateur + "/desactivation", "{}").andExpect(status().isNoContent());
 
@@ -184,7 +185,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitServirDeNouveauUnUtilisateurReactive() throws Exception {
         // Arrange
-        String utilisateur = idCree(utilisateur("jtremblay"));
+        String utilisateur = inscrit("jtremblay");
         attribuer(utilisateur, idCree(role("lecteur", "\"organisation.lire\"")), null);
         envoyer(ACCES + "/utilisateurs/" + utilisateur + "/desactivation", "{}");
         envoyer(ACCES + "/utilisateurs/" + utilisateur + "/reactivation", "{}").andExpect(status().isNoContent());
@@ -232,12 +233,30 @@ class AccesControllerTest extends IntegrationPostgres {
         String lui = idCree(par(initial, ACCES + "/utilisateurs", "{\"sujet\": \"administrateur-initial-test\", "
                 + "\"nomAffiche\": \"Administrateur initial\"}"));
         idCree(par(initial, ACCES + "/utilisateurs/" + lui + "/attributions", "{\"roleId\": \"" + role + "\"}"));
+        rattacherAuDonneurDOrdre(initial, lui);
 
         // Act
         ResultActions reponse = installationsPar(initial);
 
         // Assert
         reponse.andExpect(status().isOk());
+    }
+
+    @Test
+    void doitRefuserLesPermissionsDuRoleTantQueLeCompteInscritNEstPasRattache() throws Exception {
+        // Arrange
+        String initial = Jetons.porteurSujet(UUID.randomUUID(), "administrateur-initial-test");
+        String role = idCree(par(initial, ACCES + "/roles", "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", "
+                + "\"permissions\": [\"organisation.lire\"]}"));
+        String lui = idCree(par(initial, ACCES + "/utilisateurs", "{\"sujet\": \"administrateur-initial-test\", "
+                + "\"nomAffiche\": \"Administrateur initial\"}"));
+        idCree(par(initial, ACCES + "/utilisateurs/" + lui + "/attributions", "{\"roleId\": \"" + role + "\"}"));
+
+        // Act
+        ResultActions reponse = installationsPar(initial);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     @Test
@@ -397,6 +416,18 @@ class AccesControllerTest extends IntegrationPostgres {
 
     private ResultActions utilisateur(String sujet) throws Exception {
         return envoyer(ACCES + "/utilisateurs", "{\"sujet\": \"" + sujet + "\", \"nomAffiche\": \"Jeanne Tremblay\"}");
+    }
+
+    /** Compte inscrit et rattaché au donneur d'ordre (ADR 0201) : sans rattachement, ses rôles n'ouvrent rien. */
+    private String inscrit(String sujet) throws Exception {
+        String id = idCree(utilisateur(sujet));
+        rattacherAuDonneurDOrdre(administrateur, id);
+        return id;
+    }
+
+    private void rattacherAuDonneurDOrdre(String jeton, String utilisateur) throws Exception {
+        mvc.perform(put(ACCES + "/utilisateurs/" + utilisateur + "/organisation").header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"donneurOrdre\": true}")).andExpect(status().isNoContent());
     }
 
     private ResultActions attribuer(String utilisateur, String role, String installation) throws Exception {

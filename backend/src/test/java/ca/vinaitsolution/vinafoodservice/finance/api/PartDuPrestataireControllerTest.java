@@ -388,12 +388,7 @@ class PartDuPrestataireControllerTest extends IntegrationPostgres {
 
     /** Jeton d'une personne de ces permissions, rattachée à cette organisation partenaire. */
     private String rattache(UUID partenaire, String... permissions) {
-        String jeton = Jetons.porteur(jeu.locataire, permissions);
-        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
-                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s "
-                        + "ON CONFLICT (locataire_id, utilisateur_id) DO UPDATE SET partenaire_id = :p")
-                .param("l", jeu.locataire).param("p", partenaire).param("s", Jetons.sujet(permissions)).update();
-        return jeton;
+        return Jetons.porteurRattache(jeu.locataire, partenaire, permissions);
     }
 
     private UUID affecter(String code, String nom, String debut, String fin) {

@@ -194,6 +194,17 @@ class PermissionsEffectivesVueTest {
 
         // Assert
         assertThat(donneurDOrdre).isEqualTo(new PermissionsEffectivesVue(Set.of("finance.budget.lire"), Map.of("menu.lire", Set.of(CAMP)),
-                new PermissionsEffectivesVue.Rattachement.Aucun()));
+                new PermissionsEffectivesVue.Rattachement.DonneurDOrdre()));
+    }
+
+    @Test
+    void doitNeDonnerNiPermissionNiPartDuBudgetSansAppartenance() {
+        // Act
+        PermissionsEffectivesVue sans = PermissionsEffectivesVue.sansAppartenance();
+
+        // Assert
+        assertThat(sans).extracting(PermissionsEffectivesVue::partBudget, PermissionsEffectivesVue::toutLeTenant,
+                        PermissionsEffectivesVue::parInstallation, PermissionsEffectivesVue::rattachement)
+                .containsExactly(new PartBudget.Aucune(), Set.of(), Map.of(), new PermissionsEffectivesVue.Rattachement.SansAppartenance());
     }
 }

@@ -132,10 +132,10 @@ describe("AccesGatewayHttp", () => {
 });
 
 describe("AccesGatewayHttp — organisation d'un utilisateur (VF-01c)", () => {
-  function gatewayOrganisation(partenaireId: string | null | undefined) {
+  function gatewayOrganisation(lue: unknown = { rattachement: "AUCUN", periodes: [] }) {
     const http = new ClientHttpFactice({
       "/api/v1/organisations-partenaires": () => [{ id: "p", code: "BOREALE", nom: "Cuisine boréale", nature: "PRESTATAIRE", numeroExterne: null }],
-      [`${ACCES}/utilisateurs/u%2F1/organisation`]: () => (partenaireId === undefined ? {} : { partenaireId }),
+      [`${ACCES}/utilisateurs/u%2F1/organisation`]: () => lue,
       [`PUT ${ACCES}/utilisateurs/u%2F1/organisation`]: () => undefined,
       [`DELETE ${ACCES}/utilisateurs/u%2F1/organisation`]: () => undefined,
     });
@@ -144,7 +144,7 @@ describe("AccesGatewayHttp — organisation d'un utilisateur (VF-01c)", () => {
 
   it("liste les organisations proposées sans leur numéro externe", async () => {
     // Arrange
-    const { acces } = gatewayOrganisation(null);
+    const { acces } = gatewayOrganisation();
 
     // Act
     const organisations = await acces.listerOrganisations();
@@ -153,26 +153,68 @@ describe("AccesGatewayHttp — organisation d'un utilisateur (VF-01c)", () => {
     expect(organisations).toEqual([{ id: "p", code: "BOREALE", nom: "Cuisine boréale", nature: "PRESTATAIRE" }]);
   });
 
-  it.each([["p", "p"], [null, null], [undefined, null]])("lit l'organisation %s de l'utilisateur", async (lue, attendue) => {
+  it("lit l'absence de rattachement : aucun en vigueur", async () => {
     // Arrange
-    const { acces } = gatewayOrganisation(lue);
+    const { acces } = gatewayOrganisation();
 
     // Act
-    const organisation = await acces.lireOrganisation("u/1");
+    const rattachement = await acces.lireOrganisation("u/1");
 
     // Assert
-    expect(organisation).toBe(attendue);
+    expect(rattachement).toEqual({ enVigueur: null, periodes: [] });
   });
 
-  it("rattache par un remplacement, détache par une suppression", async () => {
+  it("lit le rattachement en vigueur et l'historique daté", async () => {
     // Arrange
-    const { acces, http } = gatewayOrganisation(null);
+    const { acces } = gatewayOrganisation({ rattachement: "ORGANISATION_PARTENAIRE", partenaireId: "p", depuis: "2026-12-01", periodes: [
+      { rattachement: "ORGANISATION_PARTENAIRE", partenaireId: "p", debut: "2026-12-01", fin: null },
+      { rattachement: "DONNEUR_ORDRE", debut: "2026-01-05", fin: "2026-12-01" }] });
 
     // Act
-    await Promise.all([acces.definirOrganisation("u/1", "p"), acces.retirerOrganisation("u/1")]);
+    const rattachement = await acces.lireOrganisation("u/1");
+
+    // Assert
+    expect(rattachement).toEqual({ enVigueur: { cible: { nature: "ORGANISATION_PARTENAIRE", partenaireId: "p" }, debut: "2026-12-01", fin: null },
+      periodes: [{ cible: { nature: "ORGANISATION_PARTENAIRE", partenaireId: "p" }, debut: "2026-12-01", fin: null },
+        { cible: { nature: "DONNEUR_ORDRE" }, debut: "2026-01-05", fin: "2026-12-01" }] });
+  });
+
+  it.each([[{ rattachement: "DONNEUR_ORDRE", depuis: "2026-01-05", periodes: [] }, { nature: "DONNEUR_ORDRE" }],
+    [{ rattachement: "ORGANISATION_PARTENAIRE", partenaireId: null, depuis: "2026-01-05", periodes: [] },
+      { nature: "ORGANISATION_PARTENAIRE", partenaireId: "" }]])(
+    "ne déduit le donneur d'ordre que de DONNEUR_ORDRE %j", async (lue, cible) => {
+      // Arrange
+      const { acces } = gatewayOrganisation(lue);
+
+      // Act
+      const rattachement = await acces.lireOrganisation("u/1");
+
+      // Assert
+      expect(rattachement.enVigueur).toEqual({ cible, debut: "2026-01-05", fin: null });
+    });
+
+  it("ne déduit aucun rattachement en vigueur d'une réponse sans début", async () => {
+    // Arrange
+    const { acces } = gatewayOrganisation({ rattachement: "DONNEUR_ORDRE", periodes: [] });
+
+    // Act
+    const rattachement = await acces.lireOrganisation("u/1");
+
+    // Assert
+    expect(rattachement.enVigueur).toBeNull();
+  });
+
+  it("rattache explicitement au donneur d'ordre ou au partenaire par un remplacement, met fin par une suppression", async () => {
+    // Arrange
+    const { acces, http } = gatewayOrganisation();
+
+    // Act
+    await Promise.all([acces.definirOrganisation("u/1", { nature: "ORGANISATION_PARTENAIRE", partenaireId: "p" }),
+      acces.definirOrganisation("u/1", { nature: "DONNEUR_ORDRE" }), acces.retirerOrganisation("u/1")]);
 
     // Assert
     expect(http.appels).toEqual([{ chemin: `PUT ${ACCES}/utilisateurs/u%2F1/organisation`, corps: { partenaireId: "p" } },
+      { chemin: `PUT ${ACCES}/utilisateurs/u%2F1/organisation`, corps: { donneurOrdre: true } },
       { chemin: `DELETE ${ACCES}/utilisateurs/u%2F1/organisation` }]);
   });
 });

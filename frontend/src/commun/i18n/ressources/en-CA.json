@@ -362,6 +362,8 @@
       "organisation.affectation.fin-invalide": "Choose an end date after the first day of the assignment.",
       "identite.organisation.introuvable": "This partner organization cannot be found. Choose one from the list.",
       "identite.organisation.requise": "Choose the user's partner organization.",
+      "identite.appartenance.rattachement-invalide": "Choose the client organization or a partner organization.",
+      "identite.appartenance.modifiee": "Someone else just changed this user's attachment. Reopen the window and try again.",
       "catalogue.denree.code-invalide": "Enter a code of 1 to 40 letters, digits, dots, hyphens or underscores.",
       "catalogue.denree.nom-invalide": "Enter a name of 2 to 150 characters.",
       "catalogue.denree.categorie-inconnue": "Choose a current category from your organization's catalogue.",
@@ -1382,18 +1384,24 @@
     },
     "organisation": {
       "titre": "Organization of {{nom}}",
-      "explication": "A user attached to a caterer only sees and acts on the sites where that caterer is assigned, as of today; a supplier's user has no site. Without an attachment, the user belongs to the client organization and keeps the scope of their roles.",
-      "actuelle": "Current organization: {{organisation}}",
-      "donneurOrdre": "the client organization (no partner organization)",
+      "explication": "Each user must be explicitly attached to the client organization or to a partner organization: without an attachment in effect, the user has no access. A client organization user keeps the scope of their roles; a caterer's user only sees and acts on the sites where that caterer is assigned, as of today; a supplier's user has no site. The attachment takes effect today, according to the server's date.",
+      "actuelle": "Attachment in effect: {{organisation}}, since {{debut}}",
+      "aucun": "No attachment in effect: this user has no access.",
+      "donneurOrdre": "the client organization",
       "inconnue": "a partner organization that no longer exists",
-      "champ": "Organization",
+      "choisir": "Choose the attachment",
+      "champ": "Attachment",
       "aide": "The scope changes on the user's next request, without signing in again.",
       "option": "{{code}} — {{nom}} ({{nature}})",
       "nature": {
         "PRESTATAIRE": "caterer",
         "FOURNISSEUR": "supplier"
       },
-      "enregistrer": "Save the organization"
+      "enregistrer": "Save the attachment",
+      "mettreFin": "End the attachment",
+      "historique": "Attachment history",
+      "periodeEnCours": "{{organisation}}: since {{debut}}",
+      "periodeTerminee": "{{organisation}}: from {{debut}} until {{fin}} (excluded)"
     }
   },
   "integration": {

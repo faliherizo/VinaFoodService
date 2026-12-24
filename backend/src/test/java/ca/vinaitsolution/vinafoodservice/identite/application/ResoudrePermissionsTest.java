@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.application;
 
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ChangementAppartenance;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
@@ -14,13 +15,19 @@ import ca.vinaitsolution.vinafoodservice.identite.application.vue.RoleVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.UtilisateurVue;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.AppartenanceId;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.CibleAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.PeriodeAppartenance;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 import ca.vinaitsolution.vinafoodservice.identite.doublure.AppartenanceOrganisationMemoire;
 import ca.vinaitsolution.vinafoodservice.identite.doublure.IdentiteFabrique;
 import ca.vinaitsolution.vinafoodservice.identite.doublure.OrganisationsPartenairesFixes;
+import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,7 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * MT-07, règle 4 et CA-5 : rôles attribués, plus l'administration des accès pour l'administrateur initial, sans plus ;
- * VF-01c : un utilisateur d'une organisation partenaire n'a de portée que sur les sites qu'elle dessert aujourd'hui.
+ * VF-01c : un utilisateur d'une organisation partenaire n'a de portée que sur les sites qu'elle dessert aujourd'hui ;
+ * VF-85 (ADR 0201) : le donneur d'ordre exige une appartenance positive en vigueur au jour ; sans elle, aucune permission.
  */
 class ResoudrePermissionsTest {
 
@@ -41,17 +49,22 @@ class ResoudrePermissionsTest {
     private static final PermissionsEffectivesVue ATTRIBUEES = new PermissionsEffectivesVue(Set.of("recette.lire"),
             Map.of("organisation.lire", Set.of(HULL)));
 
+    /** Jour de l'horloge des essais. */
+    private static final LocalDate AUJOURDHUI = LocalDate.of(2026, 7, 1);
+    private static final LocalDate DEBUT = LocalDate.of(2026, 1, 5);
+
     private final AppartenanceOrganisationMemoire appartenances = new AppartenanceOrganisationMemoire();
     private final OrganisationsPartenairesFixes organisations = new OrganisationsPartenairesFixes();
+    private final HorlogeReglable horloge = new HorlogeReglable(AUJOURDHUI.atStartOfDay(ZoneOffset.UTC).toInstant());
 
     @Test
-    void doitRendreLesPermissionsAttribuees() {
+    void doitRendreLesPermissionsAttribueesAuDonneurDOrdreRattache() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        rattacherAuDonneurDOrdre("j");
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).contains(ATTRIBUEES.duDonneurDOrdre());
@@ -60,11 +73,10 @@ class ResoudrePermissionsTest {
     @Test
     void doitNeDonnerAucunePartDuBudgetALAdministrateurInitialSansAttribution() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.empty()),
-                registre(true), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.empty()), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
@@ -73,11 +85,10 @@ class ResoudrePermissionsTest {
     @Test
     void doitDonnerALAdministrateurInitialLAdministrationDesAccesSeulement() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.empty()),
-                registre(true), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.empty()), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::toutesPortees)
@@ -85,13 +96,13 @@ class ResoudrePermissionsTest {
     }
 
     @Test
-    void doitCumulerLesRolesDeLAdministrateurInitial() {
+    void doitCumulerLesRolesDeLAdministrateurInitialRattacheAuDonneurDOrdre() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(true), appartenances, organisations);
+        rattacherAuDonneurDOrdre("j");
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -107,11 +118,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP, HULL));
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -125,11 +135,10 @@ class ResoudrePermissionsTest {
     void doitRetirerTouteInstallationAUnFournisseurOuAUneOrganisationDisparue() {
         // Arrange
         rattacher("j");
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -144,11 +153,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID fournisseur = rattacher("j");
         organisations.inscrireFournisseur(LOCATAIRE, fournisseur);
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -162,11 +170,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
@@ -175,11 +182,11 @@ class ResoudrePermissionsTest {
     @Test
     void doitNeRattacherAucunFournisseurAUnUtilisateurDuDonneurDOrdre() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        rattacherAuDonneurDOrdre("k");
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
@@ -192,11 +199,10 @@ class ResoudrePermissionsTest {
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
         PermissionsEffectivesVue administrateur = new PermissionsEffectivesVue(Set.of("identite.lire", "identite.administrer",
                 "organisation.lire"), Map.of());
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(administrateur)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(administrateur)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::toutesPortees).isEqualTo(Set.of("organisation.lire"));
@@ -207,11 +213,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(true), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -221,11 +226,24 @@ class ResoudrePermissionsTest {
     }
 
     private UUID rattacher(String sujet) {
+        UUID organisation = UUID.randomUUID();
+        ouvrir(sujet, new CibleAppartenance.Partenaire(new OrganisationPartenaireId(organisation)), PeriodeAppartenance.depuis(DEBUT));
+        return organisation;
+    }
+
+    private void rattacherAuDonneurDOrdre(String sujet) {
+        ouvrir(sujet, new CibleAppartenance.DonneurDOrdre(), PeriodeAppartenance.depuis(DEBUT));
+    }
+
+    private void ouvrir(String sujet, CibleAppartenance cible, PeriodeAppartenance periode) {
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(LOCATAIRE, sujet);
         appartenances.connaitre(utilisateur);
-        UUID organisation = UUID.randomUUID();
-        appartenances.enregistrer(new AppartenanceOrganisation(LOCATAIRE, utilisateur.id(), new OrganisationPartenaireId(organisation)));
-        return organisation;
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
+                new AppartenanceId(UUID.randomUUID()), LOCATAIRE, utilisateur.id(), cible, periode)));
+    }
+
+    private ResoudrePermissionsGestionnaire resolution(AccesLecture lecture, boolean estAdministrateurInitial) {
+        return new ResoudrePermissionsGestionnaire(lecture, registre(estAdministrateurInitial), appartenances, organisations);
     }
 
     private static RegistreLocataires registre(boolean estAdministrateurInitial) {
@@ -276,11 +294,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -292,11 +309,10 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID fournisseur = rattacher("j");
         organisations.inscrireFournisseur(LOCATAIRE, fournisseur);
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
@@ -304,28 +320,27 @@ class ResoudrePermissionsTest {
     }
 
     @Test
-    void doitNeRattacherAucuneOrganisationAUnUtilisateurDuDonneurDOrdre() {
+    void doitRattacherAuDonneurDOrdreLUtilisateurQuiLuiAppartient() {
         // Arrange
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        rattacherAuDonneurDOrdre("k");
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
-                .isEqualTo(new PermissionsEffectivesVue.Rattachement.Aucun());
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.DonneurDOrdre());
     }
 
     @Test
     void doitRattacherAUnPrestataireSansSiteLUtilisateurDUneOrganisationDisparue() {
         // Arrange
         UUID disparue = rattacher("j");
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
@@ -339,14 +354,113 @@ class ResoudrePermissionsTest {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
-        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(true), appartenances, organisations);
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
 
         // Act
-        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
                 .isEqualTo(new PermissionsEffectivesVue.Rattachement.Prestataire(prestataire));
+    }
+
+    @Test
+    void doitDonnerLeSiteEntierAuSeulDonneurDOrdreRattache() {
+        // Arrange
+        rattacherAuDonneurDOrdre("j");
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.SiteEntier());
+    }
+
+    @Test
+    void doitRetirerToutePermissionAUnUtilisateurSansAppartenance() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).contains(PermissionsEffectivesVue.sansAppartenance());
+    }
+
+    @Test
+    void doitNeDonnerAucunePartAUnUtilisateurSansAppartenance() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.Aucune());
+    }
+
+    @Test
+    void doitTraiterCommeSansAppartenanceUnDonneurDOrdreDontLaPeriodeEstTerminee() {
+        // Arrange
+        ouvrir("ancien", new CibleAppartenance.DonneurDOrdre(), new PeriodeAppartenance(DEBUT, Optional.of(AUJOURDHUI)));
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "ancien", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).contains(PermissionsEffectivesVue.sansAppartenance());
+    }
+
+    @Test
+    void doitTraiterCommeSansAppartenanceUnePeriodeQuiCommenceDemain() {
+        // Arrange
+        ouvrir("futur", new CibleAppartenance.DonneurDOrdre(), PeriodeAppartenance.depuis(AUJOURDHUI.plusDays(1)));
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "futur", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::rattachement)
+                .isEqualTo(new PermissionsEffectivesVue.Rattachement.SansAppartenance());
+    }
+
+    @Test
+    void doitNeLaisserQueLAdministrationDesAccesALAdministrateurInitialSansAppartenance() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), true);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "sans", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).contains(new PermissionsEffectivesVue(Set.of("identite.lire", "identite.administrer"), Map.of(),
+                new PermissionsEffectivesVue.Rattachement.SansAppartenance()));
+    }
+
+    @Test
+    void doitSuivreLePrestataireDontLaPeriodeCouvreAujourdhui() {
+        // Arrange
+        UUID ancien = UUID.randomUUID();
+        UUID actuel = UUID.randomUUID();
+        organisations.inscrire(LOCATAIRE, actuel, Set.of(CAMP));
+        Utilisateur cheffe = IdentiteFabrique.utilisateur(LOCATAIRE, "cheffe");
+        appartenances.connaitre(cheffe);
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
+                new AppartenanceId(UUID.randomUUID()), LOCATAIRE, cheffe.id(),
+                new CibleAppartenance.Partenaire(new OrganisationPartenaireId(ancien)), new PeriodeAppartenance(DEBUT, Optional.of(AUJOURDHUI)))));
+        appartenances.appliquer(LOCATAIRE, new ChangementAppartenance.Ouverture(new AppartenanceOrganisation(
+                new AppartenanceId(UUID.randomUUID()), LOCATAIRE, cheffe.id(),
+                new CibleAppartenance.Partenaire(new OrganisationPartenaireId(actuel)), PeriodeAppartenance.depuis(AUJOURDHUI))));
+        ResoudrePermissionsGestionnaire resolution = resolution(lecture(Optional.of(ATTRIBUEES)), false);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "cheffe", horloge.aujourdhui()));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::partBudget).isEqualTo(new PartBudget.DuPrestataire(actuel));
     }
 }

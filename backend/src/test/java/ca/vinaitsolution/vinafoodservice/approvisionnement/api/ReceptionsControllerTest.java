@@ -519,12 +519,7 @@ class ReceptionsControllerTest extends IntegrationPostgres {
     }
 
     private String rattache(UUID fournisseur) {
-        String jeton = Jetons.porteur(jeu.locataire(), "approvisionnement.lire", "tarification.lire");
-        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
-                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s")
-                .param("l", jeu.locataire()).param("p", fournisseur).param("s", Jetons.sujet("approvisionnement.lire", "tarification.lire"))
-                .update();
-        return jeton;
+        return Jetons.porteurRattache(jeu.locataire(), fournisseur, "approvisionnement.lire", "tarification.lire");
     }
 
     private static String bon(String numero, LocalDate livreeLe) {

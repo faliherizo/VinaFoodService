@@ -1,8 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
-  ParametresSession, Role, SaisieParametresSession, Utilisateur,
+  Attribution, CibleRattachement, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, PeriodeRattachement, RattachementUtilisateur, Role, SaisieParametresSession, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
 const PERMISSIONS = ["organisation.lire", "recette.lire", "referentiel.lire"];
@@ -157,8 +157,10 @@ export class AccesMemoire implements AccesGateway {
 
   /** Organisations partenaires du tenant (VF-01b) proposées au rattachement. */
   organisations: readonly OrganisationRattachable[] = [];
-  /** Organisation de chaque utilisateur rattaché ; absent : il relève du donneur d'ordre. */
-  readonly appartenances = new Map<string, string>();
+  /** Historique des appartenances de chaque utilisateur, la plus récente d'abord ; aucune en cours : aucun accès (ADR 0201). */
+  readonly appartenances = new Map<string, PeriodeRattachement[]>();
+  /** Jour du serveur, qui date les rattachements. */
+  aujourdhui = "2026-12-23";
   /** Lecture de l'organisation d'un utilisateur refusée (403), comme sans identite.lire. */
   estOrganisationRefusee = false;
 
@@ -166,27 +168,46 @@ export class AccesMemoire implements AccesGateway {
     return Promise.resolve(this.organisations);
   }
 
-  lireOrganisation(utilisateur: string): Promise<string | null> {
+  lireOrganisation(utilisateur: string): Promise<RattachementUtilisateur> {
     if (this.estOrganisationRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
-    return Promise.resolve(this.appartenances.get(utilisateur) ?? null);
+    const periodes = this.appartenances.get(utilisateur) ?? [];
+    const enVigueur = periodes.find((periode) => periode.debut <= this.aujourdhui && (periode.fin === null || this.aujourdhui < periode.fin));
+    return Promise.resolve({ enVigueur: enVigueur ?? null, periodes: [...periodes] });
   }
 
-  /** Même règle que l'API : une organisation partenaire du tenant, sinon 404. */
-  definirOrganisation(utilisateur: string, organisation: string): Promise<void> {
+  /**
+   * Même règle que l'API : une organisation partenaire du tenant, sinon 404 ; la période en cours se termine aujourd'hui et la
+   * nouvelle commence aujourd'hui, ou se corrige si elle a commencé aujourd'hui ; la même cible ne change rien.
+   */
+  definirOrganisation(utilisateur: string, cible: CibleRattachement): Promise<void> {
     return this.executer(() => {
-      if (!this.organisations.some((candidate) => candidate.id === organisation)) {
+      if (cible.nature === "ORGANISATION_PARTENAIRE" && !this.organisations.some((candidate) => candidate.id === cible.partenaireId)) {
         throw new ErreurApi(404, "identite.organisation.introuvable");
       }
-      this.appartenances.set(utilisateur, organisation);
+      const [enCours, ...anciennes] = this.separerEnCours(utilisateur);
+      const nouvelle = { cible, debut: this.aujourdhui, fin: null };
+      if (enCours === undefined) this.appartenances.set(utilisateur, [nouvelle, ...anciennes]);
+      else if (JSON.stringify(enCours.cible) === JSON.stringify(cible)) this.appartenances.set(utilisateur, [enCours, ...anciennes]);
+      else if (enCours.debut >= this.aujourdhui) this.appartenances.set(utilisateur, [{ ...enCours, cible }, ...anciennes]);
+      else this.appartenances.set(utilisateur, [nouvelle, { ...enCours, fin: this.aujourdhui }, ...anciennes]);
     });
   }
 
-  /** Même règle que l'API : un utilisateur inconnu rend 404 ; sans appartenance, sans effet. */
+  /** Même règle que l'API : un utilisateur inconnu rend 404 ; sans période en cours, sans effet. */
   retirerOrganisation(utilisateur: string): Promise<void> {
     return this.executer(() => {
       if (!this.utilisateurs.some((candidat) => candidat.id === utilisateur)) throw new ErreurApi(404, "identite.utilisateur.introuvable");
-      this.appartenances.delete(utilisateur);
+      const [enCours, ...anciennes] = this.separerEnCours(utilisateur);
+      if (enCours === undefined) return;
+      this.appartenances.set(utilisateur, enCours.debut >= this.aujourdhui ? anciennes : [{ ...enCours, fin: this.aujourdhui }, ...anciennes]);
     });
+  }
+
+  /** Période en cours d'abord (undefined s'il n'y en a pas), puis les périodes terminées. */
+  private separerEnCours(utilisateur: string): [PeriodeRattachement | undefined, ...PeriodeRattachement[]] {
+    const periodes = this.appartenances.get(utilisateur) ?? [];
+    const enCours = periodes.find((periode) => periode.fin === null);
+    return [enCours, ...periodes.filter((periode) => periode !== enCours)];
   }
 
   private nouvelId(): string {

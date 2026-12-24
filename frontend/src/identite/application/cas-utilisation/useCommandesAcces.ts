@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, SaisieParametresSession } from "../../domaine/modele/Acces";
+import type {
+  CibleRattachement, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, SaisieParametresSession,
+} from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -62,9 +64,15 @@ export function useDefinirParametresSession(): UseMutationResult<void, Error, Sa
     onSuccess: useInvalidation() });
 }
 
-/** Rattache l'utilisateur à l'organisation choisie, ou le rend au donneur d'ordre si aucune ne l'est (VF-01c). */
-export function useChoisirOrganisation(utilisateur: string): UseMutationResult<void, Error, string | null> {
+/** Rattache l'utilisateur au donneur d'ordre ou à l'organisation partenaire choisie, à compter d'aujourd'hui (ADR 0201). */
+export function useChoisirOrganisation(utilisateur: string): UseMutationResult<void, Error, CibleRattachement> {
   const gateway = useAccesGateway();
-  return useMutation({ mutationFn: (organisation: string | null) => organisation === null
-    ? gateway.retirerOrganisation(utilisateur) : gateway.definirOrganisation(utilisateur, organisation), onSuccess: useInvalidation() });
+  return useMutation({ mutationFn: (cible: CibleRattachement) => gateway.definirOrganisation(utilisateur, cible),
+    onSuccess: useInvalidation() });
+}
+
+/** Met fin au rattachement aujourd'hui : l'utilisateur n'a plus aucun accès (ADR 0201). */
+export function useMettreFinAuRattachement(utilisateur: string): UseMutationResult<void, Error, void> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: () => gateway.retirerOrganisation(utilisateur), onSuccess: useInvalidation() });
 }

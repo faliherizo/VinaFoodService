@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -126,7 +127,7 @@ class RequetesIdentitePostgresTest extends IntegrationPostgres implements Arrang
         mesures.clear();
 
         // Act
-        var organisation = appartenances.organisationDuSujet(locataire, "inconnu");
+        var organisation = appartenances.cibleDuSujet(locataire, "inconnu", LocalDate.of(2026, 7, 1));
 
         // Assert
         assertThat(organisation).isEmpty();

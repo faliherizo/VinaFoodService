@@ -11,6 +11,7 @@ import io.cucumber.java.fr.Étantdonné;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,7 +56,14 @@ public class EtapesDroits {
         }
     }
 
-    @Étantdonné("la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu et lui attribue ce rôle")
+    @Étantdonné("la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu, le rattache au donneur d'ordre et lui attribue ce rôle")
+    public void attribuerLeRoleAUnUtilisateurRattache() {
+        attribuerLeRole();
+        rattacherAuDonneurDOrdre();
+    }
+
+    /** Sans rattachement explicite, l'utilisateur n'a aucun accès, quels que soient ses rôles (ADR 0201). */
+    @Étantdonné("la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu sans le rattacher et lui attribue ce rôle")
     public void attribuerLeRole() {
         String pilote = profils.jeton("pilote");
         JsonNode role = JEU.noeud("/role");
@@ -69,6 +77,18 @@ public class EtapesDroits {
     @Quand("l'utilisateur du jeu tente l'opération {texte}")
     public void lUtilisateurTente(String operation) {
         executer(profils.jetonDe(JEU.texte("/utilisateur/sujet")), operation);
+    }
+
+    @Quand("la pilote rattache l'utilisateur au donneur d'ordre")
+    public void rattacherAuDonneurDOrdre() {
+        assertThat(api.executer(profils.jeton("pilote"), new Api.Requete("PUT", "/api/v1/acces/utilisateurs/${utilisateur}/organisation",
+                "{\"donneurOrdre\": true}", Map.of())).statut()).isEqualTo(204);
+    }
+
+    @Quand("la pilote met fin au rattachement de l'utilisateur")
+    public void mettreFinAuRattachement() {
+        assertThat(api.executer(profils.jeton("pilote"), new Api.Requete("DELETE", "/api/v1/acces/utilisateurs/${utilisateur}/organisation",
+                "", Map.of())).statut()).isEqualTo(204);
     }
 
     @Quand("la pilote retire l'attribution du rôle à l'utilisateur")

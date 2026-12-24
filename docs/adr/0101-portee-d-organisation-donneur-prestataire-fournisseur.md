@@ -32,3 +32,8 @@ permissions (ADR 0007) disent **quoi** faire ; elles ne disent pas **sur quoi**.
   partenaires.
 - (−) Chaque port de lecture doit prendre la portée en compte. Un test d'architecture l'exige, et la suite d'intrusion vérifie
   chaque route **par population**.
+
+## Note du 2026-12-23 (VF-85)
+Le « Rattachement » au donneur d'ordre n'est plus l'absence d'organisation partenaire : c'est une appartenance **positive**, datée,
+au donneur d'ordre ; sans appartenance en vigueur, aucune permission. Voir l'[ADR 0201](0201-donneur-d-ordre-rattache-positivement-appartenance-datee.md),
+qui complète cette décision sans la réécrire.

@@ -97,6 +97,7 @@ public class AccesLectureAdaptateur implements AccesLecture {
                         locataire.valeur(), utilisateur.id())));
     }
 
+    /** Permissions des rôles seulement : le rattachement reste non résolu, seule l'appartenance en vigueur le pose (ADR 0201). */
     private PermissionsEffectivesVue effectives(LocataireId locataire, List<AttributionJpa> lignes) {
         Map<UUID, RoleJpa> parRole = rolesDe(locataire, lignes);
         Set<String> toutLeTenant = new HashSet<>();
@@ -111,7 +112,7 @@ public class AccesLectureAdaptateur implements AccesLecture {
                         .add(ligne.installationId()));
             }
         }
-        return new PermissionsEffectivesVue(toutLeTenant, parInstallation).duDonneurDOrdre();
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation);
     }
 
     private Map<UUID, RoleJpa> rolesDe(LocataireId locataire, List<AttributionJpa> lignes) {

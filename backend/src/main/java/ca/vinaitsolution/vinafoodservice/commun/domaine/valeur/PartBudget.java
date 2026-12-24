@@ -4,10 +4,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Part du budget que la personne de la requête peut lire (ADR 0195) : le site entier, seulement quand son appartenance a été lue et
- * qu'elle n'appartient à aucune organisation partenaire (donneur d'ordre) ; la part d'un prestataire ; ou aucune (fournisseur,
- * appartenance non lue : utilisateur inconnu ou inactif, jeton de la plateforme, permissions non résolues). {@link Aucune} ne voit
- * rien. Seules quelques classes nommées créent {@link SiteEntier} (règle ArchUnit {@code siteEntierCreeParDesClassesNommees}).
+ * Part du budget que la personne de la requête peut lire (ADR 0195, 0201) : le site entier, seulement quand elle a une appartenance
+ * en vigueur au donneur d'ordre (rattachement positif) ; la part d'un prestataire ; ou aucune (fournisseur, aucune appartenance en
+ * vigueur, appartenance non lue : utilisateur inconnu ou inactif, jeton de la plateforme, permissions non résolues). {@link Aucune}
+ * ne voit rien. Seules quelques classes nommées créent {@link SiteEntier} (règle ArchUnit {@code siteEntierCreeParDesClassesNommees}).
  */
 public sealed interface PartBudget {
 
@@ -36,7 +36,7 @@ public sealed interface PartBudget {
         }
     }
 
-    /** Fournisseur, ou permissions non résolues : aucun budget, aucune écriture. */
+    /** Fournisseur, aucune appartenance en vigueur, ou permissions non résolues : aucun budget, aucune écriture. */
     record Aucune() implements PartBudget {
 
         @Override

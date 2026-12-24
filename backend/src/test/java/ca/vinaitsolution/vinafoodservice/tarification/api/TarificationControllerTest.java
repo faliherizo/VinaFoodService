@@ -502,11 +502,7 @@ class TarificationControllerTest extends IntegrationPostgres {
 
     /** Jeton d'un utilisateur doté de ces permissions et rattaché à cette organisation partenaire (VF-01c). */
     private String rattache(UUID organisation, String... permissions) {
-        String jeton = Jetons.porteur(locataire, permissions);
-        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
-                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s")
-                .param("l", locataire).param("p", organisation).param("s", Jetons.sujet(permissions)).update();
-        return jeton;
+        return Jetons.porteurRattache(locataire, organisation, permissions);
     }
 
     private void article(String code, String nom) {
