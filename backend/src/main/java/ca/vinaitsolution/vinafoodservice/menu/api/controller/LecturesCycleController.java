@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.menu.api.dto.ControlesReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.CoutPrevisionnelReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ModificationMenuReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.mappeur.CompositionMenuMappeur;
+import ca.vinaitsolution.vinafoodservice.menu.api.mappeur.CoutMenuMappeur;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.ControlerCycleRequete;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.CoutPrevisionnelRequete;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.HistoriqueCycleRequete;
@@ -69,6 +70,6 @@ public class LecturesCycleController {
                                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                                                     LocalDate date) {
         return cout.traiter(new CoutPrevisionnelRequete(contexte.locataireId(), new CycleId(id), Optional.ofNullable(date)))
-                .map(CompositionMenuMappeur::cout).orElseThrow(CycleIntrouvable::new);
+                .map(CoutMenuMappeur::cout).orElseThrow(CycleIntrouvable::new);
     }
 }

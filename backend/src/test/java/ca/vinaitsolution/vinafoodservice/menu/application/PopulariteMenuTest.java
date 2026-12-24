@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.PopularitesCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RapportControleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
@@ -205,7 +206,7 @@ class PopulariteMenuTest {
         }
         long version = cycles.charger(locataire, cycle.id()).orElseThrow().revision().version().numero();
         ComposerRepasGestionnaire composition = new ComposerRepasGestionnaire(new AccesCycle(cycles, TOUT_LE_TENANT),
-                new RepasValidation(bottin, bottin), horloge);
+                new RepasValidation(bottin, bottin, new VariantesValidation(bottin)), horloge);
         composition.traiter(new ComposerRepasCommande(locataire, cycle.id(), new ComposerRepasCommande.Repas(1, diner,
                 choix.stream().map(RecetteId::valeur).toList()), Optional.empty(), new VersionAgregat(version), CompositionFabrique.CHEF));
     }

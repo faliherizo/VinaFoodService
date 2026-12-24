@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocatai
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.RepasDemande;
+import ca.vinaitsolution.vinafoodservice.menu.api.mappeur.CompositionMenuMappeur;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.ComposerRepasCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
@@ -49,7 +50,8 @@ public class MenusCycleController {
                                               @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                               @RequestBody RepasDemande demande) {
         long version = composition.traiter(new ComposerRepasCommande(contexte.locataireId(), new CycleId(id),
-                new ComposerRepasCommande.Repas(demande.jour(), demande.typeRepasId(), Optional.ofNullable(demande.choix()).orElse(List.of())),
+                new ComposerRepasCommande.Repas(demande.jour(), demande.typeRepasId(), Optional.ofNullable(demande.choix()).orElse(List.of()),
+                        CompositionMenuMappeur.variantesSaisies(demande.variantes())),
                 Optional.ofNullable(demande.motif()), VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)),
                 utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(version))).build();

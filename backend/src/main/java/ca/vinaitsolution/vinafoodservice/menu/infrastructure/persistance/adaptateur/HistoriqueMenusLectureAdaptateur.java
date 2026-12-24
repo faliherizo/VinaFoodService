@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVu
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.ModificationMenuDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.ModificationMenuJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.MenuPersistanceMappeur;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +38,9 @@ public class HistoriqueMenusLectureAdaptateur implements HistoriqueMenusLecture 
 
     private static ModificationMenuVue vue(ModificationMenuJpa ligne) {
         ModificationMenuJpa.Changement changement = ligne.changement();
-        return new ModificationMenuVue(ligne.jour(), ligne.typeRepasId(),
-                new ModificationMenuVue.Choix(changement.avant(), changement.apres()), changement.motif(), changement.auteur(),
-                changement.le());
+        ModificationMenuJpa.Variantes variantes = ligne.variantes();
+        return new ModificationMenuVue(ligne.jour(), ligne.typeRepasId(), new ModificationMenuVue.Choix(changement.avant(),
+                changement.apres(), MenuPersistanceMappeur.parMets(variantes.avant()), MenuPersistanceMappeur.parMets(variantes.apres())),
+                changement.motif(), changement.auteur(), changement.le());
     }
 }

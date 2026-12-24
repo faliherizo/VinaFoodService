@@ -4,7 +4,6 @@ import ca.vinaitsolution.vinafoodservice.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.AccordReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ControlesReponse;
-import ca.vinaitsolution.vinafoodservice.menu.api.dto.CoutPrevisionnelReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.MetsReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.MetsServiReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ModificationMenuReponse;
@@ -15,7 +14,8 @@ import ca.vinaitsolution.vinafoodservice.menu.api.dto.RegleReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.RepasReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.StrategieReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ValidationReponse;
-import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutPrevisionnelVue;
+import ca.vinaitsolution.vinafoodservice.menu.api.dto.VarianteServieDemande;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.ComposerRepasCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsClasseVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsVue;
@@ -26,10 +26,8 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.ReferencesMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.StrategieVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.BornesSeuil;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CoutPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Facteur;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MontantPrevu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
@@ -39,7 +37,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Violation;
 
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,7 +51,17 @@ public final class CompositionMenuMappeur {
     public static RepasReponse repas(CycleDetailVue.RepasVue vue, Map<UUID, MetsVue> actifs) {
         return new RepasReponse(vue.jour(), vue.typeRepasId(), vue.choix().stream().map(id -> Optional.ofNullable(actifs.get(id))
                 .map(mets -> new MetsServiReponse(id, mets.nom(), mets.typePlatId(), true))
-                .orElseGet(() -> new MetsServiReponse(id, null, null, false))).toList());
+                .orElseGet(() -> new MetsServiReponse(id, null, null, false))).toList(), CoutMenuMappeur.variantes(vue.variantes()));
+    }
+
+    /** Variantes saisies d'un repas (VF-89) ; absentes : chaque mets selon sa composition prévue. Un élément nul reste nul pour être nommé. */
+    public static List<ComposerRepasCommande.VarianteSaisie> variantesSaisies(List<VarianteServieDemande> variantes) {
+        return Optional.ofNullable(variantes).orElse(List.of()).stream()
+                .map(variante -> variante == null ? null : new ComposerRepasCommande.VarianteSaisie(variante.recetteId(),
+                        variante.substitutions() == null ? null : variante.substitutions().stream()
+                                .map(sub -> sub == null ? null : new ComposerRepasCommande.SubstitutionSaisie(sub.rang(), sub.denreeId()))
+                                .toList()))
+                .toList();
     }
 
     public static ValidationReponse validation(CycleDetailVue.ValidationVue vue) {
@@ -117,25 +124,10 @@ public final class CompositionMenuMappeur {
         return facteurs.stream().map(facteur -> new ControlesReponse.FacteurViolation(facteur.code(), facteur.valeur())).toList();
     }
 
-    public static CoutPrevisionnelReponse cout(CoutPrevisionnelVue vue) {
-        CoutPrevisionnel cout = vue.cout();
-        MontantPrevu moyenne = cout.moyenneParJour(vue.menus().duree());
-        List<CoutPrevisionnelReponse.Jour> jours = cout.jours().entrySet().stream()
-                .map(jour -> new CoutPrevisionnelReponse.Jour(jour.getKey(), jour.getValue().arrondi(), jour.getValue().estPartiel(),
-                        cout.repasDuJour(jour.getKey()).stream().map(repas -> new CoutPrevisionnelReponse.Repas(
-                                repas.typeRepas().valeur(), cout.repas().get(repas).arrondi(), cout.repas().get(repas).estPartiel()))
-                                .toList())).toList();
-        List<CoutPrevisionnelReponse.Mets> mets = vue.couts().entrySet().stream()
-                .map(entree -> new CoutPrevisionnelReponse.Mets(entree.getKey().valeur(), entree.getValue().coutParPortion(),
-                        entree.getValue().estPartiel()))
-                .sorted(Comparator.comparing(CoutPrevisionnelReponse.Mets::recetteId)).toList();
-        return new CoutPrevisionnelReponse(vue.date(), vue.regle(), cout.cycle().arrondi(), cout.cycle().estPartiel(),
-                moyenne.arrondi(), jours, mets, cout.metsIncomplets().stream().map(RecetteId::valeur).sorted().toList());
-    }
-
     public static PageReponse<ModificationMenuReponse> modifications(Page<ModificationMenuVue> page) {
         return new PageReponse<>(page.elements().stream().map(vue -> new ModificationMenuReponse(vue.jour(), vue.typeRepasId(),
-                vue.choix().avant(), vue.choix().apres(), vue.motif().orElse(null), vue.auteur(), vue.le())).toList(), page.page(),
+                vue.choix().avant(), vue.choix().apres(), CoutMenuMappeur.variantes(vue.choix().variantesAvant()),
+                CoutMenuMappeur.variantes(vue.choix().variantesApres()), vue.motif().orElse(null), vue.auteur(), vue.le())).toList(), page.page(),
                 page.taille(), page.total(), page.totalPages());
     }
 }

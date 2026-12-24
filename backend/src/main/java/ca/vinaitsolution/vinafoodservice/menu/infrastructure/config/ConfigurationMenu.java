@@ -42,7 +42,6 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.UniteDeTravailMen
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CalendrierCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ComparerScenariosGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ControlerCycleGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CoutPrevisionnelGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.HistoriqueCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireScenarioGestionnaire;
@@ -71,9 +70,10 @@ import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesRecomma
 import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesSimulation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.VariantesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalage;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalageSemaineComplete;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutConvivePartsEgales;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueEquilibreCout;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueHarmonie;
@@ -88,7 +88,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.DecisionRecommandationRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ScenarioSimulationRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.service.CalculCoutPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommandations;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
@@ -172,12 +171,6 @@ public class ConfigurationMenu {
         return new ControleCycle(registre);
     }
 
-    /** Règle du coût par convive (ADR 0121) : parts égales, jusqu'à la popularité (VF-17). */
-    @Bean
-    CalculCoutPrevisionnel calculCoutPrevisionnel() {
-        return new CalculCoutPrevisionnel(new PolitiqueCoutConvivePartsEgales());
-    }
-
     @Bean
     CycleMenusRepositoryAdaptateur.Depots depotsCycles(CycleMenusDepot cycles, RepasCycleDepot repas) {
         return new CycleMenusRepositoryAdaptateur.Depots(cycles, repas);
@@ -220,8 +213,13 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    ComposerRepasGestionnaire composerRepasGestionnaire(AccesCycle acces, ReferencesMenu references, MetsMenu mets, Horloge horloge) {
-        return new ComposerRepasGestionnaire(acces, new RepasValidation(references, mets), horloge);
+    RepasValidation repasValidation(ReferencesMenu references, MetsMenu mets, VariantesMenu variantes) {
+        return new RepasValidation(references, mets, new VariantesValidation(variantes));
+    }
+
+    @Bean
+    ComposerRepasGestionnaire composerRepasGestionnaire(AccesCycle acces, RepasValidation validation, Horloge horloge) {
+        return new ComposerRepasGestionnaire(acces, validation, horloge);
     }
 
     @Bean
@@ -279,12 +277,6 @@ public class ConfigurationMenu {
     @Bean
     ControlerCycleGestionnaire controlerCycleGestionnaire(AccesLectureCycle acces, Controles controles, Horloge horloge) {
         return new ControlerCycleGestionnaire(acces, controles, horloge);
-    }
-
-    @Bean
-    CoutPrevisionnelGestionnaire coutPrevisionnelGestionnaire(AccesLectureCycle acces, CoutsMenu couts, CalculCoutPrevisionnel calcul,
-                                                              Horloge horloge) {
-        return new CoutPrevisionnelGestionnaire(acces, couts, calcul, horloge);
     }
 
     @Bean

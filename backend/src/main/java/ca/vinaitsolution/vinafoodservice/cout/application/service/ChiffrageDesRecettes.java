@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.cout.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.BornesLecture;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.DeviseCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.requete.CoutVarianteRequete;
@@ -11,6 +12,8 @@ import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutLotVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutRecetteVue;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.FournisseurSiteVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteChiffreeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.service.CalculCoutRecette;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Bornes;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.DenreeId;
@@ -69,6 +72,22 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
         return sources.compositions().variante(requete.locataire(), requete.variante()).map(lue -> preparer(requete.locataire(), List.of(lue),
                         sources.fournisseurs().fournisseurs(requete.locataire(), requete.site(), jour), jour)
                 .chiffrerLot(lue, calcul, requete.portions().orElse(lue.portionsBase())));
+    }
+
+    /**
+     * Variantes servies par un menu (VF-89, ADR 0204), au site et à la date des prix : relues sur la version active (une lecture
+     * groupée), puis chiffrées comme les recettes, en une préparation pour toutes. Une variante qui ne s'applique pas n'a pas de coût.
+     */
+    public List<VarianteChiffreeVue> chiffrerVariantesServies(LocataireId locataire, SiteId site, LocalDate jour,
+                                                              List<CompositionsCout.VarianteServie> variantes) {
+        List<VarianteServieLueVue> lues = sources.compositions().variantesServies(locataire, variantes);
+        List<CompositionVue> applicables = lues.stream().flatMap(lue -> lue.composition().stream()).toList();
+        if (applicables.isEmpty()) {
+            return lues.stream().map(lue -> new VarianteChiffreeVue(lue, Optional.empty())).toList();
+        }
+        Chiffrage chiffrage = preparer(locataire, applicables, sources.fournisseurs().fournisseurs(locataire, site, jour), jour);
+        return lues.stream().map(lue -> new VarianteChiffreeVue(lue, lue.composition().map(composition -> chiffrage.chiffrer(composition,
+                calcul)))).toList();
     }
 
     /** Chiffre des compositions déjà lues au site et à la date des prix. */

@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
@@ -64,7 +65,7 @@ class CommandesCompositionTest {
     private final AccesCycle acces = new AccesCycle(cycles, TOUT_LE_TENANT);
     private final Controles controles = ApplicationComposition.controles(new RegleCompositionRepositoryMemoire(),
             new ClassementMetsRepositoryMemoire(), bottin);
-    private final ComposerRepasGestionnaire composition = new ComposerRepasGestionnaire(acces, new RepasValidation(bottin, bottin), horloge);
+    private final ComposerRepasGestionnaire composition = new ComposerRepasGestionnaire(acces, new RepasValidation(bottin, bottin, new VariantesValidation(bottin)), horloge);
     private final SoumettreCycleGestionnaire soumission = new SoumettreCycleGestionnaire(acces, controles, horloge);
     private final DeciderCycleGestionnaire decision = new DeciderCycleGestionnaire(acces, horloge);
     private final CycleMenus cycle = MenuFabrique.brouillon(locataire, MenuFabrique.site(), 7, "2026-11-02");
@@ -155,7 +156,7 @@ class CommandesCompositionTest {
         // Arrange
         cycles.ajouter(cycle);
         ComposerRepasGestionnaire horsPortee = new ComposerRepasGestionnaire(new AccesCycle(cycles,
-                permission -> Optional.of(Set.of(UUID.randomUUID()))), new RepasValidation(bottin, bottin), horloge);
+                permission -> Optional.of(Set.of(UUID.randomUUID()))), new RepasValidation(bottin, bottin, new VariantesValidation(bottin)), horloge);
         ComposerRepasCommande commande = composer(1, diner, List.of(pate.valeur()), Optional.empty());
 
         // Act & Assert

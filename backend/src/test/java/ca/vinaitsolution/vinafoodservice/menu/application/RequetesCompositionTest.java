@@ -26,7 +26,9 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.R
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutPrevisionnelVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleLuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsClasseVue;
@@ -37,10 +39,12 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.StrategieVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutConvivePartsEgales;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.service.CalculCoutPrevisionnel;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutConvivePopularite;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreCoutConvive;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.BornesSeuil;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MetsServi;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ResultatRegle;
@@ -53,6 +57,8 @@ import ca.vinaitsolution.vinafoodservice.menu.doublure.CompositionFabrique;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusLectureMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.ParametresCoutMemoire;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.PopularitesMenuFixes;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.RegleCompositionRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -179,8 +185,8 @@ class RequetesCompositionTest {
         Optional<CoutPrevisionnelVue> cout = cout(TOUT_LE_TENANT).traiter(new CoutPrevisionnelRequete(locataire, cycle.id(), Optional.empty()));
 
         // Assert
-        assertThat(cout).get().satisfies(vue -> assertThat(vue.regle()).isEqualTo(PolitiqueCoutConvivePartsEgales.CODE))
-                .satisfies(vue -> assertThat(vue.couts()).containsOnlyKeys(pate, filet))
+        assertThat(cout).get().satisfies(vue -> assertThat(vue.strategie().appliquee()).isEqualTo(PolitiqueCoutConvivePartsEgales.CODE))
+                .satisfies(vue -> assertThat(vue.chiffres().couts()).containsOnlyKeys(MetsServi.prevu(pate), MetsServi.prevu(filet)))
                 .extracting(vue -> vue.cout().cycle().arrondi(), vue -> vue.cout().cycle().estPartiel())
                 .containsExactly(new BigDecimal("11.50"), true);
     }
@@ -195,7 +201,7 @@ class RequetesCompositionTest {
                 Optional.of(AUJOURDHUI)));
 
         // Assert
-        assertThat(cout).get().extracting(CoutPrevisionnelVue::couts).isEqualTo(java.util.Map.of());
+        assertThat(cout).get().extracting(vue -> vue.chiffres().couts()).isEqualTo(java.util.Map.of());
         assertThat(bottin.lecturesDeCouts()).isZero();
     }
 
@@ -301,8 +307,10 @@ class RequetesCompositionTest {
     }
 
     private CoutPrevisionnelGestionnaire cout(PorteeUtilisateur portee) {
-        return new CoutPrevisionnelGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), portee), bottin,
-                new CalculCoutPrevisionnel(new PolitiqueCoutConvivePartsEgales()), horloge);
+        return new CoutPrevisionnelGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), portee),
+                new CoutPrevisionnelGestionnaire.Sources(bottin, bottin, new PopularitesDuCycle(new PopularitesMenuFixes())),
+                new CoutPrevisionnelGestionnaire.Strategies(new ParametresCoutMemoire(), new RegistreCoutConvive(
+                        List.of(new PolitiqueCoutConvivePartsEgales(), new PolitiqueCoutConvivePopularite()))), horloge);
     }
 
     /** Compose le dîner du jour 1 sans passer par la validation (un mets peut avoir perdu sa version active depuis). */
@@ -319,7 +327,7 @@ class RequetesCompositionTest {
         }
         long version = cycles.charger(locataire, cycle.id()).orElseThrow().revision().version().numero();
         ComposerRepasGestionnaire composition = new ComposerRepasGestionnaire(new AccesCycle(cycles, TOUT_LE_TENANT),
-                new RepasValidation(bottin, bottin), horloge);
+                new RepasValidation(bottin, bottin, new VariantesValidation(bottin)), horloge);
         composition.traiter(new ComposerRepasCommande(locataire, cycle.id(), new ComposerRepasCommande.Repas(1, diner,
                 choix.stream().map(RecetteId::valeur).toList()), Optional.empty(), new VersionAgregat(version), CompositionFabrique.CHEF));
     }

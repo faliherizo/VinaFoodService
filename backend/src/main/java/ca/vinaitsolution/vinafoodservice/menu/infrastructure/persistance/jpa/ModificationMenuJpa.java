@@ -46,6 +46,30 @@ public class ModificationMenuJpa {
     @Column(nullable = false)
     private List<UUID> apres;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_avant_recettes", nullable = false)
+    private List<UUID> variantesAvantRecettes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_avant_rangs", nullable = false)
+    private List<Integer> variantesAvantRangs;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_avant_denrees", nullable = false)
+    private List<UUID> variantesAvantDenrees;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_apres_recettes", nullable = false)
+    private List<UUID> variantesApresRecettes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_apres_rangs", nullable = false)
+    private List<Integer> variantesApresRangs;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variantes_apres_denrees", nullable = false)
+    private List<UUID> variantesApresDenrees;
+
     private String motif;
 
     @Column(nullable = false)
@@ -62,11 +86,17 @@ public class ModificationMenuJpa {
     public record Changement(List<UUID> avant, List<UUID> apres, Optional<String> motif, String auteur, Instant le) {
     }
 
+    /** Variantes servies avant et après (VF-89). */
+    public record Variantes(VariantesColonnes avant, VariantesColonnes apres) {
+
+        public static final Variantes AUCUNE = new Variantes(VariantesColonnes.AUCUNE, VariantesColonnes.AUCUNE);
+    }
+
     protected ModificationMenuJpa() {
     }
 
-    /** Remplacement du repas désigné, sous cet identifiant. */
-    public ModificationMenuJpa(UUID id, RepasCycleJpa.Cle repas, Changement changement) {
+    /** Remplacement du repas désigné, sous cet identifiant, et variantes servies avant et après. */
+    public ModificationMenuJpa(UUID id, RepasCycleJpa.Cle repas, Changement changement, Variantes variantes) {
         this.locataireId = repas.locataireId();
         this.id = id;
         this.cycleId = repas.cycleId();
@@ -74,6 +104,12 @@ public class ModificationMenuJpa {
         this.typeRepasId = repas.typeRepasId();
         this.avant = List.copyOf(changement.avant());
         this.apres = List.copyOf(changement.apres());
+        this.variantesAvantRecettes = variantes.avant().recettes();
+        this.variantesAvantRangs = variantes.avant().rangs();
+        this.variantesAvantDenrees = variantes.avant().denrees();
+        this.variantesApresRecettes = variantes.apres().recettes();
+        this.variantesApresRangs = variantes.apres().rangs();
+        this.variantesApresDenrees = variantes.apres().denrees();
         this.motif = changement.motif().orElse(null);
         this.auteur = changement.auteur();
         this.le = changement.le();
@@ -89,5 +125,10 @@ public class ModificationMenuJpa {
 
     public Changement changement() {
         return new Changement(avant, apres, Optional.ofNullable(motif), auteur, le);
+    }
+
+    public Variantes variantes() {
+        return new Variantes(new VariantesColonnes(variantesAvantRecettes, variantesAvantRangs, variantesAvantDenrees),
+                new VariantesColonnes(variantesApresRecettes, variantesApresRangs, variantesApresDenrees));
     }
 }

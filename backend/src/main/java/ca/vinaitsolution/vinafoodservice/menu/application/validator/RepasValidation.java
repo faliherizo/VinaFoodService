@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Motif;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,8 @@ import java.util.stream.IntStream;
 
 /**
  * Valide les choix saisis d'un repas (VF-08, CA-13) : jour du cycle, type de repas en vigueur, mets actifs du bottin, distincts et
- * au plus 8, motif ; toutes les erreurs sont rendues ensemble, par champ ({@code choix[i]} pour un mets inconnu).
+ * au plus 8, variantes servies (VF-89), motif ; toutes les erreurs sont rendues ensemble, par champ ({@code choix[i]} pour un mets
+ * inconnu).
  */
 public final class RepasValidation {
 
@@ -31,10 +33,12 @@ public final class RepasValidation {
 
     private final ReferencesMenu references;
     private final MetsMenu mets;
+    private final VariantesValidation variantes;
 
-    public RepasValidation(ReferencesMenu references, MetsMenu mets) {
+    public RepasValidation(ReferencesMenu references, MetsMenu mets, VariantesValidation variantes) {
         this.references = references;
         this.mets = mets;
+        this.variantes = variantes;
     }
 
     /** @throws ValidationEchouee avec toutes les erreurs de champ */
@@ -49,9 +53,10 @@ public final class RepasValidation {
             erreurs.ajouter("typeRepasId", TYPE_REPAS_INCONNU);
         }
         Optional<ChoixRepas> choix = choix(cycle.locataire(), saisi.choix(), erreurs);
+        VariantesRepas servies = variantes.valider(cycle.locataire(), saisi.choix(), saisi.variantes(), erreurs);
         Optional<Optional<Motif>> motif = erreurs.champ(() -> Motif.facultatif(commande.motif()));
         erreurs.verifier();
-        return new RepasValidee(new RepasDuCycle(saisi.jour(), new TypeRepasId(saisi.typeRepasId())), choix.orElseThrow(),
+        return new RepasValidee(new RepasDuCycle(saisi.jour(), new TypeRepasId(saisi.typeRepasId())), choix.orElseThrow(), servies,
                 motif.orElseThrow());
     }
 

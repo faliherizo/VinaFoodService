@@ -22,12 +22,18 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnes;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.JourneeExceptionJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RepasCycleJpa;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -64,15 +70,57 @@ public final class MenuPersistanceMappeur {
         Map<RepasDuCycle, List<RecetteId>> composes = composes(repas);
         return new CycleMenus(new CycleId(ligne.id()), new LocataireId(ligne.locataireId()),
                 new CycleMenus.Planification(new SiteId(ligne.siteId()), new NomCycle(ligne.nom()), new DureeCycle(ligne.dureeJours()),
-                        ligne.debut()), new CycleMenus.Contenu(EtatCycle.valueOf(ligne.etat()), exceptions, composes,
+                        ligne.debut()), new CycleMenus.Contenu(EtatCycle.valueOf(ligne.etat()), exceptions, composes, servies(repas),
                 suivi(ligne.suivi())));
     }
 
     /** Menus du cycle (projection des requêtes, ADR 0003) et son site, sans reconstruire l'agrégat. */
     public static MenusDuCycleVue menus(CycleMenusJpa ligne, List<RepasCycleJpa> repas) {
         return new MenusDuCycleVue(new SiteId(ligne.siteId()), new MenusCycle(new DureeCycle(ligne.dureeJours()),
-                ligne.exceptions().stream().map(JourneeExceptionJpa::jour).collect(Collectors.toSet()), new TreeMap<>(composes(repas))),
-                ligne.debut());
+                ligne.exceptions().stream().map(JourneeExceptionJpa::jour).collect(Collectors.toSet()), new TreeMap<>(composes(repas)),
+                servies(repas)), ligne.debut());
+    }
+
+    /** Variantes servies des repas composés (VF-89) ; un repas sans variante n'y figure pas. */
+    private static Map<RepasDuCycle, VariantesRepas> servies(List<RepasCycleJpa> repas) {
+        Map<RepasDuCycle, VariantesRepas> servies = new HashMap<>();
+        repas.forEach(compose -> {
+            VariantesRepas variantes = variantes(compose.variantes());
+            if (!variantes.estVide()) {
+                servies.put(new RepasDuCycle(compose.jour(), new TypeRepasId(compose.typeRepasId())), variantes);
+            }
+        });
+        return servies;
+    }
+
+    /** Variantes d'un repas telles qu'elles s'enregistrent : par mets puis par rang croissants. */
+    public static VariantesColonnes colonnes(VariantesRepas variantes) {
+        List<UUID> recettes = new ArrayList<>();
+        List<Integer> rangs = new ArrayList<>();
+        List<UUID> denrees = new ArrayList<>();
+        variantes.parMets().entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.comparing(RecetteId::valeur)))
+                .forEach(servie -> servie.getValue().choix().forEach((rang, denree) -> {
+                    recettes.add(servie.getKey().valeur());
+                    rangs.add(rang);
+                    denrees.add(denree);
+                }));
+        return new VariantesColonnes(recettes, rangs, denrees);
+    }
+
+    /** Variantes d'un repas relues de leurs colonnes. */
+    public static VariantesRepas variantes(VariantesColonnes colonnes) {
+        return new VariantesRepas(parMets(colonnes).entrySet().stream().collect(Collectors.toMap(servie -> new RecetteId(servie.getKey()),
+                servie -> new VarianteServie(new TreeMap<>(servie.getValue())))));
+    }
+
+    /** Variantes d'un repas par mets (rang → denrée), pour les vues. */
+    public static Map<UUID, Map<Integer, UUID>> parMets(VariantesColonnes colonnes) {
+        Map<UUID, Map<Integer, UUID>> parMets = new HashMap<>();
+        for (int indice = 0; indice < colonnes.recettes().size(); indice++) {
+            parMets.computeIfAbsent(colonnes.recettes().get(indice), mets -> new TreeMap<>())
+                    .put(colonnes.rangs().get(indice), colonnes.denrees().get(indice));
+        }
+        return parMets;
     }
 
     private static Map<RepasDuCycle, List<RecetteId>> composes(List<RepasCycleJpa> repas) {
@@ -105,8 +153,8 @@ public final class MenuPersistanceMappeur {
         return new CycleDetailVue(vue(ligne), ligne.exceptions().stream()
                 .map(exception -> new JourneeExceptionVue(exception.jour(), exception.journeeThematiqueId()))
                 .sorted(Comparator.comparingInt(JourneeExceptionVue::jour)).toList(), suivi.version(),
-                repas.stream().map(compose -> new CycleDetailVue.RepasVue(compose.jour(), compose.typeRepasId(), compose.choix()))
-                        .toList(),
+                repas.stream().map(compose -> new CycleDetailVue.RepasVue(compose.jour(), compose.typeRepasId(), compose.choix(),
+                        parMets(compose.variantes()))).toList(),
                 new CycleDetailVue.ValidationVue(suivi.soumission().map(CycleMenusJpa.Evenement::par),
                         suivi.soumission().map(CycleMenusJpa.Evenement::le), suivi.decision().map(CycleMenusJpa.Evenement::par),
                         suivi.decision().map(CycleMenusJpa.Evenement::le), suivi.commentaireRetour()));

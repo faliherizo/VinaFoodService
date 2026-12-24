@@ -63,6 +63,15 @@ public record ContenuVersion(Portionnement portionnement, Preparation preparatio
         return new ContenuVersion(portionnement, preparation, effectifs, ustensiles);
     }
 
+    /**
+     * Vrai si ces choix s'appliquent à cette version (VF-89 : variante servie relue sur la version active) : chaque rang existe et
+     * chaque denrée est prévue ou substitut de son rang. {@link #substituer} réussit alors.
+     */
+    public boolean admet(Substitutions choix) {
+        return choix.parRang().entrySet().stream().allMatch(entree -> entree.getKey() <= ingredients.size()
+                && ingredients.get(entree.getKey() - 1).admet(entree.getValue()));
+    }
+
     /** Une version s'active si elle a au moins un ingrédient et une étape. */
     public boolean estComplet() {
         return !ingredients.isEmpty() && !preparation.etapes().isEmpty();
