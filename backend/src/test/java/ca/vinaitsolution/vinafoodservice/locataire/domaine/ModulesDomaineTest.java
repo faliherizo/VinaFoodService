@@ -23,11 +23,11 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 /** Codes de modules, état d'un tenant et règles d'activation : socle, modules inconnus, dépendances (MT-10 a, règle 2). */
 class ModulesDomaineTest {
 
-    private static final CodeModule SURVEILLANCE = new CodeModule("surveillance");
+    private static final CodeModule TRANSPORT = new CodeModule("transport");
     private static final CodeModule ALERTE = new CodeModule("alerte");
     private static final CodeModule IDENTITE = new CodeModule("identite");
-    private static final PolitiqueActivationModules POLITIQUE = new PolitiqueActivationModules(Set.of(SURVEILLANCE, ALERTE, IDENTITE),
-            Set.of(IDENTITE), Map.of(ALERTE, Set.of(SURVEILLANCE)));
+    private static final PolitiqueActivationModules POLITIQUE = new PolitiqueActivationModules(Set.of(TRANSPORT, ALERTE, IDENTITE),
+            Set.of(IDENTITE), Map.of(ALERTE, Set.of(TRANSPORT)));
 
     @ParameterizedTest
     @NullSource
@@ -45,20 +45,20 @@ class ModulesDomaineTest {
 
         // Assert
         assertThat(modules.estActif(ALERTE)).isFalse();
-        assertThat(modules.estActif(SURVEILLANCE)).isTrue();
-        assertThat(ALERTE.compareTo(SURVEILLANCE)).isNegative();
+        assertThat(modules.estActif(TRANSPORT)).isTrue();
+        assertThat(ALERTE.compareTo(TRANSPORT)).isNegative();
     }
 
     @Test
     void doitAccepterLaDesactivationDUnModuleEtDeCeuxQuiEnDependent() {
         // Act & Assert
-        assertThatNoException().isThrownBy(() -> POLITIQUE.verifier(Set.of(SURVEILLANCE, ALERTE)));
+        assertThatNoException().isThrownBy(() -> POLITIQUE.verifier(Set.of(TRANSPORT, ALERTE)));
     }
 
     @Test
     void doitRapporterEnUneFoisModuleInconnuSocleEtDependanceRequise() {
         // Arrange
-        Set<CodeModule> inactifs = Set.of(new CodeModule("inconnu"), IDENTITE, SURVEILLANCE);
+        Set<CodeModule> inactifs = Set.of(new CodeModule("inconnu"), IDENTITE, TRANSPORT);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> POLITIQUE.verifier(inactifs)).extracting(ValidationEchouee::erreurs)
@@ -72,8 +72,8 @@ class ModulesDomaineTest {
         Set<CodeModule> dependances = POLITIQUE.dependancesDe(ALERTE);
 
         // Assert
-        assertThat(dependances).containsExactly(SURVEILLANCE);
-        assertThat(POLITIQUE.dependancesDe(SURVEILLANCE)).isEmpty();
+        assertThat(dependances).containsExactly(TRANSPORT);
+        assertThat(POLITIQUE.dependancesDe(TRANSPORT)).isEmpty();
         assertThat(POLITIQUE.estSocle(IDENTITE)).isTrue();
         assertThat(POLITIQUE.estSocle(ALERTE)).isFalse();
     }

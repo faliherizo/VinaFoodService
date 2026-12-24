@@ -51,13 +51,13 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
         String catalogue = catalogue("programme");
 
         // Act
-        valeur(catalogue, "SARM");
+        valeur(catalogue, "SESAME");
 
         // Assert
         lire(administrateur, JOURNAL).andExpect(jsonPath("$.total").value(2))
                 .andExpect(jsonPath("$.elements[0].rang").value(2)).andExpect(jsonPath("$.elements[0].domaine").value("referentiel.valeur.creer"))
                 .andExpect(jsonPath("$.elements[0].contenu['catalogue.valeur']").value(catalogue))
-                .andExpect(jsonPath("$.elements[0].contenu['code']").value("SARM"))
+                .andExpect(jsonPath("$.elements[0].contenu['code']").value("SESAME"))
                 .andExpect(jsonPath("$.elements[0].contenu['locataire.valeur']").doesNotExist())
                 .andExpect(jsonPath("$.elements[1].domaine").value("referentiel.catalogue.creer"))
                 .andExpect(jsonPath("$.elements[1].objet").value(catalogue)).andExpect(jsonPath("$.elements[1].version").value(1))
@@ -69,7 +69,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     @Test
     void doitIgnorerUnFiltreFaitDEspacesSeulement() throws Exception {
         // Arrange
-        valeur(catalogue("programme"), "SARM");
+        valeur(catalogue("programme"), "SESAME");
 
         // Act
         ResultActions reponse = mvc.perform(get(JOURNAL).param("famille", "  ").header(HttpHeaders.AUTHORIZATION, administrateur));

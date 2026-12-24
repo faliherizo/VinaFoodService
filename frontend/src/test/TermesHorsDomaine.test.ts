@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import enCA from "../commun/i18n/ressources/en-CA.json";
 import frCA from "../commun/i18n/ressources/fr-CA.json";
@@ -15,6 +17,8 @@ function aplatir(objet: unknown, prefixe = ""): Entree[] {
 
 const TERMES = garde.termes.map((terme) => new RegExp(terme, "iu"));
 const EXCEPTIONS: Readonly<Record<string, string>> = garde.exceptions;
+const TERMES_ESSAIS = garde.termesEssais.map((terme) => new RegExp(terme, "iu"));
+const EXCEPTIONS_ESSAIS: Readonly<Record<string, string>> = garde.exceptionsEssais;
 
 /** Entrées qui portent un terme du domaine de la santé, hors exceptions motivées : « clé — terme ». */
 function vestiges(ressource: unknown): string[] {
@@ -22,9 +26,28 @@ function vestiges(ressource: unknown): string[] {
     .filter((terme) => terme.test(entree.cle) || terme.test(entree.texte)).map((terme) => `${entree.cle} — ${terme.source}`));
 }
 
+/** Un essai du client : un fichier `*.test.ts` ou `*.test.tsx`, ou un fichier du dossier des doublures `src/test`. */
+function estUnEssai(chemin: string): boolean {
+  return /\.test\.tsx?$/u.test(chemin) || (chemin.startsWith("src/test/") && /\.[a-z]+$/u.test(chemin));
+}
+
+/** Contenu des fichiers de `src`, par chemin relatif au dossier du client. */
+function lireLesSources(dossier: string): Record<string, string> {
+  const chemins = readdirSync(join(dossier, "src"), { recursive: true, encoding: "utf-8" })
+    .map((chemin) => `src/${chemin.replaceAll("\\", "/")}`).filter(estUnEssai);
+  return Object.fromEntries(chemins.map((chemin) => [chemin, readFileSync(join(dossier, chemin), "utf-8")]));
+}
+
+/** Lignes des essais qui portent un terme refusé, hors fichiers admis : « chemin:ligne — terme ». */
+function vestigesDesEssais(fichiers: Readonly<Record<string, string>>, admis: Readonly<Record<string, string>>): string[] {
+  return Object.keys(fichiers).filter((chemin) => estUnEssai(chemin) && !(chemin in admis)).sort()
+    .flatMap((chemin) => (fichiers[chemin] ?? "").split("\n").flatMap((ligne, rang) => TERMES_ESSAIS
+      .filter((terme) => terme.test(ligne)).map((terme) => `${chemin}:${String(rang + 1)} — ${terme.source}`)));
+}
+
 /**
  * VF-54 : le socle vient d'un produit de santé (ADR 0100) ; ses libellés ne doivent pas réapparaître dans VinaFoodService. La liste
- * des termes est une donnée (termesHorsDomaine.json) ; une exception y nomme la clé et son motif.
+ * des termes est une donnée (termesHorsDomaine.json) ; une exception y nomme la clé et son motif. VF-86 : ses données d'essai non plus.
  */
 describe("ressources de traduction sans vestige du domaine de la santé", () => {
   it.each([["fr-CA", frCA], ["en-CA", enCA]] as const)("%s ne porte aucun terme du domaine de la santé", (_langue, ressource) => {
@@ -55,5 +78,45 @@ describe("ressources de traduction sans vestige du domaine de la santé", () => 
 
     // Assert
     expect(orphelines).toEqual([]);
+  });
+});
+
+describe("essais du client sans vestige du domaine de la santé (VF-86)", () => {
+  it("aucun essai ni aucune doublure ne porte un terme du domaine de la santé", () => {
+    // Arrange
+    const fichiers = lireLesSources(process.cwd());
+
+    // Act
+    const trouves = vestigesDesEssais(fichiers, EXCEPTIONS_ESSAIS);
+
+    // Assert
+    expect(Object.keys(fichiers).length).toBeGreaterThan(100);
+    expect(trouves).toEqual([]);
+  });
+
+  it("signale un vestige ligne à ligne, hors des fichiers admis et des sources qui ne sont pas des essais", () => {
+    // Arrange
+    const fichiers = {
+      "src/a/Catalogue.test.ts": "catalogue(\"allergene\");\ncatalogue(\"Pathogene\", \"SIL-P\");\n",
+      "src/a/Admis.test.ts": "role(\"approbation-depistage\");\n",
+      "src/a/Ecran.tsx": "Hôpital de Hull\n",
+      "src/test/Doublure.ts": "const BON = \"Hopital-2026\";\nrecepteurs.patienter();\n",
+    };
+
+    // Act
+    const trouves = vestigesDesEssais(fichiers, { "src/a/Admis.test.ts": "Échantillon admis" });
+
+    // Assert
+    expect(trouves).toEqual(["src/a/Catalogue.test.ts:2 — pathog[eè]ne", "src/a/Catalogue.test.ts:2 — \\bSIL-P\\b",
+      "src/test/Doublure.ts:1 — h[ôo]pital"]);
+  });
+
+  it("chaque fichier admis est motivé et existe encore", () => {
+    // Act
+    const orphelins = Object.entries(EXCEPTIONS_ESSAIS)
+      .filter(([chemin, motif]) => !existsSync(join(process.cwd(), chemin)) || motif.trim().length === 0);
+
+    // Assert
+    expect(orphelins).toEqual([]);
   });
 });

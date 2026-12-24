@@ -86,7 +86,7 @@ public interface OffreRepositoryContrat {
         assertThat(toutes).filteredOn(vue -> vue.code().startsWith(prefixe)).extracting(OffreVue::code)
                 .containsExactly(prefixe + "-a", prefixe + "-b");
         assertThat(toutes).filteredOn(vue -> vue.id().equals(premiere.id().valeur())).containsExactly(new OffreVue(
-                premiere.id().valeur(), prefixe + "-a", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15),
+                premiere.id().valeur(), prefixe + "-a", "Offre essentielle", List.of("transport"), List.of("alerte"), 10, Optional.of(15),
                 new TarifVue(new BigDecimal("0.00"), new BigDecimal("0.00"), Map.of())));
     }
 
@@ -99,13 +99,13 @@ public interface OffreRepositoryContrat {
         boolean avant = offres().estAttribuee(offre.id());
 
         // Act
-        modules().enregistrer(new ModulesLocataire(locataire, Set.of()).souscrire(offre.id(), Set.of(new CodeModule("eclosion"))));
+        modules().enregistrer(new ModulesLocataire(locataire, Set.of()).souscrire(offre.id(), Set.of(new CodeModule("buanderie"))));
 
         // Assert
         assertThat(avant).isFalse();
         assertThat(offres().estAttribuee(offre.id())).isTrue();
         assertThat(lecture().souscrite(locataire)).get().extracting(OffreVue::code).isEqualTo(offre.code().valeur());
-        assertThat(modules().charger(locataire)).contains(new ModulesLocataire(locataire, Set.of(new CodeModule("eclosion")),
+        assertThat(modules().charger(locataire)).contains(new ModulesLocataire(locataire, Set.of(new CodeModule("buanderie")),
                 Optional.of(offre.id())));
     }
 

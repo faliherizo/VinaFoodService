@@ -77,7 +77,7 @@ public interface TypeIdentifiantRepositoryContrat {
         TypeIdentifiant type = TypesIdentifiantFabrique.type(TypesIdentifiantFabrique.nouveauLocataire(),
                 TypesIdentifiantFabrique.nas());
         repository().ajouter(type);
-        type.activer(Optional.of(new Justification("Programme de surveillance provincial X")));
+        type.activer(Optional.of(new Justification("Programme provincial de salubrité X")));
 
         // Act
         repository().mettreAJour(type);

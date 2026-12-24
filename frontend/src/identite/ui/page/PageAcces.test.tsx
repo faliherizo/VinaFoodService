@@ -13,7 +13,7 @@ const CONSEILLERE: Role = { id: "r-1", code: "cheffe-cuisine", nom: "Cheffe cuis
 const JEANNE: Utilisateur = { id: "u-1", sujet: "jtremblay", nomAffiche: "Jeanne Tremblay", estActif: true };
 const MARC: Utilisateur = { id: "u-2", sujet: "mroy", nomAffiche: "Marc Roy", estActif: false };
 const LUCIE: Utilisateur = { id: "u-3", sujet: "lcote", nomAffiche: "Lucie Côté", estActif: true };
-const HULL = { id: "i-hull", code: "HULL", nom: "Hôpital de Hull" };
+const HULL = { id: "i-hull", code: "HULL", nom: "Cafétéria de Hull" };
 
 function modale(): HTMLElement {
   return screen.getByRole("dialog");
@@ -162,8 +162,8 @@ describe("PageAcces", () => {
     expect(await within(modale()).findByText("Aucun rôle n'est attribué à cet utilisateur.")).toBeInTheDocument();
     await within(within(modale()).getByLabelText("Rôle")).findByRole("option", { name: "cheffe-cuisine — Cheffe cuisinière" });
     await utilisateur.selectOptions(within(modale()).getByLabelText("Rôle"), "cheffe-cuisine — Cheffe cuisinière");
-    await within(within(modale()).getByLabelText("Portée")).findByRole("option", { name: "HULL — Hôpital de Hull" });
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Portée"), "HULL — Hôpital de Hull");
+    await within(within(modale()).getByLabelText("Portée")).findByRole("option", { name: "HULL — Cafétéria de Hull" });
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Portée"), "HULL — Cafétéria de Hull");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Attribuer le rôle" }));
     expect(await within(modale()).findByText(/cheffe-cuisine — HULL/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);

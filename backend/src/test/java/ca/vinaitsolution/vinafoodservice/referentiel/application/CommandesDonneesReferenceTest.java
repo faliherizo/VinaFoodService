@@ -45,9 +45,9 @@ class CommandesDonneesReferenceTest {
     private static final Acteur AUTEUR = new Acteur("auteur-test");
 
     private final CataloguesMemoire memoire = new CataloguesMemoire();
-    private final Catalogue precautions = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "type-precaution");
-    private final LocataireId locataire = precautions.locataire();
-    private final ValeurCatalogue contact = CatalogueFabrique.valeur(precautions, "CONTACT");
+    private final Catalogue preparations = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "type-preparation");
+    private final LocataireId locataire = preparations.locataire();
+    private final ValeurCatalogue cru = CatalogueFabrique.valeur(preparations, "CRU");
     private final ModifierCatalogueGestionnaire modification = new ModifierCatalogueGestionnaire(memoire, horloge());
     private final SuspendreValeurCatalogueGestionnaire suspension = new SuspendreValeurCatalogueGestionnaire(memoire);
     private final ReactiverValeurCatalogueGestionnaire reactivation = new ReactiverValeurCatalogueGestionnaire(memoire);
@@ -55,20 +55,20 @@ class CommandesDonneesReferenceTest {
             new CreerCorrespondanceValidator(memoire, memoire, horloge()), memoire, UUID::randomUUID);
 
     CommandesDonneesReferenceTest() {
-        memoire.ajouter(precautions);
-        memoire.ajouter(contact);
+        memoire.ajouter(preparations);
+        memoire.ajouter(cru);
     }
 
     @Test
     void doitModifierLesLibellesDuCatalogueSansChangerSonCode() {
         // Act
-        modification.traiter(new ModifierCatalogueCommande(locataire, precautions.id(),
-                Map.of("fr-CA", "Précautions additionnelles", "en-CA", "Additional precautions"), VersionAgregat.INITIALE, AUTEUR));
+        modification.traiter(new ModifierCatalogueCommande(locataire, preparations.id(),
+                Map.of("fr-CA", "Préparations des denrées", "en-CA", "Food preparations"), VersionAgregat.INITIALE, AUTEUR));
 
         // Assert
-        assertThat(memoire.charger(locataire, precautions.id())).get().satisfies(catalogue -> {
-            assertThat(catalogue.libelles().parLangue()).containsEntry("en-CA", "Additional precautions");
-            assertThat(catalogue.code()).isEqualTo(precautions.code());
+        assertThat(memoire.charger(locataire, preparations.id())).get().satisfies(catalogue -> {
+            assertThat(catalogue.libelles().parLangue()).containsEntry("en-CA", "Food preparations");
+            assertThat(catalogue.code()).isEqualTo(preparations.code());
             assertThat(catalogue.revision()).isEqualTo(new Revision(new VersionAgregat(1), Optional.of(AUTEUR),
                     Instant.parse("2026-11-24T15:00:00Z")));
         });
@@ -77,8 +77,8 @@ class CommandesDonneesReferenceTest {
     @Test
     void doitRendreLaNouvelleVersionDuCatalogue() {
         // Act
-        VersionAgregat nouvelle = modification.traiter(new ModifierCatalogueCommande(locataire, precautions.id(),
-                Map.of("fr-CA", "Précautions"), VersionAgregat.INITIALE, AUTEUR));
+        VersionAgregat nouvelle = modification.traiter(new ModifierCatalogueCommande(locataire, preparations.id(),
+                Map.of("fr-CA", "Préparations"), VersionAgregat.INITIALE, AUTEUR));
 
         // Assert
         assertThat(nouvelle).isEqualTo(new VersionAgregat(1));
@@ -87,9 +87,9 @@ class CommandesDonneesReferenceTest {
     @Test
     void doitRefuserUneModificationPrepareeSurUneVersionDepasseeEnNommantLAuteurCourant() {
         // Arrange
-        modification.traiter(new ModifierCatalogueCommande(locataire, precautions.id(), Map.of("fr-CA", "Première"),
+        modification.traiter(new ModifierCatalogueCommande(locataire, preparations.id(), Map.of("fr-CA", "Première"),
                 VersionAgregat.INITIALE, AUTEUR));
-        ModifierCatalogueCommande concurrente = new ModifierCatalogueCommande(locataire, precautions.id(),
+        ModifierCatalogueCommande concurrente = new ModifierCatalogueCommande(locataire, preparations.id(),
                 Map.of("fr-CA", "Seconde"), VersionAgregat.INITIALE, new Acteur("second-auteur"));
 
         // Act
@@ -98,7 +98,7 @@ class CommandesDonneesReferenceTest {
         // Assert
         assertThat(refus).isInstanceOfSatisfying(ModificationConcurrente.class,
                 conflit -> assertThat(conflit.sujetAuteur()).contains(AUTEUR.sujet()));
-        assertThat(memoire.charger(locataire, precautions.id())).get()
+        assertThat(memoire.charger(locataire, preparations.id())).get()
                 .extracting(catalogue -> catalogue.libelles().parLangue().get("fr-CA")).isEqualTo("Première");
     }
 
@@ -106,7 +106,7 @@ class CommandesDonneesReferenceTest {
     void doitRefuserDesLibellesSansFrancaisAvantDeChercherLeCatalogue() {
         // Arrange
         ModifierCatalogueCommande commande = new ModifierCatalogueCommande(locataire, new CatalogueId(UUID.randomUUID()),
-                Map.of("en-CA", "Precautions"), VersionAgregat.INITIALE, AUTEUR);
+                Map.of("en-CA", "Preparations"), VersionAgregat.INITIALE, AUTEUR);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> modification.traiter(commande))
@@ -118,7 +118,7 @@ class CommandesDonneesReferenceTest {
     void doitRefuserDeModifierLeCatalogueDUnAutreTenant() {
         // Arrange
         ModifierCatalogueCommande commande = new ModifierCatalogueCommande(new LocataireId(UUID.randomUUID()),
-                precautions.id(), Map.of("fr-CA", "Autre"), VersionAgregat.INITIALE, AUTEUR);
+                preparations.id(), Map.of("fr-CA", "Autre"), VersionAgregat.INITIALE, AUTEUR);
 
         // Act & Assert
         assertThatExceptionOfType(CatalogueIntrouvable.class).isThrownBy(() -> modification.traiter(commande));
@@ -127,17 +127,17 @@ class CommandesDonneesReferenceTest {
     @Test
     void doitSuspendrePuisPersisterLaValeur() {
         // Act
-        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, precautions.id(), contact.id()));
+        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, preparations.id(), cru.id()));
 
         // Assert
-        assertThat(memoire.charger(locataire, contact.id())).get().extracting(ValeurCatalogue::estSuspendue).isEqualTo(true);
+        assertThat(memoire.charger(locataire, cru.id())).get().extracting(ValeurCatalogue::estSuspendue).isEqualTo(true);
     }
 
     @Test
     void doitRefuserDeSuspendreDeuxFois() {
         // Arrange
-        SuspendreValeurCatalogueCommande commande = new SuspendreValeurCatalogueCommande(locataire, precautions.id(),
-                contact.id());
+        SuspendreValeurCatalogueCommande commande = new SuspendreValeurCatalogueCommande(locataire, preparations.id(),
+                cru.id());
         suspension.traiter(commande);
 
         // Act & Assert
@@ -148,7 +148,7 @@ class CommandesDonneesReferenceTest {
     void doitRefuserDeSuspendreUneValeurDUnAutreCatalogue() {
         // Arrange
         SuspendreValeurCatalogueCommande commande = new SuspendreValeurCatalogueCommande(locataire,
-                new CatalogueId(UUID.randomUUID()), contact.id());
+                new CatalogueId(UUID.randomUUID()), cru.id());
 
         // Act & Assert
         assertThatExceptionOfType(ValeurCatalogueIntrouvable.class).isThrownBy(() -> suspension.traiter(commande));
@@ -157,20 +157,20 @@ class CommandesDonneesReferenceTest {
     @Test
     void doitReactiverUneValeurSuspendue() {
         // Arrange
-        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, precautions.id(), contact.id()));
+        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, preparations.id(), cru.id()));
 
         // Act
-        reactivation.traiter(new ReactiverValeurCatalogueCommande(locataire, precautions.id(), contact.id()));
+        reactivation.traiter(new ReactiverValeurCatalogueCommande(locataire, preparations.id(), cru.id()));
 
         // Assert
-        assertThat(memoire.charger(locataire, contact.id())).get().extracting(ValeurCatalogue::estSuspendue).isEqualTo(false);
+        assertThat(memoire.charger(locataire, cru.id())).get().extracting(ValeurCatalogue::estSuspendue).isEqualTo(false);
     }
 
     @Test
     void doitRefuserDeReactiverUneValeurProposee() {
         // Arrange
-        ReactiverValeurCatalogueCommande commande = new ReactiverValeurCatalogueCommande(locataire, precautions.id(),
-                contact.id());
+        ReactiverValeurCatalogueCommande commande = new ReactiverValeurCatalogueCommande(locataire, preparations.id(),
+                cru.id());
 
         // Act & Assert
         assertThatExceptionOfType(ValeurNonSuspendue.class).isThrownBy(() -> reactivation.traiter(commande));
@@ -180,7 +180,7 @@ class CommandesDonneesReferenceTest {
     void doitRefuserDeReactiverUneValeurDUnAutreTenant() {
         // Arrange
         ReactiverValeurCatalogueCommande commande = new ReactiverValeurCatalogueCommande(new LocataireId(UUID.randomUUID()),
-                precautions.id(), contact.id());
+                preparations.id(), cru.id());
 
         // Act & Assert
         assertThatExceptionOfType(ValeurCatalogueIntrouvable.class).isThrownBy(() -> reactivation.traiter(commande));
@@ -189,9 +189,9 @@ class CommandesDonneesReferenceTest {
     @Test
     void doitRefuserUneValeurSuspenduePourCibleDUneNouvelleCorrespondance() {
         // Arrange
-        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, precautions.id(), contact.id()));
-        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, precautions.id(), "SIL-P", "CONT",
-                contact.id(), Optional.empty());
+        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, preparations.id(), cru.id()));
+        CreerCorrespondanceCommande commande = new CreerCorrespondanceCommande(locataire, preparations.id(), "FOURN-A", "CRU-1",
+                cru.id(), Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationCorrespondance.traiter(commande))

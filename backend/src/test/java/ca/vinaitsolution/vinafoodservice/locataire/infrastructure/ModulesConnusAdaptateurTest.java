@@ -46,12 +46,12 @@ class ModulesConnusAdaptateurTest {
     @Test
     void doitConvertirLaListeStockeeEtAppliquerLesValeursParDefaut() {
         // Act
-        Set<String> codes = ListeModulesMappeur.codes(new String[]{"alerte", "eclosion"});
+        Set<String> codes = ListeModulesMappeur.codes(new String[]{"alerte", "buanderie"});
 
         // Assert
-        assertThat(codes).containsExactlyInAnyOrder("alerte", "eclosion");
+        assertThat(codes).containsExactlyInAnyOrder("alerte", "buanderie");
         assertThat(ListeModulesMappeur.codes(new String[0])).isEmpty();
-        assertThat(ListeModulesMappeur.colonne(List.of("eclosion", "alerte"))).containsExactly("alerte", "eclosion");
+        assertThat(ListeModulesMappeur.colonne(List.of("buanderie", "alerte"))).containsExactly("alerte", "buanderie");
         assertThat(new ProprietesModules(null, null)).isEqualTo(new ProprietesModules(List.of(), Map.of()));
     }
 }

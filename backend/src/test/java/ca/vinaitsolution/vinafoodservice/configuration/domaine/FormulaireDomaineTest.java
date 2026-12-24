@@ -52,7 +52,7 @@ class FormulaireDomaineTest {
             assertThat(version.estPubliee()).isTrue();
         });
         assertThat(formulaire.locataire()).isEqualTo(LOCATAIRE);
-        assertThat(formulaire.libelles()).containsEntry("fr-CA", "ISO");
+        assertThat(formulaire.libelles()).containsEntry("fr-CA", "HACCP");
     }
 
     @Test
@@ -153,7 +153,7 @@ class FormulaireDomaineTest {
                 () -> new VersionFormulaire(1, List.of(), signature, Optional.empty()),
                 () -> new VersionFormulaire(1, Collections.nCopies(VersionFormulaire.CHAMPS_MAXIMUM + 1, champ), signature, Optional.empty()),
                 () -> new VersionFormulaire(1, List.of(champ, champ), signature, Optional.empty()),
-                () -> new Formulaire.Identite(new FormulaireId(UUID.randomUUID()), LOCATAIRE, "ISO"),
+                () -> new Formulaire.Identite(new FormulaireId(UUID.randomUUID()), LOCATAIRE, "HACCP"),
                 () -> new Formulaire(identite, Map.of(), List.of()));
     }
 

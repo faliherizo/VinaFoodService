@@ -25,7 +25,7 @@ describe("decouper", () => {
 describe("correspond", () => {
   it("ignore la casse, les accents et les espaces du filtre", () => {
     // Act
-    const resultats = [correspond("Hôpital de HULL", " hopital "), correspond("Gatineau", "hull"), correspond("Tout", "")];
+    const resultats = [correspond("Cafétéria de HULL", " cafeteria "), correspond("Gatineau", "hull"), correspond("Tout", "")];
 
     // Assert
     expect(resultats).toEqual([true, false, true]);

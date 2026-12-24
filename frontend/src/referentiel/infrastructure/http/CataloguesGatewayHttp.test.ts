@@ -3,9 +3,9 @@ import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { CataloguesGatewayHttp } from "./CataloguesGatewayHttp";
 
 const BASE = "/api/v1/referentiels/catalogues";
-const VALEUR = { id: "v", catalogueId: "c/1", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 0, effetDu: "2020-01-01", estEnVigueur: true,
+const VALEUR = { id: "v", catalogueId: "c/1", code: "SESAME", libelles: { "fr-CA": "SESAME" }, ordre: 0, effetDu: "2020-01-01", estEnVigueur: true,
   estSuspendue: false };
-const CORRESPONDANCE = { id: "k", catalogueId: "c/1", systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", codeValeur: "SARM",
+const CORRESPONDANCE = { id: "k", catalogueId: "c/1", systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v", codeValeur: "SESAME",
   effetDu: "2020-01-01", estEnVigueur: true };
 
 function page<T>(element: T) {
@@ -14,13 +14,13 @@ function page<T>(element: T) {
 
 function gateway() {
   const http = new ClientHttpFactice({
-    [BASE]: (corps?: unknown) => (corps === undefined ? [{ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Pathogènes" } }]
+    [BASE]: (corps?: unknown) => (corps === undefined ? [{ id: "c/1", code: "allergene", libelles: { "fr-CA": "Allergènes" } }]
       : { id: "nouveau" }),
     [`${BASE}/c%2F1/valeurs?page=2&taille=10`]: () => page(VALEUR),
     [`${BASE}/c%2F1/valeurs?enVigueurLe=2026-11-10&taille=100`]: () => ({ ...page(VALEUR),
       elements: [VALEUR, { ...VALEUR, id: "s", estEnVigueur: false, estSuspendue: true }] }),
     [`PUT ${BASE}/c%2F1`]: () => undefined,
-    [`${BASE}/c%2F1`]: () => ({ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Organismes" }, version: 4 }),
+    [`${BASE}/c%2F1`]: () => ({ id: "c/1", code: "allergene", libelles: { "fr-CA": "Allergènes alimentaires" }, version: 4 }),
     [`PUT ${BASE}/c%2F1/valeurs/v%2F2`]: () => undefined,
     [`${BASE}/c%2F1/valeurs/v%2F2/suspension`]: () => undefined,
     [`${BASE}/c%2F1/valeurs/v%2F2/reactivation`]: () => undefined,
@@ -50,7 +50,7 @@ describe("CataloguesGatewayHttp", () => {
     const liste = await catalogues.listerCatalogues();
 
     // Assert
-    expect(liste).toEqual([{ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Pathogènes" } }]);
+    expect(liste).toEqual([{ id: "c/1", code: "allergene", libelles: { "fr-CA": "Allergènes" } }]);
   });
 
   it("crée un catalogue et renvoie son identifiant", async () => {
@@ -58,11 +58,11 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    const id = await catalogues.creerCatalogue({ code: "pathogene", libelles: { francais: "Pathogènes", anglais: "" } });
+    const id = await catalogues.creerCatalogue({ code: "allergene", libelles: { francais: "Allergènes", anglais: "" } });
 
     // Assert
     expect(id).toBe("nouveau");
-    expect(http.appels).toEqual([{ chemin: BASE, corps: { code: "pathogene", libelles: { "fr-CA": "Pathogènes" } } }]);
+    expect(http.appels).toEqual([{ chemin: BASE, corps: { code: "allergene", libelles: { "fr-CA": "Allergènes" } } }]);
   });
 
   it("lit une page des valeurs en encodant l'identifiant du catalogue", async () => {
@@ -81,10 +81,10 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    await catalogues.modifierCatalogue("c/1", { francais: "Organismes", anglais: "Organisms" }, 3);
+    await catalogues.modifierCatalogue("c/1", { francais: "Allergènes alimentaires", anglais: "Food allergens" }, 3);
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1`, corps: { libelles: { "fr-CA": "Organismes", "en-CA": "Organisms" } },
+    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1`, corps: { libelles: { "fr-CA": "Allergènes alimentaires", "en-CA": "Food allergens" } },
       version: 3 }]);
   });
 
@@ -96,7 +96,7 @@ describe("CataloguesGatewayHttp", () => {
     const catalogue = await catalogues.lireCatalogue("c/1");
 
     // Assert
-    expect(catalogue).toEqual({ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Organismes" }, version: 4 });
+    expect(catalogue).toEqual({ id: "c/1", code: "allergene", libelles: { "fr-CA": "Allergènes alimentaires" }, version: 4 });
   });
 
   it("modifie les libellés et l'ordre d'une valeur par un PUT", async () => {
@@ -104,10 +104,10 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    await catalogues.modifierValeur("c/1", "v/2", { libelles: { francais: "SARM", anglais: "" }, ordre: "3" });
+    await catalogues.modifierValeur("c/1", "v/2", { libelles: { francais: "SESAME", anglais: "" }, ordre: "3" });
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1/valeurs/v%2F2`, corps: { libelles: { "fr-CA": "SARM" }, ordre: 3 } }]);
+    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1/valeurs/v%2F2`, corps: { libelles: { "fr-CA": "SESAME" }, ordre: 3 } }]);
   });
 
   it.each(["suspension", "reactivation"] as const)("demande la %s d'une valeur", async (changement) => {
@@ -137,11 +137,11 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    const id = await catalogues.creerValeur("c/1", { code: "ERV", libelles: { francais: "ERV", anglais: "VRE" }, ordre: "", effetDu: "" });
+    const id = await catalogues.creerValeur("c/1", { code: "GLUTEN", libelles: { francais: "GLUTEN", anglais: "WHT-1" }, ordre: "", effetDu: "" });
 
     // Assert
     expect(id).toBe("v-2");
-    expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/valeurs`, corps: { code: "ERV", libelles: { "fr-CA": "ERV", "en-CA": "VRE" } } }]);
+    expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/valeurs`, corps: { code: "GLUTEN", libelles: { "fr-CA": "GLUTEN", "en-CA": "WHT-1" } } }]);
   });
 
   it("retire une valeur à une date", async () => {
@@ -171,11 +171,11 @@ describe("CataloguesGatewayHttp", () => {
     const { http, catalogues } = gateway();
 
     // Act
-    const id = await catalogues.creerCorrespondance("c/1", { systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", effetDu: "" });
+    const id = await catalogues.creerCorrespondance("c/1", { systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v", effetDu: "" });
 
     // Assert
     expect(id).toBe("k-2");
     expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/correspondances`,
-      corps: { systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v" } }]);
+      corps: { systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v" } }]);
   });
 });

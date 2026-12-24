@@ -63,7 +63,7 @@ final class ConnexionLocaleBanc {
 
     static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
     static final CodeOrganisation ORGANISATION = new CodeOrganisation("camp-nord");
-    static final String BON = "Hopital-2026";
+    static final String BON = "Cuisine-2026";
 
     final IdentiteMemoire identite = new IdentiteMemoire();
     final ConnexionLocaleMemoire locale = new ConnexionLocaleMemoire();

@@ -25,12 +25,12 @@ class HachageMotDePasseSaturationTest {
         // Arrange
         Semaphore permis = new Semaphore(1);
         HachageMotDePasseAdaptateur hachage = new HachageMotDePasseAdaptateur(ENCODEUR, permis, Duration.ofMillis(10));
-        EmpreinteMotDePasse empreinte = hachage.hacher(new MotDePasse("Hopital-2026"));
+        EmpreinteMotDePasse empreinte = hachage.hacher(new MotDePasse("Cuisine-2026"));
         permis.drainPermits();
-        Throwable inconnu = catchThrowable(() -> hachage.verifierFactice(new MotDePasse("Hopital-2026")));
+        Throwable inconnu = catchThrowable(() -> hachage.verifierFactice(new MotDePasse("Cuisine-2026")));
 
         // Act
-        Throwable reel = catchThrowable(() -> hachage.verifier(new MotDePasse("Hopital-2026"), empreinte));
+        Throwable reel = catchThrowable(() -> hachage.verifier(new MotDePasse("Cuisine-2026"), empreinte));
 
         // Assert
         assertThat(reel).isInstanceOf(CapaciteDepassee.class).hasMessage("identite.connexion.capacite-depassee");
@@ -44,7 +44,7 @@ class HachageMotDePasseSaturationTest {
         HachageMotDePasseAdaptateur hachage = new HachageMotDePasseAdaptateur(ENCODEUR, permis, Duration.ofMillis(10));
 
         // Act
-        hachage.hacher(new MotDePasse("Hopital-2026"));
+        hachage.hacher(new MotDePasse("Cuisine-2026"));
 
         // Assert
         assertThat(permis.availablePermits()).isEqualTo(1);
@@ -57,7 +57,7 @@ class HachageMotDePasseSaturationTest {
         Thread.currentThread().interrupt();
 
         // Act
-        Throwable refus = catchThrowable(() -> hachage.hacher(new MotDePasse("Hopital-2026")));
+        Throwable refus = catchThrowable(() -> hachage.hacher(new MotDePasse("Cuisine-2026")));
 
         // Assert
         assertThat(refus).isInstanceOf(CapaciteDepassee.class);
@@ -67,7 +67,7 @@ class HachageMotDePasseSaturationTest {
     @Test
     void doitHacherAvecLesParametresMinimauxDeLOwasp() {
         // Act
-        String empreinte = new HachageMotDePasseAdaptateur(1, Duration.ofSeconds(5)).hacher(new MotDePasse("Hopital-2026")).valeur();
+        String empreinte = new HachageMotDePasseAdaptateur(1, Duration.ofSeconds(5)).hacher(new MotDePasse("Cuisine-2026")).valeur();
 
         // Assert
         assertThat(empreinte).startsWith("$argon2id$v=19$m=19456,t=2,p=1$");

@@ -146,7 +146,7 @@ class CommandesFormulaireTest {
 
     private FormulaireId creer(String code, List<SaisieChampVue> champs) {
         return new CreerFormulaireGestionnaire(memoire, fabrique, services()).traiter(new CreerFormulaireCommande(locataire,
-                new SaisieFormulaireVue(Optional.of(code), Map.of("fr-CA", "ISO"), champs), FormulaireFabrique.AUTEURE));
+                new SaisieFormulaireVue(Optional.of(code), Map.of("fr-CA", "HACCP"), champs), FormulaireFabrique.AUTEURE));
     }
 
     private SaisieChampVue liste(String code) {

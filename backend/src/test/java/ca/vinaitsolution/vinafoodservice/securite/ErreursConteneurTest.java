@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ErreursConteneurTest extends IntegrationPostgres {
 
     private static final String PROBLEME = "application/problem+json";
-    private static final String VENTILATION = "/api/v1/analytique/indicateurs/0f3c2b1a-0000-4000-8000-000000000001/resultat/ventilation";
+    private static final String VENTILATION = "/api/v1/indicateurs/0f3c2b1a-0000-4000-8000-000000000001/resultat/ventilation";
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
 
     @LocalServerPort
@@ -47,7 +47,7 @@ class ErreursConteneurTest extends IntegrationPostgres {
     @Test
     void doitRefuserTropDeParametresAuFormatDesErreursDeLAPI() throws Exception {
         // Act
-        HttpResponse<String> reponse = lire("/api/v1/surveillance/cas?" + parametres(1_100));
+        HttpResponse<String> reponse = lire("/api/v1/route-inconnue?" + parametres(1_100));
 
         // Assert
         assertThat(reponse.statusCode()).isEqualTo(400);
@@ -59,7 +59,7 @@ class ErreursConteneurTest extends IntegrationPostgres {
     @Test
     void doitCompterEn400UnParametreIllisibleLuParUneRegleDAcces() throws Exception {
         // Act
-        HttpResponse<String> reponse = lire(VENTILATION + "?=x&axe=MEDECIN");
+        HttpResponse<String> reponse = lire(VENTILATION + "?=x&axe=SITE");
 
         // Assert
         Collection<Timer> erreursServeur = metriques.find("http.server.requests").tag("exception", "InvalidParameterException").timers();
@@ -71,7 +71,7 @@ class ErreursConteneurTest extends IntegrationPostgres {
     @Test
     void doitRendreAuFormatRfc9457UneRequeteRefuseeParLeConteneur() throws Exception {
         // Act
-        HttpResponse<String> reponse = lire("/api/v1/surveillance/cas?" + "a=1&".repeat(3_000));
+        HttpResponse<String> reponse = lire("/api/v1/route-inconnue?" + "a=1&".repeat(3_000));
 
         // Assert
         assertThat(reponse.statusCode()).isEqualTo(400);

@@ -4,7 +4,7 @@ import {
   versPage, versValeur,
 } from "./mappeurCatalogue";
 
-const VALEUR = { id: "v", catalogueId: "c", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 2, effetDu: "2020-01-01", estEnVigueur: true,
+const VALEUR = { id: "v", catalogueId: "c", code: "SESAME", libelles: { "fr-CA": "SESAME" }, ordre: 2, effetDu: "2020-01-01", estEnVigueur: true,
   estSuspendue: false };
 
 describe("mappeurCatalogue", () => {
@@ -26,50 +26,50 @@ describe("mappeurCatalogue", () => {
 
   it("n'envoie ni ordre ni date d'effet vides pour une valeur", () => {
     // Act
-    const demande = versDemandeValeur({ code: "CONTACT", libelles: { francais: "Contact", anglais: "" }, ordre: " ", effetDu: "" });
+    const demande = versDemandeValeur({ code: "CRU", libelles: { francais: "Cru", anglais: "" }, ordre: " ", effetDu: "" });
 
     // Assert
-    expect(demande).toEqual({ code: "CONTACT", libelles: { "fr-CA": "Contact" } });
+    expect(demande).toEqual({ code: "CRU", libelles: { "fr-CA": "Cru" } });
   });
 
   it("n'envoie pas d'ordre vide pour modifier une valeur", () => {
     // Act
-    const demande = versDemandeModificationValeur({ libelles: { francais: "Contact", anglais: "Contact EN" }, ordre: "" });
+    const demande = versDemandeModificationValeur({ libelles: { francais: "Cru", anglais: "Raw" }, ordre: "" });
 
     // Assert
-    expect(demande).toEqual({ libelles: { "fr-CA": "Contact", "en-CA": "Contact EN" } });
+    expect(demande).toEqual({ libelles: { "fr-CA": "Cru", "en-CA": "Raw" } });
   });
 
   it("envoie l'ordre modifié en nombre", () => {
     // Act
-    const demande = versDemandeModificationValeur({ libelles: { francais: "Contact", anglais: "" }, ordre: "4" });
+    const demande = versDemandeModificationValeur({ libelles: { francais: "Cru", anglais: "" }, ordre: "4" });
 
     // Assert
-    expect(demande).toEqual({ libelles: { "fr-CA": "Contact" }, ordre: 4 });
+    expect(demande).toEqual({ libelles: { "fr-CA": "Cru" }, ordre: 4 });
   });
 
   it("envoie l'ordre en nombre et la date d'effet saisis", () => {
     // Act
-    const demande = versDemandeValeur({ code: "CONTACT", libelles: { francais: "Contact", anglais: "" }, ordre: "7", effetDu: "2027-01-01" });
+    const demande = versDemandeValeur({ code: "CRU", libelles: { francais: "Cru", anglais: "" }, ordre: "7", effetDu: "2027-01-01" });
 
     // Assert
-    expect(demande).toEqual({ code: "CONTACT", libelles: { "fr-CA": "Contact" }, ordre: 7, effetDu: "2027-01-01" });
+    expect(demande).toEqual({ code: "CRU", libelles: { "fr-CA": "Cru" }, ordre: 7, effetDu: "2027-01-01" });
   });
 
   it("n'envoie ni cible ni date d'effet non choisies pour une correspondance", () => {
     // Act
-    const demande = versDemandeCorrespondance({ systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "", effetDu: "" });
+    const demande = versDemandeCorrespondance({ systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "", effetDu: "" });
 
     // Assert
-    expect(demande).toEqual({ systemeSource: "SIL-P", codeSource: "MRSA" });
+    expect(demande).toEqual({ systemeSource: "FOURN-A", codeSource: "SES-1" });
   });
 
   it("envoie la cible et la date d'effet choisies", () => {
     // Act
-    const demande = versDemandeCorrespondance({ systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", effetDu: "2027-01-01" });
+    const demande = versDemandeCorrespondance({ systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v", effetDu: "2027-01-01" });
 
     // Assert
-    expect(demande).toEqual({ systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", effetDu: "2027-01-01" });
+    expect(demande).toEqual({ systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v", effetDu: "2027-01-01" });
   });
 
   it("traduit une valeur sans date de retrait et conserve celle d'une valeur retirée", () => {
@@ -82,7 +82,7 @@ describe("mappeurCatalogue", () => {
 
   it("traduit une correspondance ouverte et une correspondance remplacée", () => {
     // Arrange
-    const ouverte = { id: "k", catalogueId: "c", systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", codeValeur: "SARM",
+    const ouverte = { id: "k", catalogueId: "c", systemeSource: "FOURN-A", codeSource: "SES-1", valeurId: "v", codeValeur: "SESAME",
       effetDu: "2020-01-01", estEnVigueur: true };
 
     // Act

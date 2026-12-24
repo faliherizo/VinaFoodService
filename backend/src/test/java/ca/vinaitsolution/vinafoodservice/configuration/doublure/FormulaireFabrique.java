@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Formulaire de test « infection de site opératoire » : un champ de chaque type. */
+/** Formulaire de test « relevé HACCP d'une cuisine » : un champ de chaque type. */
 public final class FormulaireFabrique {
 
     public static final Acteur AUTEURE = new Acteur("conseillere-1");
@@ -35,12 +35,12 @@ public final class FormulaireFabrique {
                         new ContraintesChamp(Optional.empty(), Optional.of(BigDecimal.ZERO), Optional.of(BigDecimal.valueOf(90)), Optional.empty())),
                 new ChampFormulaire("note", Map.of("fr-CA", "Note"), TypeChamp.TEXTE, false,
                         new ContraintesChamp(Optional.of(20), Optional.empty(), Optional.empty(), Optional.empty())),
-                new ChampFormulaire("date", Map.of("fr-CA", "Date d'intervention"), TypeChamp.DATE, false, ContraintesChamp.AUCUNE),
+                new ChampFormulaire("date", Map.of("fr-CA", "Date du relevé"), TypeChamp.DATE, false, ContraintesChamp.AUCUNE),
                 new ChampFormulaire("reprise", Map.of("fr-CA", "Reprise"), TypeChamp.BOOLEEN, false, ContraintesChamp.AUCUNE));
     }
 
     public static Formulaire formulaire(LocataireId locataire, String code) {
-        return Formulaire.creer(new Formulaire.Identite(new FormulaireId(UUID.randomUUID()), locataire, code), Map.of("fr-CA", "ISO"), champs(),
+        return Formulaire.creer(new Formulaire.Identite(new FormulaireId(UUID.randomUUID()), locataire, code), Map.of("fr-CA", "HACCP"), champs(),
                 new Signature(AUTEURE, LE));
     }
 

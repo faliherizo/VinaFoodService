@@ -16,27 +16,27 @@ public interface HachageMotDePasseContrat {
     @Test
     default void doitSalerChaqueEmpreinteSansGarderLeMotDePasse() {
         // Arrange
-        MotDePasse motDePasse = new MotDePasse("Hopital-2026");
+        MotDePasse motDePasse = new MotDePasse("Cuisine-2026");
 
         // Act
         EmpreinteMotDePasse premiere = hachage().hacher(motDePasse);
 
         // Assert
         assertThat(hachage().hacher(motDePasse)).isNotEqualTo(premiere);
-        assertThat(premiere.valeur()).doesNotContain("Hopital-2026");
+        assertThat(premiere.valeur()).doesNotContain("Cuisine-2026");
     }
 
     @Test
     default void doitReconnaitreLeSeulBonMotDePasse() {
         // Arrange
-        EmpreinteMotDePasse empreinte = hachage().hacher(new MotDePasse("Hopital-2026"));
+        EmpreinteMotDePasse empreinte = hachage().hacher(new MotDePasse("Cuisine-2026"));
 
         // Act
-        boolean bon = hachage().verifier(new MotDePasse("Hopital-2026"), empreinte);
+        boolean bon = hachage().verifier(new MotDePasse("Cuisine-2026"), empreinte);
 
         // Assert
         assertThat(bon).isTrue();
-        assertThat(hachage().verifier(new MotDePasse("Hopital-2027"), empreinte)).isFalse();
+        assertThat(hachage().verifier(new MotDePasse("Cuisine-2027"), empreinte)).isFalse();
     }
 
     @Test

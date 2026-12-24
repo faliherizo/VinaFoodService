@@ -37,16 +37,16 @@ class ConnexionLocaleAdaptateursUnitairesTest {
     @Test
     void doitHacherEnArgon2idSaleSansJamaisConserverLeMotDePasse() {
         // Arrange
-        MotDePasse motDePasse = new MotDePasse("Hopital-2026");
+        MotDePasse motDePasse = new MotDePasse("Cuisine-2026");
 
         // Act
         EmpreinteMotDePasse empreinte = HACHAGE.hacher(motDePasse);
 
         // Assert
-        assertThat(empreinte.valeur()).startsWith("$argon2id$v=19$m=19456,t=2,p=1$").doesNotContain("Hopital-2026");
+        assertThat(empreinte.valeur()).startsWith("$argon2id$v=19$m=19456,t=2,p=1$").doesNotContain("Cuisine-2026");
         assertThat(HACHAGE.hacher(motDePasse)).isNotEqualTo(empreinte);
         assertThat(HACHAGE.verifier(motDePasse, empreinte)).isTrue();
-        assertThat(HACHAGE.verifier(new MotDePasse("Hopital-2027"), empreinte)).isFalse();
+        assertThat(HACHAGE.verifier(new MotDePasse("Cuisine-2027"), empreinte)).isFalse();
     }
 
     @Test

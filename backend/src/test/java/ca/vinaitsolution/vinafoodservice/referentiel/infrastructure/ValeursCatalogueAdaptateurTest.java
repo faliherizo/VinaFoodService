@@ -32,37 +32,37 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     private ValeursCatalogue valeurs;
 
     private String catalogue;
-    private String sarm;
+    private String sesame;
 
     @BeforeEach
     void configurer() throws Exception {
-        catalogue = creer(CATALOGUES, "{\"code\": \"organisme\", \"libelles\": {\"fr-CA\": \"Organismes\"}}");
-        sarm = creer(CATALOGUES + "/" + catalogue + "/valeurs", "{\"code\": \"SARM\", \"libelles\": {\"fr-CA\": \"SARM\"}, "
+        catalogue = creer(CATALOGUES, "{\"code\": \"allergene\", \"libelles\": {\"fr-CA\": \"Allergènes alimentaires\"}}");
+        sesame = creer(CATALOGUES + "/" + catalogue + "/valeurs", "{\"code\": \"SESAME\", \"libelles\": {\"fr-CA\": \"SESAME\"}, "
                 + "\"ordre\": 1, \"effetDu\": \"2020-01-01\"}");
-        creer(CATALOGUES + "/" + catalogue + "/correspondances", "{\"systemeSource\": \"SIL-P\", \"codeSource\": \"MRSA\", "
-                + "\"valeurId\": \"" + sarm + "\", \"effetDu\": \"2020-01-01\"}");
+        creer(CATALOGUES + "/" + catalogue + "/correspondances", "{\"systemeSource\": \"FOURN-A\", \"codeSource\": \"SES-1\", "
+                + "\"valeurId\": \"" + sesame + "\", \"effetDu\": \"2020-01-01\"}");
     }
 
     @Test
     void doitResoudreLeCodeDuSystemeSource() {
         // Act
-        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "SIL-P", "MRSA");
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "FOURN-A", "SES-1");
 
         // Assert
-        assertThat(valeur).get().extracting(vue -> vue.id().toString()).isEqualTo(sarm);
+        assertThat(valeur).get().extracting(vue -> vue.id().toString()).isEqualTo(sesame);
     }
 
     @Test
     void doitResoudreEncoreUneCorrespondanceVersUneValeurSuspendue() throws Exception {
         // Arrange
-        suspendre(sarm);
+        suspendre(sesame);
 
         // Act
-        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "SIL-P", "MRSA");
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "FOURN-A", "SES-1");
 
         // Assert
         assertThat(valeur).get().satisfies(vue -> {
-            assertThat(vue.id().toString()).isEqualTo(sarm);
+            assertThat(vue.id().toString()).isEqualTo(sesame);
             assertThat(vue.estSuspendue()).isTrue();
         });
     }
@@ -70,7 +70,7 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     @Test
     void doitPublierUneValeurSuspendueCommeNonProposee() throws Exception {
         // Arrange
-        suspendre(sarm);
+        suspendre(sesame);
 
         // Act
         List<ValeurCatalogueVue> publiees = valeurs.valeurs(locataire, catalogue);
@@ -97,7 +97,7 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     @Test
     void doitRendreSansCorrespondancePourUnCatalogueInconnu() {
         // Act
-        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, UUID.randomUUID().toString(), "SIL-P", "MRSA");
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, UUID.randomUUID().toString(), "FOURN-A", "SES-1");
 
         // Assert
         assertThat(valeur).isEmpty();
@@ -106,7 +106,7 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     @Test
     void doitRendreSansCorrespondancePourUnCodeHorsFormat() {
         // Act
-        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "SIL-P", "M".repeat(101));
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "FOURN-A", "M".repeat(101));
 
         // Assert
         assertThat(valeur).isEmpty();
@@ -115,7 +115,7 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     @Test
     void doitRendreSansCorrespondanceDansUnAutreTenant() {
         // Act
-        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(new LocataireId(UUID.randomUUID()), catalogue, "SIL-P", "MRSA");
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(new LocataireId(UUID.randomUUID()), catalogue, "FOURN-A", "SES-1");
 
         // Assert
         assertThat(valeur).isEmpty();

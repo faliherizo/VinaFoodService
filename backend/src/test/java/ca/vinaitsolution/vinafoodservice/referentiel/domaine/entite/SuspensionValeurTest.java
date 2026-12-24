@@ -26,89 +26,89 @@ class SuspensionValeurTest {
 
     private static final LocalDate RETRAIT = LocalDate.parse("2026-01-01");
 
-    private final Catalogue precautions = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "type-precaution");
-    private final ValeurCatalogue contact = CatalogueFabrique.valeur(precautions, "CONTACT");
+    private final Catalogue preparations = CatalogueFabrique.catalogue(new LocataireId(UUID.randomUUID()), "type-preparation");
+    private final ValeurCatalogue cru = CatalogueFabrique.valeur(preparations, "CRU");
 
     @Test
     void doitProposerUneValeurAjoutee() {
         // Act
-        Disponibilite disponibilite = contact.disponibilite();
+        Disponibilite disponibilite = cru.disponibilite();
 
         // Assert
         assertThat(disponibilite).isEqualTo(Disponibilite.PROPOSEE);
-        assertThat(contact.estSuspendue()).isFalse();
+        assertThat(cru.estSuspendue()).isFalse();
     }
 
     @Test
     void doitSuspendreUneValeurProposeeSansToucherASaPeriode() {
         // Act
-        contact.suspendre();
+        cru.suspendre();
 
         // Assert
-        assertThat(contact.estSuspendue()).isTrue();
-        assertThat(contact.disponibilite()).isEqualTo(Disponibilite.SUSPENDUE);
-        assertThat(contact.periode().estClose()).isFalse();
+        assertThat(cru.estSuspendue()).isTrue();
+        assertThat(cru.disponibilite()).isEqualTo(Disponibilite.SUSPENDUE);
+        assertThat(cru.periode().estClose()).isFalse();
     }
 
     @Test
     void doitRefuserDeSuspendreUneValeurDejaSuspendue() {
         // Arrange
-        contact.suspendre();
+        cru.suspendre();
 
         // Act & Assert
-        assertThatExceptionOfType(ValeurDejaSuspendue.class).isThrownBy(contact::suspendre)
+        assertThatExceptionOfType(ValeurDejaSuspendue.class).isThrownBy(cru::suspendre)
                 .extracting(ValeurDejaSuspendue::code).isEqualTo("referentiel.valeur.deja-suspendue");
     }
 
     @Test
     void doitRefuserDeSuspendreUneValeurRetiree() {
         // Arrange
-        contact.retirer(RETRAIT);
+        cru.retirer(RETRAIT);
 
         // Act & Assert
-        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(contact::suspendre);
+        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(cru::suspendre);
     }
 
     @Test
     void doitReactiverUneValeurSuspendue() {
         // Arrange
-        contact.suspendre();
+        cru.suspendre();
 
         // Act
-        contact.reactiver();
+        cru.reactiver();
 
         // Assert
-        assertThat(contact.estSuspendue()).isFalse();
-        assertThat(contact.disponibilite()).isEqualTo(Disponibilite.PROPOSEE);
+        assertThat(cru.estSuspendue()).isFalse();
+        assertThat(cru.disponibilite()).isEqualTo(Disponibilite.PROPOSEE);
     }
 
     @Test
     void doitRefuserDeReactiverUneValeurProposee() {
         // Act & Assert
-        assertThatExceptionOfType(ValeurNonSuspendue.class).isThrownBy(contact::reactiver)
+        assertThatExceptionOfType(ValeurNonSuspendue.class).isThrownBy(cru::reactiver)
                 .extracting(ValeurNonSuspendue::code).isEqualTo("referentiel.valeur.non-suspendue");
     }
 
     @Test
     void doitRefuserDeReactiverUneValeurSuspenduePuisRetiree() {
         // Arrange
-        contact.suspendre();
-        contact.retirer(RETRAIT);
+        cru.suspendre();
+        cru.retirer(RETRAIT);
 
         // Act & Assert
-        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(contact::reactiver);
+        assertThatExceptionOfType(ValeurRetiree.class).isThrownBy(cru::reactiver);
     }
 
     @Test
     void doitRefuserPourCibleDeCorrespondanceUneValeurSuspendue() {
         // Arrange
-        contact.suspendre();
+        cru.suspendre();
         CorrespondanceId id = new CorrespondanceId(UUID.randomUUID());
-        Correspondance.Origine origine = CatalogueFabrique.origine("SIL-P", "CONT");
+        Correspondance.Origine origine = CatalogueFabrique.origine("FOURN-A", "CRU-1");
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> contact.correspondre(id, precautions.id(), origine, RETRAIT))
+                .isThrownBy(() -> cru.correspondre(id, preparations.id(), origine, RETRAIT))
                 .extracting(ValidationEchouee::erreurs).asList()
                 .containsExactly(new ErreurChamp("valeurId", ValeurCatalogue.CIBLE_INVALIDE));
     }
@@ -116,21 +116,21 @@ class SuspensionValeurTest {
     @Test
     void doitExigerUneDisponibilite() {
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new ValeurCatalogue(contact.identite(), contact.presentation(),
-                contact.periode(), null)).withMessage("disponibilite");
+        assertThatNullPointerException().isThrownBy(() -> new ValeurCatalogue(cru.identite(), cru.presentation(),
+                cru.periode(), null)).withMessage("disponibilite");
     }
 
     @Test
     void doitRenommerUnCatalogueSansChangerSonCodeNiSonIdentifiant() {
         // Act
-        Catalogue renomme = precautions.renommer(CatalogueFabrique.libelles("Précautions additionnelles"),
-                CatalogueFabrique.modificationSur(precautions));
+        Catalogue renomme = preparations.renommer(CatalogueFabrique.libelles("Préparations des denrées"),
+                CatalogueFabrique.modificationSur(preparations));
 
         // Assert
-        assertThat(renomme.libelles()).isEqualTo(CatalogueFabrique.libelles("Précautions additionnelles"));
-        assertThat(renomme.code()).isEqualTo(precautions.code());
-        assertThat(renomme.id()).isEqualTo(precautions.id());
-        assertThat(renomme.locataire()).isEqualTo(precautions.locataire());
+        assertThat(renomme.libelles()).isEqualTo(CatalogueFabrique.libelles("Préparations des denrées"));
+        assertThat(renomme.code()).isEqualTo(preparations.code());
+        assertThat(renomme.id()).isEqualTo(preparations.id());
+        assertThat(renomme.locataire()).isEqualTo(preparations.locataire());
         assertThat(renomme.revision().version().numero()).isEqualTo(1);
         assertThat(renomme.revision().auteur()).contains(CatalogueFabrique.MODIFICATEUR);
     }
@@ -138,9 +138,9 @@ class SuspensionValeurTest {
     @Test
     void doitRefuserDeRenommerUnCatalogueSurUneVersionDepassee() {
         // Arrange
-        Catalogue renomme = precautions.renommer(CatalogueFabrique.libelles("Précautions"),
-                CatalogueFabrique.modificationSur(precautions));
-        Modification surVersionDepassee = CatalogueFabrique.modificationSur(precautions);
+        Catalogue renomme = preparations.renommer(CatalogueFabrique.libelles("Préparations"),
+                CatalogueFabrique.modificationSur(preparations));
+        Modification surVersionDepassee = CatalogueFabrique.modificationSur(preparations);
 
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class)
@@ -151,7 +151,7 @@ class SuspensionValeurTest {
     @Test
     void doitExigerUneRevision() {
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new Catalogue(precautions.id(), precautions.locataire(),
-                precautions.code(), precautions.libelles(), null)).withMessage("revision");
+        assertThatNullPointerException().isThrownBy(() -> new Catalogue(preparations.id(), preparations.locataire(),
+                preparations.code(), preparations.libelles(), null)).withMessage("revision");
     }
 }

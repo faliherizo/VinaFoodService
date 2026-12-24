@@ -26,11 +26,11 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Désactivation des modules d'un tenant puis lecture de leur état (MT-10 a, CA-1, CA-4). */
 class CommandesModulesTest {
 
-    private static final CodeModule SURVEILLANCE = new CodeModule("surveillance");
+    private static final CodeModule TRANSPORT = new CodeModule("transport");
     private static final CodeModule ALERTE = new CodeModule("alerte");
     private static final CodeModule IDENTITE = new CodeModule("identite");
-    private static final ModulesConnus CONNUS = () -> new PolitiqueActivationModules(Set.of(SURVEILLANCE, ALERTE, IDENTITE), Set.of(IDENTITE),
-            Map.of(ALERTE, Set.of(SURVEILLANCE)));
+    private static final ModulesConnus CONNUS = () -> new PolitiqueActivationModules(Set.of(TRANSPORT, ALERTE, IDENTITE), Set.of(IDENTITE),
+            Map.of(ALERTE, Set.of(TRANSPORT)));
 
     private final ModulesLocataireMemoire memoire = new ModulesLocataireMemoire();
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -48,8 +48,8 @@ class CommandesModulesTest {
         new DefinirModulesLocataireGestionnaire(CONNUS, memoire, new OffresMemoire(memoire)).traiter(new DefinirModulesLocataireCommande(locataire, List.of(" alerte ")));
 
         // Assert
-        assertThat(lire(locataire)).containsExactly(new ModuleLocataireVue("alerte", false, false, List.of("surveillance")),
-                new ModuleLocataireVue("identite", true, true, List.of()), new ModuleLocataireVue("surveillance", false, true, List.of()));
+        assertThat(lire(locataire)).containsExactly(new ModuleLocataireVue("alerte", false, false, List.of("transport")),
+                new ModuleLocataireVue("identite", true, true, List.of()), new ModuleLocataireVue("transport", false, true, List.of()));
     }
 
     @Test

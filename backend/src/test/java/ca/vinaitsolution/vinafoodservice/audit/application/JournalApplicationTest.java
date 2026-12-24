@@ -151,8 +151,8 @@ class JournalApplicationTest {
     @Test
     void doitDecrireLEcartDeChaqueVersionAvecLaPrecedente() {
         // Arrange
-        journaliser("analytique.indicateur.creer", "i-1", Map.of("formule.multiplicateur", "1000", "code", "sarm"));
-        journaliser("analytique.indicateur.reviser", "i-1", Map.of("formule.multiplicateur", "100", "code", "sarm"));
+        journaliser("analytique.indicateur.creer", "i-1", Map.of("formule.multiplicateur", "1000", "code", "sesame"));
+        journaliser("analytique.indicateur.reviser", "i-1", Map.of("formule.multiplicateur", "100", "code", "sesame"));
         journaliser("analytique.indicateur.reviser", "i-1", Map.of("formule.multiplicateur", "100", "formule.etats[0]", "e"));
 
         // Act

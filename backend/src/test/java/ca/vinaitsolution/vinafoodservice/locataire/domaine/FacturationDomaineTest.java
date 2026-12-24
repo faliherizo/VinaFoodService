@@ -46,9 +46,9 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Préfacturation (MT-10 c) : montants, taux, période, tarif, taxes, calcul et immuabilité d'une préfacture validée. */
 class FacturationDomaineTest {
 
-    private static final CodeModule SURVEILLANCE = new CodeModule("surveillance");
+    private static final CodeModule TRANSPORT = new CodeModule("transport");
     private static final CodeModule ALERTE = new CodeModule("alerte");
-    private static final CodeModule ECLOSION = new CodeModule("eclosion");
+    private static final CodeModule BUANDERIE = new CodeModule("buanderie");
     private static final TaxeAppliquee TPS = new TaxeAppliquee("TPS", "TPS", new Taux(new BigDecimal("5")));
     private static final TaxeAppliquee TVQ = new TaxeAppliquee("TVQ", "TVQ", new Taux(new BigDecimal("9.975")));
 
@@ -59,7 +59,7 @@ class FacturationDomaineTest {
     private static Offre offreTarifee() {
         Offre offre = new Offre(OffreFabrique.offre("essentielle", Optional.empty()).id(), OffreFabrique.offre("essentielle",
                 Optional.empty()).code(), new DefinitionOffre(new NomOffre("Essentielle"),
-                new CompositionOffre(Set.of(SURVEILLANCE), Set.of(ALERTE, ECLOSION)), new QuotaLicences(10, Optional.empty())));
+                new CompositionOffre(Set.of(TRANSPORT), Set.of(ALERTE, BUANDERIE)), new QuotaLicences(10, Optional.empty())));
         offre.tarifer(new TarifOffre(montant("1000"), montant("12.50"), Map.of(ALERTE, montant("199.99"))));
         return offre;
     }
@@ -134,7 +134,7 @@ class FacturationDomaineTest {
     void doitRefuserLePrixDUnModuleQuiNEstPasOptionnel() {
         // Arrange
         Offre offre = offreTarifee();
-        TarifOffre tarif = new TarifOffre(montant("1"), montant("1"), Map.of(SURVEILLANCE, montant("5")));
+        TarifOffre tarif = new TarifOffre(montant("1"), montant("1"), Map.of(TRANSPORT, montant("5")));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> offre.tarifer(tarif)).extracting(ValidationEchouee::erreurs)
@@ -147,7 +147,7 @@ class FacturationDomaineTest {
         Offre offre = offreTarifee();
 
         // Act
-        offre.modifier(new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(SURVEILLANCE), Set.of(ECLOSION)),
+        offre.modifier(new DefinitionOffre(new NomOffre("Essentielle"), new CompositionOffre(Set.of(TRANSPORT), Set.of(BUANDERIE)),
                 new QuotaLicences(10, Optional.empty())), false);
 
         // Assert
@@ -200,7 +200,7 @@ class FacturationDomaineTest {
     @Test
     void doitCalculerAbonnementLicencesEnSusModulesActifsEtTaxes() {
         // Arrange
-        CalculPrefacture.Releve releve = new CalculPrefacture.Releve(offreTarifee(), 13, Set.of(SURVEILLANCE, ALERTE, ECLOSION));
+        CalculPrefacture.Releve releve = new CalculPrefacture.Releve(offreTarifee(), 13, Set.of(TRANSPORT, ALERTE, BUANDERIE));
 
         // Act
         DetailPrefacture detail = CalculPrefacture.calculer(releve, List.of(TPS, TVQ));
@@ -210,7 +210,7 @@ class FacturationDomaineTest {
                 new LignePrefacture(TypeLigne.ABONNEMENT, "essentielle", 1, montant("1000"), montant("1000")),
                 new LignePrefacture(TypeLigne.LICENCES_EN_SUS, "essentielle", 3, montant("12.50"), montant("37.50")),
                 new LignePrefacture(TypeLigne.MODULE_OPTIONNEL, "alerte", 1, montant("199.99"), montant("199.99")),
-                new LignePrefacture(TypeLigne.MODULE_OPTIONNEL, "eclosion", 1, Montant.ZERO, Montant.ZERO));
+                new LignePrefacture(TypeLigne.MODULE_OPTIONNEL, "buanderie", 1, Montant.ZERO, Montant.ZERO));
         assertThat(detail.sousTotal()).isEqualTo(montant("1237.49"));
         assertThat(detail.taxes()).containsExactly(new LigneTaxe(TPS, montant("61.87")), new LigneTaxe(TVQ, montant("123.44")));
         assertThat(detail.total()).isEqualTo(montant("1422.80"));
@@ -219,7 +219,7 @@ class FacturationDomaineTest {
     @Test
     void doitOmettreLesLicencesSousLeQuotaEtLesModulesOptionnelsInactifs() {
         // Arrange
-        CalculPrefacture.Releve releve = new CalculPrefacture.Releve(offreTarifee(), 10, Set.of(SURVEILLANCE));
+        CalculPrefacture.Releve releve = new CalculPrefacture.Releve(offreTarifee(), 10, Set.of(TRANSPORT));
 
         // Act
         DetailPrefacture detail = CalculPrefacture.calculer(releve, List.of());

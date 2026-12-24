@@ -110,13 +110,13 @@ class TypeIdentifiantControllerTest extends IntegrationPostgres {
         // Act
         ResultActions reponse = mvc.perform(post(TYPES + "/" + id + "/activation")
                 .header(HttpHeaders.AUTHORIZATION, administrateur).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"justification\": \"Exigé par le programme de surveillance provincial\"}"));
+                .content("{\"justification\": \"Exigé par le programme provincial de salubrité\"}"));
 
         // Assert
         reponse.andExpect(status().isNoContent());
         mvc.perform(get(TYPES).param("actifsSeulement", "true").header(HttpHeaders.AUTHORIZATION, administrateur))
                 .andExpect(jsonPath("$[0].justificationActivation")
-                        .value("Exigé par le programme de surveillance provincial"));
+                        .value("Exigé par le programme provincial de salubrité"));
     }
 
     @Test

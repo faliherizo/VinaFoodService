@@ -36,13 +36,13 @@ public interface ModulesLocataireContrat {
     default void doitConserverPuisRetirerLesModulesDesactives() {
         // Arrange
         LocataireId locataire = tenantInscrit();
-        modules().enregistrer(new ModulesLocataire(locataire, Set.of(new CodeModule("alerte"), new CodeModule("eclosion"))));
+        modules().enregistrer(new ModulesLocataire(locataire, Set.of(new CodeModule("alerte"), new CodeModule("buanderie"))));
 
         // Act
-        modules().enregistrer(new ModulesLocataire(locataire, Set.of(new CodeModule("eclosion"))));
+        modules().enregistrer(new ModulesLocataire(locataire, Set.of(new CodeModule("buanderie"))));
 
         // Assert
-        assertThat(lecture().inactifs(locataire)).contains(Set.of("eclosion"));
+        assertThat(lecture().inactifs(locataire)).contains(Set.of("buanderie"));
         assertThat(modules().charger(locataire)).get().satisfies(lus -> assertThat(lus.estActif(new CodeModule("alerte"))).isTrue());
     }
 

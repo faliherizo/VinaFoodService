@@ -47,13 +47,13 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Catalogue des offres, attribution à un tenant et accès borné par l'offre (MT-10 b, CA-1 à CA-3, CA-5). */
 class CommandesOffresTest {
 
-    private static final CodeModule SURVEILLANCE = new CodeModule("surveillance");
+    private static final CodeModule TRANSPORT = new CodeModule("transport");
     private static final CodeModule ALERTE = new CodeModule("alerte");
-    private static final CodeModule ECLOSION = new CodeModule("eclosion");
+    private static final CodeModule BUANDERIE = new CodeModule("buanderie");
     private static final CodeModule IDENTITE = new CodeModule("identite");
-    private static final ModulesConnus CONNUS = () -> new PolitiqueActivationModules(Set.of(SURVEILLANCE, ALERTE, ECLOSION, IDENTITE),
-            Set.of(IDENTITE), Map.of(ALERTE, Set.of(SURVEILLANCE), ECLOSION, Set.of(SURVEILLANCE)));
-    private static final ContenuOffre ESSENTIELLE = new ContenuOffre("Offre essentielle", List.of("surveillance"), List.of(" alerte "), 10, 15);
+    private static final ModulesConnus CONNUS = () -> new PolitiqueActivationModules(Set.of(TRANSPORT, ALERTE, BUANDERIE, IDENTITE),
+            Set.of(IDENTITE), Map.of(ALERTE, Set.of(TRANSPORT), BUANDERIE, Set.of(TRANSPORT)));
+    private static final ContenuOffre ESSENTIELLE = new ContenuOffre("Offre essentielle", List.of("transport"), List.of(" alerte "), 10, 15);
 
     private final ModulesLocataireMemoire registre = new ModulesLocataireMemoire();
     private final OffresMemoire offres = new OffresMemoire(registre);
@@ -73,7 +73,7 @@ class CommandesOffresTest {
 
         // Assert
         assertThat(new ListerOffresGestionnaire(offres).traiter(new ListerOffresRequete())).containsExactly(new OffreVue(id.valeur(),
-                "essentielle", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15),
+                "essentielle", "Offre essentielle", List.of("transport"), List.of("alerte"), 10, Optional.of(15),
                 new TarifVue(new BigDecimal("0.00"), new BigDecimal("0.00"), Map.of())));
     }
 
@@ -116,20 +116,20 @@ class CommandesOffresTest {
     void doitRecomposerUneOffreNonAttribuee() {
         // Arrange
         OffreId id = creation.traiter(new CreerOffreCommande("essentielle", ESSENTIELLE));
-        ContenuOffre elargie = new ContenuOffre("Offre élargie", List.of("surveillance", "eclosion"), List.of(), 20, null);
+        ContenuOffre elargie = new ContenuOffre("Offre élargie", List.of("transport", "buanderie"), List.of(), 20, null);
 
         // Act
         modification.traiter(new ModifierOffreCommande(id, elargie));
 
         // Assert
-        assertThat(offres.toutes()).extracting(OffreVue::modulesInclus).containsExactly(List.of("eclosion", "surveillance"));
+        assertThat(offres.toutes()).extracting(OffreVue::modulesInclus).containsExactly(List.of("buanderie", "transport"));
     }
 
     @Test
     void doitRefuserDeRecomposerUneOffreAttribuee() {
         // Arrange
         OffreId id = attribuerEssentielle();
-        ModifierOffreCommande commande = new ModifierOffreCommande(id, new ContenuOffre("Offre", List.of("surveillance"), List.of(), 10, 15));
+        ModifierOffreCommande commande = new ModifierOffreCommande(id, new ContenuOffre("Offre", List.of("transport"), List.of(), 10, 15));
 
         // Act & Assert
         assertThatExceptionOfType(OffreEnUsage.class).isThrownBy(() -> modification.traiter(commande));
@@ -150,7 +150,7 @@ class CommandesOffresTest {
         OffreId id = attribuerEssentielle();
 
         // Assert
-        assertThat(registre.charger(locataire)).contains(new ModulesLocataire(locataire, Set.of(ALERTE, ECLOSION), Optional.of(id)));
+        assertThat(registre.charger(locataire)).contains(new ModulesLocataire(locataire, Set.of(ALERTE, BUANDERIE), Optional.of(id)));
     }
 
     @Test
@@ -201,10 +201,10 @@ class CommandesOffresTest {
         attribuerEssentielle();
 
         // Act
-        definition.traiter(new DefinirModulesLocataireCommande(locataire, List.of("eclosion")));
+        definition.traiter(new DefinirModulesLocataireCommande(locataire, List.of("buanderie")));
 
         // Assert
-        assertThat(registre.charger(locataire)).get().extracting(ModulesLocataire::inactifs).isEqualTo(Set.of(ECLOSION));
+        assertThat(registre.charger(locataire)).get().extracting(ModulesLocataire::inactifs).isEqualTo(Set.of(BUANDERIE));
     }
 
     @Test

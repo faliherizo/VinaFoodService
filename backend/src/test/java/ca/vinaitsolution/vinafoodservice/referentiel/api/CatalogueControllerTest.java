@@ -23,9 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CatalogueControllerTest extends IntegrationPostgres {
 
     static final String CATALOGUES = "/api/v1/referentiels/catalogues";
-    static final String PRECAUTIONS = "{\"code\": \"type-precaution\", \"libelles\": {\"fr-CA\": \"Types de précaution\", "
-            + "\"en-CA\": \"Precaution types\"}}";
-    static final String CONTACT = "{\"code\": \"CONTACT\", \"libelles\": {\"fr-CA\": \"Précautions contact\"}, "
+    static final String PREPARATIONS = "{\"code\": \"type-preparation\", \"libelles\": {\"fr-CA\": \"Types de préparation\", "
+            + "\"en-CA\": \"Preparation types\"}}";
+    static final String CRU = "{\"code\": \"CRU\", \"libelles\": {\"fr-CA\": \"Préparation crue\"}, "
             + "\"ordre\": 2, \"effetDu\": \"2020-01-01\"}";
 
     private final UUID locataire = UUID.randomUUID();
@@ -34,7 +34,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitListerLeCatalogueCree() throws Exception {
         // Arrange
-        String id = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String id = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(get(CATALOGUES).header(HttpHeaders.AUTHORIZATION, administrateur));
@@ -43,14 +43,14 @@ class CatalogueControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(id))
-                .andExpect(jsonPath("$[0].code").value("type-precaution"))
-                .andExpect(jsonPath("$[0].libelles.en-CA").value("Precaution types"));
+                .andExpect(jsonPath("$[0].code").value("type-preparation"))
+                .andExpect(jsonPath("$[0].libelles.en-CA").value("Preparation types"));
     }
 
     @Test
     void doitIndiquerLEmplacementDuCatalogueCree() throws Exception {
         // Act
-        ResultActions reponse = envoyer(post(CATALOGUES), PRECAUTIONS);
+        ResultActions reponse = envoyer(post(CATALOGUES), PREPARATIONS);
 
         // Assert
         reponse.andExpect(status().isCreated()).andExpect(header().string(HttpHeaders.LOCATION,
@@ -60,10 +60,10 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCodeDeCatalogueDejaUtilise() throws Exception {
         // Arrange
-        idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
-        ResultActions reponse = envoyer(post(CATALOGUES), PRECAUTIONS);
+        ResultActions reponse = envoyer(post(CATALOGUES), PREPARATIONS);
 
         // Assert
         reponse.andExpect(status().isConflict())
@@ -73,8 +73,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitListerEnVigueurLaValeurAjoutee() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = lire(valeurs(catalogue) + "?enVigueurLe=2026-06-01");
@@ -84,8 +84,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.elements[0].id").value(valeur))
                 .andExpect(jsonPath("$.elements[0].catalogueId").value(catalogue))
-                .andExpect(jsonPath("$.elements[0].code").value("CONTACT"))
-                .andExpect(jsonPath("$.elements[0].libelles.fr-CA").value("Précautions contact"))
+                .andExpect(jsonPath("$.elements[0].code").value("CRU"))
+                .andExpect(jsonPath("$.elements[0].libelles.fr-CA").value("Préparation crue"))
                 .andExpect(jsonPath("$.elements[0].ordre").value(2))
                 .andExpect(jsonPath("$.elements[0].effetDu").value("2020-01-01"))
                 .andExpect(jsonPath("$.elements[0].estEnVigueur").value(true));
@@ -94,10 +94,10 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitIndiquerLEmplacementDeLaValeurCreee() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
-        ResultActions reponse = envoyer(post(valeurs(catalogue)), CONTACT);
+        ResultActions reponse = envoyer(post(valeurs(catalogue)), CRU);
 
         // Assert
         reponse.andExpect(status().isCreated()).andExpect(header().string(HttpHeaders.LOCATION, valeurs(catalogue) + "/"
@@ -107,11 +107,11 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCodeDeValeurDejaUtiliseDansLeCatalogue() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
-        ResultActions reponse = envoyer(post(valeurs(catalogue)), CONTACT);
+        ResultActions reponse = envoyer(post(valeurs(catalogue)), CRU);
 
         // Assert
         reponse.andExpect(status().isConflict())
@@ -121,12 +121,12 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitAccepterLeMemeCodeDeValeurDansUnAutreCatalogue() throws Exception {
         // Arrange
-        idCree(envoyer(post(valeurs(idCree(envoyer(post(CATALOGUES), PRECAUTIONS)))), CONTACT));
+        idCree(envoyer(post(valeurs(idCree(envoyer(post(CATALOGUES), PREPARATIONS)))), CRU));
         String autre = idCree(envoyer(post(CATALOGUES), "{\"code\": \"motif-isolement\", \"libelles\": "
                 + "{\"fr-CA\": \"Motifs\"}}"));
 
         // Act
-        ResultActions reponse = envoyer(post(valeurs(autre)), CONTACT);
+        ResultActions reponse = envoyer(post(valeurs(autre)), CRU);
 
         // Assert
         reponse.andExpect(status().isCreated());
@@ -135,8 +135,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRangerUneValeurSansOrdreEnTeteEtEnVigueurAujourdhui() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        idCree(envoyer(post(valeurs(catalogue)), CRU));
         idCree(envoyer(post(valeurs(catalogue)), "{\"code\": \"AIR\", \"libelles\": {\"fr-CA\": \"Aériennes\"}}"));
 
         // Act
@@ -146,14 +146,14 @@ class CatalogueControllerTest extends IntegrationPostgres {
         reponse.andExpect(jsonPath("$.elements[0].code").value("AIR"))
                 .andExpect(jsonPath("$.elements[0].ordre").value(0))
                 .andExpect(jsonPath("$.elements[0].estEnVigueur").value(true))
-                .andExpect(jsonPath("$.elements[1].code").value("CONTACT"));
+                .andExpect(jsonPath("$.elements[1].code").value("CRU"));
     }
 
     @Test
     void doitPaginerLesValeurs() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        idCree(envoyer(post(valeurs(catalogue)), CRU));
         idCree(envoyer(post(valeurs(catalogue)), "{\"code\": \"AIR\", \"libelles\": {\"fr-CA\": \"Aériennes\"}}"));
 
         // Act
@@ -161,7 +161,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(jsonPath("$.elements", hasSize(1)))
-                .andExpect(jsonPath("$.elements[0].code").value("CONTACT"))
+                .andExpect(jsonPath("$.elements[0].code").value("CRU"))
                 .andExpect(jsonPath("$.page").value(2))
                 .andExpect(jsonPath("$.taille").value(1))
                 .andExpect(jsonPath("$.total").value(2))
@@ -171,7 +171,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUneTailleDePageExcessive() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = lire(valeurs(catalogue) + "?taille=101");
@@ -183,8 +183,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitGarderDansLHistoriqueUneValeurRetiree() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         envoyer(post(valeurs(catalogue) + "/" + valeur + "/retrait"), "{\"date\": \"2026-01-01\"}")
                 .andExpect(status().isNoContent());
 
@@ -200,8 +200,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitExclureUneValeurRetireeDesValeursEnVigueur() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         envoyer(post(valeurs(catalogue) + "/" + valeur + "/retrait"), "{\"date\": \"2026-01-01\"}");
 
         // Act
@@ -214,8 +214,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserDeRetirerDeuxFoisUneValeur() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
         envoyer(post(valeurs(catalogue) + "/" + valeur + "/retrait"), "{\"date\": \"2026-01-01\"}");
 
         // Act
@@ -229,8 +229,8 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitExigerUneDateDeRetrait() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
 
         // Act
         ResultActions reponse = envoyer(post(valeurs(catalogue) + "/" + valeur + "/retrait"), "{}");
@@ -244,26 +244,26 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitModifierLibellesEtOrdreDUneValeur() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
-        envoyer(put(valeurs(catalogue) + "/" + valeur), "{\"libelles\": {\"fr-CA\": \"Contact renforcé\"}, \"ordre\": 7}")
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
+        envoyer(put(valeurs(catalogue) + "/" + valeur), "{\"libelles\": {\"fr-CA\": \"Cru lavé\"}, \"ordre\": 7}")
                 .andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = lire(valeurs(catalogue));
 
         // Assert
-        reponse.andExpect(jsonPath("$.elements[0].libelles.fr-CA").value("Contact renforcé"))
+        reponse.andExpect(jsonPath("$.elements[0].libelles.fr-CA").value("Cru lavé"))
                 .andExpect(jsonPath("$.elements[0].ordre").value(7))
-                .andExpect(jsonPath("$.elements[0].code").value("CONTACT"));
+                .andExpect(jsonPath("$.elements[0].code").value("CRU"));
     }
 
     @Test
     void doitRangerEnTeteUneValeurModifieeSansOrdre() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
-        String valeur = idCree(envoyer(post(valeurs(catalogue)), CONTACT));
-        envoyer(put(valeurs(catalogue) + "/" + valeur), "{\"libelles\": {\"fr-CA\": \"Contact\"}}");
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
+        String valeur = idCree(envoyer(post(valeurs(catalogue)), CRU));
+        envoyer(put(valeurs(catalogue) + "/" + valeur), "{\"libelles\": {\"fr-CA\": \"Cru\"}}");
 
         // Act
         ResultActions reponse = lire(valeurs(catalogue));
@@ -275,7 +275,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitIsolerLesValeursDUnCatalogueDUnAutreTenant() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(get(valeurs(catalogue))
@@ -288,12 +288,12 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitIsolerLAjoutDeValeurDansUnCatalogueDUnAutreTenant() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(post(valeurs(catalogue))
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(UUID.randomUUID(), "referentiel.administrer"))
-                .contentType(MediaType.APPLICATION_JSON).content(CONTACT));
+                .contentType(MediaType.APPLICATION_JSON).content(CRU));
 
         // Assert
         reponse.andExpect(status().isNotFound())
@@ -303,7 +303,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitNeListerAucunCatalogueDUnAutreTenant() throws Exception {
         // Arrange
-        idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(get(CATALOGUES)
@@ -318,7 +318,7 @@ class CatalogueControllerTest extends IntegrationPostgres {
         // Act
         ResultActions reponse = mvc.perform(post(CATALOGUES)
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "referentiel.lire"))
-                .contentType(MediaType.APPLICATION_JSON).content(PRECAUTIONS));
+                .contentType(MediaType.APPLICATION_JSON).content(PREPARATIONS));
 
         // Assert
         reponse.andExpect(status().isForbidden());
@@ -327,12 +327,12 @@ class CatalogueControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLAjoutDeValeurSansPermissionDAdministrer() throws Exception {
         // Arrange
-        String catalogue = idCree(envoyer(post(CATALOGUES), PRECAUTIONS));
+        String catalogue = idCree(envoyer(post(CATALOGUES), PREPARATIONS));
 
         // Act
         ResultActions reponse = mvc.perform(post(valeurs(catalogue))
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "referentiel.lire"))
-                .contentType(MediaType.APPLICATION_JSON).content(CONTACT));
+                .contentType(MediaType.APPLICATION_JSON).content(CRU));
 
         // Assert
         reponse.andExpect(status().isForbidden());

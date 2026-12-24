@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
     private static final String RACINE = "/api/v1/connexion/locale";
-    private static final String BON = "Hopital-2026";
+    private static final String BON = "Cuisine-2026";
     private static final String REFUS = "identite.connexion.refusee";
 
     private final UUID tenant = UUID.randomUUID();
@@ -153,7 +153,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
     }
 
     @ParameterizedTest(name = "{0} / {1}")
-    @CsvSource({"inconnue, SUJET, Hopital-2026", "ORGANISATION, inconnu, Hopital-2026", "ORGANISATION, SUJET, Mauvais-2026"})
+    @CsvSource({"inconnue, SUJET, Cuisine-2026", "ORGANISATION, inconnu, Cuisine-2026", "ORGANISATION, SUJET, Mauvais-2026"})
     void doitRefuserParUneReponseUniqueQuelQueSoitLeMotif(String code, String identifiant, String motDePasse) throws Exception {
         // Arrange
         definir(organisation, lien(utilisateur, Instant.now().plus(Duration.ofMinutes(15))), BON).andExpect(status().isNoContent());
