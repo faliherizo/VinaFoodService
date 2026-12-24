@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.application.port;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionVue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 
@@ -24,5 +24,5 @@ public interface ReceptionLecture {
      * commande sans réception est absente.
      */
     @LectureComposeeBornee(borne = "les commandes d'une page de la liste (≤ 100)")
-    Map<CommandeId, EtatReceptionCommande> etats(LocataireId locataire, Set<CommandeId> commandes);
+    Map<CommandeId, AvancementReception> etats(LocataireId locataire, Set<CommandeId> commandes);
 }

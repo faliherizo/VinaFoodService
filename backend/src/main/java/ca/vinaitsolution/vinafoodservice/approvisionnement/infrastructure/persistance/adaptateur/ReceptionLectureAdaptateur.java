@@ -4,11 +4,11 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Rece
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.PhotoConstatVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifSoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Reliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
@@ -110,15 +110,15 @@ public class ReceptionLectureAdaptateur implements ReceptionLecture {
     @Override
     @Transactional(readOnly = true)
     @LectureComposeeBornee(borne = "les commandes d'une page de la liste (≤ 100)")
-    public Map<CommandeId, EtatReceptionCommande> etats(LocataireId locataire, Set<CommandeId> commandes) {
-        Map<CommandeId, EtatReceptionCommande> etats = new HashMap<>();
+    public Map<CommandeId, AvancementReception> etats(LocataireId locataire, Set<CommandeId> commandes) {
+        Map<CommandeId, AvancementReception> etats = new HashMap<>();
         if (commandes.isEmpty()) {
             return etats;
         }
         portee.appliquer(locataire);
         for (Object[] colonnes : entites.createQuery(ETATS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commandes", commandes.stream().map(CommandeId::valeur).toList()).getResultList()) {
-            etats.put(new CommandeId((UUID) colonnes[0]), EtatReceptionCommande.de(EtatReception.valueOf((String) colonnes[1]),
+            etats.put(new CommandeId((UUID) colonnes[0]), AvancementReception.de(EtatReception.valueOf((String) colonnes[1]),
                     Reliquat.valueOf((String) colonnes[2])));
         }
         return etats;

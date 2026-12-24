@@ -10,16 +10,16 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Recept
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifSoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
@@ -44,7 +44,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Contrat de la réception complète (VF-91 ; ADR 0203), exécuté contre la doublure et contre PostgreSQL (LSP) : réception suivante et
@@ -113,7 +113,7 @@ public interface ReceptionCompleteRepositoryContrat {
         assertThat(relue.etat()).isEqualTo(EtatReception.ATTESTEE);
         assertThat(relue.rang()).isOne();
         assertThat(lecture().etats(reception.locataire(), Set.of(commande(reception))))
-                .containsExactly(Map.entry(commande(reception), EtatReceptionCommande.RELIQUAT_ATTENDU));
+                .containsExactly(Map.entry(commande(reception), AvancementReception.RELIQUAT_ATTENDU));
         ReceptionVue vue = lecture().reception(reception.locataire(), commande(reception)).orElseThrow();
         assertThat(vue.livraison().rang()).isOne();
         assertThat(vue.livraison().reliquat()).isEqualTo(Reliquat.ATTENDU);
@@ -140,7 +140,7 @@ public interface ReceptionCompleteRepositoryContrat {
             assertThat(article.commande().prix()).isEqualByComparingTo("21.40");
         });
         assertThat(lecture().etats(precedente.locataire(), Set.of(commande(precedente))))
-                .containsExactly(Map.entry(commande(precedente), EtatReceptionCommande.EN_COURS));
+                .containsExactly(Map.entry(commande(precedente), AvancementReception.EN_COURS));
         ReceptionVue vue = lecture().reception(precedente.locataire(), commande(precedente)).orElseThrow();
         assertThat(vue.id()).isEqualTo(suivante.id().valeur());
         assertThat(vue.livraison().rang()).isEqualTo(2);
@@ -172,7 +172,7 @@ public interface ReceptionCompleteRepositoryContrat {
         assertThat(vue.remboursement()).hasValueSatisfying(demande -> assertThat(demande.numero()).endsWith("-2"));
         assertThat(vue.livraison().precedentes()).singleElement().satisfies(lue -> assertThat(lue.attestee()).isPresent());
         assertThat(lecture().etats(precedente.locataire(), Set.of(commande(precedente))))
-                .containsExactly(Map.entry(commande(precedente), EtatReceptionCommande.ATTESTEE));
+                .containsExactly(Map.entry(commande(precedente), AvancementReception.ATTESTEE));
     }
 
     @Test
@@ -197,7 +197,7 @@ public interface ReceptionCompleteRepositoryContrat {
         assertThat(vue.livraison().solde()).isEqualTo(relue.suivi().solde());
         assertThat(vue.suivi().version()).isEqualTo(4);
         assertThat(lecture().etats(partielle.locataire(), Set.of(commande(partielle))))
-                .containsExactly(Map.entry(commande(partielle), EtatReceptionCommande.RELIQUAT_SOLDE));
+                .containsExactly(Map.entry(commande(partielle), AvancementReception.RELIQUAT_SOLDE));
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> receptions().enregistrer(perimee,
                 new VersionAgregat(3)));
     }
@@ -231,9 +231,9 @@ public interface ReceptionCompleteRepositoryContrat {
         receptions().enregistrer(reception, VersionAgregat.INITIALE);
         PhotoNonConformite premiere = reception.photographier(CommandeFabrique.LAIT, deposee(), 0);
         PhotoNonConformite seconde = reception.photographier(CommandeFabrique.LAIT, deposee(), 1);
+        photos().ajouter(premiere);
 
         // Act
-        photos().ajouter(premiere);
         photos().ajouter(seconde);
 
         // Assert
@@ -282,8 +282,11 @@ public interface ReceptionCompleteRepositoryContrat {
         reception.attester(ReceptionFabrique.par(2));
         receptions().enregistrer(reception, VersionAgregat.INITIALE);
 
-        // Act & Assert
-        assertThatThrownBy(() -> photos().ajouter(photo)).isInstanceOf(RuntimeException.class);
+        // Act
+        Throwable refus = catchThrowable(() -> photos().ajouter(photo));
+
+        // Assert
+        assertThat(refus).isInstanceOf(RuntimeException.class);
         assertThat(photos().nombre(reception.locataire(), reception.id(), CommandeFabrique.LAIT)).isZero();
     }
 }

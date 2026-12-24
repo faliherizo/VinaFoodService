@@ -10,10 +10,10 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Recept
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -97,10 +97,10 @@ public final class ReceptionRepositoryMemoire implements ReceptionRepository, Re
     }
 
     @Override
-    public Map<CommandeId, EtatReceptionCommande> etats(LocataireId locataire, Set<CommandeId> commandes) {
-        Map<CommandeId, EtatReceptionCommande> etats = new HashMap<>();
+    public Map<CommandeId, AvancementReception> etats(LocataireId locataire, Set<CommandeId> commandes) {
+        Map<CommandeId, AvancementReception> etats = new HashMap<>();
         commandes.forEach(commande -> charger(locataire, commande).ifPresent(reception -> etats.put(commande,
-                EtatReceptionCommande.de(reception.etat(), reception.reliquat()))));
+                AvancementReception.de(reception.etat(), reception.reliquat()))));
         return etats;
     }
 

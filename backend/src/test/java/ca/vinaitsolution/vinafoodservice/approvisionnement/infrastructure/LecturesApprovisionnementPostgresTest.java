@@ -16,29 +16,29 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.Comma
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.CommandesSitePublieesVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionHorsLigneVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionVue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.CommandeFabrique;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.ReceptionFabrique;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.CommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PeriodeBesoins;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ProduitSubstitue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.QuantiteRecue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.UniteId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PeriodeBesoins;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.CommandeFabrique;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.ReceptionFabrique;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -165,10 +165,10 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         mesures.clear();
 
         // Act
-        Map<CommandeId, EtatReceptionCommande> etats = lectureReceptions.etats(locataire, Set.of(recue, sansReception));
+        Map<CommandeId, AvancementReception> etats = lectureReceptions.etats(locataire, Set.of(recue, sansReception));
 
         // Assert
-        assertThat(etats).containsExactly(Map.entry(recue, EtatReceptionCommande.ATTESTEE));
+        assertThat(etats).containsExactly(Map.entry(recue, AvancementReception.ATTESTEE));
         assertThat(mesures.getPrepareStatementCount()).isOne();
     }
 
@@ -329,7 +329,8 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
 
     @Test
     void doitCumulerLeGardeDesLivraisonsAttesteesDUneCommande() {
-        // Arrange : lait livré à moitié, reliquat attendu, puis reçu par une réception suivante.
+        // Arrange
+        // lait livré à moitié, reliquat attendu, puis reçu par une réception suivante.
         CommandeFournisseur commande = envoyee();
         Reception premiere = new ReceptionFabrique().commencer(commande);
         receptions.ajouter(premiere);

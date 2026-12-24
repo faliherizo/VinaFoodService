@@ -13,8 +13,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.g
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LirePhotoConstatGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ListerSubstitutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ContenuPhotoVue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.PhotoIntrouvable;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
@@ -96,7 +97,7 @@ public class ReceptionCompleteController {
                     @Content(mediaType = MediaType.IMAGE_PNG_VALUE, schema = @Schema(type = "string", format = "binary"))})
     public ResponseEntity<byte[]> contenu(@PathVariable UUID id, @PathVariable UUID photoId) {
         ContenuPhotoVue contenu = gestionnaires.contenu().traiter(new LirePhotoConstatRequete(contexte.locataireId(), new CommandeId(id),
-                new PhotoId(photoId)));
+                new PhotoId(photoId))).orElseThrow(PhotoIntrouvable::new);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(contenu.typeMedia()))
                 .cacheControl(CacheControl.maxAge(CONSERVATION).cachePrivate())
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().build().toString())

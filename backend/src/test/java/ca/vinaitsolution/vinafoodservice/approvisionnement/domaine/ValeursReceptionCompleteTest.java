@@ -1,7 +1,5 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.domaine;
 
-import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.CommandeFabrique;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.ReceptionFabrique;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.ReceptionAttestee;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.AucunReliquat;
@@ -12,18 +10,19 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.San
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EcartSubstitution;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EntreeRecue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FormatPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifSoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroDemandeRemboursement;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.OffreFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;
@@ -35,16 +34,25 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Retour
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SoldeReliquat;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.CommandeFabrique;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.ReceptionFabrique;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,22 +91,34 @@ class ValeursReceptionCompleteTest {
     }
 
     @Test
-    void doitExigerUnePeremptionOuUnLotPourRangerAUnLieu() {
+    void doitRefuserUnLieuSansPeremptionNiLot() {
         // Arrange
         QuantiteRecue un = new QuantiteRecue(BigDecimal.ONE);
-        Optional<LocalDate> peremption = Optional.of(ReceptionFabrique.LIVRAISON);
 
-        // Act & Assert
-        assertThat(code(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.of(CHAMBRE)))).isEqualTo(ConstatArticle.CHAMP_LIEU + " " + ConstatArticle.LIEU_SANS_LOT);
-        assertThat(code(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), peremption, Optional.empty(),
-                Optional.of(CHAMBRE)))).isEqualTo("admis");
-        assertThat(code(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.of(ReceptionFabrique.LOT), Optional.of(CHAMBRE)))).isEqualTo("admis");
-        assertThat(ConstatArticle.CHAMP_LIEU).isEqualTo("lieuStockageId");
-        assertThat(ConstatArticle.LIEU_SANS_LOT).isEqualTo("approvisionnement.reception.lieu-sans-lot");
-        assertThatThrownBy(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), null))
-                .isInstanceOf(NullPointerException.class);
+        // Act
+        String code = code(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.of(CHAMBRE)));
+
+        // Assert
+        assertThat(code).isEqualTo("lieuStockageId approvisionnement.reception.lieu-sans-lot");
+    }
+
+    static Stream<Arguments> lotsIdentifiables() {
+        return Stream.of(Arguments.of(Optional.of(ReceptionFabrique.LIVRAISON), Optional.empty()),
+                Arguments.of(Optional.empty(), Optional.of(ReceptionFabrique.LOT)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("lotsIdentifiables")
+    void doitRangerAUnLieuUnLotIdentifiableParSaPeremptionOuSonNumero(Optional<LocalDate> peremption, Optional<NumeroLotFournisseur> lot) {
+        // Arrange
+        QuantiteRecue un = new QuantiteRecue(BigDecimal.ONE);
+
+        // Act
+        String code = code(() -> new ConstatArticle(un, Optional.empty(), Optional.empty(), peremption, lot, Optional.of(CHAMBRE)));
+
+        // Assert
+        assertThat(code).isEqualTo("admis");
     }
 
     @Test
@@ -165,40 +185,68 @@ class ValeursReceptionCompleteTest {
                 new BigDecimal("16"), new BigDecimal("12"), new BigDecimal("1.337500"), new BigDecimal("1.600000")));
     }
 
-    @Test
-    void doitPrendreLePrixSaisiPuisLePrixDuSubstitutPuisLePrixCommande() {
-        // Arrange
-        Substitution saisie = new Substitution(null, Optional.of(new BigDecimal("18")), true, Optional.of(SUBSTITUT));
+    static Stream<Arguments> prixEffectifs() {
         Substitution convenue = new Substitution(null, Optional.empty(), true, Optional.of(SUBSTITUT));
-        Substitution decrite = new Substitution("Autre", Optional.empty(), true);
+        return Stream.of(
+                Arguments.of((UnaryOperator<BigDecimal>) new Substitution(null, Optional.of(new BigDecimal("18")), true,
+                        Optional.of(SUBSTITUT))::prixEffectif, "18"),
+                Arguments.of((UnaryOperator<BigDecimal>) convenue::prixEffectif, "19.20"),
+                Arguments.of((UnaryOperator<BigDecimal>) new Substitution("Autre", Optional.empty(), true)::prixEffectif, "21.40"),
+                Arguments.of((UnaryOperator<BigDecimal>) substitue(convenue, Optional.empty())::prixEffectif, "19.20"),
+                Arguments.of((UnaryOperator<BigDecimal>) ReceptionFabrique.conforme("1")::prixEffectif, "21.40"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("prixEffectifs")
+    void doitPrendreLePrixSaisiPuisLePrixDuSubstitutPuisLePrixCommande(UnaryOperator<BigDecimal> prixEffectif, String attendu) {
+        // Arrange
         BigDecimal commande = new BigDecimal("21.40");
 
-        // Act & Assert
-        assertThat(saisie.prixEffectif(commande)).isEqualByComparingTo("18");
-        assertThat(convenue.prixEffectif(commande)).isEqualByComparingTo("19.20");
-        assertThat(decrite.prixEffectif(commande)).isEqualByComparingTo("21.40");
-        assertThat(substitue(convenue, Optional.empty()).prixEffectif(commande)).isEqualByComparingTo("19.20");
-        assertThat(ReceptionFabrique.conforme("1").prixEffectif(commande)).isEqualByComparingTo("21.40");
+        // Act
+        BigDecimal prix = prixEffectif.apply(commande);
+
+        // Assert
+        assertThat(prix).isEqualByComparingTo(attendu);
     }
 
     @Test
-    void doitDecrireUnSubstitutParSonNomEtSonFormatTronques() {
+    void doitDecrireUnSubstitutParSonNomEtSonFormat() {
+        // Act
+        Substitution decrite = new Substitution("  ", Optional.empty(), true, Optional.of(SUBSTITUT));
+
+        // Assert
+        assertThat(decrite.description()).isEqualTo("Lait 3,25 % — Caisse de 12");
+    }
+
+    @Test
+    void doitTronquerLaDescriptionDUnSubstitutAuNomLong() {
         // Arrange
         ProduitSubstitue long_ = new ProduitSubstitue(LAIT_3, "L".repeat(195), LITRE, ARTICLE_3,
                 new Conditionnement("N-12", "Caisse de 12", BigDecimal.TEN), BigDecimal.ONE);
 
         // Act
-        Substitution decrite = new Substitution("  ", Optional.empty(), true, Optional.of(SUBSTITUT));
         Substitution tronquee = new Substitution(null, Optional.empty(), true, Optional.of(long_));
+
+        // Assert
+        assertThat(tronquee.description()).hasSize(Substitution.DESCRIPTION_MAXIMUM).startsWith("L".repeat(195) + " — ");
+    }
+
+    @Test
+    void doitGarderLaDescriptionSaisieDUnSubstitut() {
+        // Act
         Substitution saisie = new Substitution(" Lait entier ", Optional.empty(), true, Optional.of(SUBSTITUT));
 
         // Assert
-        assertThat(decrite.description()).isEqualTo("Lait 3,25 % — Caisse de 12");
-        assertThat(tronquee.description()).hasSize(Substitution.DESCRIPTION_MAXIMUM).startsWith("L".repeat(195) + " — ");
         assertThat(saisie.description()).isEqualTo("Lait entier");
-        assertThat(code(() -> new Substitution(null, Optional.empty(), true))).isEqualTo("substitution.description "
-                + Substitution.DESCRIPTION_INVALIDE);
-        assertThatThrownBy(() -> new Substitution("x", Optional.empty(), true, null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void doitRefuserUneSubstitutionSansDescriptionNiProduit() {
+        // Act
+        String code = code(() -> new Substitution(null, Optional.empty(), true));
+
+        // Assert
+        assertThat(code).isEqualTo("substitution.description " + Substitution.DESCRIPTION_INVALIDE);
     }
 
     @Test
@@ -218,141 +266,211 @@ class ValeursReceptionCompleteTest {
     }
 
     @Test
-    void doitRefuserUnProduitSubstitueIncomplet() {
-        // Arrange
-        Conditionnement caisse = SUBSTITUT.conditionnement();
+    void doitAdmettreUnSubstitutAuPrixMinimal() {
+        // Act
+        ProduitSubstitue produit = new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, SUBSTITUT.conditionnement(), new BigDecimal("0.01"));
 
-        // Act & Assert
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, caisse, BigDecimal.ZERO))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, caisse, new BigDecimal("-1")))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(null, "n", LITRE, ARTICLE_3, caisse, BigDecimal.ONE))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, null, LITRE, ARTICLE_3, caisse, BigDecimal.ONE))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, "n", null, ARTICLE_3, caisse, BigDecimal.ONE))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, null, caisse, BigDecimal.ONE))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, null, BigDecimal.ONE))
-                .isInstanceOf(NullPointerException.class);
-        assertThat(new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, caisse, new BigDecimal("0.01")).prixConvenu())
-                .isEqualByComparingTo("0.01");
+        // Assert
+        assertThat(produit.prixConvenu()).isEqualByComparingTo("0.01");
+    }
+
+    static Stream<Arguments> restantes() {
+        return Stream.of(Arguments.of(ReceptionFabrique.conforme("0.4"), "0.6"), Arguments.of(ReceptionFabrique.conforme("1"), "0"),
+                Arguments.of(ReceptionFabrique.conforme("3"), "0"), Arguments.of(ReceptionFabrique.nonConforme("1", "1"), "0"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("restantes")
+    void doitCalculerLaQuantiteRestanteDUnArticle(ConstatArticle constat, String attendue) {
+        // Act
+        BigDecimal restante = LAIT.restante(constat);
+
+        // Assert
+        assertThat(restante).isEqualByComparingTo(attendue);
     }
 
     @Test
-    void doitRefuserUnEcartIncomplet() {
-        // Arrange
-        BigDecimal un = BigDecimal.ONE;
+    void doitAttendreLeReliquatDUnArticleAuPrixCommande() {
+        // Act
+        ArticleAttendu attendu = LAIT.attendant(new BigDecimal("0.6"));
 
-        // Act & Assert
-        assertThatThrownBy(() -> new EcartSubstitution(null, un, un, un, un, un, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, null, un, un, un, un, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, un, null, un, un, un, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, un, un, null, un, un, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, un, un, un, null, un, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, un, un, un, un, null, un)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EcartSubstitution(un, un, un, un, un, un, null)).isInstanceOf(NullPointerException.class);
+        // Assert
+        assertThat(attendu).isEqualTo(new ArticleAttendu(LAIT.denree(), LAIT.nom(), LAIT.unite(), LAIT.facteur(),
+                new ArticleAttendu.Commande(new BigDecimal("0.6"), new BigDecimal("21.40"))));
+    }
+
+    static Stream<Arguments> motifs() {
+        String maximal = "x".repeat(MotifSoldeReliquat.MAXIMUM);
+        return Stream.of(Arguments.of("  Rupture  ", "Rupture"), Arguments.of(maximal, maximal), Arguments.of(" " + maximal + " ", maximal));
+    }
+
+    @ParameterizedTest
+    @MethodSource("motifs")
+    void doitRetirerLesEspacesDuMotifDuSolde(String saisi, String attendu) {
+        // Act
+        MotifSoldeReliquat motif = new MotifSoldeReliquat(saisi);
+
+        // Assert
+        assertThat(motif.valeur()).isEqualTo(attendu);
+    }
+
+    static Stream<String> motifsInvalides() {
+        return Stream.of(null, "   ", "x".repeat(MotifSoldeReliquat.MAXIMUM + 1));
+    }
+
+    @ParameterizedTest
+    @MethodSource("motifsInvalides")
+    void doitRefuserUnMotifDeSoldeVideOuTropLong(String saisi) {
+        // Act
+        String code = code(() -> new MotifSoldeReliquat(saisi));
+
+        // Assert
+        assertThat(code).isEqualTo("motif approvisionnement.reception.motif-solde-invalide");
     }
 
     @Test
-    void doitCalculerLaQuantiteRestanteEtLAttenteDUnReliquat() {
-        // Act & Assert
-        assertThat(LAIT.restante(ReceptionFabrique.conforme("0.4"))).isEqualByComparingTo("0.6");
-        assertThat(LAIT.restante(ReceptionFabrique.conforme("1"))).isEqualByComparingTo("0");
-        assertThat(LAIT.restante(ReceptionFabrique.conforme("3"))).isEqualByComparingTo("0");
-        assertThat(LAIT.restante(ReceptionFabrique.nonConforme("1", "1"))).isEqualByComparingTo("0");
-        assertThat(LAIT.attendant(new BigDecimal("0.6"))).isEqualTo(new ArticleAttendu(LAIT.denree(), LAIT.nom(), LAIT.unite(),
-                LAIT.facteur(), new ArticleAttendu.Commande(new BigDecimal("0.6"), new BigDecimal("21.40"))));
+    void doitBornerLeMotifDuSoldeA500Caracteres() {
+        // Act
+        int maximum = MotifSoldeReliquat.MAXIMUM;
+
+        // Assert
+        assertThat(maximum).isEqualTo(500);
     }
 
     @Test
-    void doitRetirerLesEspacesDuMotifDuSoldeEtEnBornerLaLongueur() {
-        // Act & Assert
-        assertThat(new MotifSoldeReliquat("  Rupture  ").valeur()).isEqualTo("Rupture");
-        assertThat(new MotifSoldeReliquat("x".repeat(MotifSoldeReliquat.MAXIMUM)).valeur()).hasSize(500);
-        assertThat(new MotifSoldeReliquat(" " + "x".repeat(MotifSoldeReliquat.MAXIMUM) + " ").valeur()).hasSize(500);
-        assertThat(code(() -> new MotifSoldeReliquat(null))).isEqualTo("motif " + MotifSoldeReliquat.INVALIDE);
-        assertThat(code(() -> new MotifSoldeReliquat("   "))).isEqualTo("motif " + MotifSoldeReliquat.INVALIDE);
-        assertThat(code(() -> new MotifSoldeReliquat("x".repeat(501)))).isEqualTo("motif " + MotifSoldeReliquat.INVALIDE);
-        assertThat(MotifSoldeReliquat.CHAMP).isEqualTo("motif");
-        assertThat(MotifSoldeReliquat.INVALIDE).isEqualTo("approvisionnement.reception.motif-solde-invalide");
-    }
-
-    @Test
-    void doitNumeroterLaDemandeDeRemboursementSelonLeRang() {
+    void doitNumeroterLaPremiereDemandeDeRemboursementSansRang() {
         // Arrange
         NumeroCommandeFournisseur commande = NumeroCommandeFournisseur.de(2026, 142);
 
+        // Act
+        NumeroDemandeRemboursement numero = NumeroDemandeRemboursement.de(commande);
+
+        // Assert
+        assertThat(numero.valeur()).isEqualTo("R-2026-0142");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, R-2026-0142", "2, R-2026-0142-2", "12, R-2026-0142-12"})
+    void doitNumeroterLaDemandeDeRemboursementSelonLeRang(int rang, String attendu) {
+        // Arrange
+        NumeroCommandeFournisseur commande = NumeroCommandeFournisseur.de(2026, 142);
+
+        // Act
+        NumeroDemandeRemboursement numero = NumeroDemandeRemboursement.de(commande, rang);
+
+        // Assert
+        assertThat(numero.valeur()).isEqualTo(attendu);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"R-2026-0142-1234", "R-2026-0142-"})
+    void doitRefuserUnNumeroDeDemandeMalForme(String numero) {
         // Act & Assert
-        assertThat(NumeroDemandeRemboursement.de(commande).valeur()).isEqualTo("R-2026-0142");
-        assertThat(NumeroDemandeRemboursement.de(commande, 1).valeur()).isEqualTo("R-2026-0142");
-        assertThat(NumeroDemandeRemboursement.de(commande, 2).valeur()).isEqualTo("R-2026-0142-2");
-        assertThat(NumeroDemandeRemboursement.de(commande, 12).valeur()).isEqualTo("R-2026-0142-12");
-        assertThatThrownBy(() -> new NumeroDemandeRemboursement("R-2026-0142-1234")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new NumeroDemandeRemboursement("R-2026-0142-")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new NumeroDemandeRemboursement(numero)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @CsvSource({"EN_COURS,AUCUN,EN_COURS", "ATTESTEE,AUCUN,ATTESTEE", "ATTESTEE,ATTENDU,RELIQUAT_ATTENDU",
         "ATTESTEE,SOLDE,RELIQUAT_SOLDE"})
-    void doitDonnerLEtatDeLaCommandeDApresSaDerniereReception(EtatReception etat, Reliquat reliquat, EtatReceptionCommande attendu) {
+    void doitDonnerLEtatDeLaCommandeDApresSaDerniereReception(EtatReception etat, Reliquat reliquat, AvancementReception attendu) {
         // Act
-        EtatReceptionCommande obtenu = EtatReceptionCommande.de(etat, reliquat);
+        AvancementReception obtenu = AvancementReception.de(etat, reliquat);
 
         // Assert
         assertThat(obtenu).isEqualTo(attendu);
     }
 
-    @Test
-    void doitRefuserDesValeursIncompletes() {
-        // Arrange
+    static Stream<Arguments> substitutionsIncompletes() {
+        Conditionnement caisse = SUBSTITUT.conditionnement();
+        BigDecimal un = BigDecimal.ONE;
+        Class<NullPointerException> nul = NullPointerException.class;
+        Class<IllegalArgumentException> invalide = IllegalArgumentException.class;
+        return Stream.of(
+                incomplete(() -> new ConstatArticle(new QuantiteRecue(un), Optional.empty(), Optional.empty(), Optional.empty(),
+                        Optional.empty(), null), nul),
+                incomplete(() -> new Substitution("x", Optional.empty(), true, null), nul),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, caisse, BigDecimal.ZERO), invalide),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, caisse, new BigDecimal("-1")), invalide),
+                incomplete(() -> new ProduitSubstitue(null, "n", LITRE, ARTICLE_3, caisse, un), nul),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, null, LITRE, ARTICLE_3, caisse, un), nul),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, "n", null, ARTICLE_3, caisse, un), nul),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, null, caisse, un), nul),
+                incomplete(() -> new ProduitSubstitue(LAIT_3, "n", LITRE, ARTICLE_3, null, un), nul),
+                incomplete(() -> new EcartSubstitution(null, un, un, un, un, un, un), nul),
+                incomplete(() -> new EcartSubstitution(un, null, un, un, un, un, un), nul),
+                incomplete(() -> new EcartSubstitution(un, un, null, un, un, un, un), nul),
+                incomplete(() -> new EcartSubstitution(un, un, un, null, un, un, un), nul),
+                incomplete(() -> new EcartSubstitution(un, un, un, un, null, un, un), nul),
+                incomplete(() -> new EcartSubstitution(un, un, un, un, un, null, un), nul),
+                incomplete(() -> new EcartSubstitution(un, un, un, un, un, un, null), nul),
+                incomplete(() -> new EntreeRecue(LAIT_3, new EntreeRecue.Quantite(un, LITRE), un, Optional.empty(), Optional.empty(), null),
+                        nul),
+                incomplete(() -> new ReceptionAttestee.Entree(UUID.randomUUID(), un, UUID.randomUUID(), un, Optional.empty(),
+                        Optional.empty(), null), nul));
+    }
+
+    static Stream<Arguments> photosEtSoldesIncomplets() {
         Acte acte = new Acte(CommandeFabrique.CHEF, ReceptionFabrique.RECUE);
         PhotoAdmise admise = new PhotoAdmise(FormatPhoto.PNG, new byte[] {1}, "e");
         PhotoId photo = new PhotoId(UUID.randomUUID());
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         ReceptionId reception = new ReceptionId(UUID.randomUUID());
         PhotoNonConformite.Fichier fichier = new PhotoNonConformite.Fichier(FormatPhoto.PNG, 1, "e");
-        MotifSoldeReliquat motif = new MotifSoldeReliquat("m");
+        Class<NullPointerException> nul = NullPointerException.class;
+        return Stream.of(
+                incomplete(() -> new LieuStockageId(null), nul),
+                incomplete(() -> new PhotoId(null), nul),
+                incomplete(() -> new SoldeReliquat(null, acte), nul),
+                incomplete(() -> new SoldeReliquat(new MotifSoldeReliquat("m"), null), nul),
+                incomplete(() -> new PhotoNonConformite.Deposee(null, admise, acte), nul),
+                incomplete(() -> new PhotoNonConformite.Deposee(photo, null, acte), nul),
+                incomplete(() -> new PhotoNonConformite.Deposee(photo, admise, null), nul),
+                incomplete(() -> new PhotoNonConformite.Fichier(null, 1, "e"), nul),
+                incomplete(() -> new PhotoNonConformite.Fichier(FormatPhoto.PNG, 1, null), nul),
+                incomplete(() -> new PhotoNonConformite.Fichier(FormatPhoto.PNG, 0, "e"), IllegalArgumentException.class),
+                incomplete(() -> new PhotoNonConformite(null, locataire, reception, LAIT_3, fichier, acte), nul),
+                incomplete(() -> new PhotoNonConformite(photo, null, reception, LAIT_3, fichier, acte), nul),
+                incomplete(() -> new PhotoNonConformite(photo, locataire, null, LAIT_3, fichier, acte), nul),
+                incomplete(() -> new PhotoNonConformite(photo, locataire, reception, null, fichier, acte), nul),
+                incomplete(() -> new PhotoNonConformite(photo, locataire, reception, LAIT_3, null, acte), nul),
+                incomplete(() -> new PhotoNonConformite(photo, locataire, reception, LAIT_3, fichier, null), nul));
+    }
 
+    private static Arguments incomplete(ThrowingCallable construction, Class<? extends RuntimeException> refus) {
+        return Arguments.of(construction, refus);
+    }
+
+    @ParameterizedTest
+    @MethodSource({"substitutionsIncompletes", "photosEtSoldesIncomplets"})
+    void doitRefuserDesValeursIncompletes(ThrowingCallable construction, Class<? extends RuntimeException> refus) {
         // Act & Assert
-        assertThatThrownBy(() -> new LieuStockageId(null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoId(null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new SoldeReliquat(null, acte)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new SoldeReliquat(motif, null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Deposee(null, admise, acte)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Deposee(photo, null, acte)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Deposee(photo, admise, null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Fichier(null, 1, "e")).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Fichier(FormatPhoto.PNG, 1, null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite.Fichier(FormatPhoto.PNG, 0, "e")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(null, locataire, reception, LAIT_3, fichier, acte))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(photo, null, reception, LAIT_3, fichier, acte))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(photo, locataire, null, LAIT_3, fichier, acte))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(photo, locataire, reception, null, fichier, acte))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(photo, locataire, reception, LAIT_3, null, acte))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoNonConformite(photo, locataire, reception, LAIT_3, fichier, null))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new EntreeRecue(LAIT_3, new EntreeRecue.Quantite(BigDecimal.ONE, LITRE), BigDecimal.ONE,
-                Optional.empty(), Optional.empty(), null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new ReceptionAttestee.Entree(UUID.randomUUID(), BigDecimal.ONE, UUID.randomUUID(), BigDecimal.ONE,
-                Optional.empty(), Optional.empty(), null)).isInstanceOf(NullPointerException.class);
-        assertThat(new PhotoNonConformite.Fichier(FormatPhoto.PNG, 1, "e").taille()).isOne();
+        assertThatThrownBy(construction).isInstanceOf(refus);
     }
 
     @Test
-    void doitNommerLesRefusParDesCodesStables() {
-        // Act & Assert
-        assertThat(new SansReliquat().code()).isEqualTo("approvisionnement.reception.sans-reliquat");
-        assertThat(new AucunReliquat().code()).isEqualTo("approvisionnement.reception.aucun-reliquat");
-        assertThat(new PhotoSansNonConformite().code()).isEqualTo("approvisionnement.reception.photo-sans-non-conformite");
-        assertThat(new PlafondPhotos().code()).isEqualTo("approvisionnement.reception.plafond-photos");
-        assertThat(new PhotoIntrouvable().code()).isEqualTo("approvisionnement.reception.photo-introuvable");
+    void doitGarderLaTailleDuFichierDUnePhoto() {
+        // Act
+        PhotoNonConformite.Fichier fichier = new PhotoNonConformite.Fichier(FormatPhoto.PNG, 1, "e");
+
+        // Assert
+        assertThat(fichier.taille()).isOne();
+    }
+
+    static Stream<Arguments> refus() {
+        return Stream.of(Arguments.of(new SansReliquat(), "approvisionnement.reception.sans-reliquat"),
+                Arguments.of(new AucunReliquat(), "approvisionnement.reception.aucun-reliquat"),
+                Arguments.of(new PhotoSansNonConformite(), "approvisionnement.reception.photo-sans-non-conformite"),
+                Arguments.of(new PlafondPhotos(), "approvisionnement.reception.plafond-photos"),
+                Arguments.of(new PhotoIntrouvable(), "approvisionnement.reception.photo-introuvable"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("refus")
+    void doitNommerLesRefusParDesCodesStables(ExceptionMetier refus, String attendu) {
+        // Act
+        String code = refus.code();
+
+        // Assert
+        assertThat(code).isEqualTo(attendu);
     }
 }

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.Binai
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,8 +40,11 @@ public interface StockagePhotosReceptionContrat {
         // Arrange
         BinairePhotoVue photo = photo(UUID.randomUUID());
 
-        // Act & Assert
-        assertThat(stockage().lire(photo)).isEmpty();
+        // Act
+        Optional<byte[]> lu = stockage().lire(photo);
+
+        // Assert
+        assertThat(lu).isEmpty();
     }
 
     @Test

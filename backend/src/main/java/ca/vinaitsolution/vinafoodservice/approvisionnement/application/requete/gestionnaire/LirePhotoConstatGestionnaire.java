@@ -5,8 +5,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Stoc
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LireCommandeRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LirePhotoConstatRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ContenuPhotoVue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.PhotoIntrouvable;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
+
+import java.util.Optional;
 
 /**
  * Contenu d'une photo de non-conformité (VF-91) : la commande doit être envoyée et visible de l'utilisateur (le fournisseur rattaché
@@ -25,12 +26,11 @@ public class LirePhotoConstatGestionnaire {
         this.stockage = stockage;
     }
 
-    /** @throws PhotoIntrouvable si la commande est invisible ou non envoyée, la photo d'une autre commande, ou son binaire absent */
-    public ContenuPhotoVue traiter(LirePhotoConstatRequete requete) {
+    /** Vide si la commande est invisible ou non envoyée, la photo d'une autre commande, ou son binaire absent (404). */
+    public Optional<ContenuPhotoVue> traiter(LirePhotoConstatRequete requete) {
         return commandes.traiter(new LireCommandeRequete(requete.locataire(), requete.commande()))
                 .filter(commande -> EtatCommandeFournisseur.ENVOYEE.name().equals(commande.commande().bilan().etat()))
                 .flatMap(commande -> photos.deLaCommande(requete.locataire(), requete.commande(), requete.photo()))
-                .flatMap(photo -> stockage.lire(photo).map(octets -> new ContenuPhotoVue(photo.typeMedia(), octets)))
-                .orElseThrow(PhotoIntrouvable::new);
+                .flatMap(photo -> stockage.lire(photo).map(octets -> new ContenuPhotoVue(photo.typeMedia(), octets)));
     }
 }

@@ -103,7 +103,7 @@
 | Canal d'envoi | Moyen par lequel un fournisseur apprend qu'un bon lui est émis : courriel avisé (texte générique et lien) et consultation dans le portail ; donnée du tenant | `CanalFournisseur` |
 | Réception (d'une commande) | Constat au quai d'une livraison d'une commande envoyée, par le chef cuisinier : bon de livraison, puis un constat par article attendu (le dernier fait foi), enfin l'attestation ; une par livraison, états En cours et Attestée (ADR 0130, 0203) | `Reception`, `EtatReception` |
 | Rang (d'une réception) | Numéro de la livraison dans la commande : 1 pour la première ; une réception suivante, de rang suivant, ne reçoit que le reliquat (ADR 0203) | `Reception.Entete.rang` |
-| Reliquat | Quantités d'une commande restant à livrer après une réception attestée ; Aucun (la commande est soldée), Attendu (une réception suivante le recevra) ou Soldé (plus rien n'est attendu, avec un motif) (ADR 0203) | `Reliquat`, `EtatReceptionCommande` |
+| Reliquat | Quantités d'une commande restant à livrer après une réception attestée ; Aucun (la commande est soldée), Attendu (une réception suivante le recevra) ou Soldé (plus rien n'est attendu, avec un motif) (ADR 0203) | `Reliquat`, `AvancementReception` |
 | Solde du reliquat | Décision explicite du chef de ne plus attendre le reliquat, avec un motif de 1 à 500 caractères ; l'attestation ne change pas (EF-41) | `SoldeReliquat`, `MotifSoldeReliquat` |
 | Bon de livraison | Document remis par le livreur ; son numéro (1 à 40 caractères) et le jour de la livraison ouvrent la réception | `BonLivraison` |
 | Constat (d'un article) | Quantité livrée en unités de commande, conformité, retour motivé, substitution, péremption ; s'ajoute au journal en ajout seul | `ConstatArticle`, `ConstatSaisi` |

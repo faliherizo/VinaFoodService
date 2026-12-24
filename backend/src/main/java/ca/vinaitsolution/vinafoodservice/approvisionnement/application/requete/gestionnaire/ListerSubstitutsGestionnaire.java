@@ -32,16 +32,15 @@ public class ListerSubstitutsGestionnaire {
 
     private final CommandesARecevoir commandes;
     private final ReceptionLecture receptions;
-    private final Catalogue catalogue;
+    private final DenreesSubstituables denrees;
+    private final OffresFournisseur offres;
 
-    /** Denrées du catalogue et offres des fournisseurs. */
-    public record Catalogue(DenreesSubstituables denrees, OffresFournisseur offres) {
-    }
-
-    public ListerSubstitutsGestionnaire(CommandesARecevoir commandes, ReceptionLecture receptions, Catalogue catalogue) {
+    public ListerSubstitutsGestionnaire(CommandesARecevoir commandes, ReceptionLecture receptions, DenreesSubstituables denrees,
+                                        OffresFournisseur offres) {
         this.commandes = commandes;
         this.receptions = receptions;
-        this.catalogue = catalogue;
+        this.denrees = denrees;
+        this.offres = offres;
     }
 
     @ReferentielBorne
@@ -51,13 +50,13 @@ public class ListerSubstitutsGestionnaire {
         if (texte.length() < RECHERCHE_MINIMALE || texte.length() > RECHERCHE_MAXIMALE) {
             return List.of();
         }
-        Map<DenreeId, ConversionsDenree> denrees = catalogue.denrees().rechercher(requete.locataire(), texte);
+        Map<DenreeId, ConversionsDenree> trouvees = denrees.rechercher(requete.locataire(), texte);
         LocalDate jour = receptions.reception(requete.locataire(), requete.commande()).map(lue -> lue.bon().livreLe())
                 .orElse(commande.commande().livraisonLe());
-        Map<DenreeId, List<OffreFournisseur>> offres = catalogue.offres().offres(requete.locataire(),
-                new FournisseurId(commande.commande().destination().fournisseurId()), denrees.keySet(), jour);
-        return offres.entrySet().stream().flatMap(entree -> entree.getValue().stream()
-                        .map(offre -> substitut(offre, denrees.get(entree.getKey()))))
+        Map<DenreeId, List<OffreFournisseur>> offertes = offres.offres(requete.locataire(),
+                new FournisseurId(commande.commande().destination().fournisseurId()), trouvees.keySet(), jour);
+        return offertes.entrySet().stream().flatMap(entree -> entree.getValue().stream()
+                        .map(offre -> substitut(offre, trouvees.get(entree.getKey()))))
                 .sorted(Comparator.comparing(SubstitutVue::denree).thenComparing(SubstitutVue::codeProduit)).toList();
     }
 

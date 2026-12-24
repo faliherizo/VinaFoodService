@@ -35,16 +35,22 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substi
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Réception complète (VF-91, EF-39, EF-41 ; ADR 0203) : livraison partielle avec reliquat attendu, réception suivante du reliquat,
@@ -62,6 +68,10 @@ class ReceptionCompleteDomaineTest {
 
     /** Poulet livré en entier, lait à moitié ; attestée avec le reliquat attendu (version 3). */
     private Reception partielle() {
+        return partielle(fabrique, locataire);
+    }
+
+    private static Reception partielle(ReceptionFabrique fabrique, LocataireId locataire) {
         Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
         reception.constater(POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
         reception.constater(LAIT, ReceptionFabrique.conforme("0.5"), ReceptionFabrique.par(1));
@@ -118,9 +128,11 @@ class ReceptionCompleteDomaineTest {
         reception.constater(POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
         reception.constater(LAIT, ReceptionFabrique.conforme("2"), ReceptionFabrique.par(1));
 
-        // Act & Assert
-        assertThatThrownBy(() -> reception.attester(ReceptionFabrique.par(2), true)).isInstanceOf(SansReliquat.class)
-                .hasMessageContaining(SansReliquat.CODE);
+        // Act
+        Throwable refus = catchThrowable(() -> reception.attester(ReceptionFabrique.par(2), true));
+
+        // Assert
+        assertThat(refus).isInstanceOf(SansReliquat.class).hasMessageContaining(SansReliquat.CODE);
         assertThat(reception.etat()).isEqualTo(EtatReception.EN_COURS);
         assertThat(reception.nouvelleAttestation()).isEmpty();
     }
@@ -167,20 +179,36 @@ class ReceptionCompleteDomaineTest {
     }
 
     @Test
-    void doitRefuserUneReceptionSuivanteSansReliquatAttendu() {
+    void doitRefuserUneReceptionSuivanteDUneReceptionEnCours() {
         // Arrange
         Reception enCours = fabrique.commencer(fabrique.envoyee(locataire));
+        ReceptionId id = new ReceptionId(UUID.randomUUID());
+
+        // Act & Assert
+        assertThatThrownBy(() -> Reception.commencerSuivante(id, enCours, BON_2, DEUXIEME)).isInstanceOf(ReceptionDejaCommencee.class);
+    }
+
+    @Test
+    void doitRefuserUneReceptionSuivanteDUneCommandeToutLivree() {
+        // Arrange
         Reception soldee = fabrique.commencer(fabrique.envoyee(locataire));
         soldee.constater(POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
         soldee.constater(LAIT, ReceptionFabrique.conforme("0.5"), ReceptionFabrique.par(1));
         soldee.attester(ReceptionFabrique.par(2));
+        ReceptionId id = new ReceptionId(UUID.randomUUID());
+
+        // Act & Assert
+        assertThatThrownBy(() -> Reception.commencerSuivante(id, soldee, BON_2, DEUXIEME)).isInstanceOf(ReceptionDejaCommencee.class);
+    }
+
+    @Test
+    void doitRefuserUneReceptionSuivanteDUnReliquatSolde() {
+        // Arrange
         Reception reliquatSolde = partielle();
         reliquatSolde.solderReliquat(new MotifSoldeReliquat("Rupture"), ReceptionFabrique.par(3));
         ReceptionId id = new ReceptionId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatThrownBy(() -> Reception.commencerSuivante(id, enCours, BON_2, DEUXIEME)).isInstanceOf(ReceptionDejaCommencee.class);
-        assertThatThrownBy(() -> Reception.commencerSuivante(id, soldee, BON_2, DEUXIEME)).isInstanceOf(ReceptionDejaCommencee.class);
         assertThatThrownBy(() -> Reception.commencerSuivante(id, reliquatSolde, BON_2, DEUXIEME))
                 .isInstanceOf(ReceptionDejaCommencee.class);
     }
@@ -224,18 +252,28 @@ class ReceptionCompleteDomaineTest {
     }
 
     @Test
-    void doitRefuserDeSolderUnReliquatQuiNEstPasAttendu() {
+    void doitRefuserDeSolderLeReliquatDUneReceptionEnCours() {
         // Arrange
         Reception enCours = fabrique.commencer(fabrique.envoyee(locataire));
+        MotifSoldeReliquat motif = new MotifSoldeReliquat("Encore");
+
+        // Act
+        Throwable refus = catchThrowable(() -> enCours.solderReliquat(motif, ReceptionFabrique.par(0)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(AucunReliquat.class).hasMessageContaining(AucunReliquat.CODE);
+        assertThat(enCours.nouveauSolde()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserDeSolderDeuxFoisUnReliquat() {
+        // Arrange
         Reception soldee = partielle();
         soldee.solderReliquat(new MotifSoldeReliquat("Rupture"), ReceptionFabrique.par(3));
         MotifSoldeReliquat motif = new MotifSoldeReliquat("Encore");
 
         // Act & Assert
-        assertThatThrownBy(() -> enCours.solderReliquat(motif, ReceptionFabrique.par(0))).isInstanceOf(AucunReliquat.class)
-                .hasMessageContaining(AucunReliquat.CODE);
         assertThatThrownBy(() -> soldee.solderReliquat(motif, ReceptionFabrique.par(4))).isInstanceOf(AucunReliquat.class);
-        assertThat(enCours.nouveauSolde()).isEmpty();
     }
 
     @Test
@@ -243,9 +281,11 @@ class ReceptionCompleteDomaineTest {
         // Arrange
         Reception reception = partielle();
 
-        // Act & Assert
-        assertThatThrownBy(() -> reception.solderReliquat(new MotifSoldeReliquat("Rupture"), ReceptionFabrique.par(2)))
-                .isInstanceOf(ModificationConcurrente.class);
+        // Act
+        Throwable refus = catchThrowable(() -> reception.solderReliquat(new MotifSoldeReliquat("Rupture"), ReceptionFabrique.par(2)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ModificationConcurrente.class);
         assertThat(reception.reliquat()).isEqualTo(Reliquat.ATTENDU);
     }
 
@@ -267,7 +307,7 @@ class ReceptionCompleteDomaineTest {
     }
 
     @Test
-    void doitRefuserLaPhotoDUnArticleSansNonConformite() {
+    void doitRefuserLaPhotoDUnArticleConforme() {
         // Arrange
         Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
         reception.constater(POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(0));
@@ -276,72 +316,109 @@ class ReceptionCompleteDomaineTest {
         // Act & Assert
         assertThatThrownBy(() -> reception.photographier(POULET, deposee, 0)).isInstanceOf(PhotoSansNonConformite.class)
                 .hasMessageContaining(PhotoSansNonConformite.CODE);
+    }
+
+    @Test
+    void doitRefuserLaPhotoDUnArticleNonConstate() {
+        // Arrange
+        Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
+        PhotoNonConformite.Deposee deposee = deposee();
+
+        // Act & Assert
         assertThatThrownBy(() -> reception.photographier(LAIT, deposee, 0)).isInstanceOf(PhotoSansNonConformite.class);
     }
 
     @Test
-    void doitRefuserUnePhotoAuDelaDuPlafond() {
+    void doitRefuserUnePhotoAuDelaDuPlafondDeTrois() {
         // Arrange
         Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
         reception.constater(LAIT, ReceptionFabrique.nonConforme("1", "0.5"), ReceptionFabrique.par(0));
         PhotoNonConformite.Deposee deposee = deposee();
 
         // Act & Assert
-        assertThatThrownBy(() -> reception.photographier(LAIT, deposee, Reception.PHOTOS_MAXIMUM)).isInstanceOf(PlafondPhotos.class)
+        assertThatThrownBy(() -> reception.photographier(LAIT, deposee, 3)).isInstanceOf(PlafondPhotos.class)
                 .hasMessageContaining(PlafondPhotos.CODE);
-        assertThat(Reception.PHOTOS_MAXIMUM).isEqualTo(3);
     }
 
     @Test
-    void doitRefuserLaPhotoDUneReceptionAttesteeOuDUnArticleNonAttendu() {
+    void doitRefuserLaPhotoDUneReceptionAttestee() {
+        // Arrange
+        Reception attestee = partielle();
+        PhotoNonConformite.Deposee deposee = deposee();
+
+        // Act & Assert
+        assertThatThrownBy(() -> attestee.photographier(LAIT, deposee, 0)).isInstanceOf(ReceptionAttesteeFigee.class);
+    }
+
+    @Test
+    void doitRefuserLaPhotoDUnArticleNonAttendu() {
         // Arrange
         Reception enCours = fabrique.commencer(fabrique.envoyee(locataire));
-        Reception attestee = partielle();
         PhotoNonConformite.Deposee deposee = deposee();
         DenreeId inconnue = new DenreeId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatThrownBy(() -> attestee.photographier(LAIT, deposee, 0)).isInstanceOf(ReceptionAttesteeFigee.class);
         assertThatThrownBy(() -> enCours.photographier(inconnue, deposee, 0)).isInstanceOf(LigneIntrouvable.class);
     }
 
     @Test
     void doitRefuserUnEnteteDeRangNonPositif() {
         // Arrange
-        Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
-        Reception.Entete entete = reception.entete();
+        Reception.Entete entete = fabrique.commencer(fabrique.envoyee(locataire)).entete();
 
         // Act & Assert
         assertThatThrownBy(() -> new Reception.Entete(entete.origine(), entete.bon(), entete.articles(), entete.commencee(), 0))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(new Reception.Entete(entete.origine(), entete.bon(), entete.articles(), entete.commencee(), 1).rang()).isOne();
-        assertThat(entete.rang()).isOne();
     }
 
     @Test
-    void doitRefuserUnSuiviAuReliquatIncoherent() {
+    void doitDonnerLeRangUnALaPremiereReception() {
+        // Act
+        Reception.Entete entete = fabrique.commencer(fabrique.envoyee(locataire)).entete();
+
+        // Assert
+        assertThat(entete.rang()).isOne();
+    }
+
+    static Stream<Arguments> suivisIncoherents() {
+        ReceptionFabrique fabrique = new ReceptionFabrique();
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Reception.Suivi courant = fabrique.commencer(fabrique.envoyee(locataire)).suivi();
+        Reception.Suivi atteste = partielle(fabrique, locataire).suivi();
+        Optional<SoldeReliquat> solde = Optional.of(new SoldeReliquat(new MotifSoldeReliquat("Rupture"), DEUXIEME));
+        Class<IllegalArgumentException> incoherent = IllegalArgumentException.class;
+        return Stream.of(
+                Arguments.of(suivi(courant, Reliquat.ATTENDU, Optional.empty()), incoherent),
+                Arguments.of(suivi(atteste, Reliquat.SOLDE, Optional.empty()), incoherent),
+                Arguments.of(suivi(atteste, Reliquat.ATTENDU, solde), incoherent),
+                Arguments.of(suivi(atteste, null, Optional.empty()), NullPointerException.class),
+                Arguments.of(suivi(atteste, Reliquat.AUCUN, null), NullPointerException.class));
+    }
+
+    private static ThrowingCallable suivi(Reception.Suivi modele, Reliquat reliquat, Optional<SoldeReliquat> solde) {
+        return () -> new Reception.Suivi(modele.etat(), modele.revision(), modele.attestee(), modele.constats(), reliquat, solde);
+    }
+
+    @ParameterizedTest
+    @MethodSource("suivisIncoherents")
+    void doitRefuserUnSuiviAuReliquatIncoherent(ThrowingCallable construction, Class<? extends RuntimeException> refus) {
+        // Act & Assert
+        assertThatThrownBy(construction).isInstanceOf(refus);
+    }
+
+    @Test
+    void doitGarderLeSoldeDUnSuiviAuReliquatSolde() {
         // Arrange
-        Reception enCours = fabrique.commencer(fabrique.envoyee(locataire));
-        Reception attestee = partielle();
-        Reception.Suivi courant = enCours.suivi();
-        Reception.Suivi atteste = attestee.suivi();
+        Reception.Suivi atteste = partielle().suivi();
         Optional<SoldeReliquat> solde = Optional.of(new SoldeReliquat(new MotifSoldeReliquat("Rupture"), DEUXIEME));
 
-        // Act & Assert
-        assertThatThrownBy(() -> new Reception.Suivi(courant.etat(), courant.revision(), courant.attestee(), courant.constats(),
-                Reliquat.ATTENDU, Optional.empty())).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(),
-                Reliquat.SOLDE, Optional.empty())).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(),
-                Reliquat.ATTENDU, solde)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(),
-                null, Optional.empty())).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(),
-                Reliquat.AUCUN, null)).isInstanceOf(NullPointerException.class);
-        assertThat(new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(), Reliquat.SOLDE, solde)
-                .solde()).isEqualTo(solde);
-        assertThat(new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(), Reliquat.AUCUN,
-                Optional.empty()).reliquat()).isEqualTo(Reliquat.AUCUN);
+        // Act
+        Reception.Suivi suivi = new Reception.Suivi(atteste.etat(), atteste.revision(), atteste.attestee(), atteste.constats(),
+                Reliquat.SOLDE, solde);
+
+        // Assert
+        assertThat(suivi.solde()).isEqualTo(solde);
+        assertThat(suivi.reliquat()).isEqualTo(Reliquat.SOLDE);
     }
 
     @Test
@@ -383,9 +460,11 @@ class ReceptionCompleteDomaineTest {
         Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
         ConstatArticle poulet = substitue(de(POULET));
 
-        // Act & Assert
-        assertThatThrownBy(() -> reception.constater(LAIT, poulet, ReceptionFabrique.par(0)))
-                .isInstanceOf(SubstitutDejaAttendu.class).hasMessage(SubstitutDejaAttendu.CODE);
+        // Act
+        Throwable refus = catchThrowable(() -> reception.constater(LAIT, poulet, ReceptionFabrique.par(0)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(SubstitutDejaAttendu.class).hasMessage(SubstitutDejaAttendu.CODE);
         assertThat(reception.revision().version().numero()).isZero();
     }
 
@@ -401,18 +480,29 @@ class ReceptionCompleteDomaineTest {
     }
 
     @Test
-    void doitAdmettreUnSubstitutDeLaMemeDenreeOuRessaisiSurLeMemeArticle() {
+    void doitAdmettreUnSubstitutRessaisiSurLeMemeArticle() {
         // Arrange
         Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
         reception.constater(LAIT, substitue(ValeursReceptionCompleteTest.SUBSTITUT), ReceptionFabrique.par(0));
-        reception.constater(POULET, ReceptionFabrique.conforme("1"), ReceptionFabrique.par(1));
 
         // Act
-        reception.constater(LAIT, substitue(ValeursReceptionCompleteTest.SUBSTITUT), ReceptionFabrique.par(2));
-        reception.constater(POULET, substitue(de(POULET)), ReceptionFabrique.par(3));
+        reception.constater(LAIT, substitue(ValeursReceptionCompleteTest.SUBSTITUT), ReceptionFabrique.par(1));
 
         // Assert
-        assertThat(reception.revision().version().numero()).isEqualTo(4);
-        assertThat(reception.suivi().constats()).hasSize(2);
+        assertThat(reception.revision().version().numero()).isEqualTo(2);
+        assertThat(reception.suivi().constats()).hasSize(1);
+    }
+
+    @Test
+    void doitAdmettreUnSubstitutDeLaMemeDenree() {
+        // Arrange
+        Reception reception = fabrique.commencer(fabrique.envoyee(locataire));
+
+        // Act
+        reception.constater(POULET, substitue(de(POULET)), ReceptionFabrique.par(0));
+
+        // Assert
+        assertThat(reception.revision().version().numero()).isOne();
+        assertThat(reception.suivi().constats()).hasSize(1);
     }
 }

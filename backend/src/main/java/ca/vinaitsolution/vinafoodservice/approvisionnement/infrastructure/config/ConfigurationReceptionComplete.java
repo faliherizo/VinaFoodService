@@ -15,8 +15,11 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.g
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LireCommandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LirePhotoConstatGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ListerSubstitutsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.CommandeLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesReceptions;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.Annuaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.CommandesARecevoir;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.VisibiliteCommandes;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.validator.ConstatValidation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
@@ -59,8 +62,9 @@ public class ConfigurationReceptionComplete {
     }
 
     @Bean
-    CommandesARecevoir commandesARecevoir(LireCommandeGestionnaire commandes, PorteeUtilisateur portee) {
-        return new CommandesARecevoir(commandes, portee);
+    CommandesARecevoir commandesARecevoir(CommandeLecture lecture, VisibiliteCommandes visibilite, Annuaire annuaire,
+                                          PorteeUtilisateur portee) {
+        return new CommandesARecevoir(lecture, visibilite, annuaire, portee);
     }
 
     @Bean
@@ -71,7 +75,7 @@ public class ConfigurationReceptionComplete {
     @Bean
     ListerSubstitutsGestionnaire listerSubstitutsGestionnaire(CommandesARecevoir commandes, ReceptionLecture receptions,
                                                               DenreesSubstituables denrees, OffresFournisseur offres) {
-        return new ListerSubstitutsGestionnaire(commandes, receptions, new ListerSubstitutsGestionnaire.Catalogue(denrees, offres));
+        return new ListerSubstitutsGestionnaire(commandes, receptions, denrees, offres);
     }
 
     @Bean

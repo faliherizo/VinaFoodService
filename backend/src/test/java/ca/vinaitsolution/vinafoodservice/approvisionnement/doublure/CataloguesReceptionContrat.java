@@ -66,7 +66,6 @@ public interface CataloguesReceptionContrat {
 
         // Act
         Map<DenreeId, ConversionsDenree> parNom = denrees().rechercher(locataire(), "lait entier");
-        Map<DenreeId, ConversionsDenree> parCode = denrees().rechercher(locataire(), "cre-35");
 
         // Assert
         assertThat(parNom).containsOnlyKeys(new DenreeId(entier));
@@ -74,7 +73,7 @@ public interface CataloguesReceptionContrat {
             assertThat(denree.nom()).isEqualTo("Lait entier 3,25 %");
             assertThat(denree.unitePrincipale()).isEqualTo(new UniteId(litre));
         });
-        assertThat(parCode).containsOnlyKeys(new DenreeId(creme));
+        assertThat(denrees().rechercher(locataire(), "cre-35")).containsOnlyKeys(new DenreeId(creme));
         assertThat(denrees().rechercher(locataire(), "retiré")).isEmpty();
         assertThat(denrees().rechercher(new LocataireId(UUID.randomUUID()), "lait")).isEmpty();
     }

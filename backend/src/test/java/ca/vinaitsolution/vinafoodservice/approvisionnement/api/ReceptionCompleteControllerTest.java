@@ -7,8 +7,6 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -497,24 +495,59 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"lieux", "substituts", "contenu", "depot"})
-    void doitTaireLesListesEtLesPhotosHorsDeLaPorteeDuSite(String route) throws Exception {
+    @Test
+    void doitTaireLesLieuxHorsDeLaPorteeDuSite() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
+                "approvisionnement.recevoir");
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/lieux"), ailleurs);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTaireLesSubstitutsHorsDeLaPorteeDuSite() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
+                "approvisionnement.recevoir");
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/substituts").param("recherche", "poitrine"), ailleurs);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTaireLaPhotoHorsDeLaPorteeDuSite() throws Exception {
         // Arrange
         String commande = commencee();
         String photo = photographiee(commande);
         String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
                 "approvisionnement.recevoir");
-        MockHttpServletRequestBuilder requete = switch (route) {
-            case "lieux" -> get(reception(commande) + "/lieux");
-            case "substituts" -> get(reception(commande) + "/substituts").param("recherche", "poitrine");
-            case "contenu" -> get(reception(commande) + "/photos/" + photo + "/contenu");
-            default -> post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos").contentType(MediaType.IMAGE_PNG)
-                    .content(PhotosEssai.png());
-        };
 
         // Act
-        ResultActions reponse = envoyer(requete, ailleurs);
+        ResultActions reponse = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), ailleurs);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRefuserLeDepotDUnePhotoHorsDeLaPorteeDuSite() throws Exception {
+        // Arrange
+        String commande = commencee();
+        String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
+                "approvisionnement.recevoir");
+
+        // Act
+        ResultActions reponse = envoyer(post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos")
+                .contentType(MediaType.IMAGE_PNG).content(PhotosEssai.png()), ailleurs);
 
         // Assert
         reponse.andExpect(status().isNotFound());
@@ -577,7 +610,8 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
 
     @Test
     void doitTaireLaPhotoAUnAutreFournisseur() throws Exception {
-        // Arrange : le jeton rattaché à un fournisseur n'a qu'un rattachement à la fois (même sujet pour les mêmes permissions).
+        // Arrange
+        // le jeton rattaché à un fournisseur n'a qu'un rattachement à la fois (même sujet pour les mêmes permissions).
         String commande = commencee();
         String photo = photographiee(commande);
         String sud = Jetons.porteurRattache(jeu.locataire(), jeu.cout.sud, "approvisionnement.lire", "tarification.lire");

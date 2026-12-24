@@ -4,9 +4,12 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.doublure.PhotosEssai;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FormatPhoto;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.ByteBuffer;
@@ -15,6 +18,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -114,7 +118,8 @@ class AdmissionPhotoTest {
 
     @Test
     void doitCouperALaPremiereFinDImageEtRetirerLesImagesSecondaires() {
-        // Arrange : une seconde image (MPF, carte de gain) avec son propre Exif suit la fin de la première.
+        // Arrange
+        // une seconde image (MPF, carte de gain) avec son propre Exif suit la fin de la première.
         byte[] jpeg = PhotosEssai.jpeg();
         byte[] secondaire = PhotosEssai.jpeg(PhotosEssai.segment(0xE1, "Exif " + PhotosEssai.SECRET));
         byte[] avecSecondaire = PhotosEssai.concatener(jpeg, secondaire);
@@ -128,7 +133,8 @@ class AdmissionPhotoTest {
 
     @Test
     void doitRetirerLesMetadonneesPlaceesEntreLesPassesDUnJpegProgressif() {
-        // Arrange : trame, passe 1, Exif, nouvelle table, passe 2, fin.
+        // Arrange
+        // trame, passe 1, Exif, nouvelle table, passe 2, fin.
         byte[] trame = PhotosEssai.sof(2, 2);
         byte[] passe = PhotosEssai.segment(0xDA, new byte[] {1, 2, 3});
         byte[] donnees = {0x11, (byte) 0xFF, 0x00, (byte) 0xFF, (byte) 0xD3, 0x22};
@@ -203,15 +209,26 @@ class AdmissionPhotoTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"JPEG, 1, 1", "JPEG, 12000, 10", "JPEG, 10, 12000", "JPEG, 7071, 7071", "PNG, 1, 1", "PNG, 12000, 10", "PNG, 10, 12000",
-        "PNG, 7071, 7071"})
-    void doitAdmettreDesDimensionsAuxBornes(FormatPhoto format, int largeur, int hauteur) {
+    @CsvSource({"1, 1", "12000, 10", "10, 12000", "7071, 7071"})
+    void doitAdmettreUnJpegAuxDimensionsAuxBornes(int largeur, int hauteur) {
         // Arrange
-        byte[] photo = format == FormatPhoto.JPEG ? PhotosEssai.jpeg(PhotosEssai.sof(largeur, hauteur))
-                : PhotosEssai.png(PhotosEssai.ihdr(largeur, hauteur), PhotosEssai.idat(), PhotosEssai.iend());
+        byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.sof(largeur, hauteur));
 
         // Act
-        String code = code(photo);
+        String code = code(jpeg);
+
+        // Assert
+        assertThat(code).isEqualTo("admise");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, 1", "12000, 10", "10, 12000", "7071, 7071"})
+    void doitAdmettreUnPngAuxDimensionsAuxBornes(int largeur, int hauteur) {
+        // Arrange
+        byte[] png = PhotosEssai.png(PhotosEssai.ihdr(largeur, hauteur), PhotosEssai.idat(), PhotosEssai.iend());
+
+        // Act
+        String code = code(png);
 
         // Assert
         assertThat(code).isEqualTo("admise");
@@ -348,19 +365,15 @@ class AdmissionPhotoTest {
         assertThat(code).isEqualTo(AdmissionPhoto.ILLISIBLE);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"sansFin", "signatureSeule", "tropLong", "demesure"})
-    void doitRefuserUnPngTronqueOuAuMorceauTropLong(String cas) {
-        // Arrange
-        byte[] png = switch (cas) {
-            case "sansFin" -> Arrays.copyOf(PhotosEssai.png(), PhotosEssai.png().length - 12);
-            case "signatureSeule" -> PhotosEssai.SIGNATURE_PNG.clone();
-            case "tropLong" -> PhotosEssai.png(ByteBuffer.allocate(12).putInt(1).put("IHDR".getBytes(StandardCharsets.US_ASCII))
-                    .putInt(0).array());
-            default -> PhotosEssai.png(ByteBuffer.allocate(12).putInt(-1).put("IHDR".getBytes(StandardCharsets.US_ASCII)).putInt(0)
-                    .array());
-        };
+    static Stream<byte[]> pngTronques() {
+        return Stream.of(Arrays.copyOf(PhotosEssai.png(), PhotosEssai.png().length - 12), PhotosEssai.SIGNATURE_PNG.clone(),
+                PhotosEssai.png(ByteBuffer.allocate(12).putInt(1).put("IHDR".getBytes(StandardCharsets.US_ASCII)).putInt(0).array()),
+                PhotosEssai.png(ByteBuffer.allocate(12).putInt(-1).put("IHDR".getBytes(StandardCharsets.US_ASCII)).putInt(0).array()));
+    }
 
+    @ParameterizedTest
+    @MethodSource("pngTronques")
+    void doitRefuserUnPngTronqueOuAuMorceauTropLong(byte[] png) {
         // Act
         String code = code(png);
 
@@ -383,7 +396,8 @@ class AdmissionPhotoTest {
 
     @Test
     void doitAdmettreUnePhotoDeTailleMaximale() {
-        // Arrange : SOI, SOF0, SOS, données de remplissage, EOI : exactement 5 Mio.
+        // Arrange
+        // SOI, SOF0, SOS, données de remplissage, EOI : exactement 5 Mio.
         byte[] tete = assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, PhotosEssai.sof(1, 1), PhotosEssai.segment(0xDA, new byte[] {1}));
         byte[] photo = new byte[AdmissionPhoto.TAILLE_MAXIMALE];
         System.arraycopy(tete, 0, photo, 0, tete.length);
@@ -419,21 +433,20 @@ class AdmissionPhotoTest {
         assertThatThrownBy(() -> AdmissionPhoto.empreinte("SHA-0", photo)).isInstanceOf(IllegalStateException.class);
     }
 
-    @ParameterizedTest
-    @CsvSource({"png, PNG", "jpeg, JPEG", "tronque, ''"})
-    void doitReconnaitreLeFormatParSesOctets(String cas, String attendu) {
-        // Arrange
-        byte[] photo = switch (cas) {
-            case "png" -> PhotosEssai.png();
-            case "jpeg" -> PhotosEssai.jpeg();
-            default -> new byte[] {(byte) 0xFF, (byte) 0xD8};
-        };
+    static Stream<Arguments> formatsParOctets() {
+        return Stream.of(Arguments.of(PhotosEssai.png(), Optional.of(FormatPhoto.PNG)),
+                Arguments.of(PhotosEssai.jpeg(), Optional.of(FormatPhoto.JPEG)),
+                Arguments.of(new byte[] {(byte) 0xFF, (byte) 0xD8}, Optional.empty()));
+    }
 
+    @ParameterizedTest
+    @MethodSource("formatsParOctets")
+    void doitReconnaitreLeFormatParSesOctets(byte[] photo, Optional<FormatPhoto> attendu) {
         // Act
         Optional<FormatPhoto> format = FormatPhoto.detecter(photo);
 
         // Assert
-        assertThat(format).isEqualTo(attendu.isEmpty() ? Optional.empty() : Optional.of(FormatPhoto.valueOf(attendu)));
+        assertThat(format).isEqualTo(attendu);
     }
 
     @ParameterizedTest
@@ -487,16 +500,17 @@ class AdmissionPhotoTest {
         assertThat(admise.octets()).containsExactly(1, 2, 3);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"format", "octets", "empreinte"})
-    void doitExigerChaqueAttributDUnePhotoAdmise(String absent) {
-        // Arrange
-        FormatPhoto format = "format".equals(absent) ? null : FormatPhoto.PNG;
-        byte[] octets = "octets".equals(absent) ? null : new byte[] {1};
-        String empreinte = "empreinte".equals(absent) ? null : "e";
+    static Stream<ThrowingCallable> photosAdmisesIncompletes() {
+        byte[] octets = {1};
+        return Stream.of(() -> new PhotoAdmise(null, octets, "e"), () -> new PhotoAdmise(FormatPhoto.PNG, null, "e"),
+                () -> new PhotoAdmise(FormatPhoto.PNG, octets, null));
+    }
 
+    @ParameterizedTest
+    @MethodSource("photosAdmisesIncompletes")
+    void doitExigerChaqueAttributDUnePhotoAdmise(ThrowingCallable construction) {
         // Act & Assert
-        assertThatThrownBy(() -> new PhotoAdmise(format, octets, empreinte)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(construction).isInstanceOf(NullPointerException.class);
     }
 
     private static byte[] assembler(byte[]... morceaux) {

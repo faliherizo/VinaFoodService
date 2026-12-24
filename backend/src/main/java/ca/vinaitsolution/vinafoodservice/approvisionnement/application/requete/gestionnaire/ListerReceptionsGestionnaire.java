@@ -6,9 +6,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.L
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.ListerReceptionsRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.CommandeVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionResumeVue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvancementReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 
 import java.util.Map;
@@ -29,9 +29,9 @@ public class ListerReceptionsGestionnaire {
     public Page<ReceptionResumeVue> traiter(ListerReceptionsRequete requete) {
         Page<CommandeVue> envoyees = commandes.traiter(new ListerCommandesRequete(requete.locataire(), new CriteresCommandes.Filtres(
                 requete.site(), requete.fournisseur(), Optional.of(EtatCommandeFournisseur.ENVOYEE)), requete.pagination()));
-        Map<CommandeId, EtatReceptionCommande> etats = receptions.etats(requete.locataire(), envoyees.elements().stream()
+        Map<CommandeId, AvancementReception> etats = receptions.etats(requete.locataire(), envoyees.elements().stream()
                 .map(commande -> new CommandeId(commande.id())).collect(Collectors.toSet()));
         return envoyees.convertir(commande -> new ReceptionResumeVue(commande, Optional.ofNullable(etats.get(new CommandeId(commande.id())))
-                .orElse(EtatReceptionCommande.A_RECEVOIR).name()));
+                .orElse(AvancementReception.A_RECEVOIR).name()));
     }
 }

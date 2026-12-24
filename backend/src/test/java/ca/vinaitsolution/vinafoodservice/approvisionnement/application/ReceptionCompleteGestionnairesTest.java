@@ -27,6 +27,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Photo de non-conformité côté application (VF-91, ADR 0203) : la portée est vérifiée avant toute lecture des octets ; le binaire
@@ -98,14 +99,18 @@ class ReceptionCompleteGestionnairesTest {
         AjouterPhotoConstatGestionnaire refuse = gestionnaire(TOUT_LE_TENANT, new InscriptionRefusee());
         AjouterPhotoConstatCommande commande = commande(reception, PhotosEssai.png());
 
-        // Act & Assert
-        assertThatThrownBy(() -> refuse.traiter(commande)).isInstanceOf(IllegalStateException.class);
+        // Act
+        Throwable echec = catchThrowable(() -> refuse.traiter(commande));
+
+        // Assert
+        assertThat(echec).isInstanceOf(IllegalStateException.class);
         assertThat(stockage.lire(new BinairePhotoVue(locataire.valeur(), reception.id().valeur(), PHOTO, "image/png"))).isEmpty();
     }
 
     @Test
     void doitRefuserHorsPorteeAvantDeLireLesOctets() {
-        // Arrange : des octets vides seraient refusés (400) s'ils étaient lus.
+        // Arrange
+        // des octets vides seraient refusés (400) s'ils étaient lus.
         Reception reception = nonConforme();
         AjouterPhotoConstatGestionnaire horsPortee = gestionnaire(AUCUN_SITE, receptions);
         AjouterPhotoConstatCommande commande = commande(reception, new byte[0]);
