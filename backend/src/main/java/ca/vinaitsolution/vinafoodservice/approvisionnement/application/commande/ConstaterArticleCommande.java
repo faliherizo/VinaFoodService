@@ -51,10 +51,5 @@ public record ConstaterArticleCommande(Article article, Saisie saisie, VersionAg
      */
     public record SaisieSubstitution(Optional<String> description, Optional<BigDecimal> prix, boolean estAcceptee, Optional<DenreeId> denree,
                                      Optional<ArticleId> article) {
-
-        /** Substitution décrite seulement (VF-10). */
-        public SaisieSubstitution(Optional<String> description, Optional<BigDecimal> prix, boolean estAcceptee) {
-            this(description, prix, estAcceptee, Optional.empty(), Optional.empty());
-        }
     }
 }

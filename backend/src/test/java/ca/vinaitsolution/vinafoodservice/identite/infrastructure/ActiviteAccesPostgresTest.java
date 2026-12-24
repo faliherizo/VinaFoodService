@@ -50,6 +50,7 @@ class ActiviteAccesPostgresTest extends IntegrationPostgres implements ActiviteA
             "LectureCommandeController#telechargerBonCommande", "un bon de commande à la fois, déjà lisible à l'écran",
             "PiecesJointesDemandeController#telechargerPieceJointeDemande", "une pièce jointe à la fois",
             "ContenuPhotoController#lire", "une photo de recette à la fois",
+            "ReceptionCompleteController#contenu", "une photo de non-conformité à la fois (VF-91)",
             "GabaritsRepriseController#telechargerGabaritReprise", "gabarit vide, sans donnée du tenant",
             "RapportLotRepriseController#telechargerRapportLotReprise", "rapport des lignes d'un lot que l'utilisateur a déposé",
             "PrefactureController#exporter", "préfactures de la plateforme, hors tenant");

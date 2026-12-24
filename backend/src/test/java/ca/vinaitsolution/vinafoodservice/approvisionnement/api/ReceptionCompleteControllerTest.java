@@ -401,6 +401,18 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitNeRienProposerSansRecherche() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/substituts"), receveur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.substituts", hasSize(0)));
+    }
+
+    @Test
     void doitNeRienProposerPourUneRechercheTropLongue() throws Exception {
         // Arrange
         String commande = commencee();

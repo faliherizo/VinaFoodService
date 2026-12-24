@@ -104,6 +104,43 @@ class AdmissionPhotoTest {
         assertThat(PhotosEssai.contient(nettoyes, PhotosEssai.SECRET)).isFalse();
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0x02, 0xB0, 0xD8})
+    void doitRetirerUnSegmentReserve(int marqueur) {
+        // Arrange
+        byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.segment(marqueur, PhotosEssai.SECRET));
+
+        // Act
+        byte[] nettoyes = AdmissionPhoto.admettre(jpeg).octets();
+
+        // Assert
+        assertThat(nettoyes).isEqualTo(PhotosEssai.jpeg(new byte[0]));
+    }
+
+    @Test
+    void doitRetirerUnApp14TropCourtPourSonIdentifiant() {
+        // Arrange
+        byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.segment(0xEE, "Ad"));
+
+        // Act
+        byte[] nettoyes = AdmissionPhoto.admettre(jpeg).octets();
+
+        // Assert
+        assertThat(nettoyes).isEqualTo(PhotosEssai.jpeg(new byte[0]));
+    }
+
+    @Test
+    void doitGarderLesConditionsDuCodageArithmetique() {
+        // Arrange
+        byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.segment(0xCC, new byte[] {0, 1}));
+
+        // Act
+        byte[] nettoyes = AdmissionPhoto.admettre(jpeg).octets();
+
+        // Assert
+        assertThat(nettoyes).isEqualTo(jpeg);
+    }
+
     @Test
     void doitRetirerUnEnteteJfifTronque() {
         // Arrange
@@ -182,7 +219,7 @@ class AdmissionPhotoTest {
     @ValueSource(strings = {
         "FFD8FFD9", "FFD8FF", "FFD8FFDB", "FFD8FFDB00", "FFD8FFDB0001", "FFD8FFDB0005AA", "FFD8FFE00002", "FFD8FFE000021234",
         "FFD8FFDA0003011122", "FFD8FFDA00030111FF", "FFD8FFC00004AABB", "FFD8FFDA0003011122FFD9",
-        "FFD8FFDB000300FFDA0003011122FFD9"
+        "FFD8FFDB000300FFDA0003011122FFD9", "FFD8FFC0000B080001000101011100FFDA0003011122"
     })
     void doitRefuserUnJpegTronqueSansDonneesOuMalForme(String hexadecimal) {
         // Arrange

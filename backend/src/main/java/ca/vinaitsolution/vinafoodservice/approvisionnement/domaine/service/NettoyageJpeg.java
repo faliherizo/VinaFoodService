@@ -119,8 +119,8 @@ final class NettoyageJpeg {
                 || marqueur >= TABLES_PREMIERE && marqueur <= TABLES_DERNIERE || marqueur == DEBUT_PASSE;
     }
 
+    /** Appelée sur un segment de l'image seulement : l'extension (JPG) en est déjà exclue. */
     private static boolean estTrame(int marqueur) {
-        return marqueur >= TRAME_PREMIERE && marqueur <= TRAME_DERNIERE && marqueur != TABLE_HUFFMAN && marqueur != EXTENSION
-                && marqueur != CODAGE_ARITHMETIQUE;
+        return marqueur >= TRAME_PREMIERE && marqueur <= TRAME_DERNIERE && marqueur != TABLE_HUFFMAN && marqueur != CODAGE_ARITHMETIQUE;
     }
 }

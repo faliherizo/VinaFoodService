@@ -96,8 +96,9 @@ public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
                 articles.getOrDefault((UUID) colonnes[0], List.of()))).toList();
     }
 
+    /** Nombre de réceptions attestées : la jointure externe rend au moins une ligne, la somme n'est jamais nulle. */
     private static boolean estAttestee(Object[] colonnes) {
-        return colonnes[5] != null && ((Number) colonnes[5]).longValue() > 0;
+        return ((Number) colonnes[5]).longValue() > 0;
     }
 
     private static CommandeRecuePublieeVue.Article article(Object[] colonnes, boolean estAttestee) {

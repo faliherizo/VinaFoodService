@@ -83,11 +83,6 @@ public class ConstatReceptionJpa {
      * (nul pour une substitution décrite seulement, VF-91).
      */
     public record Substitution(String description, BigDecimal prix, Boolean acceptee, Produit produit) {
-
-        /** Substitution décrite seulement. */
-        public Substitution(String description, BigDecimal prix, Boolean acceptee) {
-            this(description, prix, acceptee, null);
-        }
     }
 
     /** Produit d'une autre denrée livré à la place (VF-91) : denrée, nom, unité, article, code, format, facteur et prix convenu. */
@@ -104,11 +99,6 @@ public class ConstatReceptionJpa {
 
     /** Péremption, numéro de lot du fournisseur et lieu de stockage (facultatifs), auteur et instant de la saisie. */
     public record Saisie(LocalDate peremptionLe, String numeroLot, UUID lieuId, Acte acte) {
-
-        /** Saisie sans lieu. */
-        public Saisie(LocalDate peremptionLe, String numeroLot, String par, Instant le) {
-            this(peremptionLe, numeroLot, null, new Acte(par, le));
-        }
 
         public String par() {
             return acte.par();

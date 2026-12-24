@@ -16,6 +16,8 @@ réception commencée sur le bon BL-88412. Les photos de non-conformité, au cor
 ```gherkin
 # language: fr
 Fonctionnalité: Réception complète
+
+  Contexte:
     Étant donné un tenant inscrit
     Et « pilote » a effectué « les catalogues du catalogue désignés » du jeu « catalogue »
     Et « pilote » a effectué « le fournisseur Distribution Nord » du jeu « catalogue »
