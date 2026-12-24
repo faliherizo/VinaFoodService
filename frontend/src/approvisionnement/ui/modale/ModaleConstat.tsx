@@ -6,10 +6,13 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
-import { useActionReception } from "../../application/cas-utilisation/useReceptions";
-import type { ArticleReception, MotifRetour, PropositionAvis, Reception, SaisieConstat } from "../../domaine/modele/Reception";
+import { useActionReception, useLieuxReception } from "../../application/cas-utilisation/useReceptions";
+import type {
+  ArticleReception, MotifRetour, PropositionAvis, Reception, SaisieConstat, Substitut, Substitution,
+} from "../../domaine/modele/Reception";
 import { quantiteSaisie } from "../../domaine/regle/commandes";
-import { prixSaisi } from "../../domaine/regle/receptions";
+import { prixSaisi, substitutDuProduit } from "../../domaine/regle/receptions";
+import { SelecteurSubstitut } from "../composant/SelecteurSubstitut";
 
 const INVALIDE = "commun.validation.invalide";
 const QUANTITE_INVALIDE = "approvisionnement.reception.quantite-invalide";
@@ -44,13 +47,20 @@ interface Choix {
   readonly estConforme: boolean;
   readonly estSubstitue: boolean;
   readonly estAcceptee: boolean;
+  /** Article du fournisseur livré à la place (VF-91) ; `null` : substitution décrite seulement. */
+  readonly substitut: Substitut | null;
 }
 
 function choixInitial(article: ArticleReception, proposition: PropositionAvis | null): Choix {
-  const constat = article.constat;
-  const substitution = constat?.substitution ?? null;
-  return { estConforme: (constat?.quantiteRetournee ?? 0) === 0, estSubstitue: substitution !== null || proposition?.codeSubstitut != null,
-    estAcceptee: substitution?.estAcceptee ?? true };
+  const substitution = article.constat?.substitution ?? null;
+  return { estConforme: (article.constat?.quantiteRetournee ?? 0) === 0,
+    estSubstitue: substitution !== null || proposition?.codeSubstitut != null, ...choixSubstitution(substitution) };
+}
+
+/** Décision et article substitué du dernier constat ; sans substitution, acceptée par défaut et sans article. */
+function choixSubstitution(substitution: Substitution | null): Pick<Choix, "estAcceptee" | "substitut"> {
+  return substitution === null ? { estAcceptee: true, substitut: null }
+    : { estAcceptee: substitution.estAcceptee, substitut: substitutDuProduit(substitution.produit) };
 }
 
 /** Valeurs initiales des champs : le dernier constat, sinon la proposition de l'avis, sinon la quantité commandée. */
@@ -107,9 +117,12 @@ function lireSaisie(formulaire: FormData, choix: Choix): SaisieConstat | ErreurA
     ...refusSi(retournee === null, "quantiteRetournee", QUANTITE_INVALIDE),
     ...refusSi(prix === null, "substitution.prix", "approvisionnement.reception.prix-invalide")];
   if (erreurs.length > 0) return new ErreurApi(400, INVALIDE, erreurs);
+  const substitut = choix.substitut;
   return { quantiteLivree: livree, estConforme: choix.estConforme, motifRetourId: choix.estConforme ? "" : texte("motifRetourId"),
-    quantiteRetournee: retournee ?? null, peremptionLe: texte("peremptionLe"), numeroLot: texte("numeroLot"), substitution: choix.estSubstitue
-      ? { description: texte("substitution.description"), prix: prix ?? null, estAcceptee: choix.estAcceptee } : null };
+    quantiteRetournee: retournee ?? null, peremptionLe: texte("peremptionLe"), numeroLot: texte("numeroLot"),
+    lieuStockageId: texte("lieuStockageId"), substitution: choix.estSubstitue
+      ? { description: texte("substitution.description"), prix: prix ?? null, estAcceptee: choix.estAcceptee,
+        produit: substitut === null ? null : { denreeId: substitut.denreeId, articleId: substitut.articleId } } : null };
 }
 
 /** Champs de la non-conformité : motif du référentiel du tenant (en vigueur) et quantité retournée. */
@@ -129,19 +142,34 @@ function ChampsRetour({ article, motifs, erreur }: { readonly article: ArticleRe
   );
 }
 
-/** Champs de la substitution : produit livré à la place, prix s'il diffère, décision du chef. */
-function ChampsSubstitution({ article, erreur, estAcceptee, onDecider, description }: { readonly article: ArticleReception;
-  readonly erreur: unknown; readonly estAcceptee: boolean; readonly onDecider: (valeur: boolean) => void; readonly description: string }) {
+interface ProprietesSubstitution {
+  readonly commandeId: string;
+  readonly article: ArticleReception;
+  readonly erreur: unknown;
+  readonly choix: Choix;
+  readonly onChoisir: (choix: Choix) => void;
+  readonly description: string;
+}
+
+/**
+ * Champs de la substitution : article du fournisseur livré à la place (VF-91, facultatif), description (facultative une fois l'article
+ * choisi), prix s'il diffère, décision du chef.
+ */
+function ChampsSubstitution({ commandeId, article, erreur, choix, onChoisir, description }: ProprietesSubstitution) {
   const { t } = useTranslation();
   const substitution = article.constat?.substitution ?? null;
   return (
     <>
+      <SelecteurSubstitut commandeId={commandeId} article={article} choisi={choix.substitut} erreur={erreur}
+        onChoisir={(substitut) => onChoisir({ ...choix, substitut })} />
       <ChampFormulaire libelle={t("approvisionnement.reception.constat.description")} nom="substitution.description" erreur={erreur}
+        {...(choix.substitut === null ? {} : { aide: t("approvisionnement.reception.constat.aideDescription") })}
         valeurInitiale={description} />
       <ChampFormulaire libelle={t("approvisionnement.reception.constat.prix")} nom="substitution.prix" erreur={erreur}
         aide={t("approvisionnement.reception.constat.aidePrix")}
         valeurInitiale={substitution?.prix === null || substitution?.prix === undefined ? "" : String(substitution.prix)} />
-      <ChoixBinaire legende={t("approvisionnement.reception.constat.decision")} nom="decision" valeur={estAcceptee} onChanger={onDecider}
+      <ChoixBinaire legende={t("approvisionnement.reception.constat.decision")} nom="decision" valeur={choix.estAcceptee}
+        onChanger={(estAcceptee) => onChoisir({ ...choix, estAcceptee })}
         oui={t("approvisionnement.reception.constat.accepter")} non={t("approvisionnement.reception.constat.refuser")}
         aide={t("approvisionnement.reception.constat.aideRefus")} />
     </>
@@ -164,7 +192,23 @@ function ErreursNonAffichees({ erreur, visibles }: { readonly erreur: Error; rea
   );
 }
 
+/** Lieu de stockage du site où ranger le lot reçu (VF-91) : proposé une fois les lieux lus, pour que le choix enregistré s'affiche. */
+function ChampLieu({ commandeId, article, erreur }: { readonly commandeId: string; readonly article: ArticleReception;
+  readonly erreur: unknown }) {
+  const { t } = useTranslation();
+  const lieux = useLieuxReception(commandeId);
+  if (lieux.isError) return <AlerteErreur erreur={lieux.error} />;
+  if (!lieux.isSuccess) return <p role="status">{t("commun.chargement")}</p>;
+  return (
+    <ChampSelection libelle={t("approvisionnement.reception.constat.lieu")} nom="lieuStockageId" erreur={erreur}
+      aide={t("approvisionnement.reception.constat.aideLieu")} optionVide={t("approvisionnement.reception.constat.aucunLieu")}
+      options={lieux.data.map((lieu) => ({ valeur: lieu.id, libelle: lieu.nom === "" ? lieu.code : `${lieu.nom} (${lieu.code})` }))}
+      valeurInitiale={article.constat?.lieuStockageId ?? ""} />
+  );
+}
+
 interface ProprietesChamps {
+  readonly commandeId: string;
   readonly article: ArticleReception;
   readonly motifs: readonly MotifRetour[];
   readonly erreur: Error | null;
@@ -173,8 +217,8 @@ interface ProprietesChamps {
   readonly onChoisir: (choix: Choix) => void;
 }
 
-/** Champs du constat : quantité livrée, qualité (et retour), substitution, péremption et lot du fournisseur. */
-function ChampsConstat({ article, motifs, erreur, choix, initiales, onChoisir }: ProprietesChamps) {
+/** Champs du constat : quantité livrée, qualité (et retour), substitution, péremption, lot du fournisseur et lieu de stockage. */
+function ChampsConstat({ commandeId, article, motifs, erreur, choix, initiales, onChoisir }: ProprietesChamps) {
   const { t } = useTranslation();
   return (
     <>
@@ -188,25 +232,27 @@ function ChampsConstat({ article, motifs, erreur, choix, initiales, onChoisir }:
       <label className="case"><input type="checkbox" checked={choix.estSubstitue}
         onChange={(evenement) => onChoisir({ ...choix, estSubstitue: evenement.currentTarget.checked })} />
         {t("approvisionnement.reception.constat.estSubstitue")}</label>
-      {choix.estSubstitue && <ChampsSubstitution article={article} erreur={erreur} estAcceptee={choix.estAcceptee}
-        description={initiales.description} onDecider={(estAcceptee) => onChoisir({ ...choix, estAcceptee })} />}
+      {choix.estSubstitue && <ChampsSubstitution commandeId={commandeId} article={article} erreur={erreur} choix={choix}
+        description={initiales.description} onChoisir={onChoisir} />}
       <ChampFormulaire libelle={t("approvisionnement.reception.constat.peremption")} nom="peremptionLe" type="date" erreur={erreur}
         valeurInitiale={initiales.peremptionLe} />
       <ChampFormulaire libelle={t("approvisionnement.reception.constat.numeroLot")} nom="numeroLot" erreur={erreur}
         aide={t("approvisionnement.reception.constat.aideNumeroLot")} valeurInitiale={initiales.numeroLot} />
+      <ChampLieu commandeId={commandeId} article={article} erreur={erreur} />
     </>
   );
 }
 
 /** Champs affichés selon les choix : un refus porté par un champ masqué est annoncé en alerte. */
 function champsVisibles(choix: Choix): readonly string[] {
-  return ["quantiteLivree", "peremptionLe", "numeroLot", ...(choix.estConforme ? [] : ["motifRetourId", "quantiteRetournee"]),
-    ...(choix.estSubstitue ? ["substitution.description", "substitution.prix"] : [])];
+  return ["quantiteLivree", "peremptionLe", "numeroLot", "lieuStockageId",
+    ...(choix.estConforme ? [] : ["motifRetourId", "quantiteRetournee"]),
+    ...(choix.estSubstitue ? ["substitution.description", "substitution.prix", "substitution.articleId"] : [])];
 }
 
 /**
- * Constat d'un article (EF-39 à EF-41) : quantité livrée, qualité, retour, substitution, péremption et lot du fournisseur (VF-55), sur
- * la version lue. Un article encore à constater reprend ce que l'avis du fournisseur annonce (VF-53) ; rien n'est envoyé avant
+ * Constat d'un article (EF-39 à EF-41) : quantité livrée, qualité, retour, substitution (par un article du fournisseur, VF-91),
+ * péremption, lot du fournisseur (VF-55) et lieu de stockage (VF-91), sur la version lue. Un article encore à constater reprend ce que l'avis du fournisseur annonce (VF-53) ; rien n'est envoyé avant
  * « Enregistrer ».
  */
 export function ModaleConstat({ reception, article, motifs, proposition, onEnregistre, onFermer }: Proprietes) {
@@ -227,7 +273,7 @@ export function ModaleConstat({ reception, article, motifs, proposition, onEnreg
     <ModaleDialogue titre={t("approvisionnement.reception.constat.titre", { denree: article.denree })} onFermer={onFermer}>
       <form onSubmit={envoyer} noValidate className="formulaire-constat">
         {proposition !== null && <MentionProposition proposition={proposition} />}
-        <ChampsConstat article={article} motifs={motifs} erreur={erreur} choix={choix} initiales={valeurs} onChoisir={setChoix} />
+        <ChampsConstat commandeId={reception.commande.id} article={article} motifs={motifs} erreur={erreur} choix={choix} initiales={valeurs} onChoisir={setChoix} />
         {erreur !== null && <ErreursNonAffichees erreur={erreur} visibles={champsVisibles(choix)} />}
         <div className="actions">
           <button type="submit" className="principal" disabled={action.isPending}>{t("approvisionnement.reception.constat.enregistrer")}</button>

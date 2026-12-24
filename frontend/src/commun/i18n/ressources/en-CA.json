@@ -984,7 +984,21 @@
       "finance.transfert.lot-invalide": "Choose a lot in stock, once per line.",
       "finance.transfert.lots-excedent": "Lot quantities exceed the line quantity.",
       "finance.transfert.lot-insuffisant": "The lot no longer has enough quantity available.",
-      "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site."
+      "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site.",
+      "approvisionnement.reception.lieu-inconnu": "This storage location does not exist or is no longer in effect.",
+      "approvisionnement.reception.lieu-sans-lot": "A storage location applies only to a kept item.",
+      "approvisionnement.reception.substitut-incomplet": "Choose the food item delivered instead, or remove it.",
+      "approvisionnement.reception.substitut-inconnu": "This food item is not in the supplier's catalogue.",
+      "approvisionnement.reception.sans-reliquat": "Everything is delivered: there is no backorder to wait for.",
+      "approvisionnement.reception.motif-solde-invalide": "Enter the reason for closing, from 1 to 500 characters.",
+      "approvisionnement.reception.aucun-reliquat": "No backorder is expected for this order.",
+      "approvisionnement.reception.photo-taille-invalide": "The photo is over 5 MB or empty.",
+      "approvisionnement.reception.photo-format-invalide": "Choose a JPEG or PNG photo.",
+      "approvisionnement.reception.photo-illisible": "This photo cannot be read.",
+      "approvisionnement.reception.photo-sans-non-conformite": "A photo can only be attached to a non-conforming item.",
+      "approvisionnement.reception.plafond-photos": "This item already has 3 photos.",
+      "approvisionnement.reception.photo-requise": "Choose a photo.",
+      "approvisionnement.reception.photo-introuvable": "This photo cannot be found."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -5980,6 +5994,8 @@
         "A_RECEVOIR": "To receive",
         "EN_COURS": "In progress",
         "ATTESTEE": "Attested",
+        "RELIQUAT_ATTENDU": "Backorder expected",
+        "RELIQUAT_SOLDE": "Backorder closed",
         "INCONNU": "Unknown status"
       }
     },
@@ -6006,7 +6022,9 @@
         "commencer": "Start the receipt",
         "nonCommencee": "The receipt has not started.",
         "recu": "Slip {{numero}}, delivered on {{jour}}; receipt started by {{auteur}}.",
-        "ecarts": "Difference from the purchase order: {{manquants}} item(s) short, {{enTrop}} item(s) over."
+        "ecarts": "Difference from the purchase order: {{manquants}} item(s) short, {{enTrop}} item(s) over.",
+        "commencerSuivante": "Receive this delivery",
+        "suivante": "Delivery {{rang}}: enter the slip for the backorder delivery."
       },
       "article": {
         "liste": "Items of the order",
@@ -6027,7 +6045,13 @@
         "constater": "Record {{denree}}",
         "precedent": "Previous item",
         "suivant": "Next item",
-        "lot": "Supplier lot: {{lot}}"
+        "lot": "Supplier lot: {{lot}}",
+        "commandeeInitiale": "Originally ordered: {{quantite}}",
+        "restante": "Still to deliver: {{quantite}} × {{format}}",
+        "substitut": "Replaced by {{denree}} ({{code}}, {{format}})",
+        "ecartPrix": "Price difference: {{ecart}} per order unit ({{substitut}} versus {{commande}} agreed); per unit, {{unitaireSubstitut}} for {{facteurSubstitut}} versus {{unitaireCommande}} for {{facteurCommande}}",
+        "lieu": "Stored in: {{lieu}}",
+        "lieuNonNomme": "chosen storage location"
       },
       "constat": {
         "titre": "Record of {{denree}}",
@@ -6050,7 +6074,11 @@
         "peremption": "Expiry date (optional)",
         "enregistrer": "Save the record",
         "numeroLot": "Supplier lot (optional)",
-        "aideNumeroLot": "Number printed on the packaging: at most 40 characters (letters, digits, space, . _ / -). It follows the item into inventory."
+        "aideNumeroLot": "Number printed on the packaging: at most 40 characters (letters, digits, space, . _ / -). It follows the item into inventory.",
+        "lieu": "Storage location (optional)",
+        "aideLieu": "Where the kept item is stored; it follows the lot into inventory.",
+        "aucunLieu": "No location chosen",
+        "aideDescription": "Optional details on the product delivered instead."
       },
       "retours": {
         "legende": "Items returned to the supplier",
@@ -6073,7 +6101,9 @@
       "message": {
         "commencee": "Receipt started.",
         "constat": "Record of {{denree}} saved.",
-        "attestee": "Receipt attested."
+        "attestee": "Receipt attested.",
+        "photo": "Photo attached to the {{denree}} check.",
+        "soldee": "Backorder closed: the order is complete."
       },
       "avis": {
         "titre": "Supplier's delivery notice",
@@ -6099,6 +6129,43 @@
           "NON_COMMANDE": "Not ordered",
           "INCONNU": "Unknown discrepancy"
         }
+      },
+      "livraisons": {
+        "titre": "Previous deliveries",
+        "livraison": "Delivery {{rang}}: slip {{numero}}, delivered on {{jour}}",
+        "rang": "Delivery {{rang}}"
+      },
+      "photo": {
+        "titre": "Photos of the {{denree}} non-conformity",
+        "texte": "Photo {{rang}} of {{denree}}",
+        "fichier": "Photo of the {{denree}} non-conformity",
+        "aide": "JPEG or PNG, 5 MB at most; at most 3 photos per item.",
+        "joindre": "Attach the photo"
+      },
+      "reliquat": {
+        "restants_one": "{{count}} item is not fully delivered.",
+        "restants_other": "{{count}} items are not fully delivered.",
+        "attendre": "Wait for the backorder: the supplier will deliver the rest later",
+        "attendu": "Backorder expected: the rest of the order will be delivered later.",
+        "livraisonSuivante": "Receive the next delivery",
+        "solder": "Close the backorder",
+        "soldeTitre": "Close the backorder",
+        "soldeExplication": "The rest will not be delivered: the order is closed and the backorder is no longer expected.",
+        "motif": "Reason for closing",
+        "aideMotif": "From 1 to 500 characters.",
+        "solde": "Backorder closed by {{auteur}} on {{jour}}: {{motif}}"
+      },
+      "substitut": {
+        "legende": "Other food item delivered instead (optional)",
+        "recherche": "Search the catalogue for a food item",
+        "aideRecherche": "At least 2 characters: name, code or format.",
+        "tropCourt": "Type at least 2 characters to search.",
+        "resultats_one": "{{count}} food item found.",
+        "resultats_other": "{{count}} food items found.",
+        "option": "Choose {{denree}} ({{code}}, {{format}}) at {{prix}}",
+        "choisi": "Delivered instead: {{denree}} ({{code}}, {{format}}) at {{prix}}",
+        "ecart": "Price difference with the ordered item: {{ecart}}",
+        "retirer": "Remove the chosen food item"
       }
     }
   },

@@ -3,7 +3,8 @@ import type {
   Acte, Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
 } from "../approvisionnement/domaine/modele/Commande";
 import type {
-  ArticleReception, BonLivraison, EcartLivraison, FiltresReceptions, MotifRetour, Reception, ReceptionResume, SaisieConstat,
+  ArticleReception, BonLivraison, EcartLivraison, EtatReception, FiltresReceptions, LieuStockage, MotifRetour, Reception, ReceptionResume,
+  SaisieConstat, SaisieSubstitution, Substitut, Substitution,
 } from "../approvisionnement/domaine/modele/Reception";
 import { estModifiable } from "../approvisionnement/domaine/regle/commandes";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
@@ -29,6 +30,9 @@ export interface ContenuApprovisionnement {
   /** Réceptions commencées, par commande (VF-10) ; une commande envoyée sans réception est « à recevoir ». */
   readonly receptions?: readonly Reception[];
   readonly motifsRetour?: readonly MotifRetour[];
+  /** Lieux de stockage du site et substituts du fournisseur (VF-91). */
+  readonly lieux?: readonly LieuStockage[];
+  readonly substituts?: readonly Substitut[];
 }
 
 const RECEPTION_INTROUVABLE = "approvisionnement.reception.introuvable";
@@ -48,8 +52,17 @@ function lotSaisi(texte: string): string | null {
   return texte.trim() === "" ? null : texte.trim();
 }
 
+/** État de la liste : celui de la réception courante, ou l'état de son reliquat une fois attestée (VF-91). */
+function etatListe(reception: Reception | undefined): EtatReception {
+  if (reception === undefined) return "A_RECEVOIR";
+  if (reception.etat === "ATTESTEE" && reception.reliquat === "ATTENDU") return "RELIQUAT_ATTENDU";
+  if (reception.etat === "ATTESTEE" && reception.reliquat === "SOLDE") return "RELIQUAT_SOLDE";
+  return reception.etat;
+}
+
 export class ApprovisionnementMemoire implements ApprovisionnementGateway {
   private readonly commandes = new Map<string, Commande>();
+  private readonly photos = new Map<string, Blob>();
   private readonly canaux = new Map<string, Canal>();
   private readonly receptions = new Map<string, Reception>();
   /** Langues des bons téléchargés, dans l'ordre. */
@@ -164,7 +177,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     const retenues = [...this.commandes.values()].filter((commande) => commande.etat === "ENVOYEE"
       && (filtres.siteId === "" || commande.siteId === filtres.siteId)
       && (filtres.fournisseurId === "" || commande.fournisseurId === filtres.fournisseurId))
-      .map((commande): ReceptionResume => ({ commande, etat: this.receptions.get(commande.id)?.etat ?? "A_RECEVOIR" }));
+      .map((commande): ReceptionResume => ({ commande, etat: etatListe(this.receptions.get(commande.id)) }));
     return Promise.resolve({ elements: retenues.slice((page - 1) * TAILLE, page * TAILLE), page,
       totalPages: Math.ceil(retenues.length / TAILLE) });
   }
@@ -176,11 +189,13 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
   lireReception(commandeId: string): Promise<Reception> {
     const commande = this.commandes.get(commandeId);
     if (commande?.etat !== "ENVOYEE") return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
-    return Promise.resolve(this.receptions.get(commandeId) ?? { commande, etat: "A_RECEVOIR", version: 0, numeroBonLivraison: null,
+    return Promise.resolve(this.receptions.get(commandeId) ?? { commande, etat: "A_RECEVOIR", version: 0, rang: 1, reliquat: "AUCUN",
+      soldeReliquat: null, livraisonsPrecedentes: [], numeroBonLivraison: null,
       livreeLe: null, commencee: null, attestee: null, montantRetours: 0, remboursement: null, avis: null,
       articles: commande.lignesCommandees.filter((ligne) => ligne.quantite > 0).map((ligne): ArticleReception => ({
         denreeId: ligne.denreeId, denree: ligne.denree, uniteId: ligne.uniteId, codeProduit: ligne.codeProduit, format: ligne.format,
-        facteur: ligne.facteur, commandee: ligne.quantite, prix: ligne.prix, constat: null })) });
+        facteur: ligne.facteur, commandee: ligne.quantite, commandeeInitiale: ligne.quantite, prix: ligne.prix, restante: null,
+        constat: null, photos: [] })) });
   }
 
   async commencerReception(commandeId: string, bon: BonLivraison): Promise<void> {
@@ -189,7 +204,12 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
       ...(bon.livreeLe === "" ? [{ champ: "livreeLe", code: "approvisionnement.reception.livraison-invalide" }] : []),
     ];
     if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
-    if (this.receptions.has(commandeId)) throw new ErreurApi(409, "approvisionnement.reception.deja-commencee");
+    const courante = this.receptions.get(commandeId);
+    if (courante !== undefined && etatListe(courante) === "RELIQUAT_ATTENDU") {
+      this.receptions.set(commandeId, this.suivante(courante, bon));
+      return;
+    }
+    if (courante !== undefined) throw new ErreurApi(409, "approvisionnement.reception.deja-commencee");
     const reception = await this.lireReception(commandeId);
     this.receptions.set(commandeId, { ...reception, etat: "EN_COURS", numeroBonLivraison: bon.numeroBonLivraison.trim(),
       livreeLe: bon.livreeLe, commencee: this.acte() });
@@ -197,25 +217,17 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
 
   constaterArticle(commandeId: string, denreeId: string, saisie: SaisieConstat, version: number): Promise<void> {
     return this.modifierReception(commandeId, version, (reception) => {
-      if (saisie.quantiteLivree === null) {
-        throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteLivree", code: "approvisionnement.reception.quantite-invalide" }]);
-      }
-      if (!/^([A-Za-z0-9][A-Za-z0-9 ._/-]{0,39})?$/.test(saisie.numeroLot.trim())) {
-        throw new ErreurApi(400, INVALIDE, [{ champ: "numeroLot", code: "approvisionnement.reception.lot-invalide" }]);
-      }
-      if (!saisie.estConforme && saisie.motifRetourId === "") {
-        throw new ErreurApi(400, INVALIDE, [{ champ: "motifRetourId", code: "approvisionnement.reception.motif-requis" }]);
-      }
+      const livree = this.livreeValidee(saisie);
       const retournee = saisie.estConforme ? 0 : saisie.quantiteRetournee ?? 0;
-      if (retournee > saisie.quantiteLivree) {
-        throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteRetournee", code: "approvisionnement.reception.retour-superieur" }]);
-      }
-      const livree = saisie.quantiteLivree;
-      const articles = reception.articles.map((article) => (article.denreeId !== denreeId ? article : { ...article, constat: {
-        quantiteLivree: livree, quantiteRetournee: retournee, quantiteAcceptee: livree - retournee,
-        motifRetourId: saisie.estConforme ? null : saisie.motifRetourId, substitution: saisie.substitution,
-        peremptionLe: saisie.peremptionLe === "" ? null : saisie.peremptionLe, numeroLot: lotSaisi(saisie.numeroLot),
-        ecart: ecart(article.commandee, livree), saisie: this.acte() } }));
+      this.validerRetourEtLieu(saisie, livree, retournee);
+      const articles = reception.articles.map((article) => (article.denreeId !== denreeId ? article : { ...article,
+        restante: Math.max(0, article.commandee - livree), constat: {
+          quantiteLivree: livree, quantiteRetournee: retournee, quantiteAcceptee: livree - retournee,
+          motifRetourId: saisie.estConforme ? null : saisie.motifRetourId,
+          substitution: saisie.substitution === null ? null : this.substitution(saisie.substitution, article),
+          peremptionLe: saisie.peremptionLe === "" ? null : saisie.peremptionLe, numeroLot: lotSaisi(saisie.numeroLot),
+          lieuStockageId: saisie.lieuStockageId === "" ? null : saisie.lieuStockageId,
+          ecart: ecart(article.commandee, livree), saisie: this.acte() } }));
       if (articles.every((article) => article.denreeId !== denreeId)) {
         throw new ErreurApi(404, "approvisionnement.commande.ligne-introuvable");
       }
@@ -224,20 +236,126 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     });
   }
 
-  attesterReception(commandeId: string, version: number): Promise<void> {
+  /** Quantité livrée, lot du fournisseur et lieu connu : refusés comme le serveur. */
+  private livreeValidee(saisie: SaisieConstat): number {
+    if (saisie.quantiteLivree === null) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteLivree", code: "approvisionnement.reception.quantite-invalide" }]);
+    }
+    if (!/^([A-Za-z0-9][A-Za-z0-9 ._/-]{0,39})?$/.test(saisie.numeroLot.trim())) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "numeroLot", code: "approvisionnement.reception.lot-invalide" }]);
+    }
+    if (saisie.lieuStockageId !== "" && !(this.contenu.lieux ?? []).some((lieu) => lieu.id === saisie.lieuStockageId)) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "lieuStockageId", code: "approvisionnement.reception.lieu-inconnu" }]);
+    }
+    return saisie.quantiteLivree;
+  }
+
+  /** Motif d'une non-conformité, retour au plus égal au livré, lieu seulement pour ce qui est gardé. */
+  private validerRetourEtLieu(saisie: SaisieConstat, livree: number, retournee: number): void {
+    if (!saisie.estConforme && saisie.motifRetourId === "") {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "motifRetourId", code: "approvisionnement.reception.motif-requis" }]);
+    }
+    if (saisie.lieuStockageId !== "" && livree - retournee <= 0) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "lieuStockageId", code: "approvisionnement.reception.lieu-sans-lot" }]);
+    }
+    if (retournee > livree) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteRetournee", code: "approvisionnement.reception.retour-superieur" }]);
+    }
+  }
+
+  attesterReception(commandeId: string, version: number, reliquatAttendu: boolean): Promise<void> {
     return this.modifierReception(commandeId, version, (reception) => {
       if (reception.articles.some((article) => article.constat === null)) {
         throw new ErreurApi(409, "approvisionnement.reception.articles-a-constater");
       }
+      const resteAttendu = reception.articles.some((article) => (article.restante ?? 0) > 0);
+      if (reliquatAttendu && !resteAttendu) throw new ErreurApi(409, "approvisionnement.reception.sans-reliquat");
       const retours = reception.articles.filter((article) => (article.constat?.quantiteRetournee ?? 0) > 0).map((article) => {
         const quantite = article.constat?.quantiteRetournee ?? 0;
         const prix = article.constat?.substitution?.prix ?? article.prix;
         return { denreeId: article.denreeId, denree: article.denree, motifRetourId: article.constat?.motifRetourId ?? "", quantite, prix,
           montant: montant(quantite, prix) };
       });
-      return { ...reception, etat: "ATTESTEE", attestee: this.acte(), avis: null, remboursement: retours.length === 0 ? null
+      return { ...reception, etat: "ATTESTEE", reliquat: reliquatAttendu ? "ATTENDU" : "AUCUN", attestee: this.acte(), avis: null,
+        remboursement: retours.length === 0 ? null
         : { numero: reception.commande.numero.replace(/^C/, "R"), montant: reception.montantRetours, emiseLe: this.acte().le, retours } };
     });
+  }
+
+  solderReliquat(commandeId: string, motif: string, version: number): Promise<void> {
+    const reception = this.receptions.get(commandeId);
+    if (reception === undefined) return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
+    if (reception.version !== version) {
+      return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], CONFLIT));
+    }
+    if (etatListe(reception) !== "RELIQUAT_ATTENDU") return Promise.reject(new ErreurApi(409, "approvisionnement.reception.aucun-reliquat"));
+    if (motif.trim() === "") {
+      return Promise.reject(new ErreurApi(400, INVALIDE, [{ champ: "motif", code: "approvisionnement.reception.motif-solde-invalide" }]));
+    }
+    const acte = this.acte();
+    this.receptions.set(commandeId, { ...reception, reliquat: "SOLDE", soldeReliquat: { motif: motif.trim(), par: acte.par, le: acte.le },
+      version: version + 1 });
+    return Promise.resolve();
+  }
+
+  joindrePhotoConstat(commandeId: string, denreeId: string, fichier: Blob): Promise<void> {
+    const reception = this.receptions.get(commandeId);
+    const article = reception?.articles.find((candidat) => candidat.denreeId === denreeId);
+    if (reception === undefined || article === undefined) return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
+    if (reception.etat !== "EN_COURS") return Promise.reject(new ErreurApi(409, "approvisionnement.reception.attestee"));
+    if ((article.constat?.quantiteRetournee ?? 0) === 0) {
+      return Promise.reject(new ErreurApi(409, "approvisionnement.reception.photo-sans-non-conformite"));
+    }
+    if (fichier.size === 0) {
+      return Promise.reject(new ErreurApi(400, INVALIDE, [{ champ: "photo", code: "approvisionnement.reception.photo-format-invalide" }]));
+    }
+    const id = `ph-${String(this.photos.size + 1)}`;
+    this.photos.set(id, fichier);
+    const photo = { id, typeMedia: fichier.type, taille: fichier.size, deposeeLe: this.acte().le };
+    this.receptions.set(commandeId, { ...reception, articles: reception.articles.map((candidat) => (candidat.denreeId === denreeId
+      ? { ...candidat, photos: [...candidat.photos, photo] } : candidat)) });
+    return Promise.resolve();
+  }
+
+  lirePhotoConstat(_commandeId: string, photoId: string): Promise<Blob> {
+    const photo = this.photos.get(photoId);
+    return photo === undefined ? Promise.reject(new ErreurApi(404, "approvisionnement.reception.photo-introuvable")) : Promise.resolve(photo);
+  }
+
+  listerLieuxReception(): Promise<readonly LieuStockage[]> {
+    return Promise.resolve(this.contenu.lieux ?? []);
+  }
+
+  rechercherSubstituts(_commandeId: string, recherche: string): Promise<readonly Substitut[]> {
+    const texte = recherche.trim().toLocaleLowerCase("fr-CA");
+    return Promise.resolve((this.contenu.substituts ?? []).filter((substitut) => substitut.denree.toLocaleLowerCase("fr-CA").includes(texte)));
+  }
+
+  /** Substitution relue : l'article choisi du fournisseur, figé, et l'écart de prix avec l'article commandé. */
+  private substitution(saisie: SaisieSubstitution, article: ArticleReception): Substitution {
+    const choisi = saisie.produit;
+    const substitut = choisi === null ? undefined : (this.contenu.substituts ?? []).find((offre) => offre.articleId === choisi.articleId);
+    if (choisi !== null && substitut === undefined) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "substitution.articleId", code: "approvisionnement.reception.substitut-inconnu" }]);
+    }
+    if (substitut === undefined) return { description: saisie.description, prix: saisie.prix, estAcceptee: saisie.estAcceptee, produit: null, ecart: null };
+    const prix = saisie.prix ?? substitut.prix;
+    return { description: saisie.description.trim() === "" ? `${substitut.denree} — ${substitut.format}` : saisie.description,
+      prix: saisie.prix, estAcceptee: saisie.estAcceptee,
+      produit: { denreeId: substitut.denreeId, denree: substitut.denree, articleId: substitut.articleId, codeProduit: substitut.codeProduit,
+        format: substitut.format, facteur: substitut.facteur, uniteId: substitut.uniteId, prixConvenu: substitut.prix },
+      ecart: { prixCommande: article.prix, prixSubstitut: prix, ecartPrix: montant(1, prix - article.prix), facteurCommande: article.facteur,
+        facteurSubstitut: substitut.facteur, prixUnitaireCommande: article.prix / article.facteur, prixUnitaireSubstitut: prix / substitut.facteur } };
+  }
+
+  /** Réception suivante : les seuls articles restants, aux quantités restantes ; la précédente rejoint les livraisons précédentes. */
+  private suivante(precedente: Reception, bon: BonLivraison): Reception {
+    return { ...precedente, etat: "EN_COURS", version: 0, rang: precedente.rang + 1, reliquat: "AUCUN", attestee: null, remboursement: null,
+      montantRetours: 0, numeroBonLivraison: bon.numeroBonLivraison.trim(), livreeLe: bon.livreeLe, commencee: this.acte(),
+      livraisonsPrecedentes: [...precedente.livraisonsPrecedentes, { rang: precedente.rang,
+        numeroBonLivraison: precedente.numeroBonLivraison ?? "", livreeLe: precedente.livreeLe ?? "", attestee: precedente.attestee }],
+      articles: precedente.articles.filter((article) => (article.restante ?? 0) > 0)
+        .map((article) => ({ ...article, commandee: article.restante ?? 0, restante: null, constat: null, photos: [] })) };
   }
 
   private modifierReception(commandeId: string, version: number, action: (reception: Reception) => Reception): Promise<void> {

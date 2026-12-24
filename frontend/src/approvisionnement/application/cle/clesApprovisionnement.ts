@@ -16,4 +16,9 @@ export const clesApprovisionnement = {
     ["approvisionnement", locataire, "receptions", "liste", filtres.siteId, filtres.fournisseurId, page] as const,
   reception: (locataire: string, commandeId: string) => ["approvisionnement", locataire, "receptions", commandeId] as const,
   motifsRetour: (locataire: string) => ["approvisionnement", locataire, "motifs-retour"] as const,
+  lieuxReception: (locataire: string, commandeId: string) => ["approvisionnement", locataire, "receptions", commandeId, "lieux"] as const,
+  substituts: (locataire: string, commandeId: string, recherche: string) =>
+    ["approvisionnement", locataire, "receptions", commandeId, "substituts", recherche] as const,
+  photoConstat: (locataire: string, commandeId: string, photoId: string) =>
+    ["approvisionnement", locataire, "photos-constat", commandeId, photoId] as const,
 };

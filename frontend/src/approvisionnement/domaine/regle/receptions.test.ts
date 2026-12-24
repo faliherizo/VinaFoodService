@@ -3,11 +3,13 @@ import type { Constat, Reception } from "../modele/Reception";
 import {
   annoncesNonCommandees, articlesConstates, articlesRetournes, bonRecu, ecartAvis, ecartLivraison, ecartsAvis, ecartsGlobaux, estEnCours,
   estToutConstate, etapeDeReprise, etapeVoisine, etatReception, prixSaisi, propositionAvis,
+  articlesRestants, attendUnBon, ecartPrixSubstitut, estRechercheSubstitut, estReliquatAttendu, etatAffiche, motifSolde, nomDuLieu,
+  peutJoindrePhoto, refusPhoto, reliquatReception, substitutDuProduit, typePhoto,
 } from "./receptions";
 import { A_RECEVOIR, ARTICLE_LAIT, ARTICLE_POULET, AVIS_NORD, EN_COURS } from "../../../test/donneesApprovisionnement";
 
 const CONSTAT: Constat = { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, substitution: null,
-  peremptionLe: null, numeroLot: null, ecart: "EXACT", saisie: { par: "chef", le: "2026-12-07T13:00:00Z" } };
+  peremptionLe: null, numeroLot: null, lieuStockageId: null, ecart: "EXACT", saisie: { par: "chef", le: "2026-12-07T13:00:00Z" } };
 
 function constatee(reception: Reception, ...constats: readonly Constat[]): Reception {
   return { ...reception, articles: reception.articles.map((article, rang) => ({ ...article, constat: constats[rang] ?? null })) };
@@ -161,5 +163,133 @@ describe("règles des réceptions", () => {
 
     // Assert
     expect(resultat).toEqual([3, ["N-990"]]);
+  });
+});
+
+describe("règles des réceptions — reliquat, photos, substituts et lieux (VF-91)", () => {
+  const ATTESTEE: Reception = { ...EN_COURS, etat: "ATTESTEE", attestee: { par: "chef", le: "2026-12-07T15:00:00Z" } };
+  const RETOURNE: Constat = { ...CONSTAT, quantiteRetournee: 1, quantiteAcceptee: 0, motifRetourId: "m" };
+  const PHOTO = { id: "ph-1", typeMedia: "image/jpeg", taille: 10, deposeeLe: "2026-12-07T13:30:00Z" };
+  const SUBSTITUT = { articleId: "a-9", denreeId: "d-cuisse", denree: "Cuisses de poulet", uniteId: "u-kg", codeProduit: "N-9",
+    format: "caisses de 10 kg", facteur: 10, prix: 60.004 };
+
+  it("lit le reliquat et tolère un code inconnu", () => {
+    // Act
+    const reliquats = ["AUCUN", "ATTENDU", "SOLDE", "AUTRE", null, undefined].map(reliquatReception);
+
+    // Assert
+    expect(reliquats).toEqual(["AUCUN", "ATTENDU", "SOLDE", "INCONNU", "INCONNU", "INCONNU"]);
+  });
+
+  it.each([
+    { cas: "à recevoir", reception: A_RECEVOIR, attendu: false, bon: true, etat: "A_RECEVOIR" },
+    { cas: "en cours", reception: EN_COURS, attendu: false, bon: false, etat: "EN_COURS" },
+    { cas: "attestée sans reliquat", reception: ATTESTEE, attendu: false, bon: false, etat: "ATTESTEE" },
+    { cas: "attestée, reliquat attendu", reception: { ...ATTESTEE, reliquat: "ATTENDU" as const }, attendu: true, bon: true,
+      etat: "RELIQUAT_ATTENDU" },
+    { cas: "attestée, reliquat soldé", reception: { ...ATTESTEE, reliquat: "SOLDE" as const }, attendu: false, bon: false,
+      etat: "RELIQUAT_SOLDE" },
+  ])("$cas : reliquat attendu, bon attendu et état annoncé", ({ reception, attendu, bon, etat }) => {
+    // Act
+    const resultat = [estReliquatAttendu(reception), attendUnBon(reception), etatAffiche(reception)];
+
+    // Assert
+    expect(resultat).toEqual([attendu, bon, etat]);
+  });
+
+  it("retient les seuls articles dont une quantité reste à livrer", () => {
+    // Arrange
+    const reception = { ...EN_COURS, articles: [{ ...ARTICLE_LAIT, restante: 0.5 }, { ...ARTICLE_POULET, restante: 0 }] };
+
+    // Act
+    const restants = articlesRestants(reception).map((article) => article.denreeId);
+
+    // Assert
+    expect(restants).toEqual(["d-lait"]);
+  });
+
+  it.each([
+    { cas: "un retour d'une réception en cours", reception: EN_COURS, constat: RETOURNE, photos: 2, permis: true },
+    { cas: "un constat sans retour", reception: EN_COURS, constat: CONSTAT, photos: 0, permis: false },
+    { cas: "un article non constaté", reception: EN_COURS, constat: null, photos: 0, permis: false },
+    { cas: "le plafond atteint", reception: EN_COURS, constat: RETOURNE, photos: 3, permis: false },
+    { cas: "une réception attestée", reception: ATTESTEE, constat: RETOURNE, photos: 0, permis: false },
+  ])("permet de joindre une photo selon $cas", ({ reception, constat, photos, permis }) => {
+    // Arrange
+    const article = { ...ARTICLE_LAIT, constat, photos: Array.from({ length: photos }, (_, rang) => ({ ...PHOTO, id: `ph-${String(rang)}` })) };
+
+    // Act
+    const resultat = peutJoindrePhoto(reception, article);
+
+    // Assert
+    expect(resultat).toBe(permis);
+  });
+
+  it.each([
+    { cas: "absente", fichier: null, refus: "approvisionnement.reception.photo-requise" },
+    { cas: "trop lourde", fichier: new Blob([new Uint8Array(5 * 1024 * 1024 + 1)]), refus: "approvisionnement.reception.photo-taille-invalide" },
+    { cas: "au plafond de taille", fichier: new Blob([new Uint8Array(5 * 1024 * 1024)]), refus: undefined },
+  ])("refuse localement une photo $cas", ({ fichier, refus }) => {
+    // Act
+    const resultat = refusPhoto(fichier);
+
+    // Assert
+    expect(resultat).toBe(refus);
+  });
+
+  it("envoie une photo PNG sous son type, toute autre sous JPEG", () => {
+    // Act
+    const types = [new Blob([""], { type: "image/png" }), new Blob([""], { type: "image/jpeg" }), new Blob([""])].map(typePhoto);
+
+    // Assert
+    expect(types).toEqual(["image/png", "image/jpeg", "image/jpeg"]);
+  });
+
+  it("recherche un substitut à partir de 2 caractères significatifs", () => {
+    // Act
+    const resultat = ["c", " c ", "cu", " cu "].map(estRechercheSubstitut);
+
+    // Assert
+    expect(resultat).toEqual([false, false, true, true]);
+  });
+
+  it("garde un motif de solde de 1 à 500 caractères, rogné", () => {
+    // Act
+    const motifs = ["  Rupture  ", " ", "a".repeat(500), "a".repeat(501)].map(motifSolde);
+
+    // Assert
+    expect(motifs).toEqual(["Rupture", null, "a".repeat(500), null]);
+  });
+
+  it("reprend le substitut figé au dernier constat, aucun sans produit", () => {
+    // Arrange
+    const produit = { denreeId: "d-cuisse", denree: "Cuisses de poulet", articleId: "a-9", codeProduit: "N-9", format: "caisses de 10 kg",
+      facteur: 10, uniteId: "u-kg", prixConvenu: 60 };
+
+    // Act
+    const resultat = [substitutDuProduit(produit), substitutDuProduit(null)];
+
+    // Assert
+    expect(resultat).toEqual([{ articleId: "a-9", denreeId: "d-cuisse", denree: "Cuisses de poulet", uniteId: "u-kg", codeProduit: "N-9",
+      format: "caisses de 10 kg", facteur: 10, prix: 60 }, null]);
+  });
+
+  it("calcule l'écart de prix du substitut au prix convenu de l'article commandé, au cent", () => {
+    // Act
+    const ecart = ecartPrixSubstitut(ARTICLE_POULET, SUBSTITUT);
+
+    // Assert
+    expect(ecart).toBe(-29.5);
+  });
+
+  it("nomme le lieu choisi, par son code s'il n'a pas de nom, rien s'il n'est pas lu", () => {
+    // Arrange
+    const lieux = [{ id: "l-1", code: "CF-1", nom: "Chambre froide" }, { id: "l-2", code: "SEC", nom: "" }];
+
+    // Act
+    const noms = ["l-1", "l-2", "l-3"].map((id) => nomDuLieu(lieux, id));
+
+    // Assert
+    expect(noms).toEqual(["Chambre froide", "SEC", null]);
   });
 });

@@ -52,6 +52,7 @@ import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
 import vf55 from "../donnees/vf55-lot-fournisseur.json" with { type: "json" };
+import vf91 from "../donnees/vf91-reception-complete.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf64 from "../donnees/vf64-date-ouverture.json" with { type: "json" };
@@ -1290,6 +1291,41 @@ export const VF55 = {
 };
 exiger(VF55.textes.aucunNumero.includes(VF55.numeroInconnu), "vf55.textes.aucunNumero : cite le numéro inconnu");
 exiger(VF55.textes.propose.endsWith(vf55.reception.articles[0]?.annonce.numeroAvis ?? "?"), "vf55.textes.propose : cite l'avis");
+
+/**
+ * VF-91 — réception complète (EF-39, EF-41, EF-42) : la réception de la commande de vf10 est relue telle que le serveur la rend, puis
+ * présentée attestée avec un reliquat attendu (deuxième livraison), ou en cours avec un article retourné ; les lieux et les substituts
+ * sont simulés. Seuls des refus locaux sont provoqués (motif du solde vide, photo absente) : rien n'est enregistré.
+ */
+export const VF91 = {
+  routeReception: texte(vf91.routeReception, "vf91.routeReception"),
+  routeLieux: texte(vf91.routeLieux, "vf91.routeLieux"),
+  routeSubstituts: texte(vf91.routeSubstituts, "vf91.routeSubstituts"),
+  acte: textes(vf91.acte, "vf91.acte"),
+  bonPrecedent: textes(vf91.bonPrecedent, "vf91.bonPrecedent"),
+  bonCourant: textes(vf91.bonCourant, "vf91.bonCourant"),
+  lieu: textes(vf91.lieu, "vf91.lieu"),
+  substitut: { ...textes({ articleId: vf91.substitut.articleId, denreeId: vf91.substitut.denreeId, denree: vf91.substitut.denree,
+    uniteId: vf91.substitut.uniteId, codeProduit: vf91.substitut.codeProduit, format: vf91.substitut.format }, "vf91.substitut"),
+  facteur: vf91.substitut.facteur, prix: vf91.substitut.prix },
+  recherche: texte(vf91.recherche, "vf91.recherche"),
+  libelles: textes(vf91.libelles, "vf91.libelles"),
+  textes: textes(vf91.textes, "vf91.textes"),
+};
+exiger([VF91.routeLieux, VF91.routeSubstituts].every((route) => route.startsWith(VF91.routeReception)),
+  "vf91 : les lieux et les substituts sont des routes de la réception");
+exiger([VF91.lieu.id, VF91.substitut.articleId, VF91.substitut.denreeId, VF91.substitut.uniteId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "vf91 : identifiants en UUID");
+exiger(VF91.acte.par.includes("E2E") && VF91.substitut.denree.includes("E2E") && VF91.lieu.nom.includes("E2E"),
+  "vf91 : données simulées marquées E2E, jamais un nom réel");
+exiger(VF91.substitut.facteur > 0 && VF91.substitut.prix > 0, "vf91.substitut : facteur et prix positifs");
+exiger(VF91.substitut.denree.includes(VF91.recherche) && VF91.recherche.length >= 2, "vf91.recherche : trouve le substitut, 2 caractères au moins");
+exiger(VF91.textes.choisir.startsWith(`Choisir ${VF91.substitut.denree} (${VF91.substitut.codeProduit}`)
+  && VF91.textes.choisi.endsWith(`${VF91.substitut.denree} (${VF91.substitut.codeProduit}, ${VF91.substitut.format})`),
+  "vf91.textes : choix et rappel nomment le substitut simulé");
+exiger(VF91.textes.livraisonPrecedente.includes(VF91.bonPrecedent.numero), "vf91.textes.livraisonPrecedente : cite le bon précédent");
+exiger([VF91.acte.le, VF91.bonPrecedent.livreeLe, VF91.bonCourant.livreeLe].every((jour) => /^\d{4}-\d{2}-\d{2}/.test(jour)),
+  "vf91 : jours au format ISO");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

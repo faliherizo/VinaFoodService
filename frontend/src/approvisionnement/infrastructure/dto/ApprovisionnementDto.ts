@@ -107,10 +107,78 @@ export interface ReferencesReceptionDto {
   readonly motifsRetour?: readonly MotifRetourDto[] | null;
 }
 
+export interface ProduitSubstitueDto {
+  readonly denreeId: string;
+  readonly denree?: string | null;
+  readonly articleId: string;
+  readonly codeProduit: string;
+  readonly format?: string | null;
+  readonly facteur: number;
+  readonly uniteId: string;
+  readonly prixConvenu: number;
+}
+
+export interface EcartSubstitutionDto {
+  readonly prixCommande: number;
+  readonly prixSubstitut: number;
+  readonly ecartPrix: number;
+  readonly facteurCommande: number;
+  readonly facteurSubstitut: number;
+  readonly prixUnitaireCommande: number;
+  readonly prixUnitaireSubstitut: number;
+}
+
 export interface SubstitutionReceptionDto {
   readonly description: string;
   readonly prix?: number | null;
   readonly estAcceptee: boolean;
+  readonly produit?: ProduitSubstitueDto | null;
+  readonly ecart?: EcartSubstitutionDto | null;
+}
+
+export interface PhotoConstatDto {
+  readonly id: string;
+  readonly typeMedia: string;
+  readonly taille: number;
+  readonly deposeeLe: string;
+}
+
+export interface LivraisonPrecedenteDto {
+  readonly rang: number;
+  readonly numeroBonLivraison: string;
+  readonly livreeLe: string;
+  readonly attestee?: ActeDto | null;
+}
+
+export interface SoldeReliquatDto {
+  readonly motif: string;
+  readonly par: string;
+  readonly le: string;
+}
+
+export interface LieuStockageDto {
+  readonly id: string;
+  readonly code: string;
+  readonly nom?: string | null;
+}
+
+export interface LieuxReceptionDto {
+  readonly lieux?: readonly LieuStockageDto[] | null;
+}
+
+export interface SubstitutDto {
+  readonly articleId: string;
+  readonly denreeId: string;
+  readonly denree?: string | null;
+  readonly uniteId: string;
+  readonly codeProduit: string;
+  readonly format?: string | null;
+  readonly facteur: number;
+  readonly prix: number;
+}
+
+export interface SubstitutsReceptionDto {
+  readonly substituts?: readonly SubstitutDto[] | null;
 }
 
 export interface ConstatReceptionDto {
@@ -121,6 +189,7 @@ export interface ConstatReceptionDto {
   readonly substitution?: SubstitutionReceptionDto | null;
   readonly peremptionLe?: string | null;
   readonly numeroLot?: string | null;
+  readonly lieuStockageId?: string | null;
   readonly ecart: string;
   readonly saisie: ActeDto;
 }
@@ -133,8 +202,11 @@ export interface ArticleReceptionDto {
   readonly format?: string | null;
   readonly facteur: number;
   readonly commandee: number;
+  readonly commandeeInitiale?: number | null;
   readonly prix: number;
+  readonly restante?: number | null;
   readonly constat?: ConstatReceptionDto | null;
+  readonly photos?: readonly PhotoConstatDto[] | null;
 }
 
 export interface RetourReceptionDto {
@@ -186,6 +258,10 @@ export interface AvisLivraisonReceptionDto {
 export interface ReceptionDetailDto {
   readonly commande: CommandeDto;
   readonly etat: string;
+  readonly rang?: number | null;
+  readonly reliquat?: string | null;
+  readonly soldeReliquat?: SoldeReliquatDto | null;
+  readonly livraisonsPrecedentes?: readonly LivraisonPrecedenteDto[] | null;
   readonly version: number;
   readonly numeroBonLivraison?: string | null;
   readonly livreeLe?: string | null;

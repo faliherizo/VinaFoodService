@@ -55,8 +55,10 @@ Les étapes forment une liste ordonnée avec `aria-current="step"` ; les boutons
 Livrés avec [VF-10](../../stories/VF-10.md) ([ADR 0130](../../adr/0130-reception-des-commandes-attestation-et-entree-en-inventaire.md)).
 Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
 
-- **Lot, lieu de stockage** : non livrés (VF-12). La date de péremption est saisie par article et transportée vers l'inventaire.
-- **Photo de la non-conformité** et **livreur** : non livrés (le nom du livreur est un renseignement personnel sans usage établi).
+- **Lot, lieu de stockage** : ~~non livrés (VF-12)~~ refermé — le lot du fournisseur est livré par VF-55, le lieu de stockage par
+  VF-91. La date de péremption est saisie par article et transportée vers l'inventaire.
+- **Photo de la non-conformité** : ~~non livrée~~ refermé par VF-91 (voir plus bas).
+- **Livreur** : non livré (le nom du livreur est un renseignement personnel sans usage établi).
 - **Hors ligne** (file, conflit présenté dans la fiche 16) : VF-15 ; la tablette fonctionne en ligne.
 - **Qualité** : « Conforme » / « Non conforme » et un motif tiré du catalogue que le tenant désigne
   (`approvisionnement.motifs-retour`), plutôt qu'un état de qualité distinct.
@@ -64,7 +66,8 @@ Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
   tard » devient un lien vers la liste (rien n'est en suspens). « Article précédent / suivant » est remplacé par un bouton
   « Constater {denrée} » par article, qui ouvre la modale `<dialog>` du constat ; la carte résume le dernier constat.
 - **Substitution** : une case, la description, un prix facultatif, et la décision « Accepter » ou « Refuser et retourner » ; un
-  refus exige le retour de toute la quantité livrée (message annoncé).
+  refus exige le retour de toute la quantité livrée (message annoncé). Le choix d'une autre denrée du fournisseur est ajouté par
+  VF-91 (voir plus bas).
 - **Écart au bon** : résumé à l'étape du bon (articles manquants, en trop) et écart par article.
 - **Retours** : tableau avec le total « Remboursement demandé » ; après l'attestation, le numéro `R-AAAA-NNNN` et le jour
   d'émission de la demande.
@@ -82,3 +85,35 @@ La maquette ne prévoyait pas d'avis ; il s'ajoute sans changer le parcours.
 - **Modale du constat** d'un article non encore constaté : quantité, péremption et substitut pré-remplis, avec la mention
   « Proposé par l'avis du fournisseur {numéro} » et le lot annoncé ; la personne vérifie, corrige, puis enregistre. Un article
   déjà constaté reprend son dernier constat.
+
+## Ajout VF-91 — réception complète
+
+Livré avec [VF-91](../../stories/VF-91.md) (EF-39, EF-41, EF-42). Le parcours en quatre étapes est inchangé ; une commande peut
+désormais être reçue en plusieurs livraisons.
+
+- **Livraison partielle et reliquat** : à l'attestation, s'il reste des quantités à livrer (« n articles ne sont pas livrés en
+  entier »), une case « Attendre le reliquat » garde le reste attendu ; décochée, l'attestation solde la commande. L'état
+  « Reliquat attendu » ou « Reliquat soldé » s'affiche dans l'en-tête et dans la liste des réceptions.
+- **Livraison suivante** : une réception attestée au reliquat attendu propose « Recevoir la livraison suivante » (retour à l'étape
+  du bon, formulaire « Recevoir cette livraison ») et « Solder le reliquat ». L'en-tête annonce « Livraison n » à partir de la
+  deuxième ; l'étape du bon rappelle les **livraisons précédentes** (rang, bon, jour). Chaque carte d'article donne la quantité
+  commandée à l'origine et le reste à livrer.
+- **Solde du reliquat** : modale `<dialog>` « Solder le reliquat » ; le motif (1 à 500 caractères) est exigé et vérifié avant
+  l'envoi ; la réception affiche ensuite qui a soldé, quand et pourquoi.
+- **Photo de la non-conformité** : sur la carte d'un article retourné d'une réception en cours, section « Photos de la
+  non-conformité de {denrée} » : vignettes (lues avec le jeton, adresse `blob:` révoquée au démontage, texte de remplacement
+  « Photo n de {denrée} ») et dépôt d'une photo JPEG ou PNG de 5 Mo au plus, 3 par article. Une photo absente ou trop lourde est
+  refusée sous le champ avant l'envoi.
+- **Substitution par une autre denrée** : dans la modale du constat, le groupe « Autre denrée livrée à la place (facultatif) »
+  recherche dans les articles du fournisseur (2 caractères au moins, nombre de résultats annoncé), propose chaque article par sa
+  denrée, son code, son format et son prix convenu ; l'article choisi affiche l'écart de prix avec l'article commandé et peut
+  être retiré. La carte résume ensuite la denrée substituée et l'écart de prix détaillé (prix convenus, facteurs, prix unitaires).
+- **Lieu de stockage** : liste « Lieu de stockage (facultatif) » des lieux du site dans la modale du constat ; la carte annonce
+  « Rangé à : {lieu} ». Un lieu donné à un article dont rien n'est gardé est refusé sous le champ.
+
+Écarts retenus après VF-91 :
+
+- **Livreur** : toujours non livré (voir plus haut).
+- **Hors ligne** : la photo, le substitut, le lieu et le reliquat ne sont pas encore dans la saisie hors ligne (fiche 16) ; ils se
+  font en ligne.
+- **Retrait d'une photo** : une photo jointe ne se retire pas depuis l'écran.

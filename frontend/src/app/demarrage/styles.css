@@ -649,6 +649,20 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .choix-binaire p { flex-basis: 100%; margin: 0; }
 .navigation-etapes { margin-top: var(--espace); }
 .annonce-reception:empty { margin: 0; }
+/* VF-91 : substitut choisi chez le fournisseur, photos de la non-conformité (vignettes de 8 rem au plus, jamais plus larges que la
+ * carte), livraisons précédentes et reliquat ; toute commande garde la cible de 44 px. */
+.selecteur-substitut { display: grid; gap: 0.5rem; margin: 0 0 var(--espace); border: 1px solid var(--carte); border-radius: 6px; }
+.selecteur-substitut input[type="search"] { min-height: var(--cible); width: 100%; box-sizing: border-box; }
+.resultats-substituts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.resultats-substituts button { width: 100%; text-align: start; min-height: var(--cible); }
+.substitut-choisi { display: grid; gap: 0.5rem; justify-items: start; }
+.substitut-choisi p { margin: 0; }
+.photos-constat { display: grid; gap: 0.5rem; margin: 0 0 var(--espace); }
+.vignettes-constat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vignette-constat { display: block; max-width: min(8rem, 100%); height: auto; border-radius: 6px; border: 1px solid var(--carte); }
+.photos-constat input[type="file"] { min-height: var(--cible); max-width: 100%; }
+.livraisons-precedentes { margin: 0 0 var(--espace); padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+.actions-reliquat { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 @media (min-width: 80rem) {
   .disposition-reception { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
 }

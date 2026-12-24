@@ -14,10 +14,10 @@ import { rendreRoute } from "../../../test/rendu";
 const CHEMIN = "/approvisionnement/receptions/c-2";
 const ACTE = { par: "Alex Morin", le: "2026-12-07T14:00:00Z" };
 const EXACT: Constat = { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, substitution: null,
-  peremptionLe: null, numeroLot: null, ecart: "EXACT", saisie: ACTE };
+  peremptionLe: null, numeroLot: null, lieuStockageId: null, ecart: "EXACT", saisie: ACTE };
 const RETOURNE: Constat = { quantiteLivree: 2, quantiteRetournee: 1, quantiteAcceptee: 1, motifRetourId: "m-qualite",
-  substitution: { description: "Cuisses de poulet", prix: 80, estAcceptee: true }, peremptionLe: "2026-12-20",
-  numeroLot: "L-2611", ecart: "EN_TROP", saisie: ACTE };
+  substitution: { description: "Cuisses de poulet", prix: 80, estAcceptee: true, produit: null, ecart: null },
+  peremptionLe: "2026-12-20", numeroLot: "L-2611", lieuStockageId: null, ecart: "EN_TROP", saisie: ACTE };
 
 function constate(article: ArticleReception, constat: Constat): ArticleReception {
   return { ...article, constat };
@@ -222,7 +222,7 @@ describe("PageReception", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const repris = constate(ARTICLE_LAIT, { ...RETOURNE, motifRetourId: "m-retire",
-      substitution: { description: "Lait 1 %", prix: null, estAcceptee: false } });
+      substitution: { description: "Lait 1 %", prix: null, estAcceptee: false, produit: null, ecart: null } });
     rendre(doublure({ receptions: [{ ...EN_COURS, articles: [repris, ARTICLE_POULET] }] }), "approvisionnement.recevoir");
 
     // Act

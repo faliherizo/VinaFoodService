@@ -7,8 +7,14 @@ const RESUME = { id: "c", numero: "C-2026-0001", siteId: "s", site: "Camp Nord",
 const ACTE = { par: "chef", le: "2026-12-07T13:00:00Z" };
 const ARTICLE = { denreeId: "d", denree: "Poulet", uniteId: "kg", codeProduit: "N-1", format: "caisses de 18 kg", facteur: 18, commandee: 1,
   prix: 89.5 };
+const PRODUIT = { denreeId: "e", denree: "Cuisses de poulet", articleId: "a-9", codeProduit: "N-9", format: "caisses de 10 kg", facteur: 10,
+  uniteId: "kg", prixConvenu: 60 };
+const ECART = { prixCommande: 89.5, prixSubstitut: 60, ecartPrix: -29.5, facteurCommande: 18, facteurSubstitut: 10,
+  prixUnitaireCommande: 4.97, prixUnitaireSubstitut: 6 };
 const CONSTAT = { quantiteLivree: 1, quantiteRetournee: 0.5, quantiteAcceptee: 0.5, motifRetourId: "m", substitution: { description: "Lait 1 %",
-  prix: null, estAcceptee: true }, peremptionLe: "2026-12-20", numeroLot: "L-2611", ecart: "EXACT", saisie: ACTE };
+  prix: null, estAcceptee: true, produit: PRODUIT, ecart: ECART }, peremptionLe: "2026-12-20", numeroLot: "L-2611", lieuStockageId: "l-1",
+  ecart: "EXACT", saisie: ACTE };
+const PHOTO = { id: "ph-1", typeMedia: "image/jpeg", taille: 2048, deposeeLe: "2026-12-07T13:30:00Z" };
 
 function gateway() {
   const http = new ClientHttpFactice({
@@ -19,8 +25,12 @@ function gateway() {
     "/api/v1/approvisionnement/receptions/references": () => ({ motifsRetour: [{ id: "m", code: "QUALITE", libelles: null,
       estEnVigueur: true }] }),
     "/api/v1/approvisionnement/commandes/c/reception": () => ({ commande: RESUME, etat: "ATTESTEE", version: 3, numeroBonLivraison: "BL-1",
-      livreeLe: "2026-12-07", commencee: ACTE, attestee: ACTE, montantRetours: 44.75,
-      articles: [{ ...ARTICLE, constat: CONSTAT }, { ...ARTICLE, denreeId: "e", denree: null, format: null,
+      livreeLe: "2026-12-07", commencee: ACTE, attestee: ACTE, montantRetours: 44.75, rang: 2, reliquat: "SOLDE",
+      soldeReliquat: { motif: "Rupture chez le fournisseur", ...ACTE },
+      livraisonsPrecedentes: [{ rang: 1, numeroBonLivraison: "BL-0", livreeLe: "2026-12-06", attestee: ACTE },
+        { rang: 0, numeroBonLivraison: "BL-X", livreeLe: "2026-12-05" }],
+      articles: [{ ...ARTICLE, commandeeInitiale: 2, restante: 0.5, photos: [PHOTO], constat: CONSTAT },
+        { ...ARTICLE, denreeId: "e", denree: null, format: null,
         constat: { ...CONSTAT, motifRetourId: null, substitution: { description: "Crème", prix: 3, estAcceptee: false }, peremptionLe: null,
           ecart: "AUTRE" } }],
       remboursement: { numero: "R-2026-0001", montant: 44.75, emiseLe: "2026-12-07T14:00:00Z",
@@ -44,6 +54,16 @@ function gateway() {
     "/api/v1/approvisionnement/commandes/c%2F1/reception": () => ({ id: "r" }),
     "PUT /api/v1/approvisionnement/commandes/c/reception/lignes/d%2F1": () => undefined,
     "/api/v1/approvisionnement/commandes/c/reception/attestation": () => undefined,
+    "/api/v1/approvisionnement/commandes/c/reception/reliquat/solde": () => undefined,
+    "DEPOT /api/v1/approvisionnement/commandes/c/reception/lignes/d%2F1/photos": () => ({ id: "ph-1" }),
+    "/api/v1/approvisionnement/commandes/c/reception/photos/ph%2F1/contenu": () => "octets",
+    "/api/v1/approvisionnement/commandes/c/reception/lieux": () => ({ lieux: [{ id: "l-1", code: "CF-1", nom: "Chambre froide" },
+      { id: "l-2", code: "SEC", nom: null }] }),
+    "/api/v1/approvisionnement/commandes/v/reception/lieux": () => ({}),
+    "/api/v1/approvisionnement/commandes/c/reception/substituts?recherche=cuisse": () => ({ substituts: [{ articleId: "a-9",
+      denreeId: "e", denree: "Cuisses de poulet", uniteId: "kg", codeProduit: "N-9", format: "caisses de 10 kg", facteur: 10, prix: 60 },
+    { articleId: "a-8", denreeId: "f", denree: null, uniteId: "kg", codeProduit: "N-8", format: null, facteur: 1, prix: 7 }] }),
+    "/api/v1/approvisionnement/commandes/v/reception/substituts?recherche=zz": () => ({}),
   });
   return { http, approvisionnement: new ApprovisionnementGatewayHttp(http) };
 }
@@ -84,10 +104,13 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
 
     // Assert
     expect(reception).toMatchObject({ etat: "ATTESTEE", version: 3, numeroBonLivraison: "BL-1", livreeLe: "2026-12-07", commencee: ACTE,
-      attestee: ACTE, montantRetours: 44.75 });
-    expect(reception.articles[0]).toEqual({ ...ARTICLE, constat: CONSTAT });
+      attestee: ACTE, montantRetours: 44.75, rang: 2, reliquat: "SOLDE",
+      soldeReliquat: { motif: "Rupture chez le fournisseur", ...ACTE } });
+    expect(reception.livraisonsPrecedentes).toEqual([{ rang: 1, numeroBonLivraison: "BL-0", livreeLe: "2026-12-06", attestee: ACTE },
+      { rang: 0, numeroBonLivraison: "BL-X", livreeLe: "2026-12-05", attestee: null }]);
+    expect(reception.articles[0]).toEqual({ ...ARTICLE, commandeeInitiale: 2, restante: 0.5, photos: [PHOTO], constat: CONSTAT });
     expect(reception.articles[1]).toMatchObject({ denree: "", format: "", constat: { motifRetourId: null, peremptionLe: null,
-      ecart: "INCONNU", substitution: { description: "Crème", prix: 3, estAcceptee: false } } });
+      ecart: "INCONNU", substitution: { description: "Crème", prix: 3, estAcceptee: false, produit: null, ecart: null } } });
     expect(reception.remboursement?.retours).toEqual([{ denreeId: "d", denree: "", motifRetourId: "m", quantite: 0.5, prix: 89.5,
       montant: 44.75 }]);
   });
@@ -101,7 +124,7 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
 
     // Assert
     expect(reception).toMatchObject({ etat: "A_RECEVOIR", numeroBonLivraison: null, livreeLe: null, commencee: null, attestee: null,
-      articles: [], remboursement: { retours: [] } });
+      articles: [], remboursement: { retours: [] }, rang: 1, reliquat: "AUCUN", soldeReliquat: null, livraisonsPrecedentes: [] });
   });
 
   it("lit une réception en cours dont les champs facultatifs sont absents", async () => {
@@ -113,11 +136,13 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
 
     // Assert
     expect(reception).toMatchObject({ etat: "EN_COURS", numeroBonLivraison: null, livreeLe: null, attestee: null, remboursement: null });
+    expect(reception.articles[0]).toMatchObject({ commandeeInitiale: 1, restante: null, photos: [] });
     expect(reception.articles.map((article) => article.constat)).toEqual([null,
       { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, peremptionLe: null, numeroLot: null,
-        ecart: "MANQUANT", saisie: ACTE, substitution: { description: "Lait 1 %", prix: null, estAcceptee: true } },
+        lieuStockageId: null, ecart: "MANQUANT", saisie: ACTE,
+        substitution: { description: "Lait 1 %", prix: null, estAcceptee: true, produit: null, ecart: null } },
       { quantiteLivree: 0, quantiteRetournee: 0, quantiteAcceptee: 0, motifRetourId: null, peremptionLe: null, numeroLot: null,
-        ecart: "MANQUANT", saisie: ACTE, substitution: null }]);
+        lieuStockageId: null, ecart: "MANQUANT", saisie: ACTE, substitution: null }]);
   });
 
   it("lit l'avis de livraison proposé : constats, lot, péremption ; champs absents et type inconnu tolérés", async () => {
@@ -155,12 +180,20 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
 
   it.each([
     { cas: "conforme, sans substitution", saisie: { quantiteLivree: 1, estConforme: true, motifRetourId: "m", quantiteRetournee: 1,
-      substitution: null, peremptionLe: "", numeroLot: " " }, corps: { quantiteLivree: 1, estConforme: true, motifRetourId: null,
-      quantiteRetournee: null, substitution: null, peremptionLe: null, numeroLot: null } },
+      substitution: null, peremptionLe: "", numeroLot: " ", lieuStockageId: " " }, corps: { quantiteLivree: 1, estConforme: true,
+      motifRetourId: null, quantiteRetournee: null, substitution: null, peremptionLe: null, numeroLot: null, lieuStockageId: null } },
     { cas: "non conforme, substituée", saisie: { quantiteLivree: 2, estConforme: false, motifRetourId: "", quantiteRetournee: 2,
-      substitution: { description: " ", prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20", numeroLot: " L-2611 " },
+      substitution: { description: " ", prix: 24, estAcceptee: false, produit: null }, peremptionLe: "2026-12-20",
+      numeroLot: " L-2611 ", lieuStockageId: "l-1" },
     corps: { quantiteLivree: 2, estConforme: false, motifRetourId: null, quantiteRetournee: 2,
-      substitution: { description: null, prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20", numeroLot: "L-2611" } },
+      substitution: { description: null, prix: 24, estAcceptee: false, denreeId: null, articleId: null }, peremptionLe: "2026-12-20",
+      numeroLot: "L-2611", lieuStockageId: "l-1" } },
+    { cas: "remplacée par une autre denrée", saisie: { quantiteLivree: 2, estConforme: false, motifRetourId: "m", quantiteRetournee: 2,
+      substitution: { description: "", prix: null, estAcceptee: true, produit: { denreeId: "e", articleId: "a-9" } },
+      peremptionLe: "", numeroLot: "", lieuStockageId: "" },
+    corps: { quantiteLivree: 2, estConforme: false, motifRetourId: "m", quantiteRetournee: 2,
+      substitution: { description: null, prix: null, estAcceptee: true, denreeId: "e", articleId: "a-9" }, peremptionLe: null,
+      numeroLot: null, lieuStockageId: null } },
   ])("constate un article $cas sur la version lue", async ({ saisie, corps }) => {
     // Arrange
     const { http, approvisionnement } = gateway();
@@ -172,15 +205,80 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
     expect(http.appels).toEqual([{ chemin: "PUT /api/v1/approvisionnement/commandes/c/reception/lignes/d%2F1", corps, version: 4 }]);
   });
 
-  it("atteste la réception sur la version lue", async () => {
+  it.each([true, false])("atteste la réception sur la version lue, reliquat attendu : %s", async (reliquatAttendu) => {
     // Arrange
     const { http, approvisionnement } = gateway();
 
     // Act
-    await approvisionnement.attesterReception("c", 5);
+    await approvisionnement.attesterReception("c", 5, reliquatAttendu);
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: "/api/v1/approvisionnement/commandes/c/reception/attestation", corps: { atteste: true },
-      version: 5 }]);
+    expect(http.appels).toEqual([{ chemin: "/api/v1/approvisionnement/commandes/c/reception/attestation",
+      corps: { atteste: true, reliquatAttendu }, version: 5 }]);
+  });
+
+  it("solde le reliquat sur la version lue avec son motif", async () => {
+    // Arrange
+    const { http, approvisionnement } = gateway();
+
+    // Act
+    await approvisionnement.solderReliquat("c", "Rupture chez le fournisseur", 6);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "/api/v1/approvisionnement/commandes/c/reception/reliquat/solde",
+      corps: { motif: "Rupture chez le fournisseur" }, version: 6 }]);
+  });
+
+  it.each([
+    { cas: "JPEG", fichier: new File(["jpg"], "a.jpg", { type: "image/jpeg" }), typeMedia: "image/jpeg" },
+    { cas: "PNG", fichier: new File(["png"], "a.png", { type: "image/png" }), typeMedia: "image/png" },
+  ])("dépose une photo $cas brute avec son type", async ({ fichier, typeMedia }) => {
+    // Arrange
+    const { http, approvisionnement } = gateway();
+
+    // Act
+    await approvisionnement.joindrePhotoConstat("c", "d/1", fichier);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "DEPOT /api/v1/approvisionnement/commandes/c/reception/lignes/d%2F1/photos",
+      corps: { typeMedia, texte: await fichier.text() } }]);
+  });
+
+  it("lit le contenu d'une photo comme un fichier binaire", async () => {
+    // Arrange
+    const { approvisionnement } = gateway();
+
+    // Act
+    const contenu = await approvisionnement.lirePhotoConstat("c", "ph/1");
+
+    // Assert
+    expect(await contenu.text()).toBe("octets");
+  });
+
+  it("lit les lieux de stockage, sans nom ou absents tolérés", async () => {
+    // Arrange
+    const { approvisionnement } = gateway();
+
+    // Act
+    const [lieux, aucun] = await Promise.all([approvisionnement.listerLieuxReception("c"), approvisionnement.listerLieuxReception("v")]);
+
+    // Assert
+    expect(lieux).toEqual([{ id: "l-1", code: "CF-1", nom: "Chambre froide" }, { id: "l-2", code: "SEC", nom: "" }]);
+    expect(aucun).toEqual([]);
+  });
+
+  it("recherche les substituts sur le texte rogné, champs absents tolérés", async () => {
+    // Arrange
+    const { approvisionnement } = gateway();
+
+    // Act
+    const [substituts, aucun] = await Promise.all([approvisionnement.rechercherSubstituts("c", " cuisse "),
+      approvisionnement.rechercherSubstituts("v", "zz")]);
+
+    // Assert
+    expect(substituts).toEqual([{ articleId: "a-9", denreeId: "e", denree: "Cuisses de poulet", uniteId: "kg", codeProduit: "N-9",
+      format: "caisses de 10 kg", facteur: 10, prix: 60 },
+    { articleId: "a-8", denreeId: "f", denree: "", uniteId: "kg", codeProduit: "N-8", format: "", facteur: 1, prix: 7 }]);
+    expect(aucun).toEqual([]);
   });
 });
