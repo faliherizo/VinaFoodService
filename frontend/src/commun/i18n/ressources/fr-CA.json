@@ -5160,7 +5160,7 @@
       "auMoins": "au moins",
       "nonDisponible": "Non disponible",
       "minimum": "Minimum :",
-      "manque": "Sans prix : {{denrees}}",
+      "manque": "Sans coût : {{denrees}}",
       "ingredientInconnu": "Ingrédient {{rang}}",
       "fournisseurInconnu": "fournisseur inconnu",
       "variable": "Variable",

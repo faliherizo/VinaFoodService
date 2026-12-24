@@ -18,12 +18,6 @@ import java.util.Optional;
  */
 public record ContexteLecture(PorteeUtilisateur portee, SitesCout sites, Horloge horloge) {
 
-    /**
-     * Permission du bottin qui ouvre la composition d'une version quelconque (brouillon compris) : le coût d'une version en expose
-     * les lignes (VF-88).
-     */
-    static final String LECTURE_RECETTES = "recette.lire";
-
     public ContexteLecture {
         Objects.requireNonNull(portee, "portee");
         Objects.requireNonNull(sites, "sites");
@@ -35,11 +29,6 @@ public record ContexteLecture(PorteeUtilisateur portee, SitesCout sites, Horloge
         if (!portee.autorise(PermissionCout.LIRE.code(), site.valeur().toString()) || !sites.existe(locataire, site)) {
             throw new SiteCoutIntrouvable();
         }
-    }
-
-    /** L'utilisateur lit-il le bottin (sur quelque portée que ce soit) ? Échec fermé, comme {@link PorteeUtilisateur#detient}. */
-    public boolean litLesRecettes() {
-        return portee.detient(LECTURE_RECETTES);
     }
 
     /** La date demandée, sinon le jour de l'horloge. */

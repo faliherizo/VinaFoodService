@@ -14,7 +14,7 @@ export function ChoixSiteCout({ siteId, onChoisir }: Proprietes) {
   const id = useId();
   const sites = useSitesCoutRecette();
   return (
-    <div className="champ champ-site-cout">
+    <div className="champ">
       <label htmlFor={id}>{t("recette.cout.site")}</label>
       <p id={`${id}-aide`}>{t("recette.cout.aideSite")}</p>
       <select id={id} value={siteId} aria-describedby={`${id}-aide`} onChange={(evenement) => { onChoisir(evenement.currentTarget.value); }}>

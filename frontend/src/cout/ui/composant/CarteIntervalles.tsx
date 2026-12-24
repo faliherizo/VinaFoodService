@@ -4,7 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useBornes } from "../../application/cas-utilisation/useCouts";
 import type { Reference } from "../../domaine/modele/Cout";
 import { libelleReference } from "../../domaine/regle/references";
-import { formaterMontant } from "../../domaine/regle/montants";
+import { formaterMontant } from "../../../commun/domaine/regle/formatsLocaux";
 
 interface Proprietes {
   readonly typesPlat: readonly Reference[];

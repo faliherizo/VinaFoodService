@@ -8,7 +8,9 @@ import ca.vinaitsolution.vinafoodservice.recette.infrastructure.publication.adap
 class VariantesRecettesMemoireTest implements VariantesRecettesContrat {
 
     private final RecetteRepositoryMemoire recettes = new RecetteRepositoryMemoire();
-    private final VariantesRecettes variantes = new VariantesRecettesAdaptateur(new RecetteLectureMemoire(recettes));
+    private final VariantesRecettes variantes = new VariantesRecettesAdaptateur(new RecetteLectureMemoire(recettes), permission -> true);
+    private final VariantesRecettes sansLecture = new VariantesRecettesAdaptateur(new RecetteLectureMemoire(recettes),
+            permission -> false);
 
     @Override
     public RecetteRepository recettes() {
@@ -18,5 +20,10 @@ class VariantesRecettesMemoireTest implements VariantesRecettesContrat {
     @Override
     public VariantesRecettes variantes() {
         return variantes;
+    }
+
+    @Override
+    public VariantesRecettes variantesSansLecture() {
+        return sansLecture;
     }
 }

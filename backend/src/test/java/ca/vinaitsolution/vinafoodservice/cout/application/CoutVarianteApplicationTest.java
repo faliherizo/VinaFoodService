@@ -182,19 +182,6 @@ class CoutVarianteApplicationTest {
         assertThatExceptionOfType(SiteCoutIntrouvable.class).isThrownBy(() -> gestionnaire.traiter(requete));
     }
 
-    @Test
-    void doitTaireLaVarianteAQuiNeLitPasLeBottinSansLireLesPrix() {
-        // Arrange
-        PorteeUtilisateur sansBottin = permission -> "recette.lire".equals(permission) ? Optional.of(Set.of()) : Optional.empty();
-
-        // Act
-        Optional<CoutLotVue> lot = variante(sansBottin).traiter(requete(Map.of(), Optional.empty()));
-
-        // Assert
-        assertThat(lot).isEmpty();
-        assertThat(joursDesPrix).isEmpty();
-    }
-
     @ParameterizedTest
     @ValueSource(ints = {0, 100_001})
     void doitRefuserDesPortionsAProduireHorsBornes(int portions) {

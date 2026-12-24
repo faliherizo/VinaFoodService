@@ -95,7 +95,7 @@ describe("PageFicheRecette — coût de revient (VF-88, EF-02, EF-05, EF-08)", (
     // Assert
     expect(await within(region).findByText("Dinde hachée : aucun prix au site")).toBeInTheDocument();
     expect(region).toHaveTextContent("Coût de la recette (10 portions)≥ au moins 0,75 $");
-    expect(region).toHaveTextContent("Non disponibleMinimum : ≥ au moins 0,08 $Sans prix : Dinde hachée");
+    expect(region).toHaveTextContent("Non disponibleMinimum : ≥ au moins 0,08 $Sans coût : Dinde hachée");
     expect(region).toHaveTextContent("Variable (cette variante : Non disponible)");
     expect(await violations(container)).toEqual([]);
   });

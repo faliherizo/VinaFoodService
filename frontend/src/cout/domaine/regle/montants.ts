@@ -14,11 +14,6 @@ export function montantSaisi(saisie: string): number | null {
   return Number.isFinite(valeur) ? valeur : null;
 }
 
-/** Montant dans la devise donnée (code ISO 4217 : la devise de tenue du tenant, VF-88), écrit selon la langue. */
-export function formaterMontant(montant: number, devise: string, langue: string): string {
-  return new Intl.NumberFormat(langue, { style: "currency", currency: devise }).format(montant);
-}
-
 /** Lignes qui ne sont pas chiffrées : elles rendent le coût de la recette partiel (jamais comptées à 0 $). */
 export function lignesSansCout(cout: CoutRecette): readonly LigneSansCout[] {
   return cout.lignes.filter((ligne): ligne is LigneSansCout => ligne.cause !== null);

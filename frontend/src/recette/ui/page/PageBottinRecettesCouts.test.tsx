@@ -60,7 +60,7 @@ describe("PageBottinRecettes — coût au site (VF-88, EF-08)", () => {
     expect(cellule("Sauté de protéines", "Coût par portion")).toHaveTextContent("0,62 $");
     expect(cellule("Sauté de protéines", "Intervalle")).toHaveTextContent("Variable");
     expect(cellule("Pouding aux biscuits", "Coût par portion")).toHaveTextContent(
-      "Non disponibleMinimum : ≥ au moins 0,00 $Sans prix : Biscuits à l'avoine");
+      "Non disponibleMinimum : ≥ au moins 0,00 $Sans coût : Biscuits à l'avoine");
     expect(cellule("Pouding aux biscuits", "Intervalle")).toHaveTextContent("Non disponible");
     expect(cellule("Crêpes", "Coût par portion")).toHaveTextContent("Non disponible");
     expect(couts.lecturesBottin).toEqual([{ siteId: "s-nord", recetteIds: ["r-crepes", "r-pouding", "r-poulet", "r-saute"] }]);
@@ -139,6 +139,6 @@ describe("PageBottinRecettes — coût au site (VF-88, EF-08)", () => {
     expect(await screen.findByRole("columnheader", { name: "Cost per serving" })).toBeInTheDocument();
     await waitFor(() => { expect(cellule("Poulet à la crème", "Cost per serving")).toHaveTextContent("€0.79"); });
     expect(cellule("Sauté de protéines", "Range")).toHaveTextContent("Variable");
-    expect(cellule("Pouding aux biscuits", "Cost per serving")).toHaveTextContent("Not availableMinimum: ≥ at least €0.00No price: Biscuits à l'avoine");
+    expect(cellule("Pouding aux biscuits", "Cost per serving")).toHaveTextContent("Not availableMinimum: ≥ at least €0.00No cost: Biscuits à l'avoine");
   });
 });

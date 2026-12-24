@@ -32,6 +32,9 @@ public interface VariantesRecettesContrat {
 
     VariantesRecettes variantes();
 
+    /** Le même port pour un utilisateur qui ne lit pas le bottin. */
+    VariantesRecettes variantesSansLecture();
+
     /** Gabarit « Sauté de protéines » dont la version 1 est active ; un brouillon 2 sans lait si demandé. */
     private Recette gabarit(LocataireId locataire, boolean avecBrouillon) {
         Recette recette = RecetteFabrique.nouvelle(locataire, new RecetteId(UUID.randomUUID()), "Sauté de protéines");
@@ -165,6 +168,20 @@ public interface VariantesRecettesContrat {
 
         // Act
         Optional<CompositionRecetteVue> variante = variantes().variante(new LocataireId(UUID.randomUUID()), demande(recette, 1, Map.of()));
+
+        // Assert
+        assertThat(variante).isEmpty();
+    }
+
+    @Test
+    default void doitTaireLaCompositionAQuiNeLitPasLeBottinAvantDeValiderLesChoix() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Recette recette = gabarit(locataire, true);
+
+        // Act
+        Optional<CompositionRecetteVue> variante = variantesSansLecture().variante(locataire,
+                demande(recette, 2, Map.of(4, RecetteFabrique.TOFU.valeur())));
 
         // Assert
         assertThat(variante).isEmpty();

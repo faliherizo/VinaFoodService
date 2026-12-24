@@ -17,7 +17,8 @@ public interface VariantesRecettes {
 
     /**
      * Composition de la version demandée où chaque rang choisi prend sa denrée (la prévue ou l'un de ses substituts, avec sa propre
-     * quantité) ; aucun choix : la composition prévue. Vide si la recette ou la version est inconnue ou d'un autre tenant.
+     * quantité) ; aucun choix : la composition prévue. Vide si la recette ou la version est inconnue ou d'un autre tenant, et pour qui
+     * ne lit pas le bottin (portée du bottin, avant toute validation des choix).
      *
      * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee sur {@code substitution} si un rang n'existe
      *         pas dans la version ({@code recette.substitution.rang-invalide}) ou si une denrée n'est ni prévue ni substitut de son rang

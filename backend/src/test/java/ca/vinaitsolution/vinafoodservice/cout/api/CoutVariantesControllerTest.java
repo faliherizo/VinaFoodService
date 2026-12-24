@@ -56,6 +56,18 @@ class CoutVariantesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitExprimerLeCoutDansLaDeviseDeTenueFixeeParLaFinance() throws Exception {
+        // Arrange
+        jeu.deviseDeTenue("EUR");
+
+        // Act
+        ResultActions reponse = version(jeu.gabarit, 1, "", conseillere);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.cout.devise").value("EUR"));
+    }
+
+    @Test
     void doitRecalculerLeCoutDeLaVarianteSansCreerDeRecette() throws Exception {
         // Act
         ResultActions reponse = version(jeu.gabarit, 1, "&portions=20&substitution=1:" + jeu.lait, conseillere);
@@ -73,9 +85,10 @@ class CoutVariantesControllerTest extends IntegrationPostgres {
     @Test
     void doitLaisserLaRecetteInchangeeApresLeCoutDUneVariante() throws Exception {
         // Act
-        version(jeu.gabarit, 1, "&portions=20&substitution=1:" + jeu.lait, conseillere).andExpect(status().isOk());
+        ResultActions variante = version(jeu.gabarit, 1, "&portions=20&substitution=1:" + jeu.lait, conseillere);
 
         // Assert
+        variante.andExpect(status().isOk());
         envoyer("/api/v1/recette/recettes/" + jeu.gabarit, Jetons.porteur(jeu.locataire, "recette.lire")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.versions", hasSize(1))).andExpect(jsonPath("$.versionActive").value(1));
     }
@@ -116,6 +129,16 @@ class CoutVariantesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("cout.recettes.selection-invalide"));
+    }
+
+    @Test
+    void doitLireUnParametreDeSubstitutionSeulEtVideCommeAucunChoix() throws Exception {
+        // Act
+        ResultActions reponse = version(jeu.gabarit, 1, "&substitution=", conseillere);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.cout.lignes[0].denreeId").value(jeu.poulet.toString()))
+                .andExpect(jsonPath("$.cout.cout").value(7.46));
     }
 
     @Test

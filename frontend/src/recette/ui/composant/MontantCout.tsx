@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { formaterMontant } from "../../domaine/regle/couts";
+import { formaterMontant } from "../../../commun/domaine/regle/formatsLocaux";
 
 interface Proprietes {
   readonly valeur: number;

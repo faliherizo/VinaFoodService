@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { formaterNombre } from "../../../commun/domaine/regle/formatsLocaux";
+import { formaterMontant, formaterNombre } from "../../../commun/domaine/regle/formatsLocaux";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useCoutVersion } from "../../application/cas-utilisation/useCoutRecette";
 import type { CoutRecette, DemandeCoutVersion, LigneCoutRecette } from "../../domaine/modele/Cout";
-import { formaterMontant } from "../../domaine/regle/couts";
 import { CoutPartiel } from "./CellulesCout";
 import { ChoixSiteCout } from "./ChoixSiteCout";
 import { MontantCout } from "./MontantCout";
@@ -37,7 +36,7 @@ function DetailCout({ cout, estGabarit }: { readonly cout: CoutRecette; readonly
   const { t, i18n } = useTranslation();
   return (
     <>
-      <dl className="resume-cout">
+      <dl>
         <dt>{t("recette.cout.recette", { portions: formaterNombre(cout.portions, i18n.language) })}</dt>
         <dd><MontantCout valeur={cout.cout} devise={cout.devise} estMinimum={cout.estPartiel} /></dd>
         <dt>{t("recette.cout.parPortion")}</dt>
@@ -69,7 +68,7 @@ export function CarteCout(proprietes: Proprietes) {
   const { t } = useTranslation();
   const [siteId, choisirSite] = useSiteCout();
   return (
-    <section aria-labelledby="titre-cout" className="carte-cout">
+    <section aria-labelledby="titre-cout">
       <h2 id="titre-cout">{t("recette.cout.titre")}</h2>
       <ChoixSiteCout siteId={siteId} onChoisir={choisirSite} />
       <CoutAuSite {...proprietes} siteId={siteId} />
@@ -84,7 +83,7 @@ export function CoutLot({ recetteId, numero, demande }: Omit<Proprietes, "estGab
   const cout = useCoutVersion(recetteId, numero, { ...demande, siteId });
   if (siteId === "" || !cout.isSuccess) return null;
   return (
-    <p className="cout-lot">
+    <p>
       {t("recette.cout.lot", { portions: formaterNombre(cout.data.lotPortions, i18n.language) })}{" "}
       <strong><MontantCout valeur={cout.data.lotCout} devise={cout.data.cout.devise} estMinimum={cout.data.cout.estPartiel} /></strong>
     </p>

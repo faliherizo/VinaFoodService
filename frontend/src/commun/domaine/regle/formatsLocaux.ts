@@ -13,6 +13,11 @@ export function formaterNombre(valeur: number, langue: string): string {
   return new Intl.NumberFormat(langue).format(valeur);
 }
 
+/** Montant dans la devise donnée (code ISO 4217 : la devise de tenue du tenant, VF-88), écrit selon la langue. */
+export function formaterMontant(montant: number, devise: string, langue: string): string {
+  return new Intl.NumberFormat(langue, { style: "currency", currency: devise }).format(montant);
+}
+
 /** Énumération selon la langue (« A, B et C », « A, B and C »). */
 export function formaterListe(elements: readonly string[], langue: string): string {
   return new Intl.ListFormat(langue, { style: "long", type: "conjunction" }).format(elements);

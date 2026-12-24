@@ -218,6 +218,15 @@ public final class CoutJeuEssai {
                 .param("q", new BigDecimal(quantite.valeur())).param("u", quantite.unite()).update();
     }
 
+    /** VF-88 : devise de tenue du tenant fixée par la finance (VF-44), lue par le coût au travers du port publié. */
+    public CoutJeuEssai deviseDeTenue(String code) {
+        base.sql("""
+                INSERT INTO finance.parametres (locataire_id, version, modifie_par, modifie_le, devise_tenue)
+                VALUES (:t, 1, 'essai', now(), :devise)
+                """).param("t", locataire).param("devise", code).update();
+        return this;
+    }
+
     private void recette(UUID id, String nom, UUID typePlat) {
         base.sql("""
                 INSERT INTO recette.recette (locataire_id, id, nom, nom_normalise, type_plat_id, version, modifie_par, modifie_le, cree_le)

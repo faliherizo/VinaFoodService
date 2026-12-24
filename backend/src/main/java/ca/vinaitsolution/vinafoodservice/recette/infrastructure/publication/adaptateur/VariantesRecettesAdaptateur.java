@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.recette.infrastructure.publication.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.PorteeRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.RecetteLecture;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesRecettes;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
@@ -9,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.vue.RecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ContenuVersion;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Ingredient;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Substitutions;
 import org.springframework.stereotype.Component;
@@ -23,19 +25,25 @@ import java.util.stream.IntStream;
 /**
  * Variante publiée (VF-88) : la version lue par le port du bottin, puis le contenu effectif calculé par le domaine
  * ({@link ContenuVersion#substituer}), comme pour la fiche et la valeur nutritive ; deux lectures (la fiche pour le nom et le type de
- * plat, la version pour son contenu).
+ * plat, la version pour son contenu). La portée du bottin s'applique ici, avant toute lecture ou validation des choix : la variante
+ * expose la composition d'une version quelconque, brouillon compris (API3), et tout consommateur du port en hérite.
  */
 @Component
 public class VariantesRecettesAdaptateur implements VariantesRecettes {
 
     private final RecetteLecture lecture;
+    private final PorteeRecette portee;
 
-    public VariantesRecettesAdaptateur(RecetteLecture lecture) {
+    public VariantesRecettesAdaptateur(RecetteLecture lecture, PorteeRecette portee) {
         this.lecture = lecture;
+        this.portee = portee;
     }
 
     @Override
     public Optional<CompositionRecetteVue> variante(LocataireId locataire, Demande demande) {
+        if (!portee.estOuverte(PermissionRecette.LIRE)) {
+            return Optional.empty();
+        }
         Substitutions substitutions = substitutions(demande.choix());
         RecetteId identifiant = new RecetteId(demande.recette());
         return lecture.recette(locataire, identifiant).flatMap(fiche -> lecture.version(locataire, identifiant, demande.numero())
