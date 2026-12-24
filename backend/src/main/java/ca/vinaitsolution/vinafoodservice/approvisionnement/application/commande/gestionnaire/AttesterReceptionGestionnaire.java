@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.Rec
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EntreeRecue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PermissionApprovisionnement;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
@@ -22,7 +23,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 /**
  * Atteste une réception (VF-10, EF-40, EF-42 ; ADR 0130) : dans une seule unité de travail, la réception se fige, {@link ReceptionAttestee}
  * met en inventaire ce qui est gardé (abonné du module inventaire) et {@link DemandeRemboursementEmise} adresse la demande de
- * remboursement au canal du fournisseur (boîte d'envoi) ; l'échec de l'un annule le tout.
+ * remboursement au canal du fournisseur (boîte d'envoi) ; l'échec de l'un annule le tout. Le reliquat peut rester attendu (VF-91).
  */
 public class AttesterReceptionGestionnaire {
 
@@ -48,7 +49,7 @@ public class AttesterReceptionGestionnaire {
         }
         Reception reception = acces.exiger(commande.locataire(), commande.commande(), PermissionApprovisionnement.RECEVOIR);
         Attestation attestation = reception.attester(new Modification(commande.versionLue(), commande.auteur(),
-                services.horloge().maintenant()));
+                services.horloge().maintenant()), commande.reliquatAttendu());
         return services.unite().executer(() -> {
             acces.receptions().enregistrer(reception, commande.versionLue());
             services.publicateur().publier(miseEnInventaire(reception, attestation));
@@ -67,7 +68,8 @@ public class AttesterReceptionGestionnaire {
 
     private static ReceptionAttestee.Entree entree(EntreeRecue entree) {
         return new ReceptionAttestee.Entree(entree.denree().valeur(), entree.quantite().valeur(), entree.quantite().unite().valeur(),
-                entree.coutUnitaire(), entree.peremption(), entree.lot().map(NumeroLotFournisseur::valeur));
+                entree.coutUnitaire(), entree.peremption(), entree.lot().map(NumeroLotFournisseur::valeur),
+                entree.lieu().map(LieuStockageId::valeur));
     }
 
     private DemandeRemboursementEmise remboursement(Reception reception, DemandeRemboursement demande) {

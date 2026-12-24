@@ -29,7 +29,7 @@ public class ConstaterArticleGestionnaire {
     public VersionEnregistreeVue traiter(ConstaterArticleCommande commande) {
         ConstaterArticleCommande.Article article = commande.article();
         Reception reception = acces.exiger(article.locataire(), article.commande(), PermissionApprovisionnement.RECEVOIR);
-        ConstatArticle constat = validation.valider(article.locataire(), commande.saisie());
+        ConstatArticle constat = validation.valider(reception, commande.saisie());
         reception.constater(article.denree(), constat, new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         acces.receptions().enregistrer(reception, commande.versionLue());
         return new VersionEnregistreeVue(reception.revision().version().numero());
