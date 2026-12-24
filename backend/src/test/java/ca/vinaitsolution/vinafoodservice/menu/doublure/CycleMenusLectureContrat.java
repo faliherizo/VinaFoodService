@@ -3,20 +3,30 @@ package ca.vinaitsolution.vinafoodservice.menu.doublure;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.critere.CriteresCycles;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CycleMenusLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeExceptionVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.JourneeThematiqueId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MetsServi;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,6 +54,30 @@ public interface CycleMenusLectureContrat {
         // Assert
         assertThat(lu).get().extracting(CycleDetailVue::exceptions)
                 .isEqualTo(List.of(new JourneeExceptionVue(5, pates.valeur()), new JourneeExceptionVue(12, pizza.valeur())));
+    }
+
+    @Test
+    default void doitLireLesVariantesServiesDuDetailEtDesMenus() {
+        // Arrange
+        CycleMenus cycle = MenuFabrique.brouillon(new LocataireId(UUID.randomUUID()), MenuFabrique.site(), 7, "2026-11-02");
+        cycles().ajouter(cycle);
+        CycleMenus lu = cycles().charger(cycle.locataire(), cycle.id()).orElseThrow();
+        RecetteId saute = CompositionFabrique.recette();
+        UUID lait = UUID.randomUUID();
+        RepasDuCycle diner = new RepasDuCycle(1, CompositionFabrique.typeRepas());
+        lu.composer(diner, new CycleMenus.Composition(new ChoixRepas(List.of(saute)), new VariantesRepas(Map.of(saute,
+                new VarianteServie(new TreeMap<>(Map.of(1, lait)))))), Optional.empty(), CompositionFabrique.modification(0,
+                CompositionFabrique.CHEF));
+        cycles().enregistrer(lu, VersionAgregat.INITIALE);
+
+        // Act
+        Optional<CycleDetailVue> detail = lecture().cycle(cycle.locataire(), cycle.id());
+        Optional<MenusDuCycleVue> menus = lecture().menus(cycle.locataire(), cycle.id());
+
+        // Assert
+        assertThat(detail).get().extracting(vue -> vue.repas().getFirst().variantes()).isEqualTo(Map.of(saute.valeur(), Map.of(1, lait)));
+        assertThat(menus).get().extracting(vue -> vue.menus().servis(diner))
+                .isEqualTo(List.of(new MetsServi(saute, new VarianteServie(new TreeMap<>(Map.of(1, lait))))));
     }
 
     @Test

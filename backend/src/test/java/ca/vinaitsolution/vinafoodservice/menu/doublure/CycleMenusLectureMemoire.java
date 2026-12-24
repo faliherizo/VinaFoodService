@@ -46,7 +46,8 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
                 .map(exception -> new JourneeExceptionVue(exception.getKey(), exception.getValue().valeur()))
                 .sorted(Comparator.comparingInt(JourneeExceptionVue::jour)).toList(), trouve.revision().version().numero(),
                 trouve.repas().entrySet().stream().map(repas -> new CycleDetailVue.RepasVue(repas.getKey().jour(),
-                        repas.getKey().typeRepas().valeur(), repas.getValue().stream().map(RecetteId::valeur).toList())).toList(),
+                        repas.getKey().typeRepas().valeur(), repas.getValue().stream().map(RecetteId::valeur).toList(),
+                        CompositionFabrique.parMets(trouve.variantes(repas.getKey())))).toList(),
                 validation(trouve.validation())));
     }
 

@@ -57,7 +57,7 @@ class CoutPrevisionnelTest {
         CoutConvive cout = partsEgales.coutParConvive(repas(Optional.of(cout("3.00")), Optional.empty()));
 
         // Assert
-        assertThat(cout.montant()).isEqualTo(new MontantPrevu(new BigDecimal("1.5"), true));
+        assertThat(cout.montant()).isEqualTo(new MontantPrevu(new BigDecimal("1.50"), true));
     }
 
     @Test
@@ -137,8 +137,9 @@ class CoutPrevisionnelTest {
         CoutPrevisionnel prevu = calcul.calculer(menus, CalculCoutPrevisionnel.Donnees.couts(couts));
 
         // Assert
-        assertThat(prevu.jours()).containsExactly(Map.entry(1, new MontantPrevu(new BigDecimal("1.5"), false)),
-                Map.entry(2, new MontantPrevu(new BigDecimal("6"), false)));
+        assertThat(prevu.jours().get(1).arrondi()).isEqualByComparingTo("1.50");
+        assertThat(prevu.jours().get(2).arrondi()).isEqualByComparingTo("6.00");
+        assertThat(prevu.cycle().estPartiel()).isFalse();
         assertThat(prevu.metsIncomplets()).isEmpty();
     }
 

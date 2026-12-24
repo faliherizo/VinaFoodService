@@ -92,4 +92,11 @@ public final class CompositionFabrique {
     public static RegleAppliquee regle(String strategie, ParametresRegle parametres, Severite severite) {
         return new RegleAppliquee(new RegleId(UUID.randomUUID()), new CodeStrategie(strategie), parametres, severite);
     }
+
+    /** Variantes d'un repas telles que les vues les rendent : mets → (rang → denrée). */
+    public static Map<java.util.UUID, Map<Integer, java.util.UUID>> parMets(
+            ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas variantes) {
+        return variantes.parMets().entrySet().stream().collect(java.util.stream.Collectors.toMap(entree -> entree.getKey().valeur(),
+                entree -> entree.getValue().choix()));
+    }
 }

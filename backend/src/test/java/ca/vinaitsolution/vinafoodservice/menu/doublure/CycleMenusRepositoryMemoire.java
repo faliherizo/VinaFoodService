@@ -52,7 +52,7 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
             throw revision.concurrente();
         }
         cycles.replace(List.of(cycle.locataire(), cycle.id()), new CycleMenus(cycle.id(), cycle.locataire(), cycle.planification(),
-                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(), new CycleMenus.Suivi(
+                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(), courant.menus().variantes(), new CycleMenus.Suivi(
                         new Revision(revision.version().suivante(), revision.auteur(), revision.le()), courant.validation()))));
     }
 
@@ -83,12 +83,14 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
     private static ModificationMenuVue vue(ModificationMenu modification) {
         return new ModificationMenuVue(modification.repas().jour(), modification.repas().typeRepas().valeur(),
                 new ModificationMenuVue.Choix(modification.changement().avant().stream().map(RecetteId::valeur).toList(),
-                        modification.changement().apres().stream().map(RecetteId::valeur).toList()),
+                        modification.changement().apres().stream().map(RecetteId::valeur).toList(),
+                        CompositionFabrique.parMets(modification.changement().variantesAvant()),
+                        CompositionFabrique.parMets(modification.changement().variantesApres())),
                 modification.motif().map(Motif::valeur), modification.par().sujet(), modification.le());
     }
 
     private static CycleMenus copie(CycleMenus cycle) {
         return new CycleMenus(cycle.id(), cycle.locataire(), cycle.planification(), new CycleMenus.Contenu(cycle.etat(),
-                cycle.exceptions(), cycle.repas(), new CycleMenus.Suivi(cycle.revision(), cycle.validation())));
+                cycle.exceptions(), cycle.repas(), cycle.menus().variantes(), new CycleMenus.Suivi(cycle.revision(), cycle.validation())));
     }
 }

@@ -53,7 +53,8 @@ public final class CoutMenuMappeur {
                         substitutions(entree.getKey().variante().choix()), entree.getValue().coutParPortion(),
                         entree.getValue().estPartiel()))
                 .sorted(Comparator.comparing(CoutPrevisionnelReponse.Mets::recetteId)
-                        .thenComparing(m -> m.substitutions().toString())).toList();
+                        .thenComparingInt(servi -> servi.substitutions().size())
+                        .thenComparing(servi -> servi.substitutions().toString())).toList();
         CoutPrevisionnelReponse.Facteurs facteurs = new CoutPrevisionnelReponse.Facteurs(vue.strategie().retenue(),
                 cout.repasPonderes(Ponderation.POPULARITE), cout.repasPonderes(Ponderation.PARTS_EGALES));
         return new CoutPrevisionnelReponse(vue.date(), vue.strategie().appliquee(), facteurs, cout.cycle().arrondi(),

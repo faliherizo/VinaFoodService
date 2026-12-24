@@ -19,11 +19,14 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RapportControle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VarianteServie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -150,6 +153,50 @@ public interface CompositionCyclesContrat {
         assertThat(page.elements()).isEmpty();
     }
 
+    @Test
+    default void doitRelireLesVariantesServiesEtLesTracerAvantEtApres() {
+        // Arrange
+        Composition composition = composition(this);
+        RecetteId saute = CompositionFabrique.recette();
+        RecetteId soupe = CompositionFabrique.recette();
+        UUID lait = UUID.randomUUID();
+        UUID farine = UUID.randomUUID();
+        VariantesRepas variantes = new VariantesRepas(Map.of(saute, new VarianteServie(new TreeMap<>(Map.of(1, lait, 3, farine))),
+                soupe, new VarianteServie(new TreeMap<>(Map.of(2, lait)))));
+        composition.composer(new CycleMenus.Composition(new ChoixRepas(List.of(saute, soupe)), variantes),
+                CompositionFabrique.modification(0, CompositionFabrique.CHEF));
+        composition.composer(new CycleMenus.Composition(new ChoixRepas(List.of(saute)), VariantesRepas.AUCUNE),
+                CompositionFabrique.modification(1, CompositionFabrique.CHEF));
+
+        // Act
+        Page<ModificationMenuVue> page = historique().modifications(composition.locataire(), composition.id(), new Pagination(1, 10));
+        CycleMenus relu = cycles().charger(composition.locataire(), composition.id()).orElseThrow();
+
+        // Assert
+        assertThat(page.elements().getFirst().choix().variantesAvant()).isEqualTo(Map.of(saute.valeur(), Map.of(1, lait, 3, farine),
+                soupe.valeur(), Map.of(2, lait)));
+        assertThat(page.elements().getFirst().choix().variantesApres()).isEmpty();
+        assertThat(page.elements().getLast().choix().variantesAvant()).isEmpty();
+        assertThat(relu.variantes(Composition.DINER_JOUR_1)).isEqualTo(VariantesRepas.AUCUNE);
+    }
+
+    @Test
+    default void doitRelireLaVarianteServieDUnRepas() {
+        // Arrange
+        Composition composition = composition(this);
+        RecetteId saute = CompositionFabrique.recette();
+        VariantesRepas variantes = new VariantesRepas(Map.of(saute, new VarianteServie(new TreeMap<>(Map.of(1, UUID.randomUUID())))));
+        composition.composer(new CycleMenus.Composition(new ChoixRepas(List.of(CompositionFabrique.recette(), saute)), variantes),
+                CompositionFabrique.modification(0, CompositionFabrique.CHEF));
+
+        // Act
+        CycleMenus relu = cycles().charger(composition.locataire(), composition.id()).orElseThrow();
+
+        // Assert
+        assertThat(relu.variantes(Composition.DINER_JOUR_1)).isEqualTo(variantes);
+        assertThat(relu.menus().variantes()).containsOnlyKeys(Composition.DINER_JOUR_1);
+    }
+
     private static Composition composition(CompositionCyclesContrat contrat) {
         CycleMenus cycle = MenuFabrique.brouillon(new LocataireId(UUID.randomUUID()), MenuFabrique.site(), 7, "2026-11-02");
         contrat.cycles().ajouter(cycle);
@@ -172,6 +219,12 @@ public interface CompositionCyclesContrat {
         void composer(List<RecetteId> choix, Optional<Motif> motif, Modification modification) {
             CycleMenus lu = cycles.charger(locataire(), id()).orElseThrow();
             lu.composer(DINER_JOUR_1, new ChoixRepas(choix), motif, modification);
+            cycles.enregistrer(lu, modification.versionLue());
+        }
+
+        void composer(CycleMenus.Composition choix, Modification modification) {
+            CycleMenus lu = cycles.charger(locataire(), id()).orElseThrow();
+            lu.composer(DINER_JOUR_1, choix, Optional.empty(), modification);
             cycles.enregistrer(lu, modification.versionLue());
         }
     }

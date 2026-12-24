@@ -52,7 +52,7 @@ public interface VariantesMenuContrat {
     }
 
     @Test
-    default void doitNeRienRendreSansMetsDemande() {
+    default void doitNeRendreAucunGabaritSansMetsDemande() {
         // Act
         Map<RecetteId, GabaritMetsVue> gabarits = variantes().gabarits(jeuVariantes().locataire(), Set.of());
 
