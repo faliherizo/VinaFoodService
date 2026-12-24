@@ -7,6 +7,8 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -169,19 +171,27 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitExigerLaVersionLueEtLaPermissionDeRecevoirPourSolder() throws Exception {
+    void doitExigerLaVersionLuePourSolder() throws Exception {
         // Arrange
-        String partielle = partielle();
-        MockHttpServletRequestBuilder sansVersion = post(reception(partielle) + "/reliquat/solde");
-        MockHttpServletRequestBuilder parLaLectrice = post(reception(partielle) + "/reliquat/solde").header(SI_CORRESPOND, "\"3\"");
+        MockHttpServletRequestBuilder sansVersion = post(reception(partielle()) + "/reliquat/solde");
 
         // Act
-        ResultActions sansIfMatch = envoyer(sansVersion, receveur, "{\"motif\": \"Rupture\"}");
-        ResultActions sansPermission = envoyer(parLaLectrice, lectrice, "{\"motif\": \"Rupture\"}");
+        ResultActions reponse = envoyer(sansVersion, receveur, "{\"motif\": \"Rupture\"}");
 
         // Assert
-        sansIfMatch.andExpect(status().is(428));
-        sansPermission.andExpect(status().isForbidden());
+        reponse.andExpect(status().is(428));
+    }
+
+    @Test
+    void doitReserverLeSoldeAuReceveur() throws Exception {
+        // Arrange
+        MockHttpServletRequestBuilder parLaLectrice = post(reception(partielle()) + "/reliquat/solde").header(SI_CORRESPOND, "\"3\"");
+
+        // Act
+        ResultActions reponse = envoyer(parLaLectrice, lectrice, "{\"motif\": \"Rupture\"}");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     @Test
@@ -199,19 +209,31 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitListerLesLieuxDuSiteDeLaCommande() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/lieux"), receveur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.lieux", hasSize(1)))
+                .andExpect(jsonPath("$.lieux[0].id").value(chambre.toString())).andExpect(jsonPath("$.lieux[0].code").value("CF-1"));
+    }
+
+    @Test
     void doitRangerLeLotAuLieuChoisiAuConstat() throws Exception {
         // Arrange
         String commande = commencee();
-        envoyer(get(reception(commande) + "/lieux"), receveur).andExpect(status().isOk()).andExpect(jsonPath("$.lieux", hasSize(1)))
-                .andExpect(jsonPath("$.lieux[0].id").value(chambre.toString())).andExpect(jsonPath("$.lieux[0].code").value("CF-1"));
-
-        // Act
         constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"numeroLot\": \"L-77\", \"lieuStockageId\": \""
                 + chambre + "\"}").andExpect(status().isNoContent());
         constater(commande, jeu.cout.lait, "\"1\"", "{\"quantiteLivree\": 1}").andExpect(status().isNoContent());
-        attester(commande, "\"2\"", "{\"atteste\": true}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = attester(commande, "\"2\"", "{\"atteste\": true}");
 
         // Assert
+        reponse.andExpect(status().isNoContent());
         envoyer(get(reception(commande)), lectrice).andExpect(jsonPath("$.articles[?(@.denreeId == '" + jeu.cout.poulet
                 + "')].constat.lieuStockageId").value(chambre.toString()));
         assertThat(proprietaire().sql("SELECT lieu_id FROM inventaire.lot WHERE locataire_id = :t AND numero = 'L-77'")
@@ -261,22 +283,34 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitProposerLesSubstitutsDuCatalogueDuFournisseur() throws Exception {
+        // Arrange
+        String commande = commencee();
+        Offre cuisse = offreNord("Haut de cuisse de poulet", "60.00");
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/substituts").param("recherche", "cuisse"), receveur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.substituts", hasSize(1)))
+                .andExpect(jsonPath("$.substituts[0].articleId").value(cuisse.article().toString()))
+                .andExpect(jsonPath("$.substituts[0].prix").value(60.0));
+    }
+
+    @Test
     void doitFaireEntrerUnSubstitutDUneAutreDenreeSousSaPropreIdentite() throws Exception {
         // Arrange
         String commande = commencee();
         Offre cuisse = offreNord("Haut de cuisse de poulet", "60.00");
-        envoyer(get(reception(commande) + "/substituts").param("recherche", "cuisse"), receveur).andExpect(status().isOk())
-                .andExpect(jsonPath("$.substituts", hasSize(1)))
-                .andExpect(jsonPath("$.substituts[0].articleId").value(cuisse.article().toString()))
-                .andExpect(jsonPath("$.substituts[0].prix").value(60.0));
         constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1}").andExpect(status().isNoContent());
-
-        // Act
         constater(commande, jeu.cout.lait, "\"1\"", "{\"quantiteLivree\": 1, \"substitution\": {\"estAcceptee\": true, \"denreeId\": \""
                 + cuisse.denree() + "\", \"articleId\": \"" + cuisse.article() + "\"}}").andExpect(status().isNoContent());
-        attester(commande, "\"2\"", "{\"atteste\": true}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = attester(commande, "\"2\"", "{\"atteste\": true}");
 
         // Assert
+        reponse.andExpect(status().isNoContent());
         String substitution = "$.articles[?(@.denreeId == '" + jeu.cout.lait + "')].constat.substitution";
         envoyer(get(reception(commande)), lectrice)
                 .andExpect(jsonPath(substitution + ".description").value("Haut de cuisse de poulet — Caisse de 10"))
@@ -463,27 +497,27 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
     }
 
-    @Test
-    void doitTaireLesListesEtLesPhotosHorsDeLaPorteeDuSite() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"lieux", "substituts", "contenu", "depot"})
+    void doitTaireLesListesEtLesPhotosHorsDeLaPorteeDuSite(String route) throws Exception {
         // Arrange
         String commande = commencee();
         String photo = photographiee(commande);
         String ailleurs = Jetons.porteurLimite(jeu.locataire(), jeu.cout.autreSite, "approvisionnement.lire",
                 "approvisionnement.recevoir");
-        MockHttpServletRequestBuilder depot = post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos")
-                .contentType(MediaType.IMAGE_PNG).content(PhotosEssai.png());
+        MockHttpServletRequestBuilder requete = switch (route) {
+            case "lieux" -> get(reception(commande) + "/lieux");
+            case "substituts" -> get(reception(commande) + "/substituts").param("recherche", "poitrine");
+            case "contenu" -> get(reception(commande) + "/photos/" + photo + "/contenu");
+            default -> post(reception(commande) + "/lignes/" + jeu.cout.poulet + "/photos").contentType(MediaType.IMAGE_PNG)
+                    .content(PhotosEssai.png());
+        };
 
         // Act
-        ResultActions lieux = envoyer(get(reception(commande) + "/lieux"), ailleurs);
-        ResultActions substituts = envoyer(get(reception(commande) + "/substituts").param("recherche", "poitrine"), ailleurs);
-        ResultActions contenu = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), ailleurs);
-        ResultActions ajout = envoyer(depot, ailleurs);
+        ResultActions reponse = envoyer(requete, ailleurs);
 
         // Assert
-        lieux.andExpect(status().isNotFound());
-        substituts.andExpect(status().isNotFound());
-        contenu.andExpect(status().isNotFound());
-        ajout.andExpect(status().isNotFound());
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test
@@ -501,19 +535,30 @@ class ReceptionCompleteControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitTaireUnePhotoInconnueOuDUnAutreTenant() throws Exception {
+    void doitTaireUnePhotoInconnue() throws Exception {
+        // Arrange
+        String commande = commencee();
+        photographiee(commande);
+
+        // Act
+        ResultActions reponse = envoyer(get(reception(commande) + "/photos/" + UUID.randomUUID() + "/contenu"), lectrice);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTaireUnePhotoAUnAutreTenant() throws Exception {
         // Arrange
         String commande = commencee();
         String photo = photographiee(commande);
         String etranger = Jetons.porteur(UUID.randomUUID(), "approvisionnement.lire");
 
         // Act
-        ResultActions inconnue = envoyer(get(reception(commande) + "/photos/" + UUID.randomUUID() + "/contenu"), lectrice);
-        ResultActions autreTenant = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), etranger);
+        ResultActions reponse = envoyer(get(reception(commande) + "/photos/" + photo + "/contenu"), etranger);
 
         // Assert
-        inconnue.andExpect(status().isNotFound());
-        autreTenant.andExpect(status().isNotFound());
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test

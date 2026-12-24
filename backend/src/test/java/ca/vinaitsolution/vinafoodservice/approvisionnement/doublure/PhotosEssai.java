@@ -6,8 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.CRC32;
 
 /**
- * Photos d'essai fabriquées octet par octet (VF-91) : la structure seule compte, rien n'est décodé. Un JPEG minimal (SOI, DQT, SOS,
- * données, EOI) et un PNG minimal (IHDR, IDAT, IEND), auxquels on ajoute des métadonnées portant {@link #SECRET}.
+ * Photos d'essai fabriquées octet par octet (VF-91) : la structure seule compte, rien n'est décodé. Un JPEG minimal (SOI, DQT, SOF0,
+ * SOS, données, EOI) et un PNG minimal (IHDR, IDAT, IEND), auxquels on ajoute des métadonnées portant {@link #SECRET}.
  */
 public final class PhotosEssai {
 
@@ -27,12 +27,17 @@ public final class PhotosEssai {
         return segment(marqueur, charge.getBytes(StandardCharsets.US_ASCII));
     }
 
-    /** JPEG : SOI, les segments donnés, SOS, données d'image et EOI. */
+    /** JPEG : SOI, les segments donnés, un en-tête de trame 1 × 1 s'ils n'en ont pas, SOS, données d'image et EOI. */
     public static byte[] jpeg(byte[]... segments) {
         ByteArrayOutputStream sortie = new ByteArrayOutputStream();
         sortie.writeBytes(new byte[] {(byte) 0xFF, (byte) 0xD8});
+        boolean trame = false;
         for (byte[] segment : segments) {
             sortie.writeBytes(segment);
+            trame |= segment.length > 1 && (segment[1] & 0xFF) == 0xC0;
+        }
+        if (!trame) {
+            sortie.writeBytes(sof(1, 1));
         }
         sortie.writeBytes(segment(0xDA, new byte[] {1, 2, 3}));
         sortie.writeBytes(new byte[] {0x11, 0x22, (byte) 0xFF, 0x00, 0x33, (byte) 0xFF, (byte) 0xD9});

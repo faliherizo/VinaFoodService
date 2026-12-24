@@ -1,11 +1,11 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.StockagePhotosReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LireCommandeRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LirePhotoConstatRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ContenuPhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.PhotoIntrouvable;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 
 /**

@@ -2,13 +2,13 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.AjouterPhotoConstatCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.StockagePhotosReception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesReceptions;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.BinairePhotoVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.PhotosReceptionRepository;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.AdmissionPhoto;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PermissionApprovisionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoAdmise;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PhotoId;

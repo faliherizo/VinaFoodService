@@ -50,9 +50,9 @@ plutôt qu'une référence vivante au catalogue, pour que l'entrée en stock et 
 - **Photo de non-conformité** : binaire brut JPEG ou PNG, 5 Mio au plus, 3 au plus par article, sur un article dont le dernier
   constat porte un retour, réception en cours. Le service de domaine `AdmissionPhoto` lit la structure de bout en bout, borne les
   dimensions (12 000 pixels de côté, 50 mégapixels : 400 `photo-dimensions-invalides`) et **ne garde que ce qui fait l'image**
-  (liste blanche) : en JPEG, tables, trames, passes et leurs données, APP0 JFIF sans vignette et APP14 Adobe, coupure à la
-  **première** fin d'image (images secondaires MPF ou cartes de gain retirées, métadonnées entre les passes d'un JPEG progressif
-  aussi) ; en PNG, IHDR, PLTE, IDAT, IEND, tRNS, gAMA, cHRM, sRGB, pHYs, sBIT et bKGD, un morceau critique inconnu étant illisible.
+  (liste blanche) : en JPEG, tables, trames, passes et leurs données, APP0 JFIF sans vignette et les 12 octets utiles de
+  l'APP14 Adobe, une trame exigée avant toute passe, coupure à la **première** fin d'image (images secondaires MPF ou cartes
+  de gain retirées, métadonnées entre les passes d'un JPEG progressif aussi) ; en PNG, IHDR, PLTE, IDAT, IEND, tRNS, gAMA, cHRM, sRGB, pHYs, sBIT et bKGD, un morceau critique inconnu étant illisible.
   Il garde l'empreinte SHA-256. La portée est vérifiée avant toute lecture des octets ; si l'inscription échoue après le dépôt du
   binaire, celui-ci est retiré (aucun orphelin). Le binaire va au `StockageBinaires` du socle (fichiers ou objet, configuration
   `vinafood.photos-reception.*`) sous une clé faite des seuls identifiants, purgée à la destruction du tenant. La lecture du contenu

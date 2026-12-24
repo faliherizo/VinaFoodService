@@ -64,20 +64,23 @@ class AdmissionPhotoTest {
     @Test
     void doitNeGarderDUnJpegQueLesSegmentsDeLImage() {
         // Arrange
-        byte[] app14 = PhotosEssai.segment(0xEE, "Adobe d");
+        byte[] adobe = {'A', 'd', 'o', 'b', 'e', 0, 100, 0, 0, 0, 0, 1};
+        byte[] app14 = PhotosEssai.segment(0xEE, PhotosEssai.concatener(adobe, PhotosEssai.SECRET.getBytes(StandardCharsets.US_ASCII)));
         byte[] dqt = PhotosEssai.segment(0xDB, new byte[] {0, 1});
         byte[] dht = PhotosEssai.segment(0xC4, new byte[] {0, 1});
         byte[] dri = PhotosEssai.segment(0xDD, new byte[] {0, 4});
         byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.segment(0xE1, "Exif " + PhotosEssai.SECRET), PhotosEssai.segment(0xED, "IPTC A"),
                 PhotosEssai.segment(0xE0, "JFXX vignette"), PhotosEssai.segment(0xE2, "MPF B"), app14,
-                PhotosEssai.segment(0xEE, "Autre C"), PhotosEssai.segment(0xEF, "APP15 D"), PhotosEssai.segment(0xFE, "COM E"),
+                PhotosEssai.segment(0xEE, "Autre C"), PhotosEssai.segment(0xEE, "Adobe d"), PhotosEssai.segment(0xEF, "APP15 D"),
+                PhotosEssai.segment(0xFE, "COM E"),
                 PhotosEssai.segment(0xC8, "JPG F"), PhotosEssai.segment(0xF0, "JPG0 G"), dqt, dht, dri);
 
         // Act
         byte[] nettoyes = AdmissionPhoto.admettre(jpeg).octets();
 
         // Assert
-        assertThat(nettoyes).isEqualTo(PhotosEssai.jpeg(app14, dqt, dht, dri));
+        assertThat(nettoyes).isEqualTo(PhotosEssai.jpeg(PhotosEssai.segment(0xEE, adobe), dqt, dht, dri));
+        assertThat(PhotosEssai.contient(nettoyes, PhotosEssai.SECRET)).isFalse();
     }
 
     @Test
@@ -125,19 +128,22 @@ class AdmissionPhotoTest {
 
     @Test
     void doitRetirerLesMetadonneesPlaceesEntreLesPassesDUnJpegProgressif() {
-        // Arrange : passe 1, Exif, nouvelle table, passe 2, fin.
+        // Arrange : trame, passe 1, Exif, nouvelle table, passe 2, fin.
+        byte[] trame = PhotosEssai.sof(2, 2);
         byte[] passe = PhotosEssai.segment(0xDA, new byte[] {1, 2, 3});
         byte[] donnees = {0x11, (byte) 0xFF, 0x00, (byte) 0xFF, (byte) 0xD3, 0x22};
         byte[] dht = PhotosEssai.segment(0xC4, new byte[] {0, 1});
         byte[] exif = PhotosEssai.segment(0xE1, "Exif " + PhotosEssai.SECRET);
         byte[] fin = {(byte) 0xFF, (byte) 0xD9};
-        byte[] progressif = assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, passe, donnees, exif, dht, passe, donnees, fin);
+        byte[] progressif = assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, trame, passe, donnees, exif, dht, passe, donnees,
+                fin);
 
         // Act
         byte[] nettoyes = AdmissionPhoto.admettre(progressif).octets();
 
         // Assert
-        assertThat(nettoyes).isEqualTo(assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, passe, donnees, dht, passe, donnees, fin));
+        assertThat(nettoyes).isEqualTo(assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, trame, passe, donnees, dht, passe, donnees,
+                fin));
     }
 
     @Test
@@ -169,7 +175,8 @@ class AdmissionPhotoTest {
     @ParameterizedTest
     @ValueSource(strings = {
         "FFD8FFD9", "FFD8FF", "FFD8FFDB", "FFD8FFDB00", "FFD8FFDB0001", "FFD8FFDB0005AA", "FFD8FFE00002", "FFD8FFE000021234",
-        "FFD8FFDA0003011122", "FFD8FFDA00030111FF", "FFD8FFC00004AABB"
+        "FFD8FFDA0003011122", "FFD8FFDA00030111FF", "FFD8FFC00004AABB", "FFD8FFDA0003011122FFD9",
+        "FFD8FFDB000300FFDA0003011122FFD9"
     })
     void doitRefuserUnJpegTronqueSansDonneesOuMalForme(String hexadecimal) {
         // Arrange
@@ -196,19 +203,18 @@ class AdmissionPhotoTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"1, 1", "12000, 10", "10, 12000", "7071, 7071"})
-    void doitAdmettreDesDimensionsAuxBornes(int largeur, int hauteur) {
+    @CsvSource({"JPEG, 1, 1", "JPEG, 12000, 10", "JPEG, 10, 12000", "JPEG, 7071, 7071", "PNG, 1, 1", "PNG, 12000, 10", "PNG, 10, 12000",
+        "PNG, 7071, 7071"})
+    void doitAdmettreDesDimensionsAuxBornes(FormatPhoto format, int largeur, int hauteur) {
         // Arrange
-        byte[] jpeg = PhotosEssai.jpeg(PhotosEssai.sof(largeur, hauteur));
-        byte[] png = PhotosEssai.png(PhotosEssai.ihdr(largeur, hauteur), PhotosEssai.idat(), PhotosEssai.iend());
+        byte[] photo = format == FormatPhoto.JPEG ? PhotosEssai.jpeg(PhotosEssai.sof(largeur, hauteur))
+                : PhotosEssai.png(PhotosEssai.ihdr(largeur, hauteur), PhotosEssai.idat(), PhotosEssai.iend());
 
         // Act
-        String jpegAdmis = code(jpeg);
-        String pngAdmis = code(png);
+        String code = code(photo);
 
         // Assert
-        assertThat(jpegAdmis).isEqualTo("admise");
-        assertThat(pngAdmis).isEqualTo("admise");
+        assertThat(code).isEqualTo("admise");
     }
 
     @Test
@@ -306,6 +312,19 @@ class AdmissionPhotoTest {
     }
 
     @Test
+    void doitRefuserUnEntetePngTropLong() {
+        // Arrange
+        byte[] png = PhotosEssai.png(PhotosEssai.morceau("IHDR", Arrays.copyOf(PhotosEssai.ihdr(), 14)), PhotosEssai.idat(),
+                PhotosEssai.iend());
+
+        // Act
+        String code = code(png);
+
+        // Assert
+        assertThat(code).isEqualTo(AdmissionPhoto.ILLISIBLE);
+    }
+
+    @Test
     void doitRefuserUnPngAuxDimensionsDemesurees() {
         // Arrange
         byte[] png = PhotosEssai.png(PhotosEssai.ihdr(20_000, 1), PhotosEssai.idat(), PhotosEssai.iend());
@@ -364,8 +383,8 @@ class AdmissionPhotoTest {
 
     @Test
     void doitAdmettreUnePhotoDeTailleMaximale() {
-        // Arrange : SOI, SOS, données de remplissage, EOI : exactement 5 Mio.
-        byte[] tete = PhotosEssai.concatener(new byte[] {(byte) 0xFF, (byte) 0xD8}, PhotosEssai.segment(0xDA, new byte[] {1}));
+        // Arrange : SOI, SOF0, SOS, données de remplissage, EOI : exactement 5 Mio.
+        byte[] tete = assembler(new byte[] {(byte) 0xFF, (byte) 0xD8}, PhotosEssai.sof(1, 1), PhotosEssai.segment(0xDA, new byte[] {1}));
         byte[] photo = new byte[AdmissionPhoto.TAILLE_MAXIMALE];
         System.arraycopy(tete, 0, photo, 0, tete.length);
         photo[photo.length - 2] = (byte) 0xFF;
@@ -400,49 +419,84 @@ class AdmissionPhotoTest {
         assertThatThrownBy(() -> AdmissionPhoto.empreinte("SHA-0", photo)).isInstanceOf(IllegalStateException.class);
     }
 
-    @Test
-    void doitReconnaitreLeFormatParSesOctets() {
+    @ParameterizedTest
+    @CsvSource({"png, PNG", "jpeg, JPEG", "tronque, ''"})
+    void doitReconnaitreLeFormatParSesOctets(String cas, String attendu) {
         // Arrange
-        byte[] png = PhotosEssai.png();
-        byte[] jpeg = PhotosEssai.jpeg();
-        byte[] tronque = {(byte) 0xFF, (byte) 0xD8};
+        byte[] photo = switch (cas) {
+            case "png" -> PhotosEssai.png();
+            case "jpeg" -> PhotosEssai.jpeg();
+            default -> new byte[] {(byte) 0xFF, (byte) 0xD8};
+        };
 
         // Act
-        var formats = new Object[] {FormatPhoto.detecter(png), FormatPhoto.detecter(jpeg), FormatPhoto.detecter(tronque)};
+        Optional<FormatPhoto> format = FormatPhoto.detecter(photo);
 
         // Assert
-        assertThat(formats).containsExactly(Optional.of(FormatPhoto.PNG), Optional.of(FormatPhoto.JPEG), Optional.empty());
+        assertThat(format).isEqualTo(attendu.isEmpty() ? Optional.empty() : Optional.of(FormatPhoto.valueOf(attendu)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"image/png, PNG", "image/jpeg, JPEG"})
+    void doitRetrouverLeFormatParSonTypeDeMedia(String typeMedia, FormatPhoto attendu) {
+        // Act
+        FormatPhoto format = FormatPhoto.parTypeMedia(typeMedia);
+
+        // Assert
+        assertThat(format).isEqualTo(attendu);
+        assertThat(format.typeMedia()).isEqualTo(typeMedia);
     }
 
     @Test
-    void doitRetrouverLeFormatParSonTypeDeMedia() {
-        // Act
-        FormatPhoto png = FormatPhoto.parTypeMedia("image/png");
-        FormatPhoto jpeg = FormatPhoto.parTypeMedia("image/jpeg");
-
-        // Assert
-        assertThat(png).isEqualTo(FormatPhoto.PNG);
-        assertThat(jpeg.typeMedia()).isEqualTo("image/jpeg");
-        assertThat(FormatPhoto.PNG.longueurSignature()).isEqualTo(8);
+    void doitRefuserUnTypeDeMediaNonAdmis() {
+        // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> FormatPhoto.parTypeMedia("image/gif"));
     }
 
     @Test
-    void doitCopierLesOctetsDUnePhotoAdmise() {
+    void doitDonnerLaLongueurDeLaSignaturePng() {
+        // Act
+        int longueur = FormatPhoto.PNG.longueurSignature();
+
+        // Assert
+        assertThat(longueur).isEqualTo(8);
+    }
+
+    @Test
+    void doitCopierLesOctetsRecusParUnePhotoAdmise() {
         // Arrange
         byte[] octets = {1, 2, 3};
         PhotoAdmise admise = new PhotoAdmise(FormatPhoto.PNG, octets, "e");
 
         // Act
         octets[0] = 9;
-        byte[] lus = admise.octets();
-        lus[1] = 9;
 
         // Assert
         assertThat(admise.octets()).containsExactly(1, 2, 3);
-        assertThatThrownBy(() -> new PhotoAdmise(null, octets, "e")).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoAdmise(FormatPhoto.PNG, null, "e")).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new PhotoAdmise(FormatPhoto.PNG, octets, null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void doitCopierLesOctetsRendusParUnePhotoAdmise() {
+        // Arrange
+        PhotoAdmise admise = new PhotoAdmise(FormatPhoto.PNG, new byte[] {1, 2, 3}, "e");
+
+        // Act
+        admise.octets()[1] = 9;
+
+        // Assert
+        assertThat(admise.octets()).containsExactly(1, 2, 3);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"format", "octets", "empreinte"})
+    void doitExigerChaqueAttributDUnePhotoAdmise(String absent) {
+        // Arrange
+        FormatPhoto format = "format".equals(absent) ? null : FormatPhoto.PNG;
+        byte[] octets = "octets".equals(absent) ? null : new byte[] {1};
+        String empreinte = "empreinte".equals(absent) ? null : "e";
+
+        // Act & Assert
+        assertThatThrownBy(() -> new PhotoAdmise(format, octets, empreinte)).isInstanceOf(NullPointerException.class);
     }
 
     private static byte[] assembler(byte[]... morceaux) {

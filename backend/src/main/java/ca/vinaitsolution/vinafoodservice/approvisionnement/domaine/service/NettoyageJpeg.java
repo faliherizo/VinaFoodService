@@ -8,7 +8,8 @@ import java.util.Arrays;
  * Nettoyage d'un JPEG par liste blanche (VF-91, ADR 0203) : marqueurs autonomes, tables, en-têtes de trame et de passe, données
  * compressées de chaque passe, APP0 JFIF (vignette retirée) et APP14 Adobe (transformation des couleurs) ; tout autre segment
  * (APP1 à APP15, commentaires, extensions) est retiré, entre les passes d'un JPEG progressif aussi. Coupe à la première fin d'image
- * qui suit des données : images secondaires (MPF, carte de gain) et queue sont retirées.
+ * qui suit des données : images secondaires (MPF, carte de gain) et queue sont retirées. Une passe exige un en-tête de trame lu avant
+ * elle (dimensions bornées) ; de l'APP14 Adobe, seuls les 12 octets utiles sont gardés.
  */
 final class NettoyageJpeg {
 
@@ -31,10 +32,13 @@ final class NettoyageJpeg {
     private static final byte[] ADOBE = "Adobe".getBytes(StandardCharsets.ISO_8859_1);
     /** Charge d'un APP0 JFIF jusqu'aux dimensions de la vignette exclues : identifiant, version, unités, densités. */
     private static final int JFIF_SANS_VIGNETTE = 12;
+    /** Charge utile d'un APP14 Adobe : identifiant, version, deux drapeaux, transformation des couleurs. */
+    private static final int ADOBE_UTILE = 12;
 
     private final byte[] octets;
     private final ByteArrayOutputStream sortie;
     private boolean donnees;
+    private boolean trame;
 
     NettoyageJpeg(byte[] octets) {
         this.octets = octets;
@@ -65,7 +69,7 @@ final class NettoyageJpeg {
         AdmissionPhoto.exiger(position + 3 < octets.length);
         int longueur = (int) AdmissionPhoto.entier(octets, position + 2, 2);
         int fin = position + 2 + longueur;
-        AdmissionPhoto.exiger(longueur >= 2 && fin <= octets.length);
+        AdmissionPhoto.exiger(longueur >= 2 && fin <= octets.length && (marqueur != DEBUT_PASSE || trame));
         garder(position, marqueur, fin);
         return marqueur == DEBUT_PASSE ? passe(fin) : fin;
     }
@@ -75,11 +79,15 @@ final class NettoyageJpeg {
             sortie.write(new byte[] {(byte) MARQUEUR, (byte) APP0, 0, (byte) (JFIF_SANS_VIGNETTE + 4)}, 0, 4);
             sortie.write(octets, position + 4, JFIF_SANS_VIGNETTE);
             sortie.write(new byte[] {0, 0}, 0, 2);
-        } else if (marqueur == APP14 && commencePar(position, fin, ADOBE) || estImage(marqueur)) {
+        } else if (marqueur == APP14 && commencePar(position, fin, ADOBE) && fin - position - 4 >= ADOBE_UTILE) {
+            sortie.write(new byte[] {(byte) MARQUEUR, (byte) APP14, 0, (byte) (ADOBE_UTILE + 2)}, 0, 4);
+            sortie.write(octets, position + 4, ADOBE_UTILE);
+        } else if (estImage(marqueur)) {
             if (estTrame(marqueur)) {
                 AdmissionPhoto.exiger(fin - position >= 9);
                 AdmissionPhoto.exigerDimensions(AdmissionPhoto.entier(octets, position + 7, 2),
                         AdmissionPhoto.entier(octets, position + 5, 2));
+                trame = true;
             }
             sortie.write(octets, position, fin - position);
         }
