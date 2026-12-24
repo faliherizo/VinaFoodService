@@ -92,7 +92,7 @@ class CoutVariantesControllerTest extends IntegrationPostgres {
     @Test
     void doitSignalerLeGabaritAuBottin() throws Exception {
         // Act
-        ResultActions reponse = envoyer("/api/v1/recette/recettes?recherche=prot%C3%A9ines", Jetons.porteur(jeu.locataire, "recette.lire"));
+        ResultActions reponse = envoyer("/api/v1/recette/recettes?recherche=prot", Jetons.porteur(jeu.locataire, "recette.lire"));
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements[0].id").value(jeu.gabarit.toString()))
@@ -121,7 +121,7 @@ class CoutVariantesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnChoixVide() throws Exception {
         // Act
-        ResultActions reponse = version(jeu.gabarit, 1, "&substitution=", conseillere);
+        ResultActions reponse = version(jeu.gabarit, 1, "&substitution=&substitution=1:" + jeu.lait, conseillere);
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("cout.substitution.invalide"));

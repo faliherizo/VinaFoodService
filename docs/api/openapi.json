@@ -3129,7 +3129,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Bornes du coût par portion des types de plat bornés (EF-12)",
+        "summary" : "Bornes du coût par portion des types de plat bornés (EF-12), dans la devise de tenue du tenant",
         "tags" : [ "intervalles-cout-controller" ]
       }
     },
@@ -18065,6 +18065,9 @@
           "borneHaute" : {
             "type" : "number"
           },
+          "devise" : {
+            "type" : "string"
+          },
           "typePlatId" : {
             "type" : "string",
             "format" : "uuid"
@@ -19969,7 +19972,7 @@
             "$ref" : "#/components/schemas/CoutRecetteReponse"
           },
           "lot" : {
-            "$ref" : "#/components/schemas/Lot"
+            "$ref" : "#/components/schemas/LotCout"
           }
         }
       },
@@ -23595,7 +23598,7 @@
           }
         }
       },
-      "Lot" : {
+      "LotCout" : {
         "type" : "object",
         "properties" : {
           "cout" : {

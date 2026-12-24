@@ -1047,10 +1047,10 @@ VF06 = plan("VF-06 — coût de revient : coûts des recettes actives au site (c
            # Recettes d'abord : la page des coûts (vf06) remplace celle du bottin (vf04), lue après.
            csv("Recettes du jeu volume", "vf04-recettes.csv")
            + csv("Sites desservis et pages des coûts", "vf06-couts.csv")
+           + csv("Pages de 20 recettes du bottin", "vf88-selection.csv")
            + requete("GET /api/v1/couts/recettes", COUTS + "/recettes?siteId=${siteId}&page=${page}&taille=20", "200",
                      enfants=contenu_attendu('"coutParPortion"'))
-           + requete("GET /api/v1/couts/recettes/selection",
-                     COUTS + "/recettes/selection?siteId=${siteId}&recetteId=${recetteId}&recetteId=${gabaritId}", "200",
+           + requete("GET /api/v1/couts/recettes/selection", COUTS + "/recettes/selection?siteId=${siteId}&${selection}", "200",
                      enfants=contenu_attendu('"devise"'))
            + requete("GET /api/v1/couts/recettes/{recetteId}/versions/{numero}",
                      COUTS + "/recettes/${gabaritId}/versions/1?siteId=${siteId}&portions=${portions}&substitution=1%3A${substitutId}",

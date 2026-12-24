@@ -141,6 +141,12 @@ def main():
     desservis = sorted({1 + (n * 4 + k) % 22 for n in range(4, 9) for k in range(4)})
     ecrire("vf06-couts.csv", ["siteId", "page"],
            [(installation_volume(hasard_vf06.choice(desservis)), str(1 + hasard_vf06.randrange(RECETTES_VOLUME // 20))) for _ in range(300)])
+    # VF-88 : une page du bottin (20 recettes du jeu « volume », md5(tenant || 'recette' || n)::uuid) dont les coûts se lisent en une
+    # requête ; la chaîne de requête est prête à l'emploi (recetteId répété). Un hasard propre garde les fichiers précédents inchangés.
+    hasard_vf88 = random.Random(20261224)
+    ecrire("vf88-selection.csv", ["selection"],
+           [("&".join(f"recetteId={uuid_volume(f'{TENANT_VOLUME}recette{rang}')}"
+                      for rang in hasard_vf88.sample(range(1, RECETTES_VOLUME + 1), 20)),) for _ in range(100)])
 
 
 def installation_volume(rang):
