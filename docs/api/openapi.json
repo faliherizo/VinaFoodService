@@ -8805,6 +8805,34 @@
         "tags" : [ "lectures-cycle-controller" ]
       }
     },
+    "/api/v1/menu/cycles/{id}/nouvelle-version" : {
+      "post" : {
+        "operationId" : "creerNouvelleVersionCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvelle version d'un cycle approuvé : un brouillon qui reprend sa composition et garde le lien vers lui",
+        "tags" : [ "cycle-menus-controller" ]
+      }
+    },
     "/api/v1/menu/cycles/{id}/popularites" : {
       "get" : {
         "operationId" : "popularitesCycle",
@@ -9116,7 +9144,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Retourne un cycle soumis avec un commentaire, sur la version lue",
+        "summary" : "Retourne un cycle soumis avec un commentaire général ou par cellule (au moins l'un des deux), sur la version lue",
         "tags" : [ "validation-cycle-controller" ]
       }
     },
@@ -18927,6 +18955,38 @@
           }
         }
       },
+      "CommentaireCellule" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CommentaireCelluleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -19784,6 +19844,10 @@
             "items" : {
               "$ref" : "#/components/schemas/Regle"
             }
+          },
+          "reglesFigeesLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -20130,8 +20194,15 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "lignee" : {
+            "$ref" : "#/components/schemas/LigneeReponse"
+          },
           "nom" : {
             "type" : "string"
+          },
+          "reglesFigeesLe" : {
+            "type" : "string",
+            "format" : "date-time"
           },
           "repas" : {
             "type" : "array",
@@ -20172,6 +20243,10 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "numeroVersion" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "siteId" : {
             "type" : "string",
@@ -23638,6 +23713,33 @@
           }
         }
       },
+      "LigneeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "creeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creeePar" : {
+            "type" : "string"
+          },
+          "creeeParNom" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "precedenteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "suivanteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ListePrixChargeeReponse" : {
         "type" : "object",
         "properties" : {
@@ -24307,6 +24409,9 @@
           "auteur" : {
             "type" : "string"
           },
+          "auteurNom" : {
+            "type" : "string"
+          },
           "avant" : {
             "type" : "array",
             "items" : {
@@ -24324,6 +24429,13 @@
           },
           "motif" : {
             "type" : "string"
+          },
+          "recommandesEcartes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           },
           "typeRepasId" : {
             "type" : "string",
@@ -30003,6 +30115,12 @@
             "items" : {
               "$ref" : "#/components/schemas/ReferenceMenuReponse"
             }
+          },
+          "typesSite" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
           }
         }
       },
@@ -30464,6 +30582,10 @@
           },
           "strategie" : {
             "type" : "string"
+          },
+          "typeSiteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -30511,6 +30633,10 @@
           },
           "strategie" : {
             "type" : "string"
+          },
+          "typeSiteId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "version" : {
             "type" : "integer",
@@ -30701,6 +30827,13 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "recommandes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
           "typeRepasId" : {
             "type" : "string",
             "format" : "uuid"
@@ -30831,6 +30964,12 @@
         "properties" : {
           "commentaire" : {
             "type" : "string"
+          },
+          "commentaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentaireCellule"
+            }
           }
         }
       },
@@ -32976,6 +33115,12 @@
           "commentaire" : {
             "type" : "string"
           },
+          "commentaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentaireCelluleReponse"
+            }
+          },
           "decideLe" : {
             "type" : "string",
             "format" : "date-time"
@@ -32983,11 +33128,17 @@
           "decidePar" : {
             "type" : "string"
           },
+          "decideParNom" : {
+            "type" : "string"
+          },
           "soumisLe" : {
             "type" : "string",
             "format" : "date-time"
           },
           "soumisPar" : {
+            "type" : "string"
+          },
+          "soumisParNom" : {
             "type" : "string"
           }
         }

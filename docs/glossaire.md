@@ -84,6 +84,13 @@
 | Site des coûts | Site choisi au bottin ou sur la fiche recette (`?site=`) dont les fournisseurs fixent le prix des ingrédients ; prix du jour | `useSiteCout`, `ChoixSiteCout` (client `recette`, VF-88) |
 | Devise de tenue | Devise dans laquelle le tenant tient ses comptes (VF-44), publiée par la finance ; les coûts de revient et les bornes des intervalles s'y expriment | `DeviseTenuePubliee` (`finance`), `DeviseCout` (`cout`) |
 | Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `CycleMenus` (`menu`) |
+| Nouvelle version (d'un cycle) | Brouillon créé à partir d'un cycle approuvé, qui en reprend repas, variantes et mets recommandés ; une seule par cycle (ADR 0205) | `CycleMenus.nouvelleVersion`, `CreerNouvelleVersionGestionnaire` |
+| Lignée (d'un cycle) | Numéro de la version d'un cycle, version précédente, auteur et instant de la dérivation ; la précédente nomme sa suivante | `Lignee` |
+| Cycle remplacé | Cycle approuvé dont la nouvelle version vient d'être approuvée ; consultable, ni modifiable ni dérivable | `EtatCycle.REMPLACE` |
+| Règles figées | Instantané, pris à l'approbation, des règles actives qui visent le site du cycle (contenu et version) ; les contrôles d'un cycle approuvé l'appliquent | `ReglesFigees`, `RegleFigee` |
+| Portée (d'une règle) | Type de site que vise une règle de composition ; sans portée, la règle vaut pour tous les sites | `TypeSiteId`, `RegleAppliquee.vise` |
+| Mets recommandé | Mets placé dans un repas du cycle par une recommandation acceptée ; l'écarter exige un motif, tracé avec les mets écartés | `CycleMenus.DetailsRepas.recommandes`, `Remplacement` |
+| Commentaire par cellule | Commentaire d'un retour sur le repas d'un jour du cycle (au plus 100), lu dans la grille, effacé à la soumission suivante | `Retour` |
 | Calage | Règle qui veut qu'un cycle dure au moins le plus long séjour des cédules en vigueur sur le site à son premier jour (EF-17) | `PolitiqueCalage` |
 | Durée proposée | Durée de cycle recommandée par la stratégie de calage, publiée avec ses facteurs (ADR 0104) | `Calage.dureeProposee` |
 | Journée d'exception | Journée thématique convenue d'un site (bar à pâtes, pizza-poutine), placée sur un jour du cycle | `CycleMenus.exceptions` |

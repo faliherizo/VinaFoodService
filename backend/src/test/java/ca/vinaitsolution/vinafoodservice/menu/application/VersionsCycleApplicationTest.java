@@ -301,10 +301,11 @@ class VersionsCycleApplicationTest {
     @Test
     void doitRefuserPlusDeCentCellulesAvantTouteLecture() {
         // Arrange
-        CycleMenus soumis = soumis();
+        // Cycle inconnu : le lire rendrait CycleIntrouvable ; la borne passe avant toute lecture.
+        CycleId inconnu = new CycleId(UUID.randomUUID());
         List<DeciderCycleCommande.CelluleSaisie> cellules = new ArrayList<>();
         IntStream.rangeClosed(0, 100).forEach(rang -> cellules.add(new DeciderCycleCommande.CelluleSaisie(1, UUID.randomUUID(), "x")));
-        DeciderCycleCommande commande = new DeciderCycleCommande(locataire, soumis.id(),
+        DeciderCycleCommande commande = new DeciderCycleCommande(locataire, inconnu,
                 DeciderCycleCommande.Decision.retour(Optional.empty(), cellules), new VersionAgregat(3), CompositionFabrique.CONTRATS);
 
         // Act & Assert

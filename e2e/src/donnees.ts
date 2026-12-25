@@ -77,6 +77,7 @@ import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf88 from "../donnees/vf88-cout-bottin.json" with { type: "json" };
 import vf89 from "../donnees/vf89-couts-menus.json" with { type: "json" };
+import vf90 from "../donnees/vf90-versions-cycles.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
@@ -896,6 +897,20 @@ export const VF89 = {
   libelles: textes(vf89.libelles, "vf89.libelles"),
   textes: textes(vf89.textes, "vf89.textes"),
 };
+
+/**
+ * VF-90 — versions, retours par cellule et portée des règles (EF-18, EF-20, EF-27) : lignée du cycle d'hiver 2028 (version 1
+ * remplacée, version 2 en brouillon, menu/demo-007), commande « Créer une nouvelle version » du cycle
+ * d'été approuvé, éditeur des commentaires par repas du retour du cycle de printemps, portée dans la modale d'ajout d'une règle. Rien
+ * n'est écrit : la création, le retour et les règles figées sont vérifiés par les scénarios API d'EF-27 et d'EF-20.
+ */
+export const VF90 = {
+  cycleRemplaceId: vf90.cycleRemplaceId,
+  cycleNouvelleVersionId: vf90.cycleNouvelleVersionId,
+  libelles: textes(vf90.libelles, "vf90.libelles"),
+  textes: textes(vf90.textes, "vf90.textes"),
+};
+exiger([VF90.cycleRemplaceId, VF90.cycleNouvelleVersionId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf90 : identifiants des cycles en UUID");
 
 /** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
 export function titreVf04(gabarit: string, numero: number): string {

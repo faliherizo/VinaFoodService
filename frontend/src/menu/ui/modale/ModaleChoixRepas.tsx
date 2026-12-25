@@ -10,7 +10,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useComposerRepas, useMets, usePopularites, useVariantesMets } from "../../application/cas-utilisation/useComposition";
 import type { DenreeGabarit, GabaritMets, PopulariteRepas, ReferencesMenu, VarianteServie } from "../../domaine/modele/Composition";
 import type { Cycle } from "../../domaine/modele/Cycle";
-import { CHOIX_MAXIMUM, deplacer, libelleDe, repasDe, variantesSaisies } from "../../domaine/regle/composition";
+import { CHOIX_MAXIMUM, deplacer, libelleDe, recommandesEcartes, repasDe, variantesSaisies } from "../../domaine/regle/composition";
 import { formaterPopularite, populariteDuRepas, texteFacteurPopularite } from "../../domaine/regle/popularite";
 import { FiltreTypePlat } from "../composant/FiltreTypePlat";
 
@@ -31,12 +31,14 @@ interface Choix {
 
 interface ProprietesListe {
   readonly choix: readonly Choix[];
+  /** Mets placés par une recommandation acceptée (VF-90), dits « recommandé ». */
+  readonly recommandes: readonly string[];
   readonly erreur: unknown;
   readonly onChanger: (choix: readonly Choix[]) => void;
 }
 
 /** Choix courants dans l'ordre servi : monter, descendre, retirer par boutons (aucun glisser-déposer, 2.5.7). */
-function ListeChoix({ choix, erreur, onChanger }: ProprietesListe) {
+function ListeChoix({ choix, recommandes, erreur, onChanger }: ProprietesListe) {
   const { t } = useTranslation();
   if (choix.length === 0) return <p>{t("menu.choix.aucun")}</p>;
   return (
@@ -46,6 +48,7 @@ function ListeChoix({ choix, erreur, onChanger }: ProprietesListe) {
         return (
           <li key={element.id}>
             <span>{element.nom}</span>
+            {recommandes.includes(element.id) && <span className="mets-recommande">{t("menu.grille.recommande")}</span>}
             {code !== undefined && <span className="erreur-champ">{t(`commun.erreur.${code}`)}</span>}
             <span className="actions">
               <button type="button" disabled={rang === 0} onClick={() => onChanger(deplacer(choix, rang, -1))}>
@@ -264,9 +267,35 @@ function ErreurComposition({ erreur, onRecharger, enRechargement }: { readonly e
   return <AlerteErreur erreur={erreur} />;
 }
 
+interface ProprietesMotif {
+  /** Le repas écarte un mets recommandé : le motif est exigé (VF-90). */
+  readonly motifRequis: boolean;
+  readonly erreur: Error | null;
+  readonly enCours: boolean;
+  readonly enRechargement: boolean;
+  readonly onRecharger: () => void;
+  readonly onEnvoyer: (evenement: SyntheticEvent<HTMLFormElement>) => void;
+}
+
+/** Motif de la modification et enregistrement du repas ; l'aide dit si le motif est exigé. */
+function FormulaireMotif({ motifRequis, erreur, enCours, enRechargement, onRecharger, onEnvoyer }: ProprietesMotif) {
+  const { t } = useTranslation();
+  return (
+    <form onSubmit={onEnvoyer} noValidate>
+      <ChampFormulaire libelle={t("menu.choix.motif")} aide={motifRequis ? t("menu.choix.motifRequis") : t("menu.choix.aideMotif")}
+        nom="motif" erreur={erreur} />
+      {erreur !== null && <ErreurComposition erreur={erreur} enRechargement={enRechargement} onRecharger={onRecharger} />}
+      <div className="actions">
+        <button type="submit" disabled={enCours}>{t("menu.choix.enregistrer")}</button>
+      </div>
+    </form>
+  );
+}
+
 /**
  * Modale « Choix du repas » (EF-18, EF-27) : choix du repas dans l'ordre servi (au plus 8), ajout depuis le bottin, motif
- * facultatif ; l'enregistrement remplace le repas sur la version lue, et le remplacement est tracé.
+ * facultatif — exigé si un mets recommandé est écarté (VF-90) ; l'enregistrement remplace le repas sur la version lue, et le
+ * remplacement est tracé.
  */
 export function ModaleChoixRepas({ cycle, jour, typeRepasId, references, onRecharger, enRechargement, onFermer }: Proprietes) {
   const { t, i18n } = useTranslation();
@@ -277,6 +306,8 @@ export function ModaleChoixRepas({ cycle, jour, typeRepasId, references, onRecha
   const [variantes, setVariantes] = useState<ChoixVariantes>(choixInitiaux(repasDe(cycle.repas, jour, typeRepasId)?.variantes ?? []));
   const [gabarits, setGabarits] = useState<readonly GabaritMets[]>([]);
   const repas = libelleDe(references.typesRepas, typeRepasId, i18n.language);
+  const enregistre = repasDe(cycle.repas, jour, typeRepasId);
+  const ecartes = recommandesEcartes(enregistre, choix.map((element) => element.id));
   const enregistrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const motif = valeurDuChamp(new FormData(evenement.currentTarget), "motif");
@@ -290,20 +321,12 @@ export function ModaleChoixRepas({ cycle, jour, typeRepasId, references, onRecha
   return (
     <ModaleDialogue titre={t("menu.choix.titre", { repas, jour })} onFermer={onFermer}>
       <p>{t("menu.choix.explication")}</p>
-      <ListeChoix choix={choix} erreur={composition.error} onChanger={setChoix} />
+      <ListeChoix choix={choix} recommandes={enregistre?.recommandes ?? []} erreur={composition.error} onChanger={setChoix} />
       <SectionVariantes choix={choix} variantes={variantes} erreur={composition.error} onChanger={setVariantes} onGabarits={setGabarits} />
       <SectionPopularite cycle={cycle} jour={jour} typeRepasId={typeRepasId} references={references} />
       <AjoutMets references={references} choix={choix} onAjouter={(ajout) => setChoix([...choix, ajout])} />
-      <form onSubmit={enregistrer} noValidate>
-        <ChampFormulaire libelle={t("menu.choix.motif")} aide={t("menu.choix.aideMotif")} nom="motif" erreur={composition.error} />
-        {composition.error !== null && (
-          <ErreurComposition erreur={composition.error} enRechargement={enRechargement}
-            onRecharger={() => { onRecharger(); composition.reset(); }} />
-        )}
-        <div className="actions">
-          <button type="submit" disabled={composition.isPending}>{t("menu.choix.enregistrer")}</button>
-        </div>
-      </form>
+      <FormulaireMotif motifRequis={ecartes.length > 0} erreur={composition.error} enCours={composition.isPending}
+        enRechargement={enRechargement} onRecharger={() => { onRecharger(); composition.reset(); }} onEnvoyer={enregistrer} />
     </ModaleDialogue>
   );
 }

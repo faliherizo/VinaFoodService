@@ -11,7 +11,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.recette.adaptateur.MetsMenuAdaptateur;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.referentiel.adaptateur.ReferencesMenuAdaptateur;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeStructureVue;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferenceRecetteVue;
@@ -44,7 +43,7 @@ class AnticorruptionMenuTest {
     private final ReferencesMenuAdaptateur references = new ReferencesMenuAdaptateur(
             (locataire, role) -> ReferencesMenu.ROLE_TYPES_REPAS.equals(role) ? Optional.of(REPAS) : Optional.empty(),
             new CatalogueFixe(), (locataire, usage) -> usage == ReferencesRecette.Usage.TYPES_PLAT ? List.of(SOUPE) : List.of(),
-            (locataire, usage) -> usage == UsageCatalogue.TYPES_SITE ? List.of(CAMP_ELOIGNE) : List.of());
+            locataire -> List.of(CAMP_ELOIGNE));
 
     @Test
     void doitLireLesTypesDeRepasDuCatalogueDesigne() {

@@ -996,7 +996,13 @@
       "menu.variante.mets-absent": "The variant targets a dish that is not among the meal's choices.",
       "menu.cycle.variantes-trop-nombreuses": "The cycle already has 500 distinct variants served.",
       "menu.variantes.selection-invalide": "Choose 1 to 8 dishes.",
-      "menu.parametres-cout.strategie-inconnue": "This cost-per-diner strategy is not offered."
+      "menu.parametres-cout.strategie-inconnue": "This cost-per-diner strategy is not offered.",
+      "menu.repas.motif-requis": "A reason is required when a recommended dish is dropped.",
+      "menu.retour.cellule-hors-cycle": "This day is not in the cycle.",
+      "menu.retour.type-repas-inconnu": "This meal type is not in effect.",
+      "menu.retour.cellule-en-double": "This meal already has a comment.",
+      "menu.retour.cellules-trop-nombreuses": "At most 100 meals commented per return.",
+      "menu.cycle.nouvelle-version-existante": "This cycle already has a new version."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3958,7 +3964,8 @@
       "BROUILLON": "Draft",
       "EN_VALIDATION": "Under review",
       "APPROUVE": "Approved",
-      "RETOURNE": "Returned"
+      "RETOURNE": "Returned",
+      "REMPLACE": "Replaced"
     },
     "action": {
       "exceptions": "Exception days of {{nom}}",
@@ -4029,7 +4036,11 @@
       "soumettre": "Submit for approval",
       "approuver": "Approve the cycle",
       "retourner": "Return with comments",
-      "historique": "Change history"
+      "historique": "Change history",
+      "nouvelleVersion": "Create a new version",
+      "commentairesCellules_one": "The return comments on {{count}} meal: see the grid.",
+      "commentairesCellules_other": "The return comments on {{count}} meals: see the grid.",
+      "reglesFigees": "Checked against the rules frozen at its approval, on {{instant}}."
     },
     "grille": {
       "navigation": "Days shown",
@@ -4045,7 +4056,9 @@
       "aucunChoix": "No dish",
       "metsInactif": "Dish without an active version",
       "composer": "Compose: {{repas}}, day {{jour}}",
-      "aucunTypeRepas": "No meal type is available: your organization's administration must designate its meal type catalogue."
+      "aucunTypeRepas": "No meal type is available: your organization's administration must designate its meal type catalogue.",
+      "recommande": "Recommended",
+      "commentaireRetour": "Return comment: {{commentaire}}"
     },
     "choix": {
       "titre": "Meal choices: {{repas}}, day {{jour}}",
@@ -4063,7 +4076,8 @@
       "plein": "This meal already offers {{maximum}} dishes: remove one to add another.",
       "motif": "Reason for the change",
       "aideMotif": "Optional, at most 500 characters; it is kept in the history.",
-      "enregistrer": "Save the meal"
+      "enregistrer": "Save the meal",
+      "motifRequis": "Required: this meal drops a recommended dish; at most 500 characters, kept in the history."
     },
     "controles": {
       "titre": "Cycle checks",
@@ -4093,7 +4107,9 @@
         "popularitePrevue": "Expected popularity: {{valeur}}",
         "observations": "Observed services: {{valeur}}",
         "repasNonEstimes": "Targeted meals without estimated popularity: {{valeur}}"
-      }
+      },
+      "reglesActives": "Rules applied: the active rules that target the cycle's site.",
+      "reglesFigees": "Rules applied: those frozen at the cycle's approval, on {{date}}."
     },
     "cout": {
       "titre": "Projected cost",
@@ -4119,13 +4135,22 @@
       "motif": "Reason: {{motif}}",
       "auteur": "By {{auteur}}, on {{instant}}",
       "aucunChoix": "no dish",
-      "metsRetire": "dish removed from the cycle"
+      "metsRetire": "dish removed from the cycle",
+      "ecartes": "Recommended dishes dropped: {{mets}}"
     },
     "retour": {
       "titre": "Return {{nom}} with comments",
       "commentaire": "Comment",
-      "aide": "1 to 2,000 characters: say which meals to correct and why.",
-      "envoyer": "Return the cycle"
+      "aide": "1 to 2,000 characters: say what to correct. Optional if you comment on meals below.",
+      "envoyer": "Return the cycle",
+      "cellules": "Comments by meal",
+      "aideCellules": "Comment on a meal of a cycle day: the author will see your comment in the grid. At most 100.",
+      "ajouterCellule": "Add a comment on a meal",
+      "cellule": "Comment {{rang}}",
+      "jour": "Cycle day",
+      "typeRepas": "Meal",
+      "commentaireCellule": "Comment",
+      "retirerCellule": "Remove comment {{rang}}"
     },
     "regles": {
       "titre": "Menu composition rules",
@@ -4138,7 +4163,8 @@
         "parametres": "Parameters",
         "severite": "Severity",
         "active": "Active",
-        "actions": "Actions"
+        "actions": "Actions",
+        "portee": "Scope"
       },
       "severite": {
         "BLOQUANTE": "Blocking",
@@ -4183,7 +4209,10 @@
       "typesPlat": "Required dish types",
       "aucuneValeur": "No value is available: your organization's administration must designate this catalogue.",
       "estActive": "Active rule",
-      "enregistrer": "Save the rule"
+      "enregistrer": "Save the rule",
+      "portee": "Rule scope",
+      "aidePortee": "All sites, or only the sites of one type.",
+      "tousLesSites": "All sites"
     },
     "strategie": {
       "non-redondance": {
@@ -4537,6 +4566,12 @@
         "parts-egales": "Equal shares",
         "popularite-observee": "Observed popularity"
       }
+    },
+    "lignee": {
+      "numero": "Cycle version {{numero}}",
+      "precedente": "See the previous version",
+      "creeePar": "Created by {{auteur}} on {{instant}}",
+      "suivante": "See the new version"
     }
   },
   "catalogue": {

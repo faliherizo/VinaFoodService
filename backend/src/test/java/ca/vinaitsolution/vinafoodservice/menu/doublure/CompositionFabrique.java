@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ReglesFigees;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
@@ -54,6 +55,11 @@ public final class CompositionFabrique {
     }
 
     /** Modification sur la version lue, par cet acteur, à {@link #MAINTENANT}. */
+    /** Instantané d'approbation sans règle active (le tenant n'en a aucune qui vise le site). */
+    public static ReglesFigees sansRegle() {
+        return new ReglesFigees(Instant.EPOCH, List.of());
+    }
+
     public static Modification modification(long versionLue, Acteur auteur) {
         return new Modification(new VersionAgregat(versionLue), auteur, MAINTENANT);
     }

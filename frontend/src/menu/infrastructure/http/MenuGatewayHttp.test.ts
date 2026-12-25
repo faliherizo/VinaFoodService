@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { VALIDATION_VIERGE } from "../../domaine/modele/Composition";
+import { LIGNEE_PREMIERE } from "../../domaine/modele/Cycle";
 import { MenuGatewayHttp } from "./MenuGatewayHttp";
 
 const RESUME = { id: "c/1", siteId: "s", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON" };
@@ -18,6 +19,9 @@ function gateway() {
     "/api/v1/menu/cycles": () => ({ id: "nouveau" }),
     "/api/v1/menu/cycles/c%2F1": () => ({ ...RESUME, exceptions: [{ jour: 5, journeeThematiqueId: "j" }, { jour: 2, journeeThematiqueId: "j" }] }),
     "/api/v1/menu/cycles/c%2F2": () => ({ ...RESUME, id: "c/2" }),
+    "/api/v1/menu/cycles/c%2F3": () => ({ ...RESUME, id: "c/3", etat: "APPROUVE", numeroVersion: 2, reglesFigeesLe: "2027-01-02T09:00:00Z",
+      lignee: { numero: 2, precedenteId: "c/1", creeePar: "sujet", creeeParNom: "Marie Tremblay", creeeLe: "2027-01-01T09:00:00Z" } }),
+    "/api/v1/menu/cycles/c%2F3/nouvelle-version": () => ({ id: "c/4" }),
     "PUT /api/v1/menu/cycles/c%2F1/exceptions/3": () => undefined,
     "DELETE /api/v1/menu/cycles/c%2F1/exceptions/3": () => undefined,
     "/api/v1/menu/cycles/c%2F1/calendrier?du=2027-01-04&au=2027-01-31": () => ({ jours: [
@@ -127,7 +131,30 @@ describe("MenuGatewayHttp", () => {
     const cycle = await menu.lireCycle("c/2");
 
     // Assert
-    expect(cycle).toEqual({ ...RESUME, id: "c/2", exceptions: [], version: 0, repas: [], validation: VALIDATION_VIERGE });
+    expect(cycle).toEqual({ ...RESUME, id: "c/2", exceptions: [], version: 0, repas: [], validation: VALIDATION_VIERGE, lignee: LIGNEE_PREMIERE });
+  });
+
+  it("lit la lignée d'une nouvelle version et l'instant où ses règles ont été figées", async () => {
+    // Arrange
+    const { menu } = gateway();
+
+    // Act
+    const cycle = await menu.lireCycle("c/3");
+
+    // Assert
+    expect([cycle.lignee, cycle.validation.reglesFigeesLe]).toEqual([{ numero: 2, precedenteId: "c/1", creeePar: "sujet",
+      creeeParNom: "Marie Tremblay", creeeLe: "2027-01-01T09:00:00Z", suivanteId: null }, "2027-01-02T09:00:00Z"]);
+  });
+
+  it("crée une nouvelle version d'un cycle approuvé et rend son identifiant", async () => {
+    // Arrange
+    const { http, menu } = gateway();
+
+    // Act
+    const id = await menu.creerNouvelleVersion("c/3");
+
+    // Assert
+    expect([id, http.appels]).toEqual(["c/4", [{ chemin: "/api/v1/menu/cycles/c%2F3/nouvelle-version", corps: undefined }]]);
   });
 
   it("prévoit une journée d'exception par remplacement du jour", async () => {

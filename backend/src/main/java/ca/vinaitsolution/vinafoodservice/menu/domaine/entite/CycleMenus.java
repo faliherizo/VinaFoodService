@@ -345,11 +345,6 @@ public final class CycleMenus {
         suivi = new Suivi(suivante, Validation.soumise(modification.auteur(), modification.le()));
     }
 
-    /** Approuve le cycle soumis, sans règle figée (cycle approuvé sans règle applicable connue). */
-    public void approuver(Modification modification) {
-        approuver(new ReglesFigees(modification.le(), List.of()), modification);
-    }
-
     /**
      * Approuve le cycle soumis (gestion de contrats), sur la version lue, par une autre personne que celle qui l'a soumis ; les règles
      * qui l'ont validé sont figées avec lui (VF-90, ADR 0205).

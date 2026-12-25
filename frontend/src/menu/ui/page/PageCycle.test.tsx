@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import {
   VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type MetsClasse, type ReferenceMenu, type ReferencesMenu,
 } from "../../domaine/modele/Composition";
-import type { Cycle, Site } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle, type Site } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { MenuMemoire, type ContenuMenu } from "../../../test/MenuMemoire";
@@ -16,27 +16,27 @@ const CAMP: Site = { id: "s-camp", code: "CAMP-NORD", nom: "Camp Nord", estActif
 const DINER: ReferenceMenu = { id: "t-diner", code: "DINER", libelles: { "fr-CA": "Dîner", "en-CA": "Lunch" }, estEnVigueur: true };
 const SOUPER: ReferenceMenu = { id: "t-souper", code: "SOUPER", libelles: { "fr-CA": "Souper", "en-CA": "Supper" }, estEnVigueur: true };
 const PLAT: ReferenceMenu = { id: "tp-plat", code: "PLAT", libelles: { "fr-CA": "Plat principal" }, estEnVigueur: true };
-const REFERENCES: ReferencesMenu = { typesRepas: [DINER, SOUPER], typesPlat: [PLAT],
+const REFERENCES: ReferencesMenu = { typesSite: [], typesRepas: [DINER, SOUPER], typesPlat: [PLAT],
   familles: [{ id: "f-volaille", code: "VOLAILLE", libelles: { "fr-CA": "Volaille" }, estEnVigueur: true }] };
 const METS: readonly MetsClasse[] = [
   { id: "m-pate", nom: "Pâté chinois", typePlatId: "tp-plat", familles: [], version: 0 },
   { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, familles: [], version: 0 },
   { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, familles: ["f-volaille"], version: 1 },
 ];
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [{ jour: 3, journeeThematiqueId: "j-bar" }], version: 2, validation: VALIDATION_VIERGE, repas: [
-    { variantes: [], jour: 1, typeRepasId: "t-diner", choix: [
+    { variantes: [], recommandes: [], jour: 1, typeRepasId: "t-diner", choix: [
       { id: "m-pate", nom: "Pâté chinois", typePlatId: "tp-plat", estActif: true },
       { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, estActif: true }] },
-    { variantes: [], jour: 2, typeRepasId: "t-souper", choix: [{ id: "m-ancien", nom: null, typePlatId: null, estActif: false }] },
-    { variantes: [], jour: 9, typeRepasId: "t-souper", choix: [{ id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }] }] };
+    { variantes: [], recommandes: [], jour: 2, typeRepasId: "t-souper", choix: [{ id: "m-ancien", nom: null, typePlatId: null, estActif: false }] },
+    { variantes: [], recommandes: [], jour: 9, typeRepasId: "t-souper", choix: [{ id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }] }] };
 const SOUMIS: Cycle = { ...HIVER, etat: "EN_VALIDATION", validation: { ...VALIDATION_VIERGE, soumisPar: "Alex Morin", soumisLe: "2026-12-04T14:00:00Z" } };
-const CONTROLES: Controles = { date: "2026-12-05", estBloquant: false, regles: [
+const CONTROLES: Controles = { date: "2026-12-05", reglesFigeesLe: null, estBloquant: false, regles: [
   { regleId: "r1", strategie: "non-redondance", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
     violations: [{ jour: 9, typeRepasId: "t-souper", mets: ["m-tarte"], facteurs: [{ code: "famille", valeur: "f-volaille" }] }], facteurs: [] },
   { regleId: "r2", strategie: "repetition", severite: "BLOQUANTE", statut: "CONFORME", violations: [], facteurs: [] }] };
 /** Équilibre de coût conforme qui nomme ses mets non classés ; harmonie dont la stratégie n'est plus offerte, bloquante. */
-const CONTROLES_EXPLIQUES: Controles = { date: "2026-12-05", estBloquant: true, regles: [
+const CONTROLES_EXPLIQUES: Controles = { date: "2026-12-05", reglesFigeesLe: null, estBloquant: true, regles: [
   { regleId: "r3", strategie: "equilibre-cout", severite: "AVERTISSEMENT", statut: "CONFORME", violations: [],
     facteurs: [{ code: "nonClasses", valeur: "2" }, { code: "metsNonClasse", valeur: "m-tarte" }, { code: "metsNonClasse", valeur: "m-ancien" }] },
   { regleId: "r4", strategie: "harmonie", severite: "BLOQUANTE", statut: "STRATEGIE_INDISPONIBLE", violations: [], facteurs: [] }] };
@@ -295,7 +295,7 @@ describe("PageCycle", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const huit = Array.from({ length: 8 }, (_, rang) => ({ id: `m-${String(rang)}`, nom: `Mets ${String(rang)}`, typePlatId: null, estActif: true }));
-    rendreRoute(CHEMIN, { menu: menu({ ...HIVER, repas: [{ variantes: [], jour: 4, typeRepasId: "t-diner", choix: huit }] }), configuration: avec("menu.ecrire") });
+    rendreRoute(CHEMIN, { menu: menu({ ...HIVER, repas: [{ variantes: [], recommandes: [], jour: 4, typeRepasId: "t-diner", choix: huit }] }), configuration: avec("menu.ecrire") });
 
     // Act
     await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 4" }));
@@ -496,7 +496,7 @@ describe("PageCycle", () => {
   it("lit l'historique : un mets qui n'est plus servi est dit retiré du cycle", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    const contenu: ContenuMenu = { modifications: [{ variantesAvant: [], variantesApres: [], jour: 1, typeRepasId: "t-diner", avant: ["m-disparu"], apres: ["m-pate", "m-soupe"],
+    const contenu: ContenuMenu = { modifications: [{ variantesAvant: [], variantesApres: [], recommandesEcartes: [], auteurNom: null, jour: 1, typeRepasId: "t-diner", avant: ["m-disparu"], apres: ["m-pate", "m-soupe"],
       motif: null, auteur: "Alex Morin", le: "2026-12-04T14:00:00Z" }] };
     const { container } = rendreRoute(CHEMIN, { menu: menu(HIVER, contenu), configuration: avec() });
 
@@ -569,7 +569,7 @@ describe("PageCycle", () => {
 
   it("explique l'absence de type de repas désigné", async () => {
     // Act
-    rendreRoute(CHEMIN, { menu: menu(HIVER, { references: { typesRepas: [], familles: [], typesPlat: [] } }), configuration: avec() });
+    rendreRoute(CHEMIN, { menu: menu(HIVER, { references: { typesSite: [], typesRepas: [], familles: [], typesPlat: [] } }), configuration: avec() });
 
     // Assert
     expect(await screen.findByText(/Aucun type de repas n'est disponible/)).toBeInTheDocument();

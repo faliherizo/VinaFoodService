@@ -13,6 +13,8 @@ export interface ReferencesMenu {
   readonly typesRepas: readonly ReferenceMenu[];
   readonly familles: readonly ReferenceMenu[];
   readonly typesPlat: readonly ReferenceMenu[];
+  /** Types de site du tenant (module organisation), portée possible d'une règle (VF-90). */
+  readonly typesSite: readonly ReferenceMenu[];
 }
 
 /** Mets servi dans un repas ; `estActif = false` s'il n'a plus de version active au bottin (nom inconnu). */
@@ -35,12 +37,16 @@ export interface VarianteServie {
   readonly substitutions: readonly Substitution[];
 }
 
-/** Repas composé d'un jour du cycle : ses mets dans l'ordre servi et la variante servie d'un gabarit (aucune : composition prévue). */
+/**
+ * Repas composé d'un jour du cycle : ses mets dans l'ordre servi, la variante servie d'un gabarit (aucune : composition prévue) et les
+ * mets qu'une recommandation acceptée y a placés (VF-90 : les écarter exige un motif).
+ */
 export interface RepasCompose {
   readonly jour: number;
   readonly typeRepasId: string;
   readonly choix: readonly MetsServi[];
   readonly variantes: readonly VarianteServie[];
+  readonly recommandes: readonly string[];
 }
 
 /** Denrée d'un gabarit et son nom (`null` si le catalogue ne la connaît plus). */
@@ -71,17 +77,32 @@ export interface ParametresCout {
   readonly strategies: readonly string[];
 }
 
-/** Dernière soumission et décision (sujets des personnes), commentaire d'un retour. */
+/** Commentaire d'un retour sur une cellule de la grille : le repas d'un jour du cycle (VF-90). */
+export interface CommentaireCellule {
+  readonly jour: number;
+  readonly typeRepasId: string;
+  readonly commentaire: string;
+}
+
+/**
+ * Dernière soumission et décision : sujets des personnes et leur nom affiché (`null` sans compte, VF-90), commentaire général et
+ * commentaires par cellule d'un retour, instant des règles figées à l'approbation (`null` : les contrôles lisent les règles actives).
+ */
 export interface ValidationCycle {
   readonly soumisPar: string | null;
+  readonly soumisParNom: string | null;
   readonly soumisLe: string | null;
   readonly decidePar: string | null;
+  readonly decideParNom: string | null;
   readonly decideLe: string | null;
   readonly commentaire: string | null;
+  readonly commentaires: readonly CommentaireCellule[];
+  readonly reglesFigeesLe: string | null;
 }
 
 /** Validation d'un cycle jamais soumis. */
-export const VALIDATION_VIERGE: ValidationCycle = { soumisPar: null, soumisLe: null, decidePar: null, decideLe: null, commentaire: null };
+export const VALIDATION_VIERGE: ValidationCycle = { soumisPar: null, soumisParNom: null, soumisLe: null, decidePar: null, decideParNom: null,
+  decideLe: null, commentaire: null, commentaires: [], reglesFigeesLe: null };
 
 /** Mets du bottin, ses familles d'aliments et la version de ce classement (0 : jamais classé). */
 export interface MetsClasse {
@@ -121,12 +142,14 @@ export interface ParametresRegle {
   readonly typesPlat: readonly string[];
 }
 
+/** Règle de composition ; `typeSiteId` : portée (un type de site du tenant), `null` pour tous les sites (VF-90). */
 export interface Regle {
   readonly id: string;
   readonly strategie: string;
   readonly parametres: ParametresRegle;
   readonly severite: Severite;
   readonly estActive: boolean;
+  readonly typeSiteId: string | null;
   readonly version: number;
 }
 
@@ -140,6 +163,8 @@ export interface SaisieRegle {
   readonly typesPlat: readonly string[];
   readonly severite: Severite;
   readonly estActive: boolean;
+  /** Vide : la règle vaut pour tous les sites. */
+  readonly typeSiteId: string;
 }
 
 /** Facteur d'une violation, publié par la stratégie (ADR 0104). */
@@ -168,11 +193,12 @@ export interface ResultatRegle {
 
 export type StatutRegle = "CONFORME" | "NON_CONFORME" | "STRATEGIE_INDISPONIBLE";
 
-/** Contrôle d'un cycle à la date des prix. */
+/** Contrôle d'un cycle à la date des prix ; `reglesFigeesLe` : contrôlé par les règles figées à son approbation (VF-90). */
 export interface Controles {
   readonly date: string;
   readonly estBloquant: boolean;
   readonly regles: readonly ResultatRegle[];
+  readonly reglesFigeesLe: string | null;
 }
 
 /** Pourquoi un plat n'a pas de coût complet. */
@@ -225,7 +251,7 @@ export interface CoutPrevisionnel {
   readonly metsIncomplets: readonly string[];
 }
 
-/** Remplacement d'un repas (EF-27). */
+/** Remplacement d'un repas (EF-27) ; mets recommandés écartés et nom affiché de l'auteur (`null` sans compte) (VF-90). */
 export interface ModificationMenu {
   readonly jour: number;
   readonly typeRepasId: string;
@@ -233,8 +259,10 @@ export interface ModificationMenu {
   readonly apres: readonly string[];
   readonly variantesAvant: readonly VarianteServie[];
   readonly variantesApres: readonly VarianteServie[];
+  readonly recommandesEcartes: readonly string[];
   readonly motif: string | null;
   readonly auteur: string;
+  readonly auteurNom: string | null;
   readonly le: string;
 }
 

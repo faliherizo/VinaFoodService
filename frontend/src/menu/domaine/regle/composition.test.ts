@@ -5,15 +5,15 @@ import {
   valeurDuFacteur,
 } from "./composition";
 
-const CONTROLES: Controles = { date: "2026-11-02", estBloquant: false, regles: [
+const CONTROLES: Controles = { date: "2026-11-02", reglesFigeesLe: null, estBloquant: false, regles: [
   { regleId: "r", strategie: "non-redondance", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
     violations: [{ jour: 1, typeRepasId: "diner", mets: ["a", "b"], facteurs: [{ code: "famille", valeur: "poulet" }] }], facteurs: [] },
 ] };
 const VOLAILLE: ReferenceMenu = { id: "volaille", code: "VOL", libelles: { "fr-CA": "Volaille", "en-CA": "Poultry" }, estEnVigueur: true };
 const DINER: ReferenceMenu = { id: "diner", code: "DIN", libelles: { "fr-CA": "Dîner" }, estEnVigueur: true };
-const REFERENCES: ReferencesMenu = { typesRepas: [DINER], familles: [VOLAILLE],
+const REFERENCES: ReferencesMenu = { typesSite: [], typesRepas: [DINER], familles: [VOLAILLE],
   typesPlat: [{ id: "soupe", code: "SOU", libelles: { "fr-CA": "Soupe" }, estEnVigueur: true }] };
-const REGLE: Regle = { id: "r1", strategie: "repetition", severite: "BLOQUANTE", estActive: false, version: 2,
+const REGLE: Regle = { id: "r1", typeSiteId: null, strategie: "repetition", severite: "BLOQUANTE", estActive: false, version: 2,
   parametres: { familles: ["volaille"], accords: [], seuil: 3, typesRepas: ["diner"], typesPlat: [] } };
 
 describe("composition", () => {
@@ -59,10 +59,10 @@ describe("composition", () => {
 
   it("trouve le repas d'un jour et d'un type", () => {
     // Act
-    const repas = repasDe([{ variantes: [], jour: 2, typeRepasId: "souper", choix: [] }], 2, "souper");
+    const repas = repasDe([{ variantes: [], recommandes: [], jour: 2, typeRepasId: "souper", choix: [] }], 2, "souper");
 
     // Assert
-    expect(repas).toEqual({ jour: 2, typeRepasId: "souper", choix: [], variantes: [] });
+    expect(repas).toEqual({ jour: 2, typeRepasId: "souper", choix: [], variantes: [], recommandes: [] });
   });
 
   it.each([[1, "diner", true], [1, "souper", false], [2, "diner", false]])("signale le repas du jour %i (%s) : %s", (jour, type, attendu) => {
@@ -114,7 +114,7 @@ describe("composition", () => {
     const oublie = { ...DINER, id: "brunch", estEnVigueur: false };
 
     // Act
-    const types = typesAffiches([DINER, retire, oublie], [{ variantes: [], jour: 1, typeRepasId: "collation", choix: [] }]);
+    const types = typesAffiches([DINER, retire, oublie], [{ variantes: [], recommandes: [], jour: 1, typeRepasId: "collation", choix: [] }]);
 
     // Assert
     expect(types.map((type) => type.id)).toEqual(["diner", "collation"]);
@@ -122,7 +122,7 @@ describe("composition", () => {
 
   it("nomme les mets servis, sauf ceux sans version active", () => {
     // Act
-    const noms = nomsDesMets([{ variantes: [], jour: 1, typeRepasId: "diner", choix: [
+    const noms = nomsDesMets([{ variantes: [], recommandes: [], jour: 1, typeRepasId: "diner", choix: [
       { id: "m1", nom: "Pâté chinois", typePlatId: null, estActif: true },
       { id: "m2", nom: null, typePlatId: null, estActif: false },
     ] }]);
@@ -153,7 +153,7 @@ describe("composition", () => {
 
     // Assert
     expect(saisie).toEqual({ strategie: "repetition", familles: [], accords: [], seuil: "", typesRepas: [], typesPlat: [],
-      severite: "AVERTISSEMENT", estActive: true });
+      severite: "AVERTISSEMENT", estActive: true, typeSiteId: "" });
   });
 
   it("reprend la saisie d'une règle enregistrée, seuil écrit", () => {
@@ -162,7 +162,7 @@ describe("composition", () => {
 
     // Assert
     expect(saisie).toEqual({ strategie: "repetition", familles: ["volaille"], accords: [], seuil: "3", typesRepas: ["diner"], typesPlat: [],
-      severite: "BLOQUANTE", estActive: false });
+      severite: "BLOQUANTE", estActive: false, typeSiteId: "" });
   });
 
   it("reprend un seuil absent comme une saisie vide", () => {

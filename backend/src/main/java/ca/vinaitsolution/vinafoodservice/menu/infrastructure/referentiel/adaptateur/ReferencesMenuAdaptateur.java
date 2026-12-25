@@ -4,8 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Referenti
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ReferenceMenuVue;
-import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesStructure;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
+import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesSitePublies;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.ValeursCatalogue;
@@ -25,10 +24,10 @@ public class ReferencesMenuAdaptateur implements ReferencesMenu {
     private final DesignationsCatalogues designations;
     private final ValeursCatalogue valeurs;
     private final ReferencesRecette recette;
-    private final TypesStructure structure;
+    private final TypesSitePublies structure;
 
     public ReferencesMenuAdaptateur(DesignationsCatalogues designations, ValeursCatalogue valeurs, ReferencesRecette recette,
-                                    TypesStructure structure) {
+                                    TypesSitePublies structure) {
         this.designations = designations;
         this.valeurs = valeurs;
         this.recette = recette;
@@ -43,7 +42,7 @@ public class ReferencesMenuAdaptateur implements ReferencesMenu {
             case FAMILLES -> designees(locataire, ROLE_FAMILLES);
             case TYPES_PLAT -> recette.valeurs(locataire, ReferencesRecette.Usage.TYPES_PLAT).stream()
                     .map(valeur -> new ReferenceMenuVue(valeur.id(), valeur.code(), valeur.libelles(), valeur.estEnVigueur())).toList();
-            case TYPES_SITE -> structure.types(locataire, UsageCatalogue.TYPES_SITE).stream()
+            case TYPES_SITE -> structure.typesSite(locataire).stream()
                     .map(type -> new ReferenceMenuVue(type.id(), type.code(), type.libelles(), type.estEnVigueur())).toList();
         };
     }

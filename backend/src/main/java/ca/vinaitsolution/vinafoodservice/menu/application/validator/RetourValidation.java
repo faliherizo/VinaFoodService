@@ -34,12 +34,21 @@ public final class RetourValidation {
         this.references = references;
     }
 
-    /** @throws ValidationEchouee avec toutes les erreurs de champ */
-    public Retour valider(CycleMenus cycle, DeciderCycleCommande.Decision decision) {
-        List<DeciderCycleCommande.CelluleSaisie> saisies = decision.cellules();
-        if (saisies.size() > Retour.CELLULES_MAX) {
+    /**
+     * Refuse un retour de plus de {@value Retour#CELLULES_MAX} cellules, avant toute lecture du cycle ou des référentiels (API4).
+     *
+     * @throws ValidationEchouee sur le champ {@code commentaires}
+     */
+    public static void borner(DeciderCycleCommande.Decision decision) {
+        if (decision.cellules().size() > Retour.CELLULES_MAX) {
             throw ValidationEchouee.surLeChamp("commentaires", Retour.TROP_DE_CELLULES);
         }
+    }
+
+    /** @throws ValidationEchouee avec toutes les erreurs de champ */
+    public Retour valider(CycleMenus cycle, DeciderCycleCommande.Decision decision) {
+        borner(decision);
+        List<DeciderCycleCommande.CelluleSaisie> saisies = decision.cellules();
         ErreursValidation erreurs = new ErreursValidation();
         Optional<String> general = decision.commentaire().filter(texte -> !texte.isBlank() || saisies.isEmpty());
         Optional<Optional<Commentaire>> commentaire = erreurs.champ(() -> general.map(Commentaire::new));

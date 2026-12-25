@@ -46,6 +46,7 @@ public class DeciderCycleGestionnaire {
     }
 
     private VersionEnregistreeVue decider(DeciderCycleCommande commande) {
+        RetourValidation.borner(commande.decision());
         CycleMenus cycle = acces.exiger(commande.locataire(), commande.cycle(), PermissionMenu.VALIDER);
         Modification modification = new Modification(commande.versionLue(), commande.auteur(), services.horloge().maintenant());
         if (commande.decision().estApprobation()) {

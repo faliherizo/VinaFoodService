@@ -508,6 +508,13 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .variante-servie { display: block; font-weight: 400; font-style: italic; overflow-wrap: anywhere; }
 .cout-plat { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
 .cause-cout { display: block; font-size: 0.875rem; overflow-wrap: anywhere; }
+/* VF-90 : mets placé par une recommandation acceptée, et commentaire du retour sur la cellule ; écrits, jamais signalés par la couleur seule. */
+.mets-recommande { display: block; font-weight: 400; font-size: 0.875rem; }
+.commentaire-cellule { margin: 0 0 0.5rem; padding: 0.25rem 0.5rem; border-inline-start: 3px solid var(--primaire); font-weight: 400;
+  overflow-wrap: anywhere; }
+.cellules-retour { display: grid; gap: var(--espace); margin: 0 0 var(--espace); padding: 0; list-style: none; }
+.cellule-retour { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: end; }
+.cellule-retour .champ { margin: 0; min-width: 0; }
 .colonnes-cycle { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   margin-top: var(--espace); }
 .colonnes-cycle section { margin: 0; }

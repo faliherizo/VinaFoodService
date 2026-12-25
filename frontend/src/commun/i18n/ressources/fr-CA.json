@@ -996,7 +996,13 @@
       "menu.variante.mets-absent": "La variante vise un mets qui n'est pas parmi les choix du repas.",
       "menu.cycle.variantes-trop-nombreuses": "Le cycle compte déjà 500 variantes servies distinctes.",
       "menu.variantes.selection-invalide": "Choisissez de 1 à 8 mets.",
-      "menu.parametres-cout.strategie-inconnue": "Cette stratégie du coût par convive n'est pas offerte."
+      "menu.parametres-cout.strategie-inconnue": "Cette stratégie du coût par convive n'est pas offerte.",
+      "menu.repas.motif-requis": "Le motif est exigé quand un mets recommandé est écarté.",
+      "menu.retour.cellule-hors-cycle": "Ce jour n'est pas dans le cycle.",
+      "menu.retour.type-repas-inconnu": "Ce type de repas n'est pas en vigueur.",
+      "menu.retour.cellule-en-double": "Ce repas est déjà commenté.",
+      "menu.retour.cellules-trop-nombreuses": "Au plus 100 repas commentés par retour.",
+      "menu.cycle.nouvelle-version-existante": "Ce cycle a déjà une nouvelle version."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3958,7 +3964,8 @@
       "BROUILLON": "Brouillon",
       "EN_VALIDATION": "En validation",
       "APPROUVE": "Approuvé",
-      "RETOURNE": "Retourné"
+      "RETOURNE": "Retourné",
+      "REMPLACE": "Remplacé"
     },
     "action": {
       "exceptions": "Journées d'exception de {{nom}}",
@@ -4029,7 +4036,11 @@
       "soumettre": "Soumettre à la validation",
       "approuver": "Approuver le cycle",
       "retourner": "Retourner avec commentaires",
-      "historique": "Historique des modifications"
+      "historique": "Historique des modifications",
+      "nouvelleVersion": "Créer une nouvelle version",
+      "commentairesCellules_one": "Le retour commente {{count}} repas : voyez la grille.",
+      "commentairesCellules_other": "Le retour commente {{count}} repas : voyez la grille.",
+      "reglesFigees": "Contrôlé selon les règles figées à son approbation, le {{instant}}."
     },
     "grille": {
       "navigation": "Jours affichés",
@@ -4045,7 +4056,9 @@
       "aucunChoix": "Aucun mets",
       "metsInactif": "Mets sans version active",
       "composer": "Composer : {{repas}}, jour {{jour}}",
-      "aucunTypeRepas": "Aucun type de repas n'est disponible : l'administration de votre organisation doit désigner son catalogue des types de repas."
+      "aucunTypeRepas": "Aucun type de repas n'est disponible : l'administration de votre organisation doit désigner son catalogue des types de repas.",
+      "recommande": "Recommandé",
+      "commentaireRetour": "Commentaire du retour : {{commentaire}}"
     },
     "choix": {
       "titre": "Choix du repas : {{repas}}, jour {{jour}}",
@@ -4063,7 +4076,8 @@
       "plein": "Ce repas offre déjà {{maximum}} mets : retirez-en un pour en ajouter un autre.",
       "motif": "Motif de la modification",
       "aideMotif": "Facultatif, au plus 500 caractères ; il est conservé dans l'historique.",
-      "enregistrer": "Enregistrer le repas"
+      "enregistrer": "Enregistrer le repas",
+      "motifRequis": "Exigé : ce repas écarte un mets recommandé ; au plus 500 caractères, conservé dans l'historique."
     },
     "controles": {
       "titre": "Contrôles du cycle",
@@ -4093,7 +4107,9 @@
         "popularitePrevue": "Popularité prévue : {{valeur}}",
         "observations": "Services observés : {{valeur}}",
         "repasNonEstimes": "Repas visés sans popularité estimée : {{valeur}}"
-      }
+      },
+      "reglesActives": "Règles appliquées : les règles actives qui visent le site du cycle.",
+      "reglesFigees": "Règles appliquées : celles figées à l'approbation du cycle, le {{date}}."
     },
     "cout": {
       "titre": "Coût prévisionnel",
@@ -4119,13 +4135,22 @@
       "motif": "Motif : {{motif}}",
       "auteur": "Par {{auteur}}, le {{instant}}",
       "aucunChoix": "aucun mets",
-      "metsRetire": "mets retiré du cycle"
+      "metsRetire": "mets retiré du cycle",
+      "ecartes": "Mets recommandés écartés : {{mets}}"
     },
     "retour": {
       "titre": "Retourner {{nom}} avec commentaires",
       "commentaire": "Commentaire",
-      "aide": "De 1 à 2 000 caractères : dites quels repas corriger et pourquoi.",
-      "envoyer": "Retourner le cycle"
+      "aide": "De 1 à 2 000 caractères : dites ce qu'il faut corriger. Facultatif si vous commentez des repas ci-dessous.",
+      "envoyer": "Retourner le cycle",
+      "cellules": "Commentaires par repas",
+      "aideCellules": "Commentez un repas d'un jour du cycle : l'auteur verra votre commentaire dans la grille. Au plus 100.",
+      "ajouterCellule": "Ajouter un commentaire sur un repas",
+      "cellule": "Commentaire {{rang}}",
+      "jour": "Jour du cycle",
+      "typeRepas": "Repas",
+      "commentaireCellule": "Commentaire",
+      "retirerCellule": "Retirer le commentaire {{rang}}"
     },
     "regles": {
       "titre": "Règles de composition",
@@ -4138,7 +4163,8 @@
         "parametres": "Paramètres",
         "severite": "Sévérité",
         "active": "Active",
-        "actions": "Actions"
+        "actions": "Actions",
+        "portee": "Portée"
       },
       "severite": {
         "BLOQUANTE": "Bloquante",
@@ -4183,7 +4209,10 @@
       "typesPlat": "Types de plat exigés",
       "aucuneValeur": "Aucune valeur n'est disponible : l'administration de votre organisation doit désigner ce catalogue.",
       "estActive": "Règle active",
-      "enregistrer": "Enregistrer la règle"
+      "enregistrer": "Enregistrer la règle",
+      "portee": "Portée de la règle",
+      "aidePortee": "Tous les sites, ou seulement les sites d'un type.",
+      "tousLesSites": "Tous les sites"
     },
     "strategie": {
       "non-redondance": {
@@ -4537,6 +4566,12 @@
         "parts-egales": "Parts égales",
         "popularite-observee": "Popularité observée"
       }
+    },
+    "lignee": {
+      "numero": "Version {{numero}} du cycle",
+      "precedente": "Voir la version précédente",
+      "creeePar": "Créée par {{auteur}}, le {{instant}}",
+      "suivante": "Voir la nouvelle version"
     }
   },
   "catalogue": {

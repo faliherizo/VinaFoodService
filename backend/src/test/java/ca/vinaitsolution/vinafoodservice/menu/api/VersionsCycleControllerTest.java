@@ -11,8 +11,15 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -65,6 +72,28 @@ class VersionsCycleControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.repas[0].choix[0].id").value(jeu.saute.toString()));
         envoyer(get(CYCLES + "/" + cycle), auteur).andExpect(jsonPath("$.etat").value("APPROUVE"))
                 .andExpect(jsonPath("$.lignee.suivanteId").value(nouvelle));
+    }
+
+    @Test
+    void doitNeCreerQuUneNouvelleVersionSousDeuxDemandesSimultanees() throws Exception {
+        // Arrange
+        String cycle = cycleApprouve();
+        CountDownLatch depart = new CountDownLatch(1);
+        Callable<Integer> demande = () -> {
+            depart.await();
+            return envoyer(post(CYCLES + "/" + cycle + "/nouvelle-version"), auteur).andReturn().getResponse().getStatus();
+        };
+        List<Integer> statuts;
+        try (ExecutorService fils = Executors.newFixedThreadPool(2)) {
+            List<Future<Integer>> reponses = List.of(fils.submit(demande), fils.submit(demande));
+
+            // Act
+            depart.countDown();
+            statuts = List.of(reponses.get(0).get(), reponses.get(1).get());
+        }
+
+        // Assert
+        assertThat(statuts).containsExactlyInAnyOrder(201, 409);
     }
 
     @Test

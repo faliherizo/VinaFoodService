@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import {
   VALIDATION_VIERGE, type Controles, type PopularitesCycle, type ReferenceMenu, type ReferencesMenu,
 } from "../../domaine/modele/Composition";
-import type { Cycle } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { MenuMemoire, type ContenuMenu } from "../../../test/MenuMemoire";
@@ -18,15 +18,15 @@ const CASSEROLE: ReferenceMenu = { id: "tp-cass", code: "CASSEROLE", libelles: {
   estEnVigueur: true };
 const VEGE: ReferenceMenu = { id: "tp-vege", code: "VEGETARIEN", libelles: { "fr-CA": "Végétarien", "en-CA": "Vegetarian" },
   estEnVigueur: true };
-const REFERENCES: ReferencesMenu = { typesRepas: [DINER, SOUPER], typesPlat: [CASSEROLE, VEGE], familles: [] };
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
+const REFERENCES: ReferencesMenu = { typesSite: [], typesRepas: [DINER, SOUPER], typesPlat: [CASSEROLE, VEGE], familles: [] };
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [], version: 2, validation: VALIDATION_VIERGE, repas: [
-    { variantes: [], jour: 1, typeRepasId: "t-diner", choix: [
+    { variantes: [], recommandes: [], jour: 1, typeRepasId: "t-diner", choix: [
       { id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true },
       { id: "m-pouding", nom: "Pouding aux biscuits", typePlatId: "tp-vege", estActif: true },
       { id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] },
-    { variantes: [], jour: 1, typeRepasId: "t-souper", choix: [{ id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true }] },
-    { variantes: [], jour: 2, typeRepasId: "t-diner", choix: [{ id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] }] };
+    { variantes: [], recommandes: [], jour: 1, typeRepasId: "t-souper", choix: [{ id: "m-saute", nom: "Sauté de protéines", typePlatId: "tp-cass", estActif: true }] },
+    { variantes: [], recommandes: [], jour: 2, typeRepasId: "t-diner", choix: [{ id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }] }] };
 const POPULARITES: PopularitesCycle = { date: "2026-12-05", repas: [
   { jour: 1, typeRepasId: "t-diner", dateReference: "2027-01-04", estimee: true, repli: true, observations: 24,
     mets: [{ recetteId: "m-saute", typePlatId: "tp-cass", popularite: 61.8 }, { recetteId: "m-pouding", typePlatId: "tp-vege", popularite: 38.2 },
@@ -36,7 +36,7 @@ const POPULARITES: PopularitesCycle = { date: "2026-12-05", repas: [
   { jour: 1, typeRepasId: "t-souper", dateReference: "2027-01-04", estimee: false, repli: true, observations: 2,
     mets: [{ recetteId: "m-saute", typePlatId: "tp-cass", popularite: null }],
     facteurs: [{ source: "OBSERVATIONS", retenu: true, valeurs: ["2"] }] }] };
-const CONTROLES: Controles = { date: "2026-12-05", estBloquant: false, regles: [
+const CONTROLES: Controles = { date: "2026-12-05", reglesFigeesLe: null, estBloquant: false, regles: [
   { regleId: "r-pop", strategie: "popularite-minimale", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
     violations: [{ jour: 1, typeRepasId: "t-diner", mets: ["m-pouding"], facteurs: [{ code: "seuil", valeur: "40" },
       { code: "popularitePrevue", valeur: "38.2" }, { code: "observations", valeur: "24" }] }],

@@ -125,7 +125,7 @@ public interface CompositionCyclesContrat {
         soumis.soumettre(new RapportControle(List.of()), CompositionFabrique.modification(1, CompositionFabrique.CHEF));
         cycles().enregistrer(soumis, new VersionAgregat(1));
         CycleMenus approuve = cycles().charger(composition.locataire(), composition.id()).orElseThrow();
-        approuve.approuver(CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
+        approuve.approuver(CompositionFabrique.sansRegle(), CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
         cycles().enregistrer(approuve, new VersionAgregat(2));
 
         // Act
@@ -329,7 +329,7 @@ public interface CompositionCyclesContrat {
         soumis.soumettre(new RapportControle(List.of()), CompositionFabrique.modification(1, CompositionFabrique.CHEF));
         contrat.cycles().enregistrer(soumis, new VersionAgregat(1));
         CycleMenus approuve = contrat.cycles().charger(composition.locataire(), composition.id()).orElseThrow();
-        approuve.approuver(CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
+        approuve.approuver(CompositionFabrique.sansRegle(), CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
         contrat.cycles().enregistrer(approuve, new VersionAgregat(2));
         return contrat.cycles().charger(composition.locataire(), composition.id()).orElseThrow();
     }

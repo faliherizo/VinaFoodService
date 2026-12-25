@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { VALIDATION_VIERGE } from "../../domaine/modele/Composition";
-import type { Calage, Cycle, JourCalendrier, JourneeThematique, Site } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Calage, type Cycle, type JourCalendrier, type JourneeThematique, type Site } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { MenuMemoire, type ContenuMenu } from "../../../test/MenuMemoire";
@@ -15,9 +15,9 @@ const CAF: Site = { id: "s-caf", code: "CAF-SUD", nom: "Cafétéria Sud", estAct
 const BAR: JourneeThematique = { id: "j-bar", code: "BAR_A_PATES", libelles: { "fr-CA": "Bar à pâtes" }, estEnVigueur: true };
 const BBQ: JourneeThematique = { id: "j-bbq", code: "BBQ", libelles: { "fr-CA": "BBQ" }, estEnVigueur: true };
 const RETIREE: JourneeThematique = { id: "j-old", code: "VIEILLE", libelles: { "fr-CA": "Ancienne" }, estEnVigueur: false };
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [{ jour: 5, journeeThematiqueId: "j-bar" }], version: 0, repas: [], validation: VALIDATION_VIERGE };
-const ETE: Cycle = { id: "c-ete", siteId: "s-caf", nom: "Cycle été", dureeJours: 1, debut: "2026-06-01", etat: "APPROUVE", exceptions: [],
+const ETE: Cycle = { id: "c-ete", lignee: LIGNEE_PREMIERE, siteId: "s-caf", nom: "Cycle été", dureeJours: 1, debut: "2026-06-01", etat: "APPROUVE", exceptions: [],
   version: 3, repas: [], validation: VALIDATION_VIERGE };
 const CALAGE: Calage = { sejourLePlusLong: 10, dureeProposee: 14,
   rotations: [{ contingentId: "a", nom: "Équipe A", joursPresents: 10, joursAbsents: 4 }] };

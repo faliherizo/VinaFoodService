@@ -1,0 +1,22 @@
+{
+  "libelles": {
+    "nouvelleVersion": "Créer une nouvelle version",
+    "ajouterCellule": "Ajouter un commentaire sur un repas",
+    "cellule": "Commentaire 1",
+    "jour": "Jour du cycle",
+    "typeRepas": "Repas",
+    "portee": "Portée de la règle",
+    "precedente": "Voir la version précédente",
+    "suivante": "Voir la nouvelle version"
+  },
+  "textes": {
+    "reglesActives": "Règles appliquées : les règles actives qui visent le site du cycle.",
+    "tousLesSites": "Tous les sites",
+    "colonnePortee": "Portée",
+    "numeroVersion2": "Version 2 du cycle",
+    "etatRemplace": "Remplacé",
+    "cycleLignee": "Cycle d'hiver 2028 du camp"
+  },
+  "cycleRemplaceId": "6b2e0d7c-0000-4000-8000-0000000007c5",
+  "cycleNouvelleVersionId": "6b2e0d7c-0000-4000-8000-0000000007c6"
+}

@@ -1,18 +1,28 @@
-import type {
-  Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
+import {
+  LIGNEE_PREMIERE, type Calage, type Cycle, type CycleResume, type JourCalendrier, type JourneeThematique, type LigneeCycle, type NouveauCycle,
+  type PageListe, type Site,
 } from "../../domaine/modele/Cycle";
 import type { CalageDto, JourCalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
-import type { CycleDto, CycleResumeDto, PageCyclesDto } from "../dto/CycleDto";
+import type { CycleDto, CycleResumeDto, LigneeDto, PageCyclesDto } from "../dto/CycleDto";
 import { versRepas, versValidation } from "./mappeurComposition";
 
 export function versCycleResume(dto: CycleResumeDto): CycleResume {
   return { id: dto.id, siteId: dto.siteId, nom: dto.nom, dureeJours: dto.dureeJours, debut: dto.debut, etat: dto.etat };
 }
 
-/** Des exceptions et des repas absents du JSON deviennent des listes vides, triées par jour du cycle ; sans version, 0. */
+/**
+ * Des exceptions et des repas absents du JSON deviennent des listes vides, triées par jour du cycle ; sans version, 0 ; sans lignée,
+ * la première version (VF-90).
+ */
 export function versCycle(dto: CycleDto): Cycle {
   return { ...versCycleResume(dto), exceptions: [...(dto.exceptions ?? [])].sort((a, b) => a.jour - b.jour), version: dto.version ?? 0,
-    repas: versRepas(dto.repas), validation: versValidation(dto.validation) };
+    repas: versRepas(dto.repas), validation: versValidation(dto.validation, dto.reglesFigeesLe), lignee: versLignee(dto.lignee) };
+}
+
+function versLignee(dto: LigneeDto | null | undefined): LigneeCycle {
+  if (dto === null || dto === undefined) return LIGNEE_PREMIERE;
+  return { numero: dto.numero, precedenteId: dto.precedenteId ?? null, creeePar: dto.creeePar ?? null, creeeParNom: dto.creeeParNom ?? null,
+    creeeLe: dto.creeeLe ?? null, suivanteId: dto.suivanteId ?? null };
 }
 
 export function versPageCycles(dto: PageCyclesDto): PageListe<CycleResume> {

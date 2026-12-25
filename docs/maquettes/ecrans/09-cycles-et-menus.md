@@ -105,3 +105,21 @@ Livrés avec [VF-89](../../stories/VF-89.md) (coûts des menus, EF-11 ; [ADR 020
   égales.
 - **Règles de composition** : une carte « Coût par convive » (stratégie du tenant, Enregistrer ; lecture seule sans
   `menu.configurer`), absente de la maquette.
+
+## Écarts de la livraison VF-90
+
+Livrés avec [VF-90](../../stories/VF-90.md) (versions, retours par repas, portée et règles figées, EF-18, EF-20 à EF-22, EF-27 ;
+[ADR 0205](../../adr/0205-nouvelle-version-d-un-cycle-approuve-et-regles-figees-a-l-approbation.md)).
+
+- **Nouvelle version** : un cycle approuvé offre « Créer une nouvelle version » (avec `menu.ecrire`) ; l'écran passe au brouillon
+  créé. Un bandeau écrit « Version n du cycle », qui l'a créée et quand, et offre « Voir la version précédente » ou « Voir la
+  nouvelle version ». Un cycle remplacé porte l'état « Remplacé ».
+- **Retour par repas** : la modale « Retourner avec commentaires » ajoute la section « Commentaires par repas » (jour du cycle,
+  repas, commentaire ; ajout et retrait par boutons, au plus 100) ; le commentaire général devient facultatif s'il y en a. La grille
+  écrit « Commentaire du retour : … » dans la cellule, et l'en-tête dit combien de repas sont commentés.
+- **Noms** : « Soumis par », « Décidé par », « Créée par » et l'historique nomment la personne par son nom affiché ; à défaut, par son
+  sujet.
+- **Recommandé** : la grille et la modale « Choix du repas » marquent le mets placé par une recommandation ; l'aide du motif dit qu'il
+  est exigé quand ce mets est écarté ; l'historique nomme les mets recommandés écartés.
+- **Règles** : colonne « Portée » et liste « Portée de la règle » (tous les sites, ou un type de site en vigueur) ; la carte
+  « Contrôles du cycle » dit si elle applique les règles actives ou celles figées à l'approbation, avec leur date.

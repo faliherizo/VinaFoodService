@@ -6,7 +6,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeSiteId;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,12 +26,27 @@ public interface SitesMenuContrat {
     SitesMenu sites();
 
     @Test
-    default void doitRendreLeTypeDUnSiteOuvert() {
+    default void doitDireOuvertUnSiteOuvert() {
+        // Arrange
+        SiteId camp = new SiteId(CAMP);
+
         // Act
-        List<Object> lu = List.of(sites().estOuvert(LOCATAIRE, new SiteId(CAMP)), sites().typeSite(LOCATAIRE, new SiteId(CAMP)));
+        boolean ouvert = sites().estOuvert(LOCATAIRE, camp);
 
         // Assert
-        assertThat(lu).containsExactly(true, Optional.of(CAMP_ELOIGNE));
+        assertThat(ouvert).isTrue();
+    }
+
+    @Test
+    default void doitRendreLeTypeDUnSiteOuvert() {
+        // Arrange
+        SiteId camp = new SiteId(CAMP);
+
+        // Act
+        Optional<TypeSiteId> type = sites().typeSite(LOCATAIRE, camp);
+
+        // Assert
+        assertThat(type).contains(CAMP_ELOIGNE);
     }
 
     @Test
@@ -45,14 +59,26 @@ public interface SitesMenuContrat {
     }
 
     @Test
-    default void doitNeRienRendreDUnSiteInconnu() {
+    default void doitNeDirePasOuvertUnSiteInconnu() {
         // Arrange
         SiteId inconnu = new SiteId(UUID.randomUUID());
 
         // Act
-        List<Object> lu = List.of(sites().estOuvert(LOCATAIRE, inconnu), sites().typeSite(LOCATAIRE, inconnu));
+        boolean ouvert = sites().estOuvert(LOCATAIRE, inconnu);
 
         // Assert
-        assertThat(lu).containsExactly(false, Optional.empty());
+        assertThat(ouvert).isFalse();
+    }
+
+    @Test
+    default void doitNeRendreAucunTypeDUnSiteInconnu() {
+        // Arrange
+        SiteId inconnu = new SiteId(UUID.randomUUID());
+
+        // Act
+        Optional<TypeSiteId> type = sites().typeSite(LOCATAIRE, inconnu);
+
+        // Assert
+        assertThat(type).isEmpty();
     }
 }

@@ -229,7 +229,7 @@ class CycleMenusCompositionTest {
         CycleMenus cycle = soumis();
 
         // Act
-        cycle.approuver(CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
+        cycle.approuver(CompositionFabrique.sansRegle(), CompositionFabrique.modification(2, CompositionFabrique.CONTRATS));
 
         // Assert
         assertThat(cycle.etat()).isEqualTo(EtatCycle.APPROUVE);
@@ -275,7 +275,7 @@ class CycleMenusCompositionTest {
         Modification parLAuteur = CompositionFabrique.modification(2, CompositionFabrique.CHEF);
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationParLAuteur.class).isThrownBy(() -> cycle.approuver(parLAuteur));
+        assertThatExceptionOfType(ValidationParLAuteur.class).isThrownBy(() -> cycle.approuver(CompositionFabrique.sansRegle(), parLAuteur));
     }
 
     @ParameterizedTest

@@ -45,7 +45,7 @@ Route `POST /api/v1/menu/cycles/{id}/nouvelle-version`, `menu.ecrire` sur le sit
 de travail. Un cycle remplacé est consultable, ni modifiable, ni dérivable (`EtatCycle.seReprend()`).
 
 **Portée d'une règle.** Une règle porte au plus un `typeSiteId`, un type de site **en vigueur** du tenant lu par `organisation`
-(`TypesStructure`) ; sans portée, elle vise tous les sites. Le type du site du cycle est lu par le port publié
+(port publié `TypesSitePublies`) ; sans portée, elle vise tous les sites. Le type du site du cycle est lu par le port publié
 `RepertoireInstallations`, et seulement si une règle active a une portée (`ReglesApplicables`).
 
 **Règles figées.** L'approbation enregistre `ReglesFigees` : l'instant et, pour chaque règle active qui vise le site, son contenu et

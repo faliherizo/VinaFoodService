@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-9 table(s), 37 opération(s) d'API.
+11 table(s), 37 opération(s) d'API.
 
 ## Exigences servies
 
@@ -58,12 +58,35 @@
 | `classement_mets_pk` | clé primaire | `PRIMARY KEY (locataire_id, recette_id)` |
 | `classement_mets_familles_ck` | vérification | `CHECK (cardinality(familles) <= 5)` |
 
-### `menu.cycle_menus`
+### `menu.commentaire_cellule`
 
-- Créée par le changeset `vinafood:menu:001-cycles-journees-exception` — ADR 0040, ADR 0119, ADR 0120, EF-11, EF-17, EF-18, EF-19, EF-20, EF-22, EF-27, VF-07b, VF-08
+- Créée par le changeset `vinafood:menu:006-versions-retours-regles-figees` — ADR 0205, EF-18, EF-20, EF-22, EF-27, VF-90
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat), UPDATE (version, modifie_par, modifie_le, soumis_par, soumis_le, decide_par, decide_le, commentaire_retour)
+- Droits du rôle applicatif : DELETE, INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `cycle_id` | UUID | oui |  |
+| `jour` | INTEGER | oui |  |
+| `type_repas_id` | UUID | oui |  |
+| `commentaire` | VARCHAR(2000) | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `commentaire_cellule_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `commentaire_cellule_uk` | unicité | `UNIQUE (locataire_id, cycle_id, jour, type_repas_id)` |
+| `commentaire_cellule_cycle_fk` | clé étrangère | `FOREIGN KEY (locataire_id, cycle_id) REFERENCES menu.cycle_menus (locataire_id, id)` |
+| `commentaire_cellule_jour_ck` | vérification | `CHECK (jour BETWEEN 1 AND 120)` |
+
+### `menu.cycle_menus`
+
+- Créée par le changeset `vinafood:menu:001-cycles-journees-exception` — ADR 0040, ADR 0119, ADR 0120, ADR 0205, EF-11, EF-17, EF-18, EF-19, EF-20, EF-22, EF-27, VF-07b, VF-08, VF-90
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat), UPDATE (regles_figees_le), UPDATE (version, modifie_par, modifie_le, soumis_par, soumis_le, decide_par, decide_le, commentaire_retour)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -83,12 +106,21 @@
 | `decide_par` | VARCHAR(255) | non |  |
 | `decide_le` | TIMESTAMPTZ | non |  |
 | `commentaire_retour` | VARCHAR(2000) | non |  |
+| `numero_version` | INTEGER | oui | 1 |
+| `precedente_id` | UUID | non |  |
+| `version_creee_par` | VARCHAR(255) | non |  |
+| `version_creee_le` | TIMESTAMPTZ | non |  |
+| `regles_figees_le` | TIMESTAMPTZ | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `cycle_menus_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `cycle_menus_duree_ck` | vérification | `CHECK (duree_jours BETWEEN 1 AND 120)` |
-| `cycle_menus_etat_ck` | vérification | `CHECK (etat IN ('BROUILLON', 'EN_VALIDATION', 'APPROUVE', 'RETOURNE'))` |
+| `cycle_menus_etat_ck` | vérification | `CHECK (etat IN ('BROUILLON', 'EN_VALIDATION', 'APPROUVE', 'RETOURNE', 'REMPLACE'))` |
+| `cycle_menus_numero_version_ck` | vérification | `CHECK (numero_version >= 1)` |
+| `cycle_menus_precedente_ck` | vérification | `CHECK ((precedente_id IS NULL) = (numero_version = 1) AND (precedente_id IS NULL) = (version_creee_par IS NULL) AND (version_creee_par IS NULL) = (version_creee_le IS NULL))` |
+| `cycle_menus_precedente_fk` | clé étrangère | `FOREIGN KEY (locataire_id, precedente_id) REFERENCES menu.cycle_menus (locataire_id, id)` |
+| `cycle_menus_precedente_uk` | unicité | `UNIQUE (locataire_id, precedente_id)` |
 
 Index : `cycle_menus_site_ix` (locataire_id, site_id, debut DESC) ; `cycle_menus_debut_ix` (locataire_id, debut DESC)
 
@@ -156,7 +188,7 @@ Index : `decision_recommandation_cycle_ix` (locataire_id, cycle_id, decide_le DE
 
 ### `menu.modification_menu`
 
-- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, ADR 0204, EF-02, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08, VF-89
+- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, ADR 0204, ADR 0205, EF-02, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08, VF-89, VF-90
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -179,12 +211,14 @@ Index : `decision_recommandation_cycle_ix` (locataire_id, cycle_id, decide_le DE
 | `variantes_apres_recettes` | UUID[] | oui | '{}' |
 | `variantes_apres_rangs` | INTEGER[] | oui | '{}' |
 | `variantes_apres_denrees` | UUID[] | oui | '{}' |
+| `recommandes_ecartes` | UUID[] | oui | '{}' |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `modification_menu_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `modification_menu_cycle_fk` | clé étrangère | `FOREIGN KEY (locataire_id, cycle_id) REFERENCES menu.cycle_menus (locataire_id, id)` |
 | `modification_menu_variantes_ck` | vérification | `CHECK (cardinality(variantes_avant_recettes) = cardinality(variantes_avant_rangs) AND cardinality(variantes_avant_rangs) = cardinality(variantes_avant_denrees) AND cardinality(variantes_apres_recettes) = cardinality(variantes_apres_rangs) AND cardinality(variantes_apres_rangs) = cardinality(variantes_apres_denrees))` |
+| `modification_menu_recommandes_ck` | vérification | `CHECK (cardinality(recommandes_ecartes) <= 8)` |
 
 Index : `modification_menu_cycle_ix` (locataire_id, cycle_id, le DESC)
 
@@ -212,10 +246,10 @@ Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /ap
 
 ### `menu.regle_composition`
 
-- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08
+- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, ADR 0205, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08, VF-90
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (strategie, familles, accords_premiere, accords_seconde, seuil, types_repas, types_plat, severite, est_active, version, modifie_par, modifie_le)
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (strategie, familles, accords_premiere, accords_seconde, seuil, types_repas, types_plat, severite, est_active, version, modifie_par, modifie_le), UPDATE (type_site_id)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -233,6 +267,7 @@ Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /ap
 | `version` | BIGINT | oui |  |
 | `modifie_par` | VARCHAR(255) | oui |  |
 | `modifie_le` | TIMESTAMPTZ | oui |  |
+| `type_site_id` | UUID | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -240,9 +275,42 @@ Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /ap
 | `regle_composition_severite_ck` | vérification | `CHECK (severite IN ('BLOQUANTE', 'AVERTISSEMENT'))` |
 | `regle_composition_accords_ck` | vérification | `CHECK (cardinality(accords_premiere) = cardinality(accords_seconde))` |
 
+### `menu.regle_figee`
+
+- Créée par le changeset `vinafood:menu:006-versions-retours-regles-figees` — ADR 0205, EF-18, EF-20, EF-22, EF-27, VF-90
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `cycle_id` | UUID | oui |  |
+| `regle_id` | UUID | oui |  |
+| `regle_version` | BIGINT | oui |  |
+| `strategie` | VARCHAR(40) | oui |  |
+| `familles` | UUID[] | oui |  |
+| `accords_premiere` | UUID[] | oui |  |
+| `accords_seconde` | UUID[] | oui |  |
+| `seuil` | INTEGER | non |  |
+| `types_repas` | UUID[] | oui |  |
+| `types_plat` | UUID[] | oui |  |
+| `severite` | VARCHAR(20) | oui |  |
+| `type_site_id` | UUID | non |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `regle_figee_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `regle_figee_uk` | unicité | `UNIQUE (locataire_id, cycle_id, regle_id)` |
+| `regle_figee_cycle_fk` | clé étrangère | `FOREIGN KEY (locataire_id, cycle_id) REFERENCES menu.cycle_menus (locataire_id, id)` |
+| `regle_figee_severite_ck` | vérification | `CHECK (severite IN ('BLOQUANTE', 'AVERTISSEMENT'))` |
+| `regle_figee_accords_ck` | vérification | `CHECK (cardinality(accords_premiere) = cardinality(accords_seconde))` |
+| `regle_figee_version_ck` | vérification | `CHECK (regle_version >= 0)` |
+
 ### `menu.repas_cycle`
 
-- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, ADR 0204, EF-02, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08, VF-89
+- Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, ADR 0204, ADR 0205, EF-02, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08, VF-89, VF-90
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : DELETE, INSERT, SELECT
@@ -257,6 +325,7 @@ Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /ap
 | `variante_recettes` | UUID[] | oui | '{}' |
 | `variante_rangs` | INTEGER[] | oui | '{}' |
 | `variante_denrees` | UUID[] | oui | '{}' |
+| `recommandes` | UUID[] | oui | '{}' |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -265,6 +334,7 @@ Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /ap
 | `repas_cycle_jour_ck` | vérification | `CHECK (jour BETWEEN 1 AND 120)` |
 | `repas_cycle_choix_ck` | vérification | `CHECK (cardinality(choix) BETWEEN 1 AND 8)` |
 | `repas_cycle_variantes_ck` | vérification | `CHECK (cardinality(variante_recettes) = cardinality(variante_rangs) AND cardinality(variante_rangs) = cardinality(variante_denrees) AND cardinality(variante_rangs) <= 480)` |
+| `repas_cycle_recommandes_ck` | vérification | `CHECK (cardinality(recommandes) <= 8)` |
 
 ### `menu.scenario_simulation`
 

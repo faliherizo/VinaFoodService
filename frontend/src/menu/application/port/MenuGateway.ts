@@ -1,5 +1,5 @@
 import type {
-  Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, Regle,
+  CommentaireCellule, Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, Regle,
   SaisieRegle, SaisieRepas, Strategie,
 } from "../../domaine/modele/Composition";
 import type {
@@ -25,6 +25,12 @@ export interface CyclesGateway {
   lireCalendrier(cycle: string, du: string, au: string): Promise<readonly JourCalendrier[]>;
 }
 
+/** Retour d'un cycle soumis : commentaire général (vide si seules des cellules sont commentées) et commentaires par cellule. */
+export interface RetourCycle {
+  readonly commentaire: string;
+  readonly cellules: readonly CommentaireCellule[];
+}
+
 /** Composition des menus d'un cycle, contrôles, coût prévisionnel et validation (VF-08). */
 export interface CompositionGateway {
   lireReferences(): Promise<ReferencesMenu>;
@@ -35,7 +41,10 @@ export interface CompositionGateway {
   composerRepas(cycle: string, saisie: SaisieRepas, version: number): Promise<void>;
   soumettreCycle(cycle: string, version: number): Promise<void>;
   approuverCycle(cycle: string, version: number): Promise<void>;
-  retournerCycle(cycle: string, commentaire: string, version: number): Promise<void>;
+  /** Retour avec un commentaire général, ou des commentaires par cellule (au moins l'un des deux, VF-90). */
+  retournerCycle(cycle: string, retour: RetourCycle, version: number): Promise<void>;
+  /** Nouvelle version d'un cycle approuvé, en brouillon (VF-90) ; rend son identifiant. */
+  creerNouvelleVersion(cycle: string): Promise<string>;
   lireControles(cycle: string): Promise<Controles>;
   lireCoutPrevisionnel(cycle: string): Promise<CoutPrevisionnel>;
   /** Popularité prévue des mets de chaque repas composé (VF-17, EF-24), à leur prochaine date de service. */

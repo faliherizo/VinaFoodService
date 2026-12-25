@@ -137,7 +137,7 @@ class VersionsEtRetoursTest {
         CycleMenus cycle = soumis();
 
         // Act
-        cycle.approuver(CompositionFabrique.modification(3, CompositionFabrique.CONTRATS));
+        cycle.approuver(CompositionFabrique.sansRegle(), CompositionFabrique.modification(3, CompositionFabrique.CONTRATS));
 
         // Assert
         assertThat(cycle.validation().reglesFigees()).get().extracting(ReglesFigees::regles)
@@ -366,23 +366,63 @@ class VersionsEtRetoursTest {
     }
 
     @Test
-    void doitViserTousLesSitesSansPortee() {
-        // Act & Assert
-        assertThat(List.of(regle(Optional.empty()).vise(Optional.of(camp)), regle(Optional.empty()).vise(Optional.empty())))
-                .containsExactly(true, true);
+    void doitViserUnSiteTypeSansPortee() {
+        // Arrange
+        RegleAppliquee regle = regle(Optional.empty());
+
+        // Act
+        boolean visee = regle.vise(Optional.of(camp));
+
+        // Assert
+        assertThat(visee).isTrue();
     }
 
     @Test
-    void doitNeViserQueLesSitesDuTypeDeSaPortee() {
+    void doitViserUnSiteSansTypeSansPortee() {
+        // Arrange
+        RegleAppliquee regle = regle(Optional.empty());
+
+        // Act
+        boolean visee = regle.vise(Optional.empty());
+
+        // Assert
+        assertThat(visee).isTrue();
+    }
+
+    @Test
+    void doitViserLesSitesDuTypeDeSaPortee() {
         // Arrange
         RegleAppliquee regle = regle(Optional.of(camp));
 
         // Act
-        List<Boolean> visees = List.of(regle.vise(Optional.of(camp)), regle.vise(Optional.of(new TypeSiteId(UUID.randomUUID()))),
-                regle.vise(Optional.empty()));
+        boolean visee = regle.vise(Optional.of(camp));
 
         // Assert
-        assertThat(visees).containsExactly(true, false, false);
+        assertThat(visee).isTrue();
+    }
+
+    @Test
+    void doitNeViserAucunSiteDUnAutreType() {
+        // Arrange
+        RegleAppliquee regle = regle(Optional.of(camp));
+
+        // Act
+        boolean visee = regle.vise(Optional.of(new TypeSiteId(UUID.randomUUID())));
+
+        // Assert
+        assertThat(visee).isFalse();
+    }
+
+    @Test
+    void doitNeViserAucunSiteSansTypeAvecUnePortee() {
+        // Arrange
+        RegleAppliquee regle = regle(Optional.of(camp));
+
+        // Act
+        boolean visee = regle.vise(Optional.empty());
+
+        // Assert
+        assertThat(visee).isFalse();
     }
 
     @Test
@@ -445,7 +485,7 @@ class VersionsEtRetoursTest {
     /** Cycle approuvé par la gestion de contrats, à la version 4. */
     private CycleMenus approuve() {
         CycleMenus cycle = soumis();
-        cycle.approuver(CompositionFabrique.modification(3, CompositionFabrique.CONTRATS));
+        cycle.approuver(CompositionFabrique.sansRegle(), CompositionFabrique.modification(3, CompositionFabrique.CONTRATS));
         return cycle;
     }
 }

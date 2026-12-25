@@ -36,5 +36,8 @@ databaseChangeLog:
       file: demo-006-menu-du-jour.sql
       relativeToChangelogFile: true
   - include:
+      file: demo-007-versions-cycles.sql
+      relativeToChangelogFile: true
+  - include:
       file: volume.sql
       relativeToChangelogFile: true

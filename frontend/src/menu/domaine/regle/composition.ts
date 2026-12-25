@@ -1,6 +1,7 @@
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type {
-  Controles, CoutChoix, CoutPrevisionnel, Facteur, GabaritMets, ReferenceMenu, ReferencesMenu, Regle, RepasCompose, SaisieRegle, VarianteServie,
+  CommentaireCellule, Controles, CoutChoix, CoutPrevisionnel, Facteur, GabaritMets, ReferenceMenu, ReferencesMenu, Regle, RepasCompose,
+  SaisieRegle, ValidationCycle, VarianteServie,
 } from "../modele/Composition";
 
 /** Libellé d'une valeur de référentiel ; son identifiant si elle n'est plus dans la liste lue. */
@@ -51,12 +52,13 @@ export function premierJourAffichant(jour: number, nombre: number): number {
 /** Saisie d'une règle : vierge (première stratégie, avertissement, active), ou celle d'une règle à modifier. */
 export function saisieDe(regle: Regle | undefined, strategie: string): SaisieRegle {
   if (regle === undefined) {
-    return { strategie, familles: [], accords: [], seuil: "", typesRepas: [], typesPlat: [], severite: "AVERTISSEMENT", estActive: true };
+    return { strategie, familles: [], accords: [], seuil: "", typesRepas: [], typesPlat: [], severite: "AVERTISSEMENT", estActive: true,
+      typeSiteId: "" };
   }
   const parametres = regle.parametres;
   return { strategie: regle.strategie, familles: parametres.familles, accords: parametres.accords,
     seuil: parametres.seuil === null ? "" : String(parametres.seuil), typesRepas: parametres.typesRepas, typesPlat: parametres.typesPlat,
-    severite: regle.severite, estActive: regle.estActive };
+    severite: regle.severite, estActive: regle.estActive, typeSiteId: regle.typeSiteId ?? "" };
 }
 
 /** Choix d'un repas, au plus : la modale cesse d'en proposer au-delà. */
@@ -136,4 +138,19 @@ export function variantesSaisies(choix: ReadonlyMap<string, ReadonlyMap<number, 
       .sort(([a], [b]) => a - b).map(([rang, denreeId]) => ({ rang, denreeId }));
     return substitutions.length === 0 ? [] : [{ recetteId, substitutions }];
   });
+}
+
+/** Commentaire du dernier retour sur la cellule de ce repas (VF-90) ; aucun s'il n'y en a pas. */
+export function commentaireDeCellule(validation: ValidationCycle, jour: number, typeRepasId: string): CommentaireCellule | undefined {
+  return validation.commentaires.find((commentaire) => commentaire.jour === jour && commentaire.typeRepasId === typeRepasId);
+}
+
+/** Mets recommandés du repas que ces choix écartent (VF-90) : les écarter exige un motif. */
+export function recommandesEcartes(repas: RepasCompose | undefined, choix: readonly string[]): readonly string[] {
+  return (repas?.recommandes ?? []).filter((recetteId) => !choix.includes(recetteId));
+}
+
+/** Nom affiché d'une personne, à défaut son sujet (compte absent de l'annuaire). */
+export function nomDeLaPersonne(sujet: string, nom: string | null): string {
+  return nom ?? sujet;
 }
