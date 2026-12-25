@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-10 table(s), 23 opération(s) d'API.
+12 table(s), 27 opération(s) d'API.
 
 ## Exigences servies
 
@@ -15,9 +15,9 @@
 - EF-36 — VF-09, VF-71
 - EF-37 — VF-09, VF-71
 - EF-38 — VF-55
-- EF-39 — VF-10, VF-53, VF-55, VF-71
+- EF-39 — VF-10, VF-53, VF-55, VF-71, VF-91
 - EF-40 — VF-10
-- EF-41 — VF-10, VF-53, VF-55
+- EF-41 — VF-10, VF-53, VF-55, VF-91
 - EF-42 — VF-10, VF-71
 - EF-62 — VF-39
 - EF-63 — VF-39
@@ -52,6 +52,30 @@
 | `article_attendu_reception_fk` | clé étrangère | `FOREIGN KEY (locataire_id, reception_id) REFERENCES approvisionnement.reception (locataire_id, id)` |
 | `article_attendu_quantite_ck` | vérification | `CHECK (quantite > 0 AND quantite <= 99999)` |
 
+### `approvisionnement.avenant_commande`
+
+- Créée par le changeset `vinafood:approvisionnement:vf92-cycle-de-vie-commandes` — ADR 0206, EF-36, EF-37, VF-92
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `commande_id` | UUID | oui |  |
+| `numero` | SMALLINT | oui |  |
+| `motif` | VARCHAR(500) | oui |  |
+| `emis_par` | VARCHAR(255) | oui |  |
+| `emis_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `avenant_commande_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `avenant_commande_numero_uk` | unicité | `UNIQUE (locataire_id, commande_id, numero)` |
+| `avenant_commande_commande_fk` | clé étrangère | `FOREIGN KEY (locataire_id, commande_id) REFERENCES approvisionnement.commande (locataire_id, id)` |
+| `avenant_commande_numero_ck` | vérification | `CHECK (numero BETWEEN 1 AND 99 AND length(btrim(motif)) > 0)` |
+
 ### `approvisionnement.canal_fournisseur`
 
 - Créée par le changeset `vinafood:approvisionnement:001-commandes` — ADR 0040, ADR 0122, EF-36, EF-37, VF-09
@@ -75,10 +99,10 @@
 
 ### `approvisionnement.commande`
 
-- Créée par le changeset `vinafood:approvisionnement:001-commandes` — ADR 0040, ADR 0122, EF-36, EF-37, VF-09
+- Créée par le changeset `vinafood:approvisionnement:001-commandes` — ADR 0040, ADR 0122, ADR 0206, EF-36, EF-37, VF-09, VF-92
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, soumis_par, soumis_le, decide_par, decide_le, commentaire_retour, envoyee_le)
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (avenant, confirmee_par, confirmee_le, confirmation_origine, annulee_par, annulee_le, motif_annulation, echec_courriel_le, echec_api_le), UPDATE (etat, version, modifie_par, modifie_le, soumis_par, soumis_le, decide_par, decide_le, commentaire_retour, envoyee_le)
 - Déclencheur `commande_transition` before update
 
 | Colonne | Type | Obligatoire | Défaut |
@@ -103,19 +127,32 @@
 | `decide_le` | TIMESTAMPTZ | non |  |
 | `commentaire_retour` | VARCHAR(2000) | non |  |
 | `envoyee_le` | TIMESTAMPTZ | non |  |
+| `avenant` | SMALLINT | oui | 0 |
+| `confirmee_par` | VARCHAR(255) | non |  |
+| `confirmee_le` | TIMESTAMPTZ | non |  |
+| `confirmation_origine` | VARCHAR(12) | non |  |
+| `annulee_par` | VARCHAR(255) | non |  |
+| `annulee_le` | TIMESTAMPTZ | non |  |
+| `motif_annulation` | VARCHAR(500) | non |  |
+| `echec_courriel_le` | TIMESTAMPTZ | non |  |
+| `echec_api_le` | TIMESTAMPTZ | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `commande_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `commande_numero_uk` | unicité | `UNIQUE (locataire_id, numero)` |
-| `commande_etat_ck` | vérification | `CHECK (etat IN ('BROUILLON', 'A_VALIDER', 'ENVOYEE'))` |
 | `commande_periode_ck` | vérification | `CHECK (periode_au >= periode_du AND periode_au - periode_du < 31)` |
 | `commande_version_ck` | vérification | `CHECK (version >= 0)` |
-| `commande_envoi_ck` | vérification | `CHECK ((etat = 'ENVOYEE') = (envoyee_le IS NOT NULL))` |
+| `commande_etat_ck` | vérification | `CHECK (etat IN ('BROUILLON', 'A_VALIDER', 'ENVOYEE', 'CONFIRMEE', 'ANNULEE'))` |
+| `commande_envoi_ck` | vérification | `CHECK (CASE WHEN etat IN ('ENVOYEE', 'CONFIRMEE') THEN envoyee_le IS NOT NULL WHEN etat IN ('BROUILLON', 'A_VALIDER') THEN envoyee_le IS NULL ELSE TRUE END)` |
+| `commande_avenant_ck` | vérification | `CHECK (avenant BETWEEN 0 AND 99)` |
+| `commande_confirmation_ck` | vérification | `CHECK ( (confirmee_par IS NULL) = (confirmee_le IS NULL) AND (confirmee_par IS NULL) = (confirmation_origine IS NULL) AND (confirmation_origine IS NULL OR confirmation_origine IN ('INTERNE', 'FOURNISSEUR')) AND (etat <> 'CONFIRMEE' OR confirmee_par IS NOT NULL) AND (confirmee_par IS NULL OR etat IN ('CONFIRMEE', 'ANNULEE')))` |
+| `commande_annulation_ck` | vérification | `CHECK ( (etat = 'ANNULEE') = (annulee_par IS NOT NULL) AND (annulee_par IS NULL) = (annulee_le IS NULL) AND (annulee_par IS NULL) = (motif_annulation IS NULL))` |
+| `commande_echec_envoi_ck` | vérification | `CHECK ( (echec_courriel_le IS NULL AND echec_api_le IS NULL) OR etat = 'ENVOYEE')` |
 
 Index : `commande_recentes_ix` (locataire_id, prepare_le DESC, id) ; `commande_attente_ix` (locataire_id, site_id, etat, livraison_le) ; `commande_fournisseur_ix` (locataire_id, fournisseur_id, etat)
 
-Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `POST /api/v1/approvisionnement/commandes` ; `GET /api/v1/approvisionnement/commandes/{id}` ; `GET /api/v1/approvisionnement/commandes/{id}/bon` ; `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/lieux` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/substituts` ; `POST /api/v1/approvisionnement/commandes/{id}/retour` ; `POST /api/v1/approvisionnement/commandes/{id}/soumission` ; `POST /api/v1/approvisionnement/commandes/{id}/validation`
+Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `POST /api/v1/approvisionnement/commandes` ; `GET /api/v1/approvisionnement/commandes/{id}` ; `POST /api/v1/approvisionnement/commandes/{id}/annulation` ; `POST /api/v1/approvisionnement/commandes/{id}/avenants` ; `GET /api/v1/approvisionnement/commandes/{id}/bon` ; `POST /api/v1/approvisionnement/commandes/{id}/confirmation` ; `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` ; `GET /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/lieux` ; `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}/photos` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` ; `POST /api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` ; `GET /api/v1/approvisionnement/commandes/{id}/reception/substituts` ; `POST /api/v1/approvisionnement/commandes/{id}/renvoi` ; `POST /api/v1/approvisionnement/commandes/{id}/retour` ; `POST /api/v1/approvisionnement/commandes/{id}/soumission` ; `POST /api/v1/approvisionnement/commandes/{id}/validation`
 
 ### `approvisionnement.compteur_commande`
 
@@ -204,6 +241,27 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `demande_remboursement_numero_uk` | unicité | `UNIQUE (locataire_id, numero)` |
 | `demande_remboursement_reception_fk` | clé étrangère | `FOREIGN KEY (locataire_id, reception_id) REFERENCES approvisionnement.reception (locataire_id, id)` |
 | `demande_remboursement_montant_ck` | vérification | `CHECK (montant > 0)` |
+
+### `approvisionnement.ligne_avenant`
+
+- Créée par le changeset `vinafood:approvisionnement:vf92-cycle-de-vie-commandes` — ADR 0206, EF-36, EF-37, VF-92
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `avenant_id` | UUID | oui |  |
+| `denree_id` | UUID | oui |  |
+| `avant` | NUMERIC(8, 3) | oui |  |
+| `apres` | NUMERIC(8, 3) | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `ligne_avenant_pk` | clé primaire | `PRIMARY KEY (locataire_id, avenant_id, denree_id)` |
+| `ligne_avenant_avenant_fk` | clé étrangère | `FOREIGN KEY (locataire_id, avenant_id) REFERENCES approvisionnement.avenant_commande (locataire_id, id)` |
+| `ligne_avenant_quantites_ck` | vérification | `CHECK (avant BETWEEN 0 AND 99999 AND apres BETWEEN 0 AND 99999 AND avant <> apres)` |
 
 ### `approvisionnement.ligne_commande`
 
@@ -341,7 +399,10 @@ Opérations d'API qui la nomment : `POST /api/v1/approvisionnement/commandes/{id
 | GET | `/api/v1/approvisionnement/commandes` | `listerCommandes` |
 | POST | `/api/v1/approvisionnement/commandes` | `preparerCommande` |
 | GET | `/api/v1/approvisionnement/commandes/{id}` | `lireCommande` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/annulation` | `annulerCommande` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/avenants` | `etablirAvenant` |
 | GET | `/api/v1/approvisionnement/commandes/{id}/bon` | `telechargerBonCommande` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/confirmation` | `confirmerCommande` |
 | PUT | `/api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` | `modifierQuantiteCommandee` |
 | GET | `/api/v1/approvisionnement/commandes/{id}/reception` | `lireReception` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/reception` | `commencerReception` |
@@ -352,6 +413,7 @@ Opérations d'API qui la nomment : `POST /api/v1/approvisionnement/commandes/{id
 | GET | `/api/v1/approvisionnement/commandes/{id}/reception/photos/{photoId}/contenu` | `lireContenuPhotoConstat` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/reception/reliquat/solde` | `solderReliquat` |
 | GET | `/api/v1/approvisionnement/commandes/{id}/reception/substituts` | `substitutsReception` |
+| POST | `/api/v1/approvisionnement/commandes/{id}/renvoi` | `renvoyerBon` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/retour` | `retournerCommande` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/soumission` | `soumettreCommande` |
 | POST | `/api/v1/approvisionnement/commandes/{id}/validation` | `validerCommande` |

@@ -1018,7 +1018,15 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "BROUILLON", "A_VALIDER", "ENVOYEE" ]
+            "enum" : [ "BROUILLON", "A_VALIDER", "ENVOYEE", "CONFIRMEE", "ANNULEE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BROUILLON", "A_VALIDER", "ENVOYEE", "ENVOI_EN_ECHEC", "CONFIRMEE", "RECUE_PARTIELLEMENT", "RECUE", "ANNULEE" ]
           }
         }, {
           "in" : "query",
@@ -1049,7 +1057,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Commandes visibles, filtrées par site, fournisseur et état, paginées",
+        "summary" : "Commandes visibles, filtrées par site, fournisseur, état et statut, paginées",
         "tags" : [ "commandes-controller" ]
       },
       "post" : {
@@ -1108,6 +1116,91 @@
         "tags" : [ "lecture-commande-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes/{id}/annulation" : {
+      "post" : {
+        "operationId" : "annulerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnulationCommandeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Annule une commande avant sa réception, avec un motif, sur la version lue",
+        "tags" : [ "cycle-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/avenants" : {
+      "post" : {
+        "operationId" : "etablirAvenant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvenantDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvenantEtabliReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Établit un avenant au bon envoyé (nouvelles quantités, motif) et le renvoie au fournisseur, sur la version lue",
+        "tags" : [ "cycle-commande-controller" ]
+      }
+    },
     "/api/v1/approvisionnement/commandes/{id}/bon" : {
       "get" : {
         "operationId" : "telechargerBonCommande",
@@ -1143,6 +1236,35 @@
         },
         "summary" : "Bon de commande envoyé, en PDF accessible (fr-CA ou en-CA)",
         "tags" : [ "lecture-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/confirmation" : {
+      "post" : {
+        "operationId" : "confirmerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Consigne la confirmation, par le fournisseur, de la réception du bon envoyé, sur la version lue",
+        "tags" : [ "cycle-commande-controller" ]
       }
     },
     "/api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}" : {
@@ -1548,6 +1670,35 @@
         },
         "summary" : "Articles du fournisseur de la commande dont la denrée correspond au texte, avec leur prix convenu au jour de la livraison (VF-91 ; 2 caractères au moins)",
         "tags" : [ "reception-complete-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/renvoi" : {
+      "post" : {
+        "operationId" : "renvoyerBon",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renvoie le bon en échec d'envoi sur ses seuls canaux en échec, sur la version lue",
+        "tags" : [ "cycle-commande-controller" ]
       }
     },
     "/api/v1/approvisionnement/commandes/{id}/retour" : {
@@ -17789,6 +17940,29 @@
           }
         }
       },
+      "AnnulationCommandeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AnnulationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "AnnulationTransfertDemande" : {
         "type" : "object",
         "properties" : {
@@ -18032,6 +18206,54 @@
           },
           "recettes" : {
             "type" : "number"
+          }
+        }
+      },
+      "AvenantDemande" : {
+        "type" : "object",
+        "properties" : {
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneAvenantDemande"
+            }
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AvenantEtabliReponse" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AvenantReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangementReponse"
+            }
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "par" : {
+            "type" : "string"
           }
         }
       },
@@ -18857,6 +19079,24 @@
           }
         }
       },
+      "ChangementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "apres" : {
+            "type" : "number"
+          },
+          "avant" : {
+            "type" : "number"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ChargeInterneReponse" : {
         "type" : "object",
         "properties" : {
@@ -19059,9 +19299,22 @@
       "CommandeDetailReponse" : {
         "type" : "object",
         "properties" : {
+          "annulation" : {
+            "$ref" : "#/components/schemas/AnnulationReponse"
+          },
           "au" : {
             "type" : "string",
             "format" : "date"
+          },
+          "avenant" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "avenants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AvenantReponse"
+            }
           },
           "commande" : {
             "$ref" : "#/components/schemas/CommandeReponse"
@@ -19069,12 +19322,21 @@
           "commentaire" : {
             "type" : "string"
           },
+          "confirmation" : {
+            "$ref" : "#/components/schemas/ConfirmationReponse"
+          },
           "decision" : {
             "$ref" : "#/components/schemas/ActeReponse"
           },
           "du" : {
             "type" : "string",
             "format" : "date"
+          },
+          "echecsEnvoi" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EchecEnvoiReponse"
+            }
           },
           "envoyeeLe" : {
             "type" : "string",
@@ -19147,6 +19409,9 @@
           "siteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },
@@ -19385,6 +19650,21 @@
             "type" : "string"
           },
           "motDePasse" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConfirmationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "origine" : {
+            "type" : "string"
+          },
+          "par" : {
             "type" : "string"
           }
         }
@@ -21439,6 +21719,18 @@
           }
         }
       },
+      "EchecEnvoiReponse" : {
+        "type" : "object",
+        "properties" : {
+          "canal" : {
+            "type" : "string"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "EchelleReponse" : {
         "type" : "object",
         "properties" : {
@@ -23382,6 +23674,18 @@
           "peremption" : {
             "type" : "string",
             "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneAvenantDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "quantite" : {
             "type" : "number"
@@ -32404,17 +32708,6 @@
           }
         }
       },
-      "SubstitutsReceptionReponse" : {
-        "type" : "object",
-        "properties" : {
-          "substituts" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Substitut"
-            }
-          }
-        }
-      },
       "SubstitutionReponse" : {
         "type" : "object",
         "properties" : {
@@ -32425,6 +32718,17 @@
           "rang" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SubstitutsReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "substituts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Substitut"
+            }
           }
         }
       },

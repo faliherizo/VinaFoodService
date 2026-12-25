@@ -7,16 +7,16 @@ Sources : changelogs Liquibase (`backend/src/main/resources/db/changelog/`, chan
 
 Chaque table est rattachée à son module (le dossier de son changelog), à la story et aux exigences citées par le changeset qui la crée, aux opérations d'API de son module dont un chemin la nomme, et aux écrans des stories du module. Ce rattachement par les noms est indicatif : le contrat d'API fait foi.
 
-**177 tables** dans 24 modules ; **467 opérations d'API** ; tables sans RLS forcée : 0.
+**179 tables** dans 24 modules ; **471 opérations d'API** ; tables sans RLS forcée : 0.
 
 | Module | Tables | Opérations d'API | Écrans | Exigences EF |
 |---|---|---|---|---|
-| [`approvisionnement`](approvisionnement.md) | 10 | 23 | 3 | 15 |
+| [`approvisionnement`](approvisionnement.md) | 12 | 27 | 3 | 15 |
 | [`audit`](audit.md) | 4 | 8 | 0 | 2 |
 | [`catalogue`](catalogue.md) | 5 | 10 | 1 | 14 |
 | [`configuration`](configuration.md) | 5 | 14 | 1 | 6 |
 | [`cout`](cout.md) | 1 | 6 | 4 | 19 |
-| [`finance`](finance.md) | 22 | 46 | 3 | 15 |
+| [`finance`](finance.md) | 22 | 46 | 3 | 16 |
 | [`identite`](identite.md) | 25 | 67 | 2 | 7 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
 | [`integration`](integration.md) | 16 | 38 | 4 | 12 |

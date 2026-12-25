@@ -51,7 +51,7 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications/destinataires` ; `
 
 ### `notification.notification`
 
-- Créée par le changeset `vinafood:notification:001-destinataires-et-boite-envoi` — ADR 0186, VF-59
+- Créée par le changeset `vinafood:notification:001-destinataires-et-boite-envoi` — ADR 0186, ADR 0206, EF-37, VF-59, VF-92
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -68,6 +68,7 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications/destinataires` ; `
 | `preparee` | TIMESTAMPTZ | oui |  |
 | `traitee` | TIMESTAMPTZ | non |  |
 | `langue` | VARCHAR(5) | non |  |
+| `reference_id` | UUID | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
