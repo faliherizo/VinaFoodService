@@ -60,9 +60,12 @@ public record DecoupagePrestataires(PrestatairesPilotage prestataires, PartBudge
                 : prestataires.affectations(locataire, debut(parametres), fin(parametres));
         AffectationsPrestataires affectations = new AffectationsPrestataires(lues.stream().map(vue -> new AffectationPrestataire(
                 vue.siteId(), vue.prestataireId(), vue.debut(), vue.fin())).toList());
-        return new Decoupage(affectations.tranches(parametres.a(), sites, part),
-                b.map(periode -> affectations.tranches(periode, sites, part)).orElse(List.of()),
-                lues.stream().collect(Collectors.toMap(AffectationPilotageVue::prestataireId, AffectationPilotageVue::nom,
+        List<Tranche> a = affectations.tranches(parametres.a(), sites, part);
+        List<Tranche> lesB = b.map(periode -> affectations.tranches(periode, sites, part)).orElse(List.of());
+        Set<UUID> retenus = Stream.concat(a.stream(), lesB.stream()).flatMap(tranche -> tranche.prestataires().values().stream())
+                .collect(Collectors.toSet());
+        return new Decoupage(a, lesB, lues.stream().filter(vue -> retenus.contains(vue.prestataireId()))
+                .collect(Collectors.toMap(AffectationPilotageVue::prestataireId, AffectationPilotageVue::nom,
                         (premier, second) -> premier)), true);
     }
 

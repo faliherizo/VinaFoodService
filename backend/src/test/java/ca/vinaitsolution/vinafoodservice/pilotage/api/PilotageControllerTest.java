@@ -245,7 +245,7 @@ class PilotageControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitConsoliderLesPertesParCauseDuTenantEtLesExporter() throws Exception {
+    void doitConsoliderLesPertesParCauseDuTenant() throws Exception {
         // Arrange
         String refus = valeurDesignee("production.causes-perte", "REFUS_USAGERS");
         perdre(UUID.fromString(refus), 3, "7.50");

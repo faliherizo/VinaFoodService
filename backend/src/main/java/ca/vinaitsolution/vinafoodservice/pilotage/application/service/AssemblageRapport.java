@@ -61,8 +61,10 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
         CalculRapport.Jours jours = CalculRapport.Jours.de(parametres, horloge.aujourdhui());
         CalculRapport.Faits expliques = calcul.expliques(locataire, parametres, identifiants(sites), horloge.aujourdhui());
         List<FaitRapport> faits = expliques.faits();
-        Map<CleLigne, Contribution> lignes = new Consolidation(parametres.axe(), libelles(locataire, parametres, sites, langue,
-                expliques.prestataires())).consolider(faits);
+        AxeConsolidation axe = parametres.axe();
+        Consolidation.Libelles libelles = new Consolidation.Libelles(noms(sites), expliques.prestataires(),
+                typesRepas(locataire, axe, langue), achats(locataire, axe, langue), pertes(locataire, axe, langue));
+        Map<CleLigne, Contribution> lignes = new Consolidation(axe, libelles).consolider(faits);
         LigneRapport total = ligne(faits.stream().map(FaitRapport::contribution).reduce(Contribution.NULLE, Contribution::plus),
                 parametres);
         return new RapportProduit(parametres, new LigneRapportVue(CleLigne.AUCUNE.id(), CleLigne.AUCUNE.libelle(), total,
@@ -70,21 +72,25 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
                 explication(jours, lignes, expliques));
     }
 
-    private Consolidation.Libelles libelles(LocataireId locataire, ParametresRapport parametres, List<SitePilotageVue> sites,
-                                            String langue, Map<UUID, String> prestataires) {
-        Map<UUID, String> noms = sites.stream().collect(Collectors.toMap(SitePilotageVue::id, SitePilotageVue::nom));
-        Map<UUID, String> typesRepas = parametres.axe() == AxeConsolidation.MENU ? sources.typesRepas().libelles(locataire, langue)
+    private static Map<UUID, String> noms(List<SitePilotageVue> sites) {
+        return sites.stream().collect(Collectors.toMap(SitePilotageVue::id, SitePilotageVue::nom));
+    }
+
+    private Map<UUID, String> typesRepas(LocataireId locataire, AxeConsolidation axe, String langue) {
+        return axe == AxeConsolidation.MENU ? sources.typesRepas().libelles(locataire, langue) : Map.of();
+    }
+
+    private Consolidation.Achats achats(LocataireId locataire, AxeConsolidation axe, String langue) {
+        Map<UUID, String> fournisseurs = axe == AxeConsolidation.FOURNISSEUR ? sources.fournisseurs().noms(locataire) : Map.of();
+        Map<UUID, String> familles = axe == AxeConsolidation.FAMILLE ? sources.familles().libelles(locataire, langue) : Map.of();
+        return new Consolidation.Achats(fournisseurs, familles);
+    }
+
+    private Consolidation.Pertes pertes(LocataireId locataire, AxeConsolidation axe, String langue) {
+        Map<UUID, String> causes = axe == AxeConsolidation.CAUSE ? sources.classements().causes(locataire, langue) : Map.of();
+        Map<UUID, String> categories = axe == AxeConsolidation.CATEGORIE ? sources.classements().categories(locataire, langue)
                 : Map.of();
-        Map<UUID, String> fournisseurs = parametres.axe() == AxeConsolidation.FOURNISSEUR ? sources.fournisseurs().noms(locataire)
-                : Map.of();
-        Map<UUID, String> familles = parametres.axe() == AxeConsolidation.FAMILLE ? sources.familles().libelles(locataire, langue)
-                : Map.of();
-        Map<UUID, String> causes = parametres.axe() == AxeConsolidation.CAUSE ? sources.classements().causes(locataire, langue)
-                : Map.of();
-        Map<UUID, String> categories = parametres.axe() == AxeConsolidation.CATEGORIE
-                ? sources.classements().categories(locataire, langue) : Map.of();
-        return new Consolidation.Libelles(noms, prestataires, typesRepas, new Consolidation.Achats(fournisseurs, familles),
-                new Consolidation.Pertes(causes, categories));
+        return new Consolidation.Pertes(causes, categories);
     }
 
     private static LigneRapportVue vue(Map.Entry<CleLigne, Contribution> entree, ParametresRapport parametres, LigneRapport total) {

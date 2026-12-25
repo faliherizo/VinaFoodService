@@ -4,8 +4,8 @@ import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ClassementsPertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
+import ca.vinaitsolution.vinafoodservice.production.application.port.ProductionPubliee;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.EvolutionCoutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterRapportGestionnaire;
@@ -55,7 +55,7 @@ public final class BancPilotage {
     /** Causes et catégories de pertes du tenant (VF-98). */
     public final UUID refus = UUID.randomUUID();
     public final UUID retours = UUID.randomUUID();
-    public final ClassementsPertesMemoire classements = new ClassementsPertesMemoire();
+    public final ClassementsPertesPilotageMemoire classements = new ClassementsPertesPilotageMemoire();
     /** Fuseau du tenant : une journée commence à minuit à Toronto (VF-51). */
     public final BornesJournee journees = new BornesJournee(ZoneId.of("America/Toronto"));
     public final AchatsPilotageMemoire achats = new AchatsPilotageMemoire();
@@ -76,11 +76,16 @@ public final class BancPilotage {
     /** Part de la personne (ADR 0195) : le site entier par défaut, comme le donneur d'ordre. */
     public PartBudget part = new PartBudget.SiteEntier();
     /** Affectations datées des prestataires (VF-98) : Services Boréal dessert le camp depuis 2020 ; intervalles demandés retenus. */
-    public final List<AffectationPilotageVue> affectations = new ArrayList<>();
-    public final List<List<LocalDate>> intervallesAffectations = new ArrayList<>();
+    public final PrestatairesPilotageMemoire prestataires = new PrestatairesPilotageMemoire();
+    public final List<AffectationPilotageVue> affectations = prestataires.du(locataire);
+    public final List<List<LocalDate>> intervallesAffectations = prestataires.intervalles;
 
     public BancPilotage() {
         affectations.add(new AffectationPilotageVue(camp, prestataire, "Services Boréal", LocalDate.of(2020, 1, 1), Optional.empty()));
+        classements.designer(locataire, ProductionPubliee.ROLE_CAUSES_PERTE, Map.of(refus, Map.of("fr-CA", "Refus des usagers fr-CA",
+                "en-CA", "Refus des usagers en-CA")));
+        classements.designer(locataire, ProductionPubliee.ROLE_CATEGORIES_PERTE, Map.of(retours, Map.of("fr-CA",
+                "Retours de cabarets fr-CA", "en-CA", "Retours de cabarets en-CA")));
     }
 
     /** Coûts par portion fixés par site, jour de version, jour des prix et recette ; demandes retenues. */
@@ -105,20 +110,6 @@ public final class BancPilotage {
                     demande.jourVersion(), demande.jourPrix(), recette))).ifPresent(cout -> rendus.computeIfAbsent(site,
                     cle -> new HashMap<>()).put(recette, cout))));
             return rendus;
-        }
-    }
-
-    /** Libellés des causes et des catégories de pertes, par langue (VF-98). */
-    public final class ClassementsPertesMemoire implements ClassementsPertesPilotage {
-
-        @Override
-        public Map<UUID, String> causes(LocataireId locataire, String langue) {
-            return Map.of(refus, "Refus des usagers " + langue);
-        }
-
-        @Override
-        public Map<UUID, String> categories(LocataireId locataire, String langue) {
-            return Map.of(retours, "Retours de cabarets " + langue);
         }
     }
 
@@ -168,10 +159,7 @@ public final class BancPilotage {
 
     /** Découpage par prestataire sur les affectations et la part du banc (VF-98). */
     public DecoupagePrestataires decoupage() {
-        return new DecoupagePrestataires((locataire, du, au) -> {
-            intervallesAffectations.add(List.of(du, au));
-            return List.copyOf(affectations);
-        }, () -> part);
+        return new DecoupagePrestataires(prestataires, () -> part);
     }
 
     public ReferencesPilotageGestionnaire references() {

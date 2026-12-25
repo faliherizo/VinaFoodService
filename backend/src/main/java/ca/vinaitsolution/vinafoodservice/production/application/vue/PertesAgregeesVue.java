@@ -26,6 +26,11 @@ public record PertesAgregeesVue(Lieu lieu, Objet objet, BigDecimal portions, Val
 
     /** Catégorie et cause (valeurs des catalogues désignés pour la production). */
     public record Classement(UUID categorieId, UUID causeId) {
+
+        public Classement {
+            Objects.requireNonNull(categorieId, "categorieId");
+            Objects.requireNonNull(causeId, "causeId");
+        }
     }
 
     public PertesAgregeesVue {

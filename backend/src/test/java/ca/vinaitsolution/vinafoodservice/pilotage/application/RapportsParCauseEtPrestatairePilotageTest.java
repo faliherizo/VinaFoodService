@@ -3,18 +3,15 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ParametresRapportRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.RapportCoutsRequete;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LectureTranche;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AffectationPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EvolutionVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.LigneRapportVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PerteObjetVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
-import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Tranche;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.AchatsPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
@@ -27,11 +24,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -53,24 +48,31 @@ class RapportsParCauseEtPrestatairePilotageTest {
     private final UUID surproduction = UUID.randomUUID();
 
     @Test
-    void doitConsoliderLesPertesParCauseEtParCategorieDuTenant() {
+    void doitConsoliderLesPertesParCauseDuTenant() {
         // Arrange
-        perdre(banc.camp, OCTOBRE, "4", "8", new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
-        perdre(banc.camp, OCTOBRE.plusDays(1), "2", "6", new ProductionPilotageContrat.Perdu.Classement(banc.retours, surproduction));
-        perdre(banc.cafeteria, OCTOBRE, "1", "3", new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
+        perdreAuCampEtALaCafeteria();
 
         // Act
-        List<RapportCoutsVue> rapports = List.of(rapport("PERTES", "CAUSE", Optional.empty(), "en-CA"),
-                rapport("PERTES", "CATEGORIE", Optional.empty(), "fr-CA"));
+        RapportCoutsVue parCause = rapport("PERTES", "CAUSE", Optional.empty(), "en-CA");
 
         // Assert
-        RapportCoutsVue parCause = rapports.getFirst();
         assertThat(parCause.lignes().elements()).extracting(LigneRapportVue::cle, LigneRapportVue::libelle,
                 ligne -> ligne.valeurs().a().montant().toPlainString()).containsExactly(
                 tuple(Optional.of(banc.refus), Optional.of("Refus des usagers en-CA"), "11.00"),
                 tuple(Optional.of(surproduction), Optional.empty(), "6.00"));
         assertThat(parCause.total().valeurs().a().montant()).isEqualByComparingTo("17.00");
-        assertThat(rapports.getLast().lignes().elements())
+    }
+
+    @Test
+    void doitConsoliderLesPertesParCategorieDuTenant() {
+        // Arrange
+        perdreAuCampEtALaCafeteria();
+
+        // Act
+        RapportCoutsVue parCategorie = rapport("PERTES", "CATEGORIE", Optional.empty(), "fr-CA");
+
+        // Assert
+        assertThat(parCategorie.lignes().elements())
                 .extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().quantite().intValueExact())
                 .containsExactly(tuple(Optional.of("Retours de cabarets fr-CA"), 7));
     }
@@ -78,8 +80,9 @@ class RapportsParCauseEtPrestatairePilotageTest {
     @Test
     void doitComparerLesCausesDeDeuxPeriodes() {
         // Arrange
-        perdre(banc.camp, OCTOBRE, "4", "8", new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
-        perdre(banc.camp, NOVEMBRE, "1", "2", new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
+        ProductionPilotageContrat.Perdu.Classement refus = new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus);
+        perdre(banc.camp, OCTOBRE, portionsDePouding("4", "8"), refus);
+        perdre(banc.camp, NOVEMBRE, portionsDePouding("1", "2"), refus);
 
         // Act
         RapportCoutsVue compare = rapport("PERTES", "CAUSE", Optional.of(NOVEMBRE), "fr-CA");
@@ -132,8 +135,8 @@ class RapportsParCauseEtPrestatairePilotageTest {
     void doitLireLesAffectationsUneFoisPourLesDeuxPeriodes() {
         // Arrange
         changerDePrestataireLe(SEIZE_OCTOBRE);
-        perdre(banc.camp, OCTOBRE, "1", "1", ProductionPilotageContrat.Perdu.COMMUN);
-        perdre(banc.camp, NOVEMBRE, "1", "4", ProductionPilotageContrat.Perdu.COMMUN);
+        perdre(banc.camp, OCTOBRE, portionsDePouding("1", "1"), ProductionPilotageContrat.Perdu.COMMUN);
+        perdre(banc.camp, NOVEMBRE, portionsDePouding("1", "4"), ProductionPilotageContrat.Perdu.COMMUN);
 
         // Act
         RapportCoutsVue compare = rapport("PERTES", "PRESTATAIRE", Optional.of(NOVEMBRE), "fr-CA");
@@ -163,25 +166,55 @@ class RapportsParCauseEtPrestatairePilotageTest {
     }
 
     @Test
-    void doitNeMontrerAuPrestataireQueLesFaitsDeSesJours() {
+    void doitNeMontrerAuPrestataireQueLesRecettesServiesDeSesJours() {
         // Arrange
-        changerDePrestataireLe(SEIZE_OCTOBRE);
-        banc.part = new PartBudget.DuPrestataire(nordique);
-        banc.servir(banc.camp, OCTOBRE, poulet, "10");
-        banc.servir(banc.camp, SEIZE_OCTOBRE, pouding, "30");
-        banc.servir(banc.cafeteria, SEIZE_OCTOBRE, pouding, "7");
-        perdre(banc.camp, OCTOBRE, "1", "9", ProductionPilotageContrat.Perdu.COMMUN);
+        partDeNordiqueSurUnCampPartage();
 
         // Act
-        List<RapportCoutsVue> rapports = List.of(rapport("SERVI", "RECETTE", Optional.empty(), "fr-CA"),
-                rapport("PERTES", "SITE", Optional.empty(), "fr-CA"), rapport("SERVI", "PRESTATAIRE", Optional.empty(), "fr-CA"));
+        RapportCoutsVue parRecette = rapport("SERVI", "RECETTE", Optional.empty(), "fr-CA");
 
         // Assert
-        assertThat(rapports.get(0).lignes().elements()).extracting(ligne -> ligne.cle().orElseThrow(),
+        assertThat(parRecette.lignes().elements()).extracting(ligne -> ligne.cle().orElseThrow(),
                 ligne -> ligne.valeurs().a().quantite().intValueExact()).containsExactly(tuple(pouding, 30));
-        assertThat(rapports.get(1).lignes().elements()).isEmpty();
-        assertThat(rapports.get(2).lignes().elements())
-                .extracting(LigneRapportVue::libelle).containsExactly(Optional.of("Nordique"));
+    }
+
+    @Test
+    void doitNeMontrerAuPrestataireAucunePerteDesJoursDeSonPredecesseur() {
+        // Arrange
+        partDeNordiqueSurUnCampPartage();
+
+        // Act
+        RapportCoutsVue pertes = rapport("PERTES", "SITE", Optional.empty(), "fr-CA");
+
+        // Assert
+        assertThat(pertes.lignes().elements()).isEmpty();
+    }
+
+    @Test
+    void doitNeNommerAuPrestataireQueLuiMeme() {
+        // Arrange
+        partDeNordiqueSurUnCampPartage();
+
+        // Act
+        RapportCoutsVue parPrestataire = rapport("SERVI", "PRESTATAIRE", Optional.empty(), "fr-CA");
+
+        // Assert
+        assertThat(parPrestataire.lignes().elements()).extracting(LigneRapportVue::libelle).containsExactly(Optional.of("Nordique"));
+    }
+
+    @Test
+    void doitNeCompterAuPrestataireQueLesRepasEcartesDeSesJours() {
+        // Arrange
+        partDeNordiqueSurUnCampPartage();
+        banc.exclusions.exclure(banc.locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, banc.camp, OCTOBRE, banc.diner));
+        banc.exclusions.exclure(banc.locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, banc.camp, SEIZE_OCTOBRE.plusDays(1),
+                banc.diner));
+
+        // Act
+        RapportCoutsVue parSite = rapport("SERVI", "SITE", Optional.empty(), "fr-CA");
+
+        // Assert
+        assertThat(parSite.explication().lacunes().repasExclus()).isEqualTo(1);
     }
 
     @Test
@@ -217,25 +250,35 @@ class RapportsParCauseEtPrestatairePilotageTest {
     }
 
     @Test
-    void doitDecouperLesAchatsEtLaConsommationParPrestataire() {
+    void doitDecouperLesAchatsParPrestataire() {
         // Arrange
         changerDePrestataireLe(SEIZE_OCTOBRE);
         UUID farine = UUID.randomUUID();
         recevoir(farine, OCTOBRE, "100");
         recevoir(farine, SEIZE_OCTOBRE, "40");
+
+        // Act
+        RapportCoutsVue achats = rapport("ACHATS", "PRESTATAIRE", Optional.empty(), "fr-CA");
+
+        // Assert
+        assertThat(achats.lignes().elements()).extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().montant().toPlainString())
+                .containsExactly(tuple(Optional.of("Nordique"), "40.00"), tuple(Optional.of("Services Boréal"), "100.00"));
+    }
+
+    @Test
+    void doitDecouperLeCoutParConviveParPrestataire() {
+        // Arrange
+        changerDePrestataireLe(SEIZE_OCTOBRE);
         inscrire("SORTIE_PRODUCTION", "-60", "2026-10-12T12:00:00Z");
         inscrire("SORTIE_PRODUCTION", "-90", "2026-10-20T12:00:00Z");
         banc.presences.presenceReelle(banc.locataire, banc.camp, OCTOBRE, 6);
         banc.presences.presenceReelle(banc.locataire, banc.camp, SEIZE_OCTOBRE.plusDays(4), 9);
 
         // Act
-        List<RapportCoutsVue> rapports = List.of(rapport("ACHATS", "PRESTATAIRE", Optional.empty(), "fr-CA"),
-                rapport("COUT_CONVIVE", "PRESTATAIRE", Optional.empty(), "fr-CA"));
+        RapportCoutsVue coutConvive = rapport("COUT_CONVIVE", "PRESTATAIRE", Optional.empty(), "fr-CA");
 
         // Assert
-        assertThat(rapports.getFirst().lignes().elements()).extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().montant().toPlainString())
-                .containsExactly(tuple(Optional.of("Nordique"), "40.00"), tuple(Optional.of("Services Boréal"), "100.00"));
-        assertThat(rapports.getLast().lignes().elements())
+        assertThat(coutConvive.lignes().elements())
                 .extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().coutUnitaire().orElseThrow().toPlainString())
                 .containsExactly(tuple(Optional.of("Nordique"), "10.00"), tuple(Optional.of("Services Boréal"), "10.00"));
     }
@@ -254,25 +297,22 @@ class RapportsParCauseEtPrestatairePilotageTest {
                 .containsExactly(tuple(Optional.of("Nordique"), "200.00"));
     }
 
-    @Test
-    void doitBornerLesJoursDeLaTrancheAuJourDeReference() {
-        // Arrange
-        Tranche apres = Tranche.entiere(new Periode(SEIZE_OCTOBRE, FIN_OCTOBRE), Set.of(banc.camp));
-
-        // Act
-        List<Optional<Periode>> jours = List.of(new LectureTranche(apres, OCTOBRE, false).joursJusquALaReference(),
-                new LectureTranche(apres, SEIZE_OCTOBRE.plusDays(2), true).joursJusquALaReference(),
-                new LectureTranche(apres, NOVEMBRE, true).joursJusquALaReference());
-
-        // Assert
-        assertThat(jours).containsExactly(Optional.empty(), Optional.of(new Periode(SEIZE_OCTOBRE, SEIZE_OCTOBRE.plusDays(2))),
-                Optional.of(apres.periode()));
+    private void perdreAuCampEtALaCafeteria() {
+        perdre(banc.camp, OCTOBRE, portionsDePouding("4", "8"), new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
+        perdre(banc.camp, OCTOBRE.plusDays(1), portionsDePouding("2", "6"),
+                new ProductionPilotageContrat.Perdu.Classement(banc.retours, surproduction));
+        perdre(banc.cafeteria, OCTOBRE, portionsDePouding("1", "3"),
+                new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
     }
 
-    @Test
-    void doitRefuserUnePerteSansClassement() {
-        // Act & Assert
-        assertThatThrownBy(() -> new PerteObjetVue.Classement(UUID.randomUUID(), null)).isInstanceOf(NullPointerException.class);
+    /** Nordique relève Services Boréal au camp le 16 octobre ; la personne est rattachée à Nordique. */
+    private void partDeNordiqueSurUnCampPartage() {
+        changerDePrestataireLe(SEIZE_OCTOBRE);
+        banc.part = new PartBudget.DuPrestataire(nordique);
+        banc.servir(banc.camp, OCTOBRE, poulet, "10");
+        banc.servir(banc.camp, SEIZE_OCTOBRE, pouding, "30");
+        banc.servir(banc.cafeteria, SEIZE_OCTOBRE, pouding, "7");
+        perdre(banc.camp, OCTOBRE, portionsDePouding("1", "9"), ProductionPilotageContrat.Perdu.COMMUN);
     }
 
     private void changerDePrestataireLe(LocalDate jour) {
@@ -282,10 +322,15 @@ class RapportsParCauseEtPrestatairePilotageTest {
         banc.affectations.add(new AffectationPilotageVue(banc.camp, nordique, "Nordique", jour, Optional.empty()));
     }
 
-    private void perdre(UUID site, LocalDate jour, String portions, String valeur, ProductionPilotageContrat.Perdu.Classement classement) {
-        banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(site, jour, Optional.empty(), pouding,
-                new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", new BigDecimal(portions), Optional.of(new BigDecimal(valeur)),
-                        false), classement));
+    private void perdre(UUID site, LocalDate jour, ProductionPilotageContrat.Perdu.Detail detail,
+                        ProductionPilotageContrat.Perdu.Classement classement) {
+        banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(site, jour, Optional.empty(), pouding, detail,
+                classement));
+    }
+
+    private static ProductionPilotageContrat.Perdu.Detail portionsDePouding(String portions, String valeur) {
+        return new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", new BigDecimal(portions), Optional.of(new BigDecimal(valeur)),
+                false);
     }
 
     private void recevoir(UUID denree, LocalDate jour, String montant) {

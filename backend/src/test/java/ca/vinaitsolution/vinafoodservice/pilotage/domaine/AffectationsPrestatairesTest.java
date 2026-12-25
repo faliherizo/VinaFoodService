@@ -7,15 +7,17 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AffectationsPre
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Tranche;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,6 +29,7 @@ class AffectationsPrestatairesTest {
     private static final Periode NOVEMBRE = new Periode(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30));
     private static final LocalDate SEIZE = LocalDate.of(2026, 11, 16);
     private static final PartBudget TOUT = new PartBudget.SiteEntier();
+    private static final Periode ANNEE = new Periode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
 
     private final UUID camp = UUID.randomUUID();
     private final UUID cafeteria = UUID.randomUUID();
@@ -124,51 +127,50 @@ class AffectationsPrestatairesTest {
     }
 
     @Test
-    void doitNeRienGarderSansPartNiLesJoursSansPrestatairePourUnPrestataire() {
+    void doitNeRienGarderSansPart() {
         // Arrange
         AffectationsPrestataires affectations = new AffectationsPrestataires(List.of(
                 new AffectationPrestataire(camp, boreal, SEIZE, Optional.empty())));
 
         // Act
-        List<List<Tranche>> tranches = List.of(affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.Aucune()),
-                affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.DuPrestataire(boreal)));
+        List<Tranche> tranches = affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.Aucune());
 
         // Assert
-        assertThat(tranches.getFirst()).isEmpty();
-        assertThat(tranches.getLast()).extracting(Tranche::periode).containsExactly(new Periode(SEIZE, NOVEMBRE.fin()));
+        assertThat(tranches).isEmpty();
+    }
+
+    @Test
+    void doitNeGarderAuPrestataireAucunJourSansPrestataire() {
+        // Arrange
+        AffectationsPrestataires affectations = new AffectationsPrestataires(List.of(
+                new AffectationPrestataire(camp, boreal, SEIZE, Optional.empty())));
+
+        // Act
+        List<Tranche> tranches = affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.DuPrestataire(boreal));
+
+        // Assert
+        assertThat(tranches).extracting(Tranche::periode).containsExactly(new Periode(SEIZE, NOVEMBRE.fin()));
     }
 
     @Test
     void doitRefuserAuDelaDuPlafondDeTranches() {
         // Arrange
-        List<AffectationPrestataire> lues = new ArrayList<>();
-        Set<UUID> sites = new HashSet<>();
-        Periode annee = new Periode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
-        for (int rang = 0; rang < AffectationsPrestataires.TRANCHES_MAX; rang++) {
-            UUID site = UUID.randomUUID();
-            sites.add(site);
-            lues.add(new AffectationPrestataire(site, boreal, annee.debut().plusDays(rang + 1L), Optional.empty()));
-        }
+        List<AffectationPrestataire> lues = echelonnees(AffectationsPrestataires.TRANCHES_MAX);
         AffectationsPrestataires affectations = new AffectationsPrestataires(lues);
+        Set<UUID> sites = sites(lues);
 
         // Act & Assert
-        assertThatThrownBy(() -> affectations.tranches(annee, sites, TOUT)).isInstanceOf(RapportTropVaste.class);
+        assertThatThrownBy(() -> affectations.tranches(ANNEE, sites, TOUT)).isInstanceOf(RapportTropVaste.class);
     }
 
     @Test
     void doitAdmettreExactementLePlafondDeTranches() {
         // Arrange
-        List<AffectationPrestataire> lues = new ArrayList<>();
-        Set<UUID> sites = new HashSet<>();
-        Periode annee = new Periode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
-        for (int rang = 0; rang < AffectationsPrestataires.TRANCHES_MAX / 2; rang++) {
-            UUID site = UUID.randomUUID();
-            sites.add(site);
-            lues.add(new AffectationPrestataire(site, boreal, annee.debut().plusDays(rang + 1L), Optional.empty()));
-        }
+        List<AffectationPrestataire> lues = echelonnees(AffectationsPrestataires.TRANCHES_MAX / 2);
+        AffectationsPrestataires affectations = new AffectationsPrestataires(lues);
 
         // Act
-        List<Tranche> tranches = new AffectationsPrestataires(lues).tranches(annee, sites, TOUT);
+        List<Tranche> tranches = affectations.tranches(ANNEE, sites(lues), TOUT);
 
         // Assert
         assertThat(tranches).hasSize(AffectationsPrestataires.TRANCHES_MAX);
@@ -181,17 +183,17 @@ class AffectationsPrestatairesTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    void doitDireSiUneAffectationCouvreUnJour() {
+    @ParameterizedTest
+    @CsvSource({"-1, false", "0, true", "1, true", "2, false"})
+    void doitDireSiUneAffectationCouvreUnJourFinExclue(long decalage, boolean attendu) {
         // Arrange
         AffectationPrestataire affectation = new AffectationPrestataire(camp, boreal, SEIZE, Optional.of(SEIZE.plusDays(2)));
 
         // Act
-        List<Boolean> couverts = List.of(affectation.couvre(SEIZE.minusDays(1)), affectation.couvre(SEIZE),
-                affectation.couvre(SEIZE.plusDays(1)), affectation.couvre(SEIZE.plusDays(2)));
+        boolean couvert = affectation.couvre(SEIZE.plusDays(decalage));
 
         // Assert
-        assertThat(couverts).containsExactly(false, true, true, false);
+        assertThat(couvert).isEqualTo(attendu);
     }
 
     @Test
@@ -201,16 +203,26 @@ class AffectationsPrestatairesTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    void doitDireSiUneTrancheContientUnJour() {
+    @ParameterizedTest
+    @CsvSource({"-1, false", "0, true", "1, true", "2, false"})
+    void doitDireSiUneTrancheContientUnJourFinIncluse(long decalage, boolean attendu) {
         // Arrange
         Tranche tranche = Tranche.entiere(new Periode(SEIZE, SEIZE.plusDays(1)), Set.of(camp));
 
         // Act
-        List<Boolean> contenus = List.of(tranche.contient(SEIZE.minusDays(1)), tranche.contient(SEIZE),
-                tranche.contient(SEIZE.plusDays(1)), tranche.contient(SEIZE.plusDays(2)));
+        boolean contenu = tranche.contient(SEIZE.plusDays(decalage));
 
         // Assert
-        assertThat(contenus).containsExactly(false, true, true, false);
+        assertThat(contenu).isEqualTo(attendu);
+    }
+
+    /** Un site par affectation, chacune commençant un jour après la précédente : deux tranches par site sur l'année. */
+    private List<AffectationPrestataire> echelonnees(int nombre) {
+        return IntStream.range(0, nombre).mapToObj(rang -> new AffectationPrestataire(UUID.randomUUID(), boreal,
+                ANNEE.debut().plusDays(rang + 1L), Optional.empty())).toList();
+    }
+
+    private static Set<UUID> sites(List<AffectationPrestataire> affectations) {
+        return affectations.stream().map(AffectationPrestataire::site).collect(Collectors.toSet());
     }
 }

@@ -80,6 +80,32 @@ class ProductionPilotageAdaptateurTest extends IntegrationPostgres implements Pr
         assertThat(production.servis(locataire, new CriteresFenetre(Set.of(site), OCTOBRE))).isEmpty();
     }
 
+    @Test
+    void doitClasserUnePerteCorrigeeSousLaCauseDeSaCorrection() {
+        // Arrange
+        LocataireId locataire = tenant(Set.of());
+        UUID site = UUID.randomUUID();
+        UUID mets = UUID.randomUUID();
+        UUID corrigee = UUID.randomUUID();
+        Perdu.Classement surproduction = new Perdu.Classement(Perdu.COMMUN.categorie(), UUID.randomUUID());
+        inserer(locataire, new Perdu(site, JOUR, Optional.empty(), mets, pouding("5", "10"), Perdu.COMMUN), corrigee, Optional.empty());
+        inserer(locataire, new Perdu(site, JOUR, Optional.empty(), mets, pouding("3", "6"), surproduction), UUID.randomUUID(),
+                Optional.of(corrigee));
+
+        // Act
+        List<PerteObjetVue> pertes = production.pertes(locataire, new CriteresFenetre(Set.of(site), OCTOBRE));
+
+        // Assert
+        assertThat(pertes).singleElement().satisfies(perte -> {
+            assertThat(perte.classement()).isEqualTo(new PerteObjetVue.Classement(surproduction.categorie(), surproduction.cause()));
+            assertThat(perte.pertes().portions()).isEqualByComparingTo("3");
+        });
+    }
+
+    private static Perdu.Detail pouding(String portions, String valeur) {
+        return new Perdu.Detail(true, "Pouding", new BigDecimal(portions), Optional.of(new BigDecimal(valeur)), false);
+    }
+
     private void inserer(LocataireId locataire, Perdu perdu, UUID id, Optional<UUID> corrige) {
         base.sql("""
                 INSERT INTO production.perte (locataire_id, id, site_id, jour, type_repas_id, objet_nature, objet_id, objet_nom, quantite,

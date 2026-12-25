@@ -145,8 +145,9 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, 
     private Faits servis(LocataireId locataire, ParametresRapport parametres, DecoupagePrestataires.Decoupage tranches, Jours jours) {
         Set<UUID> sites = tranches.a().stream().flatMap(tranche -> tranche.sites().stream()).collect(Collectors.toSet());
         Set<UUID> sitesB = tranches.b().stream().flatMap(tranche -> tranche.sites().stream()).collect(Collectors.toSet());
-        Set<CriteresFenetre.RepasExclu> exclusA = exclus(locataire, sites, parametres.a());
-        Set<CriteresFenetre.RepasExclu> exclusB = parametres.b().map(periode -> exclus(locataire, sitesB, periode)).orElse(Set.of());
+        Set<CriteresFenetre.RepasExclu> exclusA = retenus(exclus(locataire, sites, parametres.a()), tranches.a());
+        Set<CriteresFenetre.RepasExclu> exclusB = retenus(parametres.b().map(periode -> exclus(locataire, sitesB, periode))
+                .orElse(Set.of()), tranches.b());
         Map<FaitRapport.Origine, Servi> servis = new LinkedHashMap<>();
         servir(locataire, tranches.a(), exclusA, false).forEach((origine, servi) -> servis.merge(origine, servi, Servi::plus));
         servir(locataire, tranches.b(), exclusB, true).forEach((origine, servi) -> servis.merge(origine, servi, Servi::plus));
@@ -159,8 +160,7 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, 
         Map<FaitRapport.Origine, Servi> servis = new LinkedHashMap<>();
         List<MetsServiVue> lus = new ArrayList<>();
         tranches.forEach(tranche -> production.servis(locataire, new CriteresFenetre(tranche.sites(), tranche.periode(),
-                exclus.stream().filter(repas -> tranche.sites().contains(repas.site()) && tranche.contient(repas.jour()))
-                        .collect(Collectors.toSet()))).forEach(mets -> {
+                exclus.stream().filter(repas -> retient(tranche, repas)).collect(Collectors.toSet()))).forEach(mets -> {
                             lus.add(mets);
                             servis.merge(origine(mets).attribuee(tranche.prestataire(mets.siteId())), enB
                                     ? new Servi(BigDecimal.ZERO, mets.portions(), mets.nom())
@@ -168,6 +168,16 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, 
                         }));
         borne(lus);
         return servis;
+    }
+
+    /** Repas écartés des seuls jours de site retenus par une tranche : ceux d'un autre prestataire ne sont ni lus ni comptés. */
+    private static Set<CriteresFenetre.RepasExclu> retenus(Set<CriteresFenetre.RepasExclu> exclus, List<Tranche> tranches) {
+        return exclus.stream().filter(repas -> tranches.stream().anyMatch(tranche -> retient(tranche, repas)))
+                .collect(Collectors.toSet());
+    }
+
+    private static boolean retient(Tranche tranche, CriteresFenetre.RepasExclu repas) {
+        return tranche.sites().contains(repas.site()) && tranche.contient(repas.jour());
     }
 
     private Set<CriteresFenetre.RepasExclu> exclus(LocataireId locataire, Set<UUID> sites, Periode periode) {
