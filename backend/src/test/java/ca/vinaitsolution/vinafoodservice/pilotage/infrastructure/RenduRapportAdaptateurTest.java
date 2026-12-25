@@ -122,8 +122,12 @@ class RenduRapportAdaptateurTest {
         byte[] pdf = rendu.pdf(rapport, "en-CA");
 
         // Assert
+        assertThat(texte(pdf)).contains("Loss cause", "Refus des usagers fr-CA");
+    }
+
+    private static String texte(byte[] pdf) throws IOException {
         try (PDDocument document = Loader.loadPDF(pdf)) {
-            assertThat(new PDFTextStripper().getText(document)).contains("Loss cause", "Refus des usagers fr-CA");
+            return new PDFTextStripper().getText(document);
         }
     }
 
