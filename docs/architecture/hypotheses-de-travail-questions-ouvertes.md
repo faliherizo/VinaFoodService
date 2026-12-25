@@ -147,6 +147,21 @@ classement d'une perte corrigée compte, ni à qui vont les faits d'une période
 | Ce qu'un prestataire lit sur un site partagé | Tous les rapports lui montraient les faits de son prédécesseur | Fuite entre organisations (ENF-24) | Seulement les faits des **jours où son organisation dessert le site** (affectations datées), dans les rapports, exports, évolution et indicateurs de coût | Site entier visible : part `SiteEntier` pour les rapports seulement | VF-98 · ADR 0207, [ADR 0195](../adr/0195-portee-publie-le-prestataire-rattache-part-du-budget.md) |
 | Plafond de tranches | Une tranche coûte une lecture par source | Rapport annuel trop lent si chaque site change à une date différente | Au plus **48 tranches par période**, sinon 422 `pilotage.rapport.trop-vaste` | Plafond relevé si le tir JMeter le permet ; traitement différé sinon | VF-98 · ADR 0207 |
 
+## Suite de l'audit du 24 décembre : refus du fournisseur et devise de tenue (VF-97)
+
+Le refus d'une demande de crédit doit annuler son imputation (EF-40) ; les montants de la finance doivent être dans la devise de
+tenue (EF-51, EF-56). L'appel ne dit ni à quelle date se contrepasse un refus, ni si un fournisseur peut accepter en partie, ni si
+le système comptable reçoit la contrepassation (Q-06).
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Date de la contrepassation | Le crédit est imputé au jour de l'émission (ADR 0160) | Le réalisé reste réduit d'un crédit refusé | Écriture opposée, source `REPONSE`, **datée du jour de l'émission** : même exercice, même période | À la date de la réponse : une ligne de l'abonné | VF-97 · [ADR 0209](../adr/0209-contrepassation-d-une-demande-refusee-et-devise-des-ecritures-directes.md) |
+| Période close | La finance n'a aucune clôture de période | Une contrepassation dans une période déjà rapportée | Aucune clôture aujourd'hui ; quand il y en aura une, **première date de la période ouverte suivante**, jamais un refus | Refus motivé : une garde à l'inscription | VF-97 · ADR 0209 |
+| Acceptation partielle | La réponse était binaire | Un fournisseur qui accepte une partie ne peut pas être consigné | `montantAccepte` facultatif avec l'acceptation, strictement entre 0 et le montant demandé ; seul l'écart est contrepassé ; le motif reste propre au refus ; offert à l'acheteur, pas encore dans l'espace du fournisseur | Motif exigé aussi pour une acceptation partielle : une contrainte de plus | VF-97 · ADR 0209 |
+| Contrepassation au système comptable | La demande émise part au connecteur (VF-27), sa réponse non | L'ERP garde un crédit refusé | **Rien n'est envoyé** pour la contrepassation (comme pour l'annulation d'une commande, VF-92) | Nature `CONTREPASSATION_DEMANDE` au port `EnvoisComptables` et sa stratégie dans chaque profil (Q-06) | VF-97 · ADR 0209 |
+| Fait dans une autre devise que la devise de tenue | L'inscription ignorait la devise du fait | Addition sans conversion | **Refus** à l'inscription (`DeviseNonTenue`), le fait va en reprise ; aucune conversion, la devise de tenue étant figée dès la première pièce | Conversion au taux en vigueur à la date du fait et taux publié sur l'écriture | VF-97 · ADR 0209 |
+| Devise à l'écran hors de la finance | Menus, traiteur, inventaire, approvisionnement et locataire formatent en CAD | Montants mal libellés pour un tenant non CAD | **Dette** : une story « montants dans la devise de tenue publiée » (le menu doit d'abord publier la devise) | — | VF-97 · aucun ADR |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33, Q-34, Q-38 et Q-39 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou
