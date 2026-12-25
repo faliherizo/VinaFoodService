@@ -24,9 +24,4 @@ public record ExplicationVue(String methode, LocalDate referenceA, Optional<Loca
         Objects.requireNonNull(referenceB, "referenceB");
         Objects.requireNonNull(lacunes, "lacunes");
     }
-
-    /** Facteurs d'un rapport sans attribution au prestataire. */
-    public ExplicationVue(String methode, LocalDate referenceA, Optional<LocalDate> referenceB, Lacunes lacunes) {
-        this(methode, referenceA, referenceB, lacunes, 0);
-    }
 }
