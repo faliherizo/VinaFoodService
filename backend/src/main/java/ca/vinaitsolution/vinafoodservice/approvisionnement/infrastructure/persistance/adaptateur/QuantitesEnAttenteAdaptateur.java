@@ -29,7 +29,7 @@ public class QuantitesEnAttenteAdaptateur implements QuantitesEnAttente {
      */
     private static final String COMMANDES = """
             from LigneCommandeJpa l join CommandeJpa c on c.locataireId = l.locataireId and c.id = l.commandeId
-            where c.locataireId = :locataire and c.siteId = :site and c.etat = 'ENVOYEE' and c.livraisonLe between :du and :au
+            where c.locataireId = :locataire and c.siteId = :site and c.etat in ('ENVOYEE', 'CONFIRMEE') and c.livraisonLe between :du and :au
             and l.denreeId in (:denrees) and not exists (select 1 from ReceptionJpa r
             where r.locataireId = c.locataireId and r.commandeId = c.id and r.etat = 'ATTESTEE' and r.reliquat <> 'ATTENDU')
             """;
@@ -43,7 +43,7 @@ public class QuantitesEnAttenteAdaptateur implements QuantitesEnAttente {
             join CommandeJpa c on c.locataireId = l.locataireId and c.id = l.commandeId
             where x.etat = 'ATTESTEE' and k.rang = (select max(d.rang) from ConstatReceptionJpa d
               where d.locataireId = k.locataireId and d.receptionId = k.receptionId and d.denreeId = k.denreeId)
-            and c.locataireId = :locataire and c.siteId = :site and c.etat = 'ENVOYEE' and c.livraisonLe between :du and :au
+            and c.locataireId = :locataire and c.siteId = :site and c.etat in ('ENVOYEE', 'CONFIRMEE') and c.livraisonLe between :du and :au
             and l.denreeId in (:denrees) and not exists (select 1 from ReceptionJpa r
             where r.locataireId = c.locataireId and r.commandeId = c.id and r.etat = 'ATTESTEE' and r.reliquat <> 'ATTENDU')
             group by l.commandeId, l.denreeId

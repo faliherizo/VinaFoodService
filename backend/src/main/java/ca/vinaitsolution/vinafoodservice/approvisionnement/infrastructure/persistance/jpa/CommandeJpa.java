@@ -82,6 +82,33 @@ public class CommandeJpa {
     @Column(name = "envoyee_le")
     private Instant envoyeeLe;
 
+    @Column(name = "avenant", nullable = false)
+    private int avenant;
+
+    @Column(name = "confirmee_par")
+    private String confirmeePar;
+
+    @Column(name = "confirmee_le")
+    private Instant confirmeeLe;
+
+    @Column(name = "confirmation_origine")
+    private String confirmationOrigine;
+
+    @Column(name = "annulee_par")
+    private String annuleePar;
+
+    @Column(name = "annulee_le")
+    private Instant annuleeLe;
+
+    @Column(name = "motif_annulation")
+    private String motifAnnulation;
+
+    @Column(name = "echec_courriel_le")
+    private Instant echecCourrielLe;
+
+    @Column(name = "echec_api_le")
+    private Instant echecApiLe;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
@@ -197,5 +224,41 @@ public class CommandeJpa {
 
     public Instant envoyeeLe() {
         return envoyeeLe;
+    }
+
+    public int avenant() {
+        return avenant;
+    }
+
+    public String confirmeePar() {
+        return confirmeePar;
+    }
+
+    public Instant confirmeeLe() {
+        return confirmeeLe;
+    }
+
+    public String confirmationOrigine() {
+        return confirmationOrigine;
+    }
+
+    public String annuleePar() {
+        return annuleePar;
+    }
+
+    public Instant annuleeLe() {
+        return annuleeLe;
+    }
+
+    public String motifAnnulation() {
+        return motifAnnulation;
+    }
+
+    public Instant echecCourrielLe() {
+        return echecCourrielLe;
+    }
+
+    public Instant echecApiLe() {
+        return echecApiLe;
     }
 }

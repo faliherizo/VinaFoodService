@@ -8,11 +8,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Commande envoyée telle que publiée (VF-21) : numéro, site, fournisseur, réception (jour de livraison, attestée ou non) et lignes.
+ * Commande émise telle que publiée (VF-21) : numéro, site, fournisseur, réception (jour de livraison, attestée ou non), lignes, et
+ * son annulation après l'envoi (VF-92 : la finance en libère l'engagement).
  * La quantité gardée d'un article n'est donnée qu'une fois la réception attestée ; un article attesté sans constat n'a rien reçu.
  */
 public record CommandeRecuePublieeVue(UUID id, String numero, Destination destination, Optional<Livraison> livraison,
-                                      List<Article> articles) {
+                                      List<Article> articles, boolean estAnnulee) {
 
     /** Site livré et fournisseur. */
     public record Destination(UUID site, UUID fournisseur) {

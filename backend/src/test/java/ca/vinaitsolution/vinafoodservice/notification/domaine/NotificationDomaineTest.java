@@ -239,4 +239,32 @@ class NotificationDomaineTest {
         assertThat(type.chemin()).isEqualTo("/alertes#mes-avis");
         assertThat(TypeNotification.designable("AVIS_ALERTES")).isEmpty();
     }
+
+    @Test
+    void doitGarderLaReferenceDeLObjetAnnonce() {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+        Notification preparee = NotificationFabrique.preparee(LOCATAIRE, "fournisseur@exemple.ca", MAINTENANT);
+
+        // Act
+        Notification referencee = preparee.referencee(Optional.of(commande));
+
+        // Assert
+        assertThat(referencee.reference()).contains(commande);
+        assertThat(referencee.identite()).isEqualTo(preparee.identite());
+        assertThat(preparee.reference()).isEmpty();
+    }
+
+    @Test
+    void doitSeDireEnEchecApresLAbandon() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "fournisseur@exemple.ca", MAINTENANT);
+        boolean avant = notification.estEnEchec();
+
+        // Act
+        notification.abandonnee("notification.canal-non-configure", MAINTENANT);
+
+        // Assert
+        assertThat(List.of(avant, notification.estEnEchec())).containsExactly(false, true);
+    }
 }

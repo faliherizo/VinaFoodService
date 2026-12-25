@@ -8,7 +8,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Bon transmis par API, au format JSON documenté (ADR 0157) : numéro de commande (aussi clé d'idempotence), date de livraison et lignes
+ * Bon transmis par API, au format JSON documenté (ADR 0157) : numéro de commande (aussi clé d'idempotence), numéro d'avenant (0 : bon
+ * d'origine ; VF-92 : un avenant remplace le bon précédent), date de livraison et lignes
  * (code produit, description, format, quantité en unités de commande, prix unitaire convenu). Ni site nommé, ni personne, ni montant total.
  */
 public class ContenusBonsAdaptateur implements ContenusBons {
@@ -16,7 +17,7 @@ public class ContenusBonsAdaptateur implements ContenusBons {
     private final JsonMapper json;
 
     /** Bon transmis. */
-    record BonJson(String numeroCommande, String livraisonLe, List<LigneJson> lignes) {
+    record BonJson(String numeroCommande, int avenant, String livraisonLe, List<LigneJson> lignes) {
     }
 
     /** Ligne transmise. */
@@ -29,7 +30,7 @@ public class ContenusBonsAdaptateur implements ContenusBons {
 
     @Override
     public String rediger(BonAEnvoyerVue bon) {
-        return json.writeValueAsString(new BonJson(bon.numero(), bon.livraisonLe().toString(), bon.lignes().stream()
+        return json.writeValueAsString(new BonJson(bon.numero(), bon.avenant(), bon.livraisonLe().toString(), bon.lignes().stream()
                 .map(ligne -> new LigneJson(ligne.codeProduit(), ligne.denree(), ligne.format(), ligne.quantite(), ligne.prix())).toList()));
     }
 }

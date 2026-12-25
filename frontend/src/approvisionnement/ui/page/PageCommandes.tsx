@@ -8,7 +8,7 @@ import { FiltresCommandes } from "../composant/FiltresCommandes";
 import { TableauCommandes } from "../composant/TableauCommandes";
 import { ModalePreparation } from "../modale/ModalePreparation";
 
-const SANS_FILTRE: Filtres = { siteId: "", fournisseurId: "", etat: "" };
+const SANS_FILTRE: Filtres = { siteId: "", fournisseurId: "", statut: "" };
 
 /** Commandes d'une page : chargement, erreur, liste vide, tableau et pagination. */
 function ListeCommandes({ filtres }: { readonly filtres: Filtres }) {
@@ -44,7 +44,7 @@ export function PageCommandes({ peutEcrire }: { readonly peutEcrire: boolean }) 
       )}
       {sites.isError && <AlerteErreur erreur={sites.error} />}
       <FiltresCommandes filtres={filtres} sites={sites.data ?? []} fournisseurs={fournisseurs.data ?? []} onChanger={setFiltres} />
-      <ListeCommandes key={`${filtres.siteId}|${filtres.fournisseurId}|${filtres.etat}`} filtres={filtres} />
+      <ListeCommandes key={`${filtres.siteId}|${filtres.fournisseurId}|${filtres.statut}`} filtres={filtres} />
       {prepare && <ModalePreparation sites={sites.data ?? []} onFermer={() => setPrepare(false)} />}
     </main>
   );

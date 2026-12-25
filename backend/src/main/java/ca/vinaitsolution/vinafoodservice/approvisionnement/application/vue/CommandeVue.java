@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * Commande telle que listée : numéro, site et fournisseur (noms résolus à la lecture, vides si l'organisation ne les connaît plus),
- * livraison prévue, état, montant et nombre de lignes.
+ * livraison prévue, état enregistré, statut affiché (dérivé, VF-92), montant et nombre de lignes.
  */
 public record CommandeVue(UUID id, String numero, Destination destination, LocalDate livraisonLe, Bilan bilan) {
 
@@ -27,12 +27,18 @@ public record CommandeVue(UUID id, String numero, Destination destination, Local
         }
     }
 
-    /** État, montant et nombre de lignes. */
-    public record Bilan(String etat, BigDecimal montant, int lignes) {
+    /** État enregistré, montant, nombre de lignes et statut affiché. */
+    public record Bilan(String etat, BigDecimal montant, int lignes, String statut) {
 
         public Bilan {
             Objects.requireNonNull(etat, "etat");
             Objects.requireNonNull(montant, "montant");
+            Objects.requireNonNull(statut, "statut");
+        }
+
+        /** Bilan dont le statut est l'état (commande sans réception ni échec d'envoi). */
+        public Bilan(String etat, BigDecimal montant, int lignes) {
+            this(etat, montant, lignes, etat);
         }
     }
 

@@ -11,4 +11,10 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyer
 public interface EnvoisBons {
 
     void programmer(LocataireId locataire, BonAEnvoyerVue bon);
+
+    /**
+     * Renvoi demandé par l'approvisionnement (VF-92) : l'envoi abandonné de ce bon repart pour un cycle d'essais ; s'il n'a jamais été
+     * programmé, il l'est (connecteur actif qui envoie les bons) ; un envoi en attente ou réussi n'est pas touché.
+     */
+    void relancer(LocataireId locataire, BonAEnvoyerVue bon);
 }

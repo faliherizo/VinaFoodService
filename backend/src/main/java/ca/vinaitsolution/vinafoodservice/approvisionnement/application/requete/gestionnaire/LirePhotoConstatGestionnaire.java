@@ -29,7 +29,7 @@ public class LirePhotoConstatGestionnaire {
     /** Vide si la commande est invisible ou non envoyée, la photo d'une autre commande, ou son binaire absent (404). */
     public Optional<ContenuPhotoVue> traiter(LirePhotoConstatRequete requete) {
         return commandes.traiter(new LireCommandeRequete(requete.locataire(), requete.commande()))
-                .filter(commande -> EtatCommandeFournisseur.ENVOYEE.name().equals(commande.commande().bilan().etat()))
+                .filter(commande -> EtatCommandeFournisseur.valueOf(commande.commande().bilan().etat()).estEnvoyee())
                 .flatMap(commande -> photos.deLaCommande(requete.locataire(), requete.commande(), requete.photo()))
                 .flatMap(photo -> stockage.lire(photo).map(octets -> new ContenuPhotoVue(photo.typeMedia(), octets)));
     }

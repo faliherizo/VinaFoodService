@@ -1,9 +1,10 @@
 import type {
-  Acte, Canal, Commande, CommandeResume, Fournisseur, LigneCommande, PageListe, Preparation, Site, Unite,
+  Acte, Avenant, Canal, Commande, CommandeResume, Confirmation, Fournisseur, LigneCommande, PageListe, Preparation, Site, Unite,
 } from "../../domaine/modele/Commande";
-import { etatCommande } from "../../domaine/regle/commandes";
+import { canalEnvoi, etatCommande, statutCommande } from "../../domaine/regle/commandes";
 import type {
-  ActeDto, CanalDto, CommandeDetailDto, CommandeDto, FournisseurDto, LigneCommandeDto, PageCommandesDto, ReferenceDto, SiteDto,
+  ActeDto, AvenantDto, CanalDto, CommandeDetailDto, CommandeDto, FournisseurDto, LigneCommandeDto, PageCommandesDto, ReferenceDto,
+  SiteDto,
 } from "../dto/ApprovisionnementDto";
 
 export function versSite(dto: SiteDto): Site {
@@ -20,8 +21,8 @@ export function versFournisseur(dto: FournisseurDto): Fournisseur {
 
 export function versCommandeResume(dto: CommandeDto): CommandeResume {
   return { id: dto.id, numero: dto.numero, siteId: dto.siteId, site: dto.site ?? "", fournisseurId: dto.fournisseurId,
-    fournisseur: dto.fournisseur ?? "", livraisonLe: dto.livraisonLe, etat: etatCommande(dto.etat), montant: dto.montant,
-    lignes: dto.lignes };
+    fournisseur: dto.fournisseur ?? "", livraisonLe: dto.livraisonLe, etat: etatCommande(dto.etat),
+    statut: statutCommande(dto.statut ?? dto.etat), montant: dto.montant, lignes: dto.lignes };
 }
 
 export function versPageCommandes(dto: PageCommandesDto): PageListe<CommandeResume> {
@@ -42,7 +43,21 @@ export function versCommande(dto: CommandeDetailDto): Commande {
   return { ...versCommandeResume(dto.commande), du: dto.du, au: dto.au, version: dto.version,
     preparation: { par: dto.preparation.par, le: dto.preparation.le }, soumission: versActe(dto.soumission),
     decision: versActe(dto.decision), commentaire: dto.commentaire ?? null, envoyeeLe: dto.envoyeeLe ?? null,
-    lignesCommandees: (dto.lignes ?? []).map(versLigne) };
+    lignesCommandees: (dto.lignes ?? []).map(versLigne), avenant: dto.avenant ?? 0,
+    confirmation: versConfirmation(dto.confirmation ?? null),
+    annulation: dto.annulation === null || dto.annulation === undefined ? null
+      : { motif: dto.annulation.motif, par: dto.annulation.par, le: dto.annulation.le },
+    echecsEnvoi: (dto.echecsEnvoi ?? []).map((echec) => ({ canal: canalEnvoi(echec.canal), le: echec.le })),
+    avenants: (dto.avenants ?? []).map(versAvenant) };
+}
+
+function versConfirmation(dto: NonNullable<CommandeDetailDto["confirmation"]> | null): Confirmation | null {
+  return dto === null ? null : { origine: dto.origine === "FOURNISSEUR" ? "FOURNISSEUR" : "INTERNE", par: dto.par, le: dto.le };
+}
+
+function versAvenant(dto: AvenantDto): Avenant {
+  return { numero: dto.numero, motif: dto.motif, par: dto.par, le: dto.le, lignes: (dto.lignes ?? []).map((ligne) => ({
+    denreeId: ligne.denreeId, denree: ligne.denree ?? "", avant: ligne.avant, apres: ligne.apres })) };
 }
 
 export function versDemandePreparation(preparation: Preparation): Record<string, string | null> {

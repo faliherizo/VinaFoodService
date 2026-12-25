@@ -37,6 +37,10 @@ public class NotificationJpa {
     /** Langue choisie par le destinataire (VF-59) ; nulle : courriel bilingue. */
     private String langue;
 
+    /** Objet annoncé (une commande, VF-92) ; nul pour un avis sans objet suivi. */
+    @Column(name = "reference_id")
+    private UUID referenceId;
+
     @Embedded
     private Suivi suivi;
 
@@ -97,5 +101,15 @@ public class NotificationJpa {
 
     public Suivi suivi() {
         return suivi;
+    }
+
+    public UUID referenceId() {
+        return referenceId;
+    }
+
+    /** Objet annoncé ; nul pour un avis sans objet suivi. */
+    public NotificationJpa referencee(UUID objet) {
+        this.referenceId = objet;
+        return this;
     }
 }

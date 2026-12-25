@@ -20,19 +20,22 @@ import java.util.stream.Collectors;
 
 /**
  * Commandes envoyées et réceptions publiées : deux requêtes HQL paramétrées (ADR 0189) sous la RLS du tenant — en-têtes (commande et
- * ses réceptions : jour de la livraison la plus récente, au moins une attestée), puis lignes avec la quantité gardée cumulée sur les
- * réceptions attestées (dernier constat de chaque denrée de chacune, livrée moins retournée ; VF-91 : une réception par livraison).
+ * ses réceptions : jour de la livraison la plus récente, au moins une attestée, annulée ou non), puis lignes avec la quantité gardée
+ * cumulée sur les réceptions attestées (dernier constat de chaque denrée de chacune, livrée moins retournée ; VF-91 : une réception
+ * par livraison).
  */
 @Component
 public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
 
     static final String ENTETES = """
-            select c.id, c.numero, c.siteId, c.fournisseurId, max(r.livreeLe), sum(case when r.etat = 'ATTESTEE' then 1 else 0 end)
+            select c.id, c.numero, c.siteId, c.fournisseurId, max(r.livreeLe), sum(case when r.etat = 'ATTESTEE' then 1 else 0 end), c.etat
             from CommandeJpa c left join ReceptionJpa r on r.locataireId = c.locataireId and r.commandeId = c.id
-            where c.locataireId = :locataire and c.etat = 'ENVOYEE'\s""";
-    static final String GROUPEMENT = " group by c.id, c.numero, c.siteId, c.fournisseurId";
-    static final String PAR_NUMERO = ENTETES + "and c.numero = :numero" + GROUPEMENT;
-    static final String PAR_IDENTIFIANTS = ENTETES + "and c.id in (:commandes)" + GROUPEMENT;
+            where c.locataireId = :locataire\s""";
+    static final String GROUPEMENT = " group by c.id, c.numero, c.siteId, c.fournisseurId, c.etat";
+    /** Une facture se rapproche d'une commande dont le bon vaut : envoyée ou confirmée (VF-92). */
+    static final String PAR_NUMERO = ENTETES + "and c.etat in ('ENVOYEE', 'CONFIRMEE') and c.numero = :numero" + GROUPEMENT;
+    /** Commandes émises, annulées après l'envoi comprises (la finance en libère l'engagement, VF-92). */
+    static final String PAR_IDENTIFIANTS = ENTETES + "and c.envoyeeLe is not null and c.id in (:commandes)" + GROUPEMENT;
     /** Quantité gardée au dernier constat de chaque denrée, cumulée sur les réceptions attestées, par sous-requêtes corrélées (ADR 0189). */
     static final String LIGNES = """
             select l.commandeId, l.denreeId, l.denreeNom, l.articleId, l.codeProduit, l.format, l.commandee, l.prix,
@@ -93,7 +96,7 @@ public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
                 (String) colonnes[1], new CommandeRecuePublieeVue.Destination((UUID) colonnes[2], (UUID) colonnes[3]),
                 Optional.ofNullable((LocalDate) colonnes[4])
                         .map(jour -> new CommandeRecuePublieeVue.Livraison(jour, estAttestee(colonnes))),
-                articles.getOrDefault((UUID) colonnes[0], List.of()))).toList();
+                articles.getOrDefault((UUID) colonnes[0], List.of()), "ANNULEE".equals(colonnes[6]))).toList();
     }
 
     /** Nombre de réceptions attestées : la jointure externe rend au moins une ligne, la somme n'est jamais nulle. */

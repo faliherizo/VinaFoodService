@@ -1,6 +1,6 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
-  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
+  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, SaisieAvenant, Site, Unite,
 } from "../../domaine/modele/Commande";
 import type {
   BonLivraison, FiltresReceptions, LieuStockage, MotifRetour, Reception, ReceptionResume, SaisieConstat, Substitut,
@@ -21,6 +21,13 @@ export interface ApprovisionnementGateway {
   soumettreCommande(id: string, version: number): Promise<void>;
   validerCommande(id: string, version: number): Promise<void>;
   retournerCommande(id: string, commentaire: string, version: number): Promise<void>;
+  /** Cycle de vie d'une commande envoyée (VF-92, ADR 0206), toujours sur la version lue. */
+  confirmerCommande(id: string, version: number): Promise<void>;
+  annulerCommande(id: string, motif: string, version: number): Promise<void>;
+  /** Rend le numéro de l'avenant établi. */
+  etablirAvenant(id: string, saisie: SaisieAvenant, version: number): Promise<number>;
+  /** Renvoie le bon sur ses seuls canaux en échec. */
+  renvoyerBon(id: string, version: number): Promise<void>;
   telechargerBon(id: string, langue: string): Promise<FichierTelecharge>;
   lireCanal(fournisseurId: string): Promise<Canal>;
   reglerCanal(fournisseurId: string, courriel: string, version: number): Promise<void>;

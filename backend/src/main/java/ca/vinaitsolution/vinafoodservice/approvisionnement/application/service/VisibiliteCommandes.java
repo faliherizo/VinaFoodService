@@ -2,7 +2,6 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.application.service;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.critere.CriteresCommandes;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.CommandeDetailVue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PermissionApprovisionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
@@ -13,9 +12,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Ce qu'un utilisateur lit des commandes (ADR 0101, 0139, 0122) : un utilisateur rattaché à un fournisseur ne voit que les commandes
- * envoyées qui lui sont adressées, quel qu'en soit le site ; les autres, les commandes des sites où {@code approvisionnement.lire}
- * vaut pour eux. Une commande invisible est introuvable (404).
+ * Ce qu'un utilisateur lit des commandes (ADR 0101, 0139, 0122, 0206) : un utilisateur rattaché à un fournisseur ne voit que les
+ * commandes émises qui lui sont adressées (envoyées, confirmées, ou annulées après l'envoi), quel qu'en soit le site ; les autres,
+ * les commandes des sites où {@code approvisionnement.lire} vaut pour eux. Une commande invisible est introuvable (404).
  */
 public record VisibiliteCommandes(PorteeUtilisateur portee) {
 
@@ -25,7 +24,7 @@ public record VisibiliteCommandes(PorteeUtilisateur portee) {
         Optional<String> fournisseur = portee.fournisseurRattache();
         if (fournisseur.isPresent()) {
             return commande.commande().destination().fournisseurId().toString().equals(fournisseur.get())
-                    && EtatCommandeFournisseur.ENVOYEE.name().equals(commande.etat());
+                    && commande.estEmise();
         }
         return portee.autorise(LIRE, commande.commande().destination().siteId().toString());
     }

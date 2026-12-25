@@ -18,7 +18,7 @@ public record CommandesARecevoir(CommandeLecture lecture, VisibiliteCommandes vi
     /** @throws ReceptionIntrouvable si la commande est inconnue, non envoyée, d'un autre tenant ou hors portée */
     public CommandeDetailVue exiger(LocataireId locataire, CommandeId commande) {
         return lecture.commande(locataire, commande).filter(visibilite::voit).map(detail -> annuaire.nommer(locataire, detail))
-                .filter(detail -> EtatCommandeFournisseur.ENVOYEE.name().equals(detail.commande().bilan().etat()))
+                .filter(detail -> EtatCommandeFournisseur.valueOf(detail.commande().bilan().etat()).estEnvoyee())
                 .filter(detail -> portee.autorise(PermissionApprovisionnement.RECEVOIR.code(),
                         detail.commande().destination().siteId().toString()))
                 .orElseThrow(ReceptionIntrouvable::new);

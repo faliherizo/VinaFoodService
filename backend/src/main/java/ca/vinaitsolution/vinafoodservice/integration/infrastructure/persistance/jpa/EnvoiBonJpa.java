@@ -35,6 +35,10 @@ public class EnvoiBonJpa {
     @Column(nullable = false, updatable = false)
     private String contenu;
 
+    /** Numéro d'avenant du bon envoyé (0 : bon d'origine ; VF-92). */
+    @Column(nullable = false, updatable = false)
+    private int avenant;
+
     @Column(name = "programme_le", nullable = false, updatable = false)
     private Instant programmeLe;
 
@@ -79,6 +83,10 @@ public class EnvoiBonJpa {
 
     public Cle cle() {
         return new Cle(locataireId, id);
+    }
+
+    public int avenant() {
+        return avenant;
     }
 
     public Destination destination() {

@@ -17,7 +17,7 @@ function LigneTableau({ commande }: { readonly commande: CommandeResume }) {
       <td data-libelle={t("approvisionnement.colonne.livraison")}>{formaterDateCivile(commande.livraisonLe, i18n.language)}</td>
       <td className="nombre" data-libelle={t("approvisionnement.colonne.lignes")}>{formaterNombre(commande.lignes, i18n.language)}</td>
       <td className="nombre" data-libelle={t("approvisionnement.colonne.montant")}>{montant(commande.montant)}</td>
-      <td data-libelle={t("approvisionnement.colonne.etat")}><span className="pastille">{t(`approvisionnement.etat.${commande.etat}`)}</span></td>
+      <td data-libelle={t("approvisionnement.colonne.etat")}><span className="pastille">{t(`approvisionnement.statut.${commande.statut}`)}</span></td>
     </tr>
   );
 }

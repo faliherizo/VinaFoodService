@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /** Commandes aux fournisseurs (EF-36) : liste paginée et préparation à partir des besoins calculés. */
 @RestController
@@ -59,10 +60,11 @@ public class CommandesController {
     }
 
     @GetMapping
-    @Operation(operationId = "listerCommandes", summary = "Commandes visibles, filtrées par site, fournisseur et état, paginées")
+    @Operation(operationId = "listerCommandes", summary = "Commandes visibles, filtrées par site, fournisseur, état et statut, paginées")
     public PageReponse<CommandeReponse> listerCommandes(@ParameterObject @ModelAttribute CommandesDemande demande) {
         CriteresCommandes.Filtres filtres = new CriteresCommandes.Filtres(Optional.ofNullable(demande.siteId()).map(SiteId::new),
-                Optional.ofNullable(demande.fournisseurId()).map(FournisseurId::new), Optional.ofNullable(demande.etat()));
+                Optional.ofNullable(demande.fournisseurId()).map(FournisseurId::new),
+                Optional.ofNullable(demande.etat()).map(Set::of).orElse(Set.of()), Optional.ofNullable(demande.statut()));
         Pagination pagination = new Pagination(Objects.requireNonNullElse(demande.page(), 1),
                 Objects.requireNonNullElse(demande.taille(), Pagination.TAILLE_PAR_DEFAUT));
         return ApprovisionnementMappeur.commandes(liste.traiter(new ListerCommandesRequete(contexte.locataireId(), filtres, pagination)));

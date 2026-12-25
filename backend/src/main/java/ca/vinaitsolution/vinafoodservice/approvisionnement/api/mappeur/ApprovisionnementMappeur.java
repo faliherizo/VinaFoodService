@@ -55,7 +55,8 @@ public final class ApprovisionnementMappeur {
     public static CommandeReponse commande(CommandeVue vue) {
         CommandeVue.Destination destination = vue.destination();
         return new CommandeReponse(vue.id(), vue.numero(), destination.siteId(), destination.site().orElse(""), destination.fournisseurId(),
-                destination.fournisseur().orElse(""), vue.livraisonLe(), vue.bilan().etat(), vue.bilan().montant(), vue.bilan().lignes());
+                destination.fournisseur().orElse(""), vue.livraisonLe(), vue.bilan().etat(), vue.bilan().montant(), vue.bilan().lignes(),
+                vue.bilan().statut());
     }
 
     public static CommandeDetailReponse detail(CommandeDetailVue vue) {
@@ -63,7 +64,26 @@ public final class ApprovisionnementMappeur {
         CommandeDetailVue.Decision decision = suivi.decision();
         return new CommandeDetailReponse(commande(vue.commande()), vue.periode().du(), vue.periode().au(), suivi.version(),
                 acte(Optional.of(suivi.preparation())), acte(suivi.soumission()), acte(decision.acte()), decision.commentaire().orElse(null),
-                decision.envoyeeLe().orElse(null), vue.lignes().stream().map(ApprovisionnementMappeur::ligne).toList());
+                decision.envoyeeLe().orElse(null), vue.lignes().stream().map(ApprovisionnementMappeur::ligne).toList(), vue.cycle().avenant(),
+                confirmation(vue.cycle()), annulation(vue.cycle()), vue.cycle().echecs().stream()
+                .map(echec -> new CommandeDetailReponse.EchecEnvoiReponse(echec.canal(), echec.le())).toList(),
+                vue.cycle().avenants().stream().map(ApprovisionnementMappeur::avenant).toList());
+    }
+
+    private static CommandeDetailReponse.ConfirmationReponse confirmation(CommandeDetailVue.Cycle cycle) {
+        return cycle.confirmation().map(faite -> new CommandeDetailReponse.ConfirmationReponse(faite.origine(), faite.acte().par(),
+                faite.acte().le())).orElse(null);
+    }
+
+    private static CommandeDetailReponse.AnnulationReponse annulation(CommandeDetailVue.Cycle cycle) {
+        return cycle.annulation().map(faite -> new CommandeDetailReponse.AnnulationReponse(faite.motif(), faite.acte().par(),
+                faite.acte().le())).orElse(null);
+    }
+
+    private static CommandeDetailReponse.AvenantReponse avenant(CommandeDetailVue.AvenantVue avenant) {
+        return new CommandeDetailReponse.AvenantReponse(avenant.numero(), avenant.motif(), avenant.acte().par(), avenant.acte().le(),
+                avenant.lignes().stream().map(ligne -> new CommandeDetailReponse.ChangementReponse(ligne.denreeId(), ligne.denree(),
+                        ligne.avant(), ligne.apres())).toList());
     }
 
     private static CommandeDetailReponse.ActeReponse acte(Optional<CommandeDetailVue.Acte> acte) {

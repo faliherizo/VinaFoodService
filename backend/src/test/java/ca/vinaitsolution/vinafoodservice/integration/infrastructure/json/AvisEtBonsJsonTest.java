@@ -128,7 +128,7 @@ class AvisEtBonsJsonTest {
         // Arrange
         BonAEnvoyerVue bon = new BonAEnvoyerVue(UUID.randomUUID(), "C-2026-0042", UUID.randomUUID(), UUID.randomUUID(),
                 LocalDate.of(2026, 12, 8), List.of(new LigneBonVue("DN-44120", "Poitrine de poulet", "Caisse", new BigDecimal("3"),
-                new BigDecimal("88.00"))));
+                new BigDecimal("88.00"))), 0);
 
         // Act
         String json = new ContenusBonsAdaptateur(JSON).rediger(bon);

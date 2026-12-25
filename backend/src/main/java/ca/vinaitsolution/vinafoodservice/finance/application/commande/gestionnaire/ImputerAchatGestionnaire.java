@@ -30,7 +30,9 @@ import java.util.Optional;
 /**
  * Impute un fait d'achat au journal (VF-22, EF-51 ; ADR 0160) : relit la commande (port publié de l'approvisionnement) et ses factures,
  * calcule l'engagement et le compte à payer cibles, et inscrit l'écart avec ce que le journal porte déjà, sous le verrou de la
- * commande, dans la devise de tenue (ADR 0172 : les prix convenus le sont déjà, les factures étrangères y sont converties). Rejouer un fait n'inscrit rien ; une commande inconnue ou non envoyée n'inscrit rien.
+ * commande, dans la devise de tenue (ADR 0172 : les prix convenus le sont déjà, les factures étrangères y sont converties). Rejouer un
+ * fait n'inscrit rien ; une commande inconnue ou non envoyée n'inscrit rien ; une commande annulée après l'envoi libère son
+ * engagement (VF-92).
  */
 public class ImputerAchatGestionnaire {
 
@@ -65,7 +67,8 @@ public class ImputerAchatGestionnaire {
         LocataireId locataire = commande.locataire();
         CommandeId id = new CommandeId(commande.commande());
         RegularisationAchat.FaitsAchat faits = new RegularisationAchat.FaitsAchat(achat.valeurCommandee(),
-                achat.reception().map(AchatFinanceVue.ReceptionFinance::valeurRecue), journal.factureAchat(locataire, id));
+                achat.reception().map(AchatFinanceVue.ReceptionFinance::valeurRecue), journal.factureAchat(locataire, id),
+                achat.estAnnulee());
         Map<NatureEcriture, BigDecimal> ecarts = RegularisationAchat.ecarts(faits, journal.inscritAchat(locataire, id));
         if (ecarts.isEmpty()) {
             return;

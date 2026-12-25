@@ -16,16 +16,17 @@ import java.util.UUID;
 
 /**
  * Décompte publié des commandes par site : une requête HQL agrégée, paramétrée, sous la RLS du tenant (index
- * {@code commande_attente_ix}) ; {@code count(case when … then 1 end)} au lieu de {@code FILTER} (ADR 0189).
+ * {@code commande_attente_ix}) ; {@code count(case when … then 1 end)} au lieu de {@code FILTER} (ADR 0189). Une commande confirmée
+ * est une commande envoyée (VF-92).
  */
 @Component
 public class CommandesPublieesAdaptateur implements CommandesPubliees {
 
     static final String DECOMPTES = """
             select c.siteId, count(case when c.etat = 'A_VALIDER' then 1 end),
-              count(case when c.etat = 'ENVOYEE' and c.livraisonLe >= :aujourdhui then 1 end)
+              count(case when c.etat in ('ENVOYEE', 'CONFIRMEE') and c.livraisonLe >= :aujourdhui then 1 end)
             from CommandeJpa c
-            where c.locataireId = :locataire and c.siteId in (:sites) and c.etat in ('A_VALIDER', 'ENVOYEE')
+            where c.locataireId = :locataire and c.siteId in (:sites) and c.etat in ('A_VALIDER', 'ENVOYEE', 'CONFIRMEE')
             group by c.siteId
             """;
 

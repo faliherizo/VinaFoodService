@@ -2,14 +2,14 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { ApprovisionnementGateway } from "../../application/port/ApprovisionnementGateway";
 import type {
-  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
+  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, SaisieAvenant, Site, Unite,
 } from "../../domaine/modele/Commande";
 import type {
   BonLivraison, FiltresReceptions, LieuStockage, MotifRetour, Reception, ReceptionResume, SaisieConstat, Substitut,
 } from "../../domaine/modele/Reception";
 import { typePhoto } from "../../domaine/regle/receptions";
 import type {
-  CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, LieuxReceptionDto, PageCommandesDto, PageReceptionsDto,
+  AvenantEtabliDto, CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, LieuxReceptionDto, PageCommandesDto, PageReceptionsDto,
   ReceptionDetailDto, ReferencesReceptionDto, ReferencesRecetteDto, SiteDto, SubstitutsReceptionDto,
 } from "../dto/ApprovisionnementDto";
 import {
@@ -54,8 +54,8 @@ export class ApprovisionnementGatewayHttp implements ApprovisionnementGateway {
   }
 
   async listerCommandes(filtres: FiltresCommandes, page: number): Promise<PageListe<CommandeResume>> {
-    const parametres = requete({ siteId: filtres.siteId, fournisseurId: filtres.fournisseurId, etat: filtres.etat, page: String(page),
-      taille: String(TAILLE) });
+    const parametres = requete({ siteId: filtres.siteId, fournisseurId: filtres.fournisseurId, statut: filtres.statut,
+      page: String(page), taille: String(TAILLE) });
     return versPageCommandes(await this.http.lire<PageCommandesDto>(`${COMMANDES}?${parametres}`));
   }
 
@@ -81,6 +81,23 @@ export class ApprovisionnementGatewayHttp implements ApprovisionnementGateway {
 
   async retournerCommande(id: string, commentaire: string, version: number): Promise<void> {
     await this.http.envoyer<unknown>(`${commande(id)}/retour`, { commentaire }, version);
+  }
+
+  async confirmerCommande(id: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${commande(id)}/confirmation`, undefined, version);
+  }
+
+  async annulerCommande(id: string, motif: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${commande(id)}/annulation`, { motif }, version);
+  }
+
+  async etablirAvenant(id: string, saisie: SaisieAvenant, version: number): Promise<number> {
+    return (await this.http.envoyer<AvenantEtabliDto>(`${commande(id)}/avenants`, { motif: saisie.motif, lignes: saisie.lignes },
+      version)).numero;
+  }
+
+  async renvoyerBon(id: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${commande(id)}/renvoi`, undefined, version);
   }
 
   telechargerBon(id: string, langue: string): Promise<FichierTelecharge> {

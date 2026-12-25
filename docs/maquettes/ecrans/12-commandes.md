@@ -57,15 +57,17 @@ Portable à 390 px : lignes en cartes, indicateurs empilés, commandes de page p
 Livrés avec [VF-09](../../stories/VF-09.md) ([ADR 0122](../../adr/0122-commandes-fournisseurs-besoins-a-la-lecture-commande-figee-validation-et-avis.md)).
 Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
 
-- **États Confirmée, Reçue partiellement, Reçue, Annulée** : non livrés. VF-09 livre Brouillon, À valider et Envoyée ; la
-  confirmation du fournisseur et la réception viennent avec VF-10 et VF-28, l'annulation n'est pas encore décidée.
-- **« Envoi en échec » et « Renvoyer »** : non livrés. L'avis au fournisseur est une notification de la boîte d'envoi
-  (ADR 0014), qui la réessaie d'elle-même ; son statut se lit dans la boîte d'envoi de l'administration, pas sur la commande
-  (point ouvert). Le bon reste consultable dans le portail quel que soit le sort de l'avis.
+- **États Confirmée, Reçue partiellement, Reçue, Annulée** : refermé par [VF-92](../../stories/VF-92.md)
+  ([ADR 0206](../../adr/0206-cycle-de-vie-des-commandes-statut-derive-avenant-annulation-sort-des-envois.md)) : statut affiché
+  dérivé (pastille et filtre de la liste, statut écrit au détail) ; la confirmation est consignée par une personne du client
+  tant que l'espace fournisseur (VF-93) n'existe pas ; l'annulation exige un motif.
+- **« Envoi en échec » et « Renvoyer »** : refermé par VF-92 : l'échec définitif de l'avis (courriel) ou de l'envoi par API
+  est consigné sur la commande ; un bandeau l'annonce au détail, avec « Renvoyer » sur les seuls canaux en échec.
 - **Canal d'envoi : portail, courriel, API** : le bandeau annonce le portail, ou le courriel **et** le portail ; l'API vient
   avec VF-28. Le canal se règle depuis la commande (« Régler le canal d'envoi de … », `approvisionnement.configurer`) : il est
   tenu par le module `approvisionnement`, pas par la fiche du partenaire (ADR 0122).
-- **« Un changement crée un avenant tracé »** : non livré ; un bon envoyé est en lecture seule (point ouvert).
+- **« Un changement crée un avenant tracé »** : refermé par VF-92 : « Établir un avenant » (quantités et motif), numéroté,
+  historique lisible au détail ; le bon PDF porte « Avenant n » et son motif.
 - **Indicateur « auteur »** : nommé « Préparée par » ; la soumission et la dernière décision sont écrites sous l'en-tête.
 - **Colonne « commandé »** : un champ et un bouton « Enregistrer la quantité de … » par ligne (pas d'enregistrement à la
   sortie du champ, qui enverrait une requête par frappe de tabulation). La quantité proposée reste écrite sous le champ quand

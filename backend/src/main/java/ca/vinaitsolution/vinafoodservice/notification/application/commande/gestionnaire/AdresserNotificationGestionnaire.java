@@ -33,7 +33,8 @@ public class AdresserNotificationGestionnaire {
         Notification.Identite identite = new Notification.Identite(id, commande.locataire(), TypeNotification.valueOf(commande.type()),
                 new AdresseCourriel(commande.adresse()), horloge.maintenant());
         Optional<LangueCourriel> langue = commande.langue().flatMap(LangueCourriel::parEtiquette);
-        notifications.ajouter(langue.map(choisie -> Notification.preparer(identite, choisie)).orElseGet(() -> Notification.preparer(identite)));
+        notifications.ajouter(langue.map(choisie -> Notification.preparer(identite, choisie)).orElseGet(() -> Notification.preparer(identite))
+                .referencee(commande.reference()));
         return id;
     }
 }

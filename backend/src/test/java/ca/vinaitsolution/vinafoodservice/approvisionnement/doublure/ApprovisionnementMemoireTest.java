@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Cana
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.CommandeLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.PhotosReceptionLecture;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.AvenantRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CanalFournisseurRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.NumerosCommandeRepository;
@@ -37,6 +38,33 @@ class ApprovisionnementMemoireTest {
 
         @Override
         public CommandeLecture lecture() {
+            return memoire;
+        }
+
+        @Override
+        public CommandeFabrique fabrique() {
+            return fabrique;
+        }
+    }
+
+    @Nested
+    class Cycle implements CycleCommandeContrat {
+
+        private final CommandeRepositoryMemoire memoire = new CommandeRepositoryMemoire();
+        private final CommandeFabrique fabrique = new CommandeFabrique();
+
+        @Override
+        public CommandeRepository commandes() {
+            return memoire;
+        }
+
+        @Override
+        public CommandeLecture lecture() {
+            return memoire;
+        }
+
+        @Override
+        public AvenantRepository avenants() {
             return memoire;
         }
 

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
-  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
+  Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, SaisieAvenant, Site, Unite,
 } from "../../domaine/modele/Commande";
 import { clesApprovisionnement } from "../cle/clesApprovisionnement";
 import { useApprovisionnementGateway } from "./useApprovisionnementGateway";
@@ -49,12 +49,19 @@ export function usePreparerCommande(): UseMutationResult<string, Error, Preparat
     onSuccess: () => client.invalidateQueries({ queryKey: clesApprovisionnement.commandes(session.locataire()) }) });
 }
 
-/** Action sur une commande, toujours sur la version lue ; la commande et la liste sont relues ensuite. */
+/**
+ * Action sur une commande, toujours sur la version lue ; la commande et la liste sont relues ensuite (la clé de la commande est sous
+ * celle des commandes). Confirmation, annulation, avenant et renvoi : VF-92.
+ */
 export type TransitionCommande =
   | { readonly nature: "quantite"; readonly denreeId: string; readonly quantite: number; readonly version: number }
   | { readonly nature: "soumission"; readonly version: number }
   | { readonly nature: "validation"; readonly version: number }
-  | { readonly nature: "retour"; readonly commentaire: string; readonly version: number };
+  | { readonly nature: "retour"; readonly commentaire: string; readonly version: number }
+  | { readonly nature: "confirmation"; readonly version: number }
+  | { readonly nature: "annulation"; readonly motif: string; readonly version: number }
+  | { readonly nature: "avenant"; readonly saisie: SaisieAvenant; readonly version: number }
+  | { readonly nature: "renvoi"; readonly version: number };
 
 export function useTransitionCommande(id: string): UseMutationResult<void, Error, TransitionCommande> {
   const gateway = useApprovisionnementGateway();
@@ -71,6 +78,14 @@ export function useTransitionCommande(id: string): UseMutationResult<void, Error
           return gateway.validerCommande(id, transition.version);
         case "retour":
           return gateway.retournerCommande(id, transition.commentaire, transition.version);
+        case "confirmation":
+          return gateway.confirmerCommande(id, transition.version);
+        case "annulation":
+          return gateway.annulerCommande(id, transition.motif, transition.version);
+        case "avenant":
+          return gateway.etablirAvenant(id, transition.saisie, transition.version).then(() => undefined);
+        case "renvoi":
+          return gateway.renvoyerBon(id, transition.version);
       }
     },
     onSuccess: () => client.invalidateQueries({ queryKey: clesApprovisionnement.commandes(session.locataire()) }),

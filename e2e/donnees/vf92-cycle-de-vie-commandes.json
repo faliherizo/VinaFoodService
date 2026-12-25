@@ -1,0 +1,17 @@
+{
+  "listeChemin": "/approvisionnement/commandes",
+  "legendeListe": "Commandes, de la plus récente à la plus ancienne",
+  "filtreEtat": "État",
+  "statutEnvoyee": "ENVOYEE",
+  "libelleEnvoyee": "Envoyée",
+  "envoyeeId": "6b2e0d7c-0000-4000-8000-0000000009c3",
+  "envoyee": "C-2026-0003",
+  "confirmer": "Confirmer la réception du bon par le fournisseur",
+  "etablirAvenant": "Établir un avenant",
+  "titreAvenant": "Établir un avenant à la commande C-2026-0003",
+  "etablir": "Établir l'avenant",
+  "erreurMotifAvenant": "Expliquez l'avenant en 1 à 500 caractères.",
+  "annuler": "Annuler la commande",
+  "titreAnnulation": "Annuler la commande C-2026-0003",
+  "erreurMotifAnnulation": "Expliquez l'annulation en 1 à 500 caractères."
+}

@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.notification.application.commande.gesti
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.ExpedierNotificationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.PreparerNotificationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.port.ExpediteurCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.application.vue.AvisEnEchecVue;
 import ca.vinaitsolution.vinafoodservice.notification.application.port.RedactionNotification;
 import ca.vinaitsolution.vinafoodservice.notification.application.requete.LireDestinatairesRequete;
 import ca.vinaitsolution.vinafoodservice.notification.application.requete.ListerNotificationsRequete;
@@ -186,6 +187,59 @@ class CommandesNotificationTest {
             assertThat(vue.tentatives()).isEqualTo(1);
             assertThat(vue.motif()).contains("canal-non-configure");
         });
+    }
+
+    @Test
+    void doitSignalerLEchecDefinitifDUnAvisReference() {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+        adresser(AdresserNotificationCommande.referencee(locataire, "AVENANT_DE_COMMANDE", "commandes@fournisseur-fictif.example",
+                commande));
+        List<AvisEnEchecVue> echecs = new ArrayList<>();
+        ExpedierNotificationsGestionnaire suivie = new ExpedierNotificationsGestionnaire(notifications, redaction,
+                courriel -> ExpediteurCourriel.Resultat.CANAL_NON_CONFIGURE, new ExpedierNotificationsGestionnaire.Services(
+                NotificationFabrique.horloge(), (tenant, avis) -> echecs.add(avis)));
+
+        // Act
+        suivie.traiter(new ExpedierNotificationsCommande(locataire));
+
+        // Assert
+        assertThat(echecs).containsExactly(new AvisEnEchecVue("AVENANT_DE_COMMANDE", commande, NotificationFabrique.MAINTENANT));
+    }
+
+    @Test
+    void doitTaireLEchecDUnAvisSansReference() {
+        // Arrange
+        adresser(new AdresserNotificationCommande(locataire, "COMMANDE_ANNULEE", "commandes@fournisseur-fictif.example"));
+        List<AvisEnEchecVue> echecs = new ArrayList<>();
+        ExpedierNotificationsGestionnaire suivie = new ExpedierNotificationsGestionnaire(notifications, redaction,
+                courriel -> ExpediteurCourriel.Resultat.CANAL_NON_CONFIGURE, new ExpedierNotificationsGestionnaire.Services(
+                NotificationFabrique.horloge(), (tenant, avis) -> echecs.add(avis)));
+
+        // Act
+        suivie.traiter(new ExpedierNotificationsCommande(locataire));
+
+        // Assert
+        assertThat(echecs).isEmpty();
+        assertThat(lister()).singleElement().satisfies(vue -> assertThat(vue.statut()).isEqualTo("ECHEC"));
+    }
+
+    @Test
+    void doitIgnorerLEchecDUnAvisReferenceSansSuivi() {
+        // Arrange
+        adresser(AdresserNotificationCommande.referencee(locataire, "BON_DE_COMMANDE", "commandes@fournisseur-fictif.example",
+                UUID.randomUUID()));
+
+        // Act
+        int traitees = expedition(ExpediteurCourriel.Resultat.CANAL_NON_CONFIGURE).traiter(new ExpedierNotificationsCommande(locataire));
+
+        // Assert
+        assertThat(traitees).isOne();
+        assertThat(lister()).singleElement().satisfies(vue -> assertThat(vue.statut()).isEqualTo("ECHEC"));
+    }
+
+    private void adresser(AdresserNotificationCommande commande) {
+        new AdresserNotificationGestionnaire(notifications, UUID::randomUUID, NotificationFabrique.horloge()).traiter(commande);
     }
 
     private void definir(Map<String, List<String>> parType) {

@@ -87,6 +87,7 @@ import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
 import vf22 from "../donnees/vf22-budgets.json" with { type: "json" };
 import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
+import vf92 from "../donnees/vf92-cycle-de-vie-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 import indexExigences from "../donnees/exigences/index.json" with { type: "json" };
 import populationsEssai from "../../pentest/donnees/populations.json" with { type: "json" };
@@ -1177,6 +1178,15 @@ exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la comm
 exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
 exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
 exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");
+
+/**
+ * VF-92 — cycle de vie des commandes, sur la commande envoyée de vf09 (approvisionnement/demo.sql) : statut de la liste et modales
+ * de l'avenant et de l'annulation. Rien n'est enregistré : seules des saisies refusées avant l'envoi sont faites.
+ */
+export const VF92 = textes(vf92, "vf92");
+exiger(VF92.envoyeeId === VF09.envoyeeId && VF92.envoyee === VF09.envoyee, "vf92 : la commande envoyée de vf09");
+exiger(VF92.listeChemin === VF09.listeChemin && VF92.legendeListe === VF09.legendeListe, "vf92 : la liste des commandes de vf09");
+exiger(VF92.titreAvenant.endsWith(VF92.envoyee) && VF92.titreAnnulation.endsWith(VF92.envoyee), "vf92 : les modales nomment la commande");
 
 /**
  * VF-10 — réception de la commande envoyée C-2026-0003 du camp de démonstration (approvisionnement/demo.sql, demo-002-receptions),
