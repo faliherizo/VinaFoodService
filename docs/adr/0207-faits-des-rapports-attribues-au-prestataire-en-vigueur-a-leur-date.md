@@ -41,8 +41,9 @@ dépasserait la borne de 20 000 agrégats d'un rapport annuel ; `approvisionneme
   chevauchent : celle qui a commencé le plus tard l'emporte.
 - **Lecture** : les affectations de l'intervalle couvrant les deux périodes sont lues **une fois** (`PrestatairesSites.affectations`,
   port publié par `organisation` depuis VF-45, borné). Chaque tranche est lue par les requêtes groupées existantes, avec ses sites et
-  ses jours. Les affectations sont lues en une fois, bornées à 200 ; une lecture qui atteint la borne refuse le rapport (422) au lieu de le tronquer. Au plus **48 tranches par période** (une par semaine de l'année, au-delà de tout changement de contrat réaliste) ;
-  au-delà, 422 `pilotage.rapport.trop-vaste`, jamais tronqué.
+  ses jours. Les affectations sont lues en une fois, bornées à 200 ; une lecture qui atteint la borne refuse le rapport (422) au
+  lieu de le tronquer. Au plus **48 tranches par période** (une par semaine de l'année, au-delà de tout changement de contrat
+  réaliste) ; au-delà, 422 `pilotage.rapport.trop-vaste`, jamais tronqué.
 - **Quand** : l'attribution n'a lieu que si l'axe est `PRESTATAIRE` ou si la part de la personne n'est pas le site entier. Sinon, une
   seule tranche par période, sans attribution, ni lecture des affectations : les lectures et leurs plans sont ceux de VF-81/VF-87.
 - **Date d'un fait** : jour de la portion servie, de la perte, de la livraison reçue, de la consommation et des présences ; pour la
