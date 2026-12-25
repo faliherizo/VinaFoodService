@@ -164,6 +164,18 @@ class ServicesBudgetTest {
     }
 
     @Test
+    void doitLibererLEngagementDUneCommandeAnnulee() {
+        // Arrange
+        RegularisationAchat.FaitsAchat faits = new RegularisationAchat.FaitsAchat(q("264"), Optional.empty(), Optional.empty(), true);
+
+        // Act
+        Map<NatureEcriture, BigDecimal> ecarts = RegularisationAchat.ecarts(faits, new RegularisationAchat.Inscrit(q("264"), q("0")));
+
+        // Assert
+        assertThat(ecarts).containsExactly(Map.entry(NatureEcriture.ENGAGEMENT, q("-264.00")));
+    }
+
+    @Test
     void doitNeRienInscrireQuandLeJournalEstAJour() {
         // Arrange
         RegularisationAchat.FaitsAchat faits = new RegularisationAchat.FaitsAchat(q("264"), Optional.empty(), Optional.of(q("276")));

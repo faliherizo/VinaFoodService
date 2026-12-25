@@ -26,12 +26,12 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationCycleCommande {
 
     @Bean
-    ServicesCycle servicesCycle(Horloge horloge, GenerateurIdentifiant generateur, UniteDeTravail unite, ServicesCycle.Diffusion diffusion) {
+    ServicesCycle servicesCycleCommande(Horloge horloge, GenerateurIdentifiant generateur, UniteDeTravail unite, ServicesCycle.Diffusion diffusion) {
         return new ServicesCycle(horloge, generateur, unite, diffusion);
     }
 
     @Bean
-    ServicesCycle.Diffusion diffusionCycle(PublicateurEvenements publicateur, CanalFournisseurLecture canaux) {
+    ServicesCycle.Diffusion diffusionCycleCommande(PublicateurEvenements publicateur, CanalFournisseurLecture canaux) {
         return new ServicesCycle.Diffusion(publicateur, canaux);
     }
 

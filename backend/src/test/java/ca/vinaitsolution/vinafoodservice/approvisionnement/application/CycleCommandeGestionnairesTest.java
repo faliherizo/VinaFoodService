@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ConsignerSortEnvoiGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.EtablirAvenantGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.RenvoyerBonGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesCommandes;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.ServicesCycle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.AvenantEtabliVue;
@@ -46,6 +47,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -68,7 +70,7 @@ class CycleCommandeGestionnairesTest {
     private final CanalFournisseurMemoire canaux = new CanalFournisseurMemoire();
     private final List<EvenementDomaine> publies = new ArrayList<>();
     private final HorlogeReglable horloge = new HorlogeReglable(MAINTENANT);
-    private final ServicesCycle services = new ServicesCycle(horloge, () -> FAIT, travail -> travail.get(),
+    private final ServicesCycle services = new ServicesCycle(horloge, () -> FAIT, new UniteImmediate(),
             new ServicesCycle.Diffusion(publies::add, canaux));
 
     private CommandeFournisseur envoyee() {
@@ -304,5 +306,13 @@ class CycleCommandeGestionnairesTest {
 
         // Assert
         assertThat(change).isFalse();
+    }
+
+    private static final class UniteImmediate implements UniteDeTravail {
+
+        @Override
+        public <T> T executer(Supplier<T> travail) {
+            return travail.get();
+        }
     }
 }

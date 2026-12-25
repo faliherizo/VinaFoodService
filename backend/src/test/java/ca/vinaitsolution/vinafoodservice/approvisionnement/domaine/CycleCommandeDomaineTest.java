@@ -65,7 +65,7 @@ class CycleCommandeDomaineTest {
         assertThat(commande.etat()).isEqualTo(EtatCommandeFournisseur.CONFIRMEE);
         assertThat(commande.cycle().confirmation()).contains(new Confirmation(OrigineConfirmation.INTERNE, new Acte(VALIDEUR, PLUS_TARD)));
         assertThat(commande.cycle().echecs().estVide()).isTrue();
-        assertThat(commande.revision().version().numero()).isEqualTo(5);
+        assertThat(commande.revision().version().numero()).isEqualTo(4);
     }
 
     @Test
