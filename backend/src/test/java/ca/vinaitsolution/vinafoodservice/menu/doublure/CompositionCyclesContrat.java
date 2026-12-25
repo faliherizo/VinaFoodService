@@ -317,8 +317,9 @@ public interface CompositionCyclesContrat {
 
         // Assert
         assertThat(recommandes).containsExactly(poulet);
-        assertThat(page.elements()).extracting(vue -> vue.choix().recommandesEcartes())
-                .containsExactly(Set.of(poulet.valeur()), Set.of());
+        assertThat(page.elements()).extracting(vue -> Map.entry(vue.choix().apres(), vue.choix().recommandesEcartes()))
+                .containsExactlyInAnyOrder(Map.entry(List.of(tofu.valeur()), Set.of(poulet.valeur())),
+                        Map.entry(List.of(poulet.valeur()), Set.<UUID>of()));
     }
 
     /** Cycle approuvé et enregistré, à la version 3, dont le dîner du jour 1 est composé. */

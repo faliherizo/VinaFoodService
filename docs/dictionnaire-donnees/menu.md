@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-11 table(s), 37 opération(s) d'API.
+11 table(s), 38 opération(s) d'API.
 
 ## Exigences servies
 
@@ -380,6 +380,7 @@ Index : `scenario_simulation_cycle_ix` (locataire_id, cycle_id, cree_le DESC)
 | DELETE | `/api/v1/menu/cycles/{id}/exceptions/{jour}` | `retirerJourneeException` |
 | PUT | `/api/v1/menu/cycles/{id}/exceptions/{jour}` | `prevoirJourneeException` |
 | GET | `/api/v1/menu/cycles/{id}/modifications` | `listerModificationsMenu` |
+| POST | `/api/v1/menu/cycles/{id}/nouvelle-version` | `creerNouvelleVersionCycle` |
 | GET | `/api/v1/menu/cycles/{id}/popularites` | `popularitesCycle` |
 | GET | `/api/v1/menu/cycles/{id}/recommandations` | `recommandationsCycle` |
 | GET | `/api/v1/menu/cycles/{id}/recommandations/decisions` | `decisionsRecommandation` |
