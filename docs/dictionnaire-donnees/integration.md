@@ -246,9 +246,9 @@ Opérations d'API qui la nomment : `GET /api/v1/integration/echanges`
 |---|---|---|
 | `envoi_bon_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `envoi_bon_contenu_ck` | vérification | `CHECK (octet_length(contenu) BETWEEN 2 AND 1048576)` |
-| `envoi_bon_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'ENVOYE', 'ABANDONNE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'ENVOYE') = (envoye_le IS NOT NULL))` |
 | `envoi_bon_avenant_ck` | vérification | `CHECK (avenant BETWEEN 0 AND 99)` |
 | `envoi_bon_commande_uk` | unicité | `UNIQUE (locataire_id, commande_id, avenant)` |
+| `envoi_bon_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'ENVOYE', 'ABANDONNE', 'RETIRE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'ENVOYE') = (envoye_le IS NOT NULL))` |
 
 Index : `envoi_bon_dus_ix` (locataire_id, etat, prochain_essai) ; `envoi_bon_recents_ix` (locataire_id, programme_le DESC, id)
 

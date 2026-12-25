@@ -69,12 +69,14 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications/destinataires` ; `
 | `traitee` | TIMESTAMPTZ | non |  |
 | `langue` | VARCHAR(5) | non |  |
 | `reference_id` | UUID | non |  |
+| `reference_rang` | SMALLINT | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `notification_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `notification_tentatives_ck` | vérification | `CHECK (tentatives BETWEEN 0 AND 3)` |
 | `notification_langue_ck` | vérification | `CHECK (langue IS NULL OR langue IN ('fr-CA', 'en-CA'))` |
+| `notification_reference_ck` | vérification | `CHECK ((reference_id IS NULL) = (reference_rang IS NULL) AND (reference_rang IS NULL OR reference_rang BETWEEN 0 AND 99))` |
 
 Index : `notification_attente_ix` (locataire_id, preparee) WHERE statut = 'EN_ATTENTE' ; `notification_recentes_ix` (locataire_id, preparee DESC)
 
