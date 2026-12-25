@@ -12,7 +12,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Accord;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleFigee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import org.junit.jupiter.api.Test;
@@ -102,10 +102,10 @@ public interface RegleCompositionRepositoryContrat {
         regles().ajouter(regle(new LocataireId(UUID.randomUUID()), "repetition", CompositionFabrique.seuil(Optional.of(3)), true));
 
         // Act
-        List<RegleAppliquee> actives = lecture().actives(locataire);
+        List<RegleFigee> actives = lecture().enVigueur(locataire);
 
         // Assert
-        assertThat(actives).containsExactly(active.appliquee());
+        assertThat(actives).containsExactly(active.figee());
     }
 
     @Test

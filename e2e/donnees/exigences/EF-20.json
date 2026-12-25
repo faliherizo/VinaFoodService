@@ -2,7 +2,8 @@
   "id": "EF-20",
   "libelle": "Un même repas n'offre pas deux plats de la même famille d'aliments (règle configurable)",
   "stories": [
-    "VF-08"
+    "VF-08",
+    "VF-90"
   ],
   "scenarios": [
     {
@@ -272,6 +273,63 @@
         },
         {
           "voir": "Familles : Poulet"
+        }
+      ]
+    },
+    {
+      "titre": "une règle peut viser un type de site du tenant ; un type inconnu est refusé et une règle sans portée vaut pour tous les sites (VF-90)",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "typeCamp": "typesSite[code=CAMP].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "repetition",
+              "parametres": {
+                "seuil": 3
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": false,
+              "typeSiteId": "00000000-0000-4000-8000-0000000090ff"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "typeSiteId",
+            "menu.regle.reference-inconnue"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "repetition",
+              "parametres": {
+                "seuil": 3
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": false,
+              "typeSiteId": "{typeCamp}"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ]
         }
       ]
     }

@@ -100,6 +100,34 @@
       "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
       "corps": { "commentaire": "" }
     },
+    "la nouvelle version du cycle approuvé": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/nouvelle-version", "retenir": "nouvelle"
+    },
+    "une seconde nouvelle version du cycle approuvé": { "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/nouvelle-version" },
+    "une nouvelle version du cycle encore en brouillon": { "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/nouvelle-version" },
+    "la lecture de la nouvelle version": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${nouvelle}" },
+    "la soumission de la nouvelle version": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${nouvelle}/soumission", "entetes": { "If-Match": "\"0\"" }
+    },
+    "l'approbation de la nouvelle version": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${nouvelle}/approbation", "entetes": { "If-Match": "\"1\"" }
+    },
+    "le retour commenté sur le dîner du jour 1": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
+      "corps": { "commentaires": [{ "jour": 1, "typeRepasId": "${diner}", "commentaire": "Remplacer la crème par un bouillon." }] }
+    },
+    "le retour commenté sur un jour hors du cycle": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
+      "corps": { "commentaires": [{ "jour": 8, "typeRepasId": "${diner}", "commentaire": "Jour inexistant." }] }
+    },
+    "l'approbation après deux dîners": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/approbation", "entetes": { "If-Match": "\"3\"" }
+    },
+    "la règle de répétition visant un type de site inconnu": {
+      "methode": "POST", "chemin": "/api/v1/menu/regles",
+      "corps": { "strategie": "repetition", "parametres": { "seuil": 3 }, "severite": "BLOQUANTE", "estActive": true,
+        "typeSiteId": "00000000-0000-4000-8000-0000000090ff" }
+    },
     "l'activation du gabarit en version 2": {
       "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation", "entetes": { "If-Match": "\"4\"" }
     },

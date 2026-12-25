@@ -93,6 +93,20 @@ comment partager le coût d'un repas qui offre plusieurs choix.
 | Devise du coût prévisionnel | La carte « Coût prévisionnel » (VF-08) et le coût par plat (VF-89) formatent en dollars canadiens ; la réponse du coût prévisionnel ne porte pas la devise de tenue, que `cout` publie déjà (`DeviseCout`, VF-88) | Un tenant tenu dans une autre devise lit ses coûts de menu en dollars | **Dette consignée** : la grille et la carte restent en CAD comme la carte de VF-08 ; correction proposée : publier `devise` dans la réponse du coût prévisionnel (lue par le port de `cout`) et formater par `formaterMontant` | — | VF-89 · aucun ADR (ADR 0172) |
 | Production et besoins | Besoins en denrées (VF-09) et fiche de production lisent la composition prévue | Un menu servi au tofu commande du poulet | **Hors périmètre** de VF-89 : suite proposée, par le même port `recette.VariantesServies` | — | VF-89 · ADR 0204 (conséquences) |
 
+## Versions, retours et règles figées (VF-90)
+
+EF-18 et EF-27 demandent de réviser un menu et de tracer chaque modification ; EF-20 à EF-22 demandent des règles de composition
+paramétrables. L'appel ne dit ni comment réviser un cycle approuvé, ni sur quelles règles contrôler un cycle déjà validé.
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Révision d'un cycle approuvé | Un cycle approuvé ne changeait plus ; il fallait le recréer | Révision sans lien ni trace | **Nouvelle version** : nouveau cycle lié au précédent, une seule par cycle ; la précédente reste approuvée jusqu'à l'approbation de la suivante, qui la fait passer à « remplacé » | Rouvrir le cycle approuvé : une transition de plus, la lignée devient inutile | VF-90 · [ADR 0205](../adr/0205-nouvelle-version-d-un-cycle-approuve-et-regles-figees-a-l-approbation.md) |
+| Portée d'une règle | Les règles visaient tous les sites du tenant | La règle d'un camp éloigné s'applique à la cafétéria | **Un seul** type de site par règle, facultatif (sans portée : tous les sites) | Plusieurs types par règle : une table de portée à la place de la colonne | VF-90 · ADR 0205 |
+| Cycle approuvé avant VF-90 | Aucun instantané de règles n'existe pour lui | Le contrôler sur un instantané vide le dirait conforme à tort | Il est contrôlé selon les **règles actives** ; l'écran le dit | Figer rétroactivement les règles actives au déploiement : une migration de données | VF-90 · ADR 0205 |
+| Commentaires du retour | La maquette 09 montre un commentaire dans la cellule, sans dire combien de temps il reste | Des commentaires périmés après correction | Les commentaires par cellule sont **effacés à la soumission suivante** ; le journal des décisions garde le commentaire général | Garder l'historique des retours par cellule : une table datée de plus | VF-90 · aucun ADR |
+| Motif d'un écart à une recommandation | EF-27 demande le motif d'un changement ; rien ne disait quels mets venaient d'une recommandation | Un écart à la recommandation sans explication | Le mets placé par une recommandation acceptée est « recommandé » pour son repas ; l'**écarter** exige un motif, tracé avec les mets écartés ; un scénario appliqué ne marque rien | Exiger le motif pour toute modification : un invariant plus large du même domaine | VF-90 · aucun ADR |
+| « Préparée par » des commandes | Les commandes d'approvisionnement affichent encore le sujet | Écran moins lisible | **Dette** renvoyée à VF-91 (même écran modifié par VF-91 : conflit évité) ; le port `AnnuaireAuteurs` suffit | — | VF-90 · aucun ADR |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33, Q-34, Q-38 et Q-39 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou

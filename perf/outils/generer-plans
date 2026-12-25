@@ -583,7 +583,8 @@ REGLES_MENU = "/api/v1/menu/regles"
 REGLE_VF08 = ('{"strategie": "repetition", "parametres": {"seuil": ${__Random(2,14,)}}, "severite": "AVERTISSEMENT", '
               '"estActive": false}')
 VF08 = plan("VF-08 — menus d'un cycle : contrôles des règles de composition et coût prévisionnel calculés à la lecture, historique, "
-            "mets du bottin, composition, soumission, retour et approbation par une autre personne, familles d'un mets, règles "
+            "mets du bottin, composition, soumission, retour par repas et approbation par une autre personne, nouvelle version, "
+            "familles d'un mets, règles "
             "(jeu « volume »)", [
     preparation("Types de repas et familles d'aliments désignés pour le menu du tir",
                 requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
@@ -634,12 +635,15 @@ VF08 = plan("VF-08 — menus d'un cycle : contrôles des règles de composition 
            + requete("POST /api/v1/menu/cycles/{id}/soumission", CYCLES + "/${cycleVf08}/soumission", "204", "{}",
                      entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
            + requete("POST /api/v1/menu/cycles/{id}/retour", CYCLES + "/${cycleVf08}/retour", "204",
-                     '{"commentaire": "Remplacer un mets du dîner (mesure)"}',
+                     '{"commentaire": "Remplacer un mets du dîner (mesure)", "commentaires": [{"jour": 1, '
+                     '"typeRepasId": "${__P(dinerVf08)}", "commentaire": "Mets à remplacer (mesure)"}]}',
                      APPROBATEUR + entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
            + requete("POST /api/v1/menu/cycles/{id}/soumission", CYCLES + "/${cycleVf08}/soumission", "204", "{}",
                      entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
            + requete("POST /api/v1/menu/cycles/{id}/approbation", CYCLES + "/${cycleVf08}/approbation", "204", "{}",
-                     APPROBATEUR + entete("If-Match", "${versionVf08}"))),
+                     APPROBATEUR + entete("If-Match", "${versionVf08}"))
+           # VF-90 : la conseillère crée la nouvelle version du cycle approuvé (une seule par cycle, brouillon repris).
+           + requete("POST /api/v1/menu/cycles/{id}/nouvelle-version", CYCLES + "/${cycleVf08}/nouvelle-version", "201")),
     # Configuration (un fil) : une seule règle créée par tir, inactive (plafond de 30 règles par tenant : 25 tirs sur un même jeu
     # « volume », qui en compte 5), puis modifiée sur la version lue ; familles d'un mets du bottin sur la version de son classement.
     groupe("Diététiste (règle du tir modifiée sur la version lue, familles d'un mets)", "1", "${__P(duree,120)}",
