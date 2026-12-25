@@ -119,7 +119,7 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitLireUnePageDeCommandesEtLeursBilansEnTroisRequetes() {
+    void doitLireUnePageDeCommandesLeursBilansEtLeursLivraisonsEnQuatreRequetes() {
         // Arrange
         CommandeFournisseur premiere = ajoutee();
         CommandeFournisseur seconde = ajoutee();
@@ -136,7 +136,7 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
             assertThat(vue.bilan().lignes()).isEqualTo(2);
             assertThat(vue.bilan().montant()).isEqualByComparingTo("110.90").hasScaleOf(2);
         });
-        assertThat(mesures.getPrepareStatementCount()).isEqualTo(3);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(4);
     }
 
     @Test

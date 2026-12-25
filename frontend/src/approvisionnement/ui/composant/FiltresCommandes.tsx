@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { ETATS_COMMANDE, type FiltresCommandes as Filtres, type Fournisseur, type Site } from "../../domaine/modele/Commande";
+import { STATUTS_COMMANDE, type FiltresCommandes as Filtres, type Fournisseur, type Site } from "../../domaine/modele/Commande";
 
 interface Proprietes {
   readonly filtres: Filtres;
@@ -9,7 +9,7 @@ interface Proprietes {
   readonly onChanger: (filtres: Filtres) => void;
 }
 
-/** Site, fournisseur (ceux du site choisi) et état ; une valeur vide ne filtre pas. */
+/** Site, fournisseur (ceux du site choisi) et état affiché (statut, VF-92) ; une valeur vide ne filtre pas. */
 export function FiltresCommandes({ filtres, sites, fournisseurs, onChanger }: Proprietes) {
   const { t } = useTranslation();
   const id = useId();
@@ -34,9 +34,10 @@ export function FiltresCommandes({ filtres, sites, fournisseurs, onChanger }: Pr
       </div>
       <div className="champ">
         <label htmlFor={`${id}-etat`}>{t("approvisionnement.filtre.etat")}</label>
-        <select id={`${id}-etat`} value={filtres.etat} onChange={(evenement) => onChanger({ ...filtres, etat: evenement.currentTarget.value })}>
+        <select id={`${id}-etat`} value={filtres.statut}
+          onChange={(evenement) => onChanger({ ...filtres, statut: evenement.currentTarget.value })}>
           <option value="">{t("approvisionnement.filtre.tousLesEtats")}</option>
-          {ETATS_COMMANDE.map((etat) => <option key={etat} value={etat}>{t(`approvisionnement.etat.${etat}`)}</option>)}
+          {STATUTS_COMMANDE.map((statut) => <option key={statut} value={statut}>{t(`approvisionnement.statut.${statut}`)}</option>)}
         </select>
       </div>
     </div>

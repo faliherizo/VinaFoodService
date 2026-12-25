@@ -641,6 +641,13 @@
       "approvisionnement.commande.vide": "Toutes les quantités sont à zéro : commandez au moins une denrée.",
       "approvisionnement.commande.validation-par-l-auteur": "Une autre personne que celle qui l'a soumise valide ou retourne la commande.",
       "approvisionnement.commande.bon-indisponible": "Le bon de commande n'existe qu'une fois la commande validée et envoyée.",
+      "approvisionnement.avenant.trop-nombreux": "Cette commande compte déjà 99 avenants : préparez une nouvelle commande.",
+      "approvisionnement.avenant.sans-changement": "Changez au moins une quantité.",
+      "approvisionnement.avenant.ligne-inconnue": "Chaque ligne de l'avenant est une denrée de la commande, une seule fois.",
+      "approvisionnement.avenant.motif-invalide": "Expliquez l'avenant en 1 à 500 caractères.",
+      "approvisionnement.commande.envoi-non-en-echec": "L'envoi de ce bon n'est pas en échec : rien à renvoyer.",
+      "approvisionnement.commande.reception-commencee": "La réception de cette commande est commencée : soldez le reliquat à la réception.",
+      "approvisionnement.commande.motif-annulation-invalide": "Expliquez l'annulation en 1 à 500 caractères.",
       "approvisionnement.canal.courriel-invalide": "Saisissez une adresse courriel valide, ou laissez le champ vide pour le portail seulement.",
       "approvisionnement.canal.hors-portee": "Seule une personne qui gère tous les sites règle le canal d'envoi d'un fournisseur.",
       "approvisionnement.besoins.periode-invalide": "Choisissez une période de 1 à 31 jours, du premier au dernier jour de menus.",
@@ -1663,7 +1670,8 @@
         "etat": {
           "EN_ATTENTE": "En attente",
           "ENVOYE": "Envoyé",
-          "ABANDONNE": "Abandonné"
+          "ABANDONNE": "Abandonné",
+          "RETIRE": "Retiré (bon remplacé ou commande annulée)"
         },
         "colonne": {
           "commande": "Commande",
@@ -2130,6 +2138,8 @@
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
       "BON_DE_COMMANDE": "Bon de commande émis",
+      "AVENANT_DE_COMMANDE": "Avenant à un bon de commande",
+      "COMMANDE_ANNULEE": "Commande annulée",
       "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise",
       "REPONSE_FOURNISSEUR": "Réponse d'un fournisseur par le portail"
     },
@@ -6021,10 +6031,15 @@
       "etat": "État",
       "tousLesEtats": "Tous les états"
     },
-    "etat": {
+    "statut": {
       "BROUILLON": "Brouillon",
       "A_VALIDER": "À valider",
       "ENVOYEE": "Envoyée",
+      "CONFIRMEE": "Confirmée",
+      "ENVOI_EN_ECHEC": "Envoi en échec",
+      "RECUE_PARTIELLEMENT": "Reçue partiellement",
+      "RECUE": "Reçue",
+      "ANNULEE": "Annulée",
       "INCONNU": "État inconnu"
     },
     "colonne": {
@@ -6063,6 +6078,55 @@
       "valider": "Valider et envoyer",
       "retourner": "Retourner au chef",
       "bon": "Télécharger le bon de commande (PDF)"
+    },
+    "cycle": {
+      "confirmer": "Confirmer la réception du bon par le fournisseur",
+      "etablirAvenant": "Établir un avenant",
+      "annuler": "Annuler la commande",
+      "avenantEnVigueur": "Avenant {{numero}} en vigueur : il remplace le bon précédent.",
+      "confirmee": {
+        "INTERNE": "Réception du bon confirmée par le fournisseur, consignée par {{auteur}} le {{le}}",
+        "FOURNISSEUR": "Réception du bon confirmée par le fournisseur le {{le}}"
+      },
+      "annulee": "Annulée par {{auteur}} le {{le}}",
+      "motifAnnulation": "Motif : {{motif}}",
+      "aideMotif": "De 1 à 500 caractères.",
+      "canal": {
+        "COURRIEL": "Courriel",
+        "API": "API du fournisseur",
+        "INCONNU": "Canal inconnu"
+      },
+      "echec": {
+        "titre": "Envoi en échec",
+        "canal": "{{canal}} : en échec depuis le {{le}}",
+        "explication": "Le fournisseur n'a peut-être pas reçu le bon. Le renvoi ne passe que par les canaux en échec ; le bon reste consultable dans le portail.",
+        "renvoyer": "Renvoyer le bon {{numero}}"
+      },
+      "annulation": {
+        "titre": "Annuler la commande {{numero}}",
+        "explication": "La commande ne sera ni livrée ni reçue ; son engagement est libéré et le fournisseur en est avisé.",
+        "motif": "Motif de l'annulation",
+        "annuler": "Annuler la commande"
+      },
+      "avenant": {
+        "titre": "Établir un avenant à la commande {{numero}}",
+        "explication": "Changez la quantité commandée des lignes à modifier ; l'avenant remplace le bon envoyé et part au fournisseur. La commande devra être confirmée de nouveau.",
+        "lignes": "Quantités commandées (unités de commande)",
+        "quantite": "Nouvelle quantité de {{denree}}",
+        "actuelle": "En vigueur : {{quantite}} ({{format}})",
+        "motif": "Motif de l'avenant",
+        "etablir": "Établir l'avenant"
+      },
+      "avenants": {
+        "titre": "Avenants",
+        "numero": "Avenant {{numero}}",
+        "par": "Établi par {{auteur}} le {{le}}",
+        "motif": "Motif : {{motif}}",
+        "legende": "Quantités changées par l'avenant {{numero}}",
+        "denree": "Denrée",
+        "avant": "Avant",
+        "apres": "Après"
+      }
     },
     "indicateur": {
       "montant": "Montant estimé",

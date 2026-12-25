@@ -3,8 +3,11 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persi
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.CommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Annulation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Commentaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Confirmation;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LigneCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Validation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
@@ -18,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +32,8 @@ import java.util.Optional;
  * Spring Data JPA / Hibernate (ADR 0009, 0189) dans la portée du tenant ({@link PorteeLocataire} avant tout appel, dans la même
  * transaction) : la commande puis ses lignes insérées par {@code persist} ; suivi par une mise à jour HQL conditionnelle sur la version
  * lue, puis les quantités commandées qui ont changé, dans la même transaction (ADR 0040, 0122). Les mises à jour HQL ne citent que les
- * colonnes que le rôle applicatif peut modifier.
+ * colonnes que le rôle applicatif peut modifier. Les quantités d'une commande envoyée ne changent que par avenant : l'avenant est inscrit
+ * avant (VF-92), le déclencheur des lignes le vérifie.
  */
 @Repository
 public class CommandeRepositoryAdaptateur implements CommandeRepository {
@@ -37,7 +42,9 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
     private static final String MISE_A_JOUR_COMMANDE = """
             update CommandeJpa c set c.etat = :etat, c.version = :version, c.modifiePar = :par, c.modifieLe = :le,
             c.soumisPar = :soumisPar, c.soumisLe = :soumisLe, c.decidePar = :decidePar, c.decideLe = :decideLe,
-            c.commentaireRetour = :commentaire, c.envoyeeLe = :envoyeeLe
+            c.commentaireRetour = :commentaire, c.envoyeeLe = :envoyeeLe, c.avenant = :avenant, c.confirmeePar = :confirmeePar,
+            c.confirmeeLe = :confirmeeLe, c.confirmationOrigine = :origine, c.annuleePar = :annuleePar, c.annuleeLe = :annuleeLe,
+            c.motifAnnulation = :motifAnnulation, c.echecCourrielLe = :echecCourriel, c.echecApiLe = :echecApi
             where c.locataireId = :locataire and c.id = :id and c.version = :versionLue
             """;
     /** Quantité commandée d'une ligne dont la valeur a changé (le déclencheur refuse toute ligne d'une commande non brouillon). */
@@ -103,7 +110,7 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
     private int ecrireSuivi(CommandeFournisseur commande, VersionAgregat versionLue) {
         Revision revision = commande.revision();
         Validation validation = commande.suivi().validation();
-        return entites.createQuery(MISE_A_JOUR_COMMANDE).setParameter("etat", commande.etat().name())
+        return lierCycle(entites.createQuery(MISE_A_JOUR_COMMANDE), commande.cycle()).setParameter("etat", commande.etat().name())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow())
                 .setParameter("le", revision.le())
                 .setParameter("soumisPar", validation.soumission().map(acte -> acte.par().sujet()).orElse(null))
@@ -114,6 +121,21 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
                 .setParameter("envoyeeLe", commande.suivi().envoyeeLe().orElse(null))
                 .setParameter("locataire", commande.locataire().valeur()).setParameter("id", commande.id().valeur())
                 .setParameter("versionLue", versionLue.numero()).executeUpdate();
+    }
+
+    /** Avenant courant, confirmation, annulation et échecs d'envoi (VF-92). */
+    private static Query lierCycle(Query requete, CycleCommandeFournisseur cycle) {
+        Optional<Confirmation> confirmation = cycle.confirmation();
+        Optional<Annulation> annulation = cycle.annulation();
+        return requete.setParameter("avenant", cycle.avenant())
+                .setParameter("confirmeePar", confirmation.map(confirmee -> confirmee.acte().par().sujet()).orElse(null))
+                .setParameter("confirmeeLe", confirmation.map(confirmee -> confirmee.acte().le()).orElse(null))
+                .setParameter("origine", confirmation.map(confirmee -> confirmee.origine().name()).orElse(null))
+                .setParameter("annuleePar", annulation.map(annulee -> annulee.acte().par().sujet()).orElse(null))
+                .setParameter("annuleeLe", annulation.map(annulee -> annulee.acte().le()).orElse(null))
+                .setParameter("motifAnnulation", annulation.map(annulee -> annulee.motif().valeur()).orElse(null))
+                .setParameter("echecCourriel", cycle.echecs().courriel().orElse(null))
+                .setParameter("echecApi", cycle.echecs().api().orElse(null));
     }
 
     private void ecrireQuantite(CommandeFournisseur commande, LigneCommandeFournisseur ligne) {

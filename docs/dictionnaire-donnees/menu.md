@@ -10,16 +10,16 @@
 - EF-03 — VF-42
 - EF-11 — VF-08, VF-89
 - EF-17 — VF-07
-- EF-18 — VF-08
+- EF-18 — VF-08, VF-90
 - EF-19 — VF-07
-- EF-20 — VF-08
-- EF-21 — VF-08
-- EF-22 — VF-08
+- EF-20 — VF-08, VF-90
+- EF-21 — VF-08, VF-90
+- EF-22 — VF-08, VF-90
 - EF-23 — VF-17, VF-42
 - EF-24 — VF-17
 - EF-25 — VF-42
 - EF-26 — VF-19
-- EF-27 — VF-08, VF-89
+- EF-27 — VF-08, VF-89, VF-90
 - EF-28 — VF-20, VF-42
 - EF-48 — VF-19
 - EF-49 — VF-19

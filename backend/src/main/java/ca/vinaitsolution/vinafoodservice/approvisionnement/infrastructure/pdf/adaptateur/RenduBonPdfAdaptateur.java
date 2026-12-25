@@ -23,6 +23,7 @@ import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * Bon de commande en PDF/A-2b et PDF/UA (ADR 0028) : titre, fournisseur, site, période et livraison, puis une ligne par denrée
@@ -72,17 +73,23 @@ public class RenduBonPdfAdaptateur implements RenduBonPdf {
         CommandeDetailVue detail = bon.commande();
         CommandeVue commande = detail.commande();
         NumberFormat montants = montants(langue);
-        List<String> preambule = List.of(
+        List<String> preambule = Stream.concat(avenant(detail, langue), Stream.of(
                 texte(langue, "fournisseur", commande.destination().fournisseur().orElse(commande.destination().fournisseurId().toString())),
                 texte(langue, "site", commande.destination().site().orElse(commande.destination().siteId().toString())),
                 texte(langue, "periode", detail.periode().du(), detail.periode().au()),
                 texte(langue, "livraison", commande.livraisonLe()),
-                texte(langue, "total", montants.format(commande.bilan().montant())));
+                texte(langue, "total", montants.format(commande.bilan().montant())))).toList();
         List<List<String>> lignes = detail.lignes().stream().filter(ligne -> ligne.commandee().quantite().signum() > 0)
                 .map(ligne -> ligne(ligne, langue, montants)).toList();
         return new DocumentPdf(texte(langue, "titre", commande.numero()), bon.langue(), preambule,
                 COLONNES.stream().map(colonne -> texte(langue, "colonne." + colonne)).toList(), lignes,
                 messages.getMessage(PREFIXE + "pagination", null, langue));
+    }
+
+    /** Bon amendé (VF-92) : « Avenant n » et son motif, en tête du préambule ; rien pour le bon d'origine. */
+    private Stream<String> avenant(CommandeDetailVue detail, Locale langue) {
+        return detail.cycle().avenants().stream().filter(avenant -> avenant.numero() == detail.cycle().avenant()).findFirst()
+                .map(courant -> Stream.of(texte(langue, "avenant", courant.numero(), courant.motif()))).orElseGet(Stream::empty);
     }
 
     private static List<String> ligne(LigneCommandeVue ligne, Locale langue, NumberFormat montants) {

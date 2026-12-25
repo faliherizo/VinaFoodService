@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.notification.infrastructure.persistance.jpa;
 
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
@@ -10,6 +11,7 @@ import jakarta.persistence.Table;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Notification de la boîte d'envoi : clé (tenant, identifiant). */
@@ -36,6 +38,13 @@ public class NotificationJpa {
 
     /** Langue choisie par le destinataire (VF-59) ; nulle : courriel bilingue. */
     private String langue;
+
+    /** Objet annoncé (une commande, VF-92) et son rang (numéro d'avenant) ; nuls pour un avis sans objet suivi. */
+    @Column(name = "reference_id")
+    private UUID referenceId;
+
+    @Column(name = "reference_rang")
+    private Short referenceRang;
 
     @Embedded
     private Suivi suivi;
@@ -97,5 +106,17 @@ public class NotificationJpa {
 
     public Suivi suivi() {
         return suivi;
+    }
+
+    /** Objet annoncé ; vide pour un avis sans objet suivi. */
+    public Optional<ReferenceAvis> reference() {
+        return Optional.ofNullable(referenceId).map(objet -> new ReferenceAvis(objet, referenceRang));
+    }
+
+    /** Objet annoncé ; nul pour un avis sans objet suivi. */
+    public NotificationJpa referencee(ReferenceAvis reference) {
+        this.referenceId = reference == null ? null : reference.objet();
+        this.referenceRang = reference == null ? null : (short) reference.rang();
+        return this;
     }
 }

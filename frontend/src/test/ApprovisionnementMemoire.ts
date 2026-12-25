@@ -1,6 +1,7 @@
 import type { ApprovisionnementGateway } from "../approvisionnement/application/port/ApprovisionnementGateway";
 import type {
-  Acte, Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
+  Acte, Canal, ChangementAvenant, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, SaisieAvenant, Site,
+  Unite,
 } from "../approvisionnement/domaine/modele/Commande";
 import type {
   ArticleReception, BonLivraison, EcartLivraison, EtatReception, FiltresReceptions, LieuStockage, MotifRetour, Reception, ReceptionResume,
@@ -11,6 +12,8 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const INVALIDE = "commun.validation.invalide";
+const TRANSITION_INVALIDE = "approvisionnement.commande.transition-invalide";
+const RECEPTION_COMMENCEE = "approvisionnement.commande.reception-commencee";
 const TAILLE = 20;
 const CONFLIT = { auteur: "Camille Roy", modifieLe: "2026-12-05T15:30:00Z" };
 
@@ -91,7 +94,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     const retenues = [...this.commandes.values()].filter((commande) =>
       (filtres.siteId === "" || commande.siteId === filtres.siteId)
       && (filtres.fournisseurId === "" || commande.fournisseurId === filtres.fournisseurId)
-      && (filtres.etat === "" || commande.etat === filtres.etat));
+      && (filtres.statut === "" || commande.statut === filtres.statut));
     return Promise.resolve({ elements: retenues.slice((page - 1) * TAILLE, page * TAILLE), page,
       totalPages: Math.ceil(retenues.length / TAILLE) });
   }
@@ -127,7 +130,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
   soumettreCommande(id: string, version: number): Promise<void> {
     return this.modifier(id, version, (commande) => {
       if (commande.etat !== "BROUILLON") throw new ErreurApi(409, "approvisionnement.commande.transition-invalide");
-      return { ...commande, etat: "A_VALIDER", soumission: this.acte(), commentaire: null };
+      return { ...commande, etat: "A_VALIDER", statut: "A_VALIDER", soumission: this.acte(), commentaire: null };
     });
   }
 
@@ -137,7 +140,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
       if (commande.soumission?.par === this.contenu.auteur) {
         throw new ErreurApi(409, "approvisionnement.commande.validation-par-l-auteur");
       }
-      return { ...commande, etat: "ENVOYEE", decision: this.acte(), envoyeeLe: this.acte().le };
+      return { ...commande, etat: "ENVOYEE", statut: "ENVOYEE", decision: this.acte(), envoyeeLe: this.acte().le };
     });
   }
 
@@ -147,13 +150,60 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
         throw new ErreurApi(400, INVALIDE, [{ champ: "commentaire", code: "approvisionnement.commande.commentaire-invalide" }]);
       }
       if (commande.etat !== "A_VALIDER") throw new ErreurApi(409, "approvisionnement.commande.transition-invalide");
-      return { ...commande, etat: "BROUILLON", decision: this.acte(), commentaire };
+      return { ...commande, etat: "BROUILLON", statut: "BROUILLON", decision: this.acte(), commentaire };
+    });
+  }
+
+  confirmerCommande(id: string, version: number): Promise<void> {
+    return this.modifier(id, version, (commande) => {
+      if (commande.etat !== "ENVOYEE") throw new ErreurApi(409, TRANSITION_INVALIDE);
+      return { ...commande, etat: "CONFIRMEE", statut: "CONFIRMEE", echecsEnvoi: [],
+        confirmation: { origine: "INTERNE", ...this.acte() } };
+    });
+  }
+
+  annulerCommande(id: string, motif: string, version: number): Promise<void> {
+    return this.modifier(id, version, (commande) => {
+      if (motif.trim() === "") {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "motif", code: "approvisionnement.commande.motif-annulation-invalide" }]);
+      }
+      if (commande.etat === "ANNULEE") throw new ErreurApi(409, TRANSITION_INVALIDE);
+      if (this.receptions.has(id)) throw new ErreurApi(409, RECEPTION_COMMENCEE);
+      return { ...commande, etat: "ANNULEE", statut: "ANNULEE", echecsEnvoi: [], annulation: { motif, ...this.acte() } };
+    });
+  }
+
+  /** Mêmes refus que l'API (VF-92) : état, réception commencée, motif, lignes inconnues, aucun changement, commande vidée. */
+  etablirAvenant(id: string, saisie: SaisieAvenant, version: number): Promise<number> {
+    const numero = (this.commandes.get(id)?.avenant ?? 0) + 1;
+    return this.modifier(id, version, (commande) => {
+      if (commande.etat !== "ENVOYEE" && commande.etat !== "CONFIRMEE") throw new ErreurApi(409, TRANSITION_INVALIDE);
+      if (this.receptions.has(id)) throw new ErreurApi(409, RECEPTION_COMMENCEE);
+      if (saisie.motif.trim() === "") {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "motif", code: "approvisionnement.avenant.motif-invalide" }]);
+      }
+      const changements = this.changements(commande, saisie);
+      const lignes = commande.lignesCommandees.map((ligne) => {
+        const nouvelle = saisie.lignes.find((demandee) => demandee.denreeId === ligne.denreeId);
+        return nouvelle === undefined ? ligne : { ...ligne, quantite: nouvelle.quantite, montant: montant(nouvelle.quantite, ligne.prix) };
+      });
+      if (lignes.every((ligne) => ligne.quantite === 0)) throw new ErreurApi(409, "approvisionnement.commande.vide");
+      return { ...commande, etat: "ENVOYEE", statut: "ENVOYEE", avenant: numero, confirmation: null, echecsEnvoi: [],
+        lignesCommandees: lignes, montant: lignes.reduce((total, ligne) => total + ligne.montant, 0),
+        avenants: [{ numero, motif: saisie.motif, ...this.acte(), lignes: changements }, ...commande.avenants] };
+    }).then(() => numero);
+  }
+
+  renvoyerBon(id: string, version: number): Promise<void> {
+    return this.modifier(id, version, (commande) => {
+      if (commande.echecsEnvoi.length === 0) throw new ErreurApi(409, "approvisionnement.commande.envoi-non-en-echec");
+      return { ...commande, echecsEnvoi: [], statut: commande.etat === "CONFIRMEE" ? "CONFIRMEE" : "ENVOYEE" };
     });
   }
 
   telechargerBon(id: string, langue: string): Promise<FichierTelecharge> {
     const commande = this.commandes.get(id);
-    if (commande?.etat !== "ENVOYEE") return Promise.reject(new ErreurApi(409, "approvisionnement.commande.bon-indisponible"));
+    if (commande?.etat !== "ENVOYEE" && commande?.etat !== "CONFIRMEE") return Promise.reject(new ErreurApi(409, "approvisionnement.commande.bon-indisponible"));
     this.bons.push(langue);
     return Promise.resolve({ nom: `${commande.numero}.pdf`, contenu: new Blob(["%PDF"], { type: "application/pdf" }) });
   }
@@ -371,6 +421,20 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     } catch (erreur) {
       return Promise.reject(erreur instanceof Error ? erreur : new Error(String(erreur)));
     }
+  }
+
+  private changements(commande: Commande, saisie: SaisieAvenant): ChangementAvenant[] {
+    const inconnue = saisie.lignes.some((demandee) => !commande.lignesCommandees.some((ligne) => ligne.denreeId === demandee.denreeId));
+    if (inconnue) throw new ErreurApi(400, INVALIDE, [{ champ: "lignes", code: "approvisionnement.avenant.ligne-inconnue" }]);
+    const changements = commande.lignesCommandees.flatMap((ligne) => {
+      const nouvelle = saisie.lignes.find((demandee) => demandee.denreeId === ligne.denreeId);
+      return nouvelle === undefined || nouvelle.quantite === ligne.quantite ? []
+        : [{ denreeId: ligne.denreeId, denree: ligne.denree, avant: ligne.quantite, apres: nouvelle.quantite }];
+    });
+    if (changements.length === 0) {
+      throw new ErreurApi(400, INVALIDE, [{ champ: "lignes", code: "approvisionnement.avenant.sans-changement" }]);
+    }
+    return changements;
   }
 
   private acte(): Acte {

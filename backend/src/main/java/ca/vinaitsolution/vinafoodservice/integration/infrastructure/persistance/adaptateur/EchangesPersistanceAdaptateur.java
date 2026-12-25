@@ -20,6 +20,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AvisLivraiso
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiBonId;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceBon;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
@@ -50,10 +51,13 @@ import java.util.UUID;
 public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLivraisonRepository, EchangeRepository, EchangeLecture {
 
     static final String PROGRAMMER = """
-            insert into EnvoiBonJpa (locataireId, id, fournisseurId, commandeId, numeroCommande, contenu, etat, essais, prochainEssai,
-                                     programmeLe)
-            values (:locataire, :id, :fournisseur, :commande, :numero, :contenu, :etat, :essais, :prochain, :programme)
-            on conflict (locataireId, commandeId) do nothing""";
+            insert into EnvoiBonJpa (locataireId, id, fournisseurId, commandeId, numeroCommande, contenu, avenant, etat, essais,
+                                     prochainEssai, programmeLe)
+            values (:locataire, :id, :fournisseur, :commande, :numero, :contenu, :avenant, :etat, :essais, :prochain, :programme)
+            on conflict (locataireId, commandeId, avenant) do nothing""";
+    /** Envoi d'un bon (commande et avenant, VF-92). */
+    static final String PAR_BON = """
+            select e from EnvoiBonJpa e where e.locataireId = :locataire and e.commandeId = :commande and e.avenant = :avenant""";
     /** Une seule racine verrouillée ; les lignes qu'une autre instance tient sont sautées ({@link ReservationFile}). */
     static final String DUS = """
             select e from EnvoiBonJpa e where e.locataireId = :locataire and e.etat = 'EN_ATTENTE' and e.prochainEssai <= :maintenant
@@ -95,7 +99,8 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
         return entites.createQuery(PROGRAMMER).setParameter("locataire", envoi.locataire().valeur())
                 .setParameter("id", envoi.id().valeur()).setParameter("fournisseur", destination.fournisseur().valeur())
                 .setParameter("commande", destination.commande()).setParameter("numero", destination.numeroCommande())
-                .setParameter("contenu", destination.contenu()).setParameter("etat", envoi.suivi().etat().name())
+                .setParameter("contenu", destination.contenu()).setParameter("avenant", destination.avenant())
+                .setParameter("etat", envoi.suivi().etat().name())
                 .setParameter("essais", envoi.suivi().essais()).setParameter("prochain", envoi.suivi().prochainEssai().orElseThrow())
                 .setParameter("programme", envoi.suivi().programmeLe()).executeUpdate() == 1;
     }
@@ -118,6 +123,15 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
     public Optional<EnvoiBon> charger(LocataireId locataire, EnvoiBonId envoi) {
         portee.appliquer(locataire);
         return Optional.ofNullable(entites.find(EnvoiBonJpa.class, new EnvoiBonJpa.Cle(locataire.valeur(), envoi.valeur())))
+                .map(EchangesPersistanceMappeur::envoi);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<EnvoiBon> charger(LocataireId locataire, ReferenceBon bon) {
+        portee.appliquer(locataire);
+        return entites.createQuery(PAR_BON, EnvoiBonJpa.class).setParameter("locataire", locataire.valeur())
+                .setParameter("commande", bon.commande()).setParameter("avenant", bon.avenant()).getResultStream().findFirst()
                 .map(EchangesPersistanceMappeur::envoi);
     }
 

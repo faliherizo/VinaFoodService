@@ -29,6 +29,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRatt
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Capacite;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiBonId;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceBon;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
@@ -121,8 +122,7 @@ public class EchangesMemoire implements ConnecteurRepository, ListeHotesAutorise
 
     @Override
     public boolean programmer(EnvoiBon envoi) {
-        if (envois.values().stream().anyMatch(existant -> existant.locataire().equals(envoi.locataire())
-                && existant.destination().commande().equals(envoi.destination().commande()))) {
+        if (charger(envoi.locataire(), new ReferenceBon(envoi.destination().commande(), envoi.destination().avenant())).isPresent()) {
             return false;
         }
         envois.put(List.of(envoi.locataire(), envoi.id()), envoi);
@@ -141,6 +141,12 @@ public class EchangesMemoire implements ConnecteurRepository, ListeHotesAutorise
     @Override
     public Optional<EnvoiBon> charger(LocataireId locataire, EnvoiBonId envoi) {
         return Optional.ofNullable(envois.get(List.of(locataire, envoi)));
+    }
+
+    @Override
+    public Optional<EnvoiBon> charger(LocataireId locataire, ReferenceBon bon) {
+        return envois.values().stream().filter(envoi -> envoi.locataire().equals(locataire)
+                && envoi.destination().commande().equals(bon.commande()) && envoi.destination().avenant() == bon.avenant()).findFirst();
     }
 
     @Override

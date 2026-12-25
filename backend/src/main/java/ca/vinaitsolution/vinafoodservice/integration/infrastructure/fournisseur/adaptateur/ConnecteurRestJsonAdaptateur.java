@@ -29,7 +29,8 @@ import java.util.Map;
 /**
  * API REST JSON générique et documentée des fournisseurs (protocole {@value #CODE}, ADR 0157) : {@code GET {adresse}/prix} rend
  * {@code {"enVigueurLe": "AAAA-MM-JJ", "prix": [{"codeProduit": "…", "prix": "12.50"}]}} (au plus {@value #PRIX_MAXIMUM} prix) ;
- * {@code POST {adresse}/bons} reçoit le bon en JSON avec l'en-tête {@code Idempotency-Key} = numéro de commande (2xx ou 409 : reçu) ;
+ * {@code POST {adresse}/bons} reçoit le bon en JSON avec l'en-tête {@code Idempotency-Key} = numéro de commande, suivi de {@code -An}
+ * pour l'avenant n (VF-92) (2xx ou 409 : reçu) ;
  * {@code GET {adresse}/sante} répond 2xx. Authentification par jeton porteur, la version courante du secret du connecteur lue à chaud au
  * coffre ; un refus 401 ou 403 fait relire le secret une fois et rejouer l'appel (ADR 0188). L'hôte est revérifié contre la liste du
  * tenant à chaque appel : retirer un hôte coupe ses connecteurs.
@@ -92,7 +93,7 @@ public class ConnecteurRestJsonAdaptateur implements ConnecteurFournisseur {
     @Override
     public void envoyerBon(Connecteur connecteur, EnvoiBon envoi) {
         ClientHttpEchanges.Reponse reponse = authentifie(connecteur, adresse(connecteur, "/bons"), Map.of(IDEMPOTENCE,
-                envoi.destination().numeroCommande(), "Content-Type", "application/json"),
+                envoi.destination().cleIdempotence(), "Content-Type", "application/json"),
                 envoi.destination().contenu().getBytes(StandardCharsets.UTF_8));
         if (!reponse.estReussie() && reponse.statut() != 409) {
             throw new EchangeEchoue(EchangeEchoue.REFUS_FOURNISSEUR);

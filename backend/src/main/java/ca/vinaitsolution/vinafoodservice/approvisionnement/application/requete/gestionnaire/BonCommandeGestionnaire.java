@@ -31,7 +31,7 @@ public class BonCommandeGestionnaire {
 
     public Optional<DocumentBonVue> traiter(BonCommandeRequete requete) {
         Optional<CommandeDetailVue> commande = lecture.traiter(new LireCommandeRequete(requete.locataire(), requete.commande()));
-        if (commande.isPresent() && !EtatCommandeFournisseur.ENVOYEE.name().equals(commande.get().etat())) {
+        if (commande.isPresent() && !EtatCommandeFournisseur.valueOf(commande.get().etat()).estEnvoyee()) {
             throw new BonIndisponible();
         }
         String langue = LANGUES.contains(requete.langue()) ? requete.langue() : FRANCAIS;

@@ -34,7 +34,7 @@ public class LireReceptionGestionnaire {
 
     public Optional<ReceptionDetailVue> traiter(LireReceptionRequete requete) {
         return commandes.traiter(new LireCommandeRequete(requete.locataire(), requete.commande()))
-                .filter(commande -> EtatCommandeFournisseur.ENVOYEE.name().equals(commande.etat()))
+                .filter(commande -> EtatCommandeFournisseur.valueOf(commande.etat()).estEnvoyee())
                 .map(commande -> detail(requete, commande));
     }
 

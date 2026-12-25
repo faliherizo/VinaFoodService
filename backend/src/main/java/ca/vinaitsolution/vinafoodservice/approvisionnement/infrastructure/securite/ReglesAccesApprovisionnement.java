@@ -39,7 +39,8 @@ public class ReglesAccesApprovisionnement implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, RECEPTION + "/lieux", RECEPTION + "/substituts").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.POST, COMMANDES, COMMANDE + "/soumission").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, COMMANDE + "/lignes/*").hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.POST, COMMANDE + "/validation", COMMANDE + "/retour").hasAuthority(VALIDER)
+                .requestMatchers(HttpMethod.POST, COMMANDE + "/validation", COMMANDE + "/retour", COMMANDE + "/confirmation",
+                        COMMANDE + "/annulation", COMMANDE + "/avenants", COMMANDE + "/renvoi").hasAuthority(VALIDER)
                 .requestMatchers(HttpMethod.PUT, CANAL).hasAuthority(CONFIGURER)
                 .requestMatchers(HttpMethod.POST, RECEPTION, RECEPTION + "/attestation", RECEPTION + "/reliquat/solde",
                         RECEPTION + "/lignes/*/photos").hasAuthority(RECEVOIR)

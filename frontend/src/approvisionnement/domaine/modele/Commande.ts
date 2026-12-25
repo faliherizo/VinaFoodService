@@ -1,6 +1,18 @@
-/** États d'une commande (VF-09, ADR 0122) ; un état inconnu du client est montré tel quel, jamais modifiable. */
-export const ETATS_COMMANDE = ["BROUILLON", "A_VALIDER", "ENVOYEE"] as const;
+/** États enregistrés d'une commande (VF-09, VF-92 ; ADR 0122, 0206) ; un état inconnu du client n'est jamais modifiable. */
+export const ETATS_COMMANDE = ["BROUILLON", "A_VALIDER", "ENVOYEE", "CONFIRMEE", "ANNULEE"] as const;
 export type EtatCommande = (typeof ETATS_COMMANDE)[number] | "INCONNU";
+
+/**
+ * Statut affiché (VF-92, ADR 0206) : dérivé par le serveur de l'état, de la réception attestée et des échecs d'envoi ; c'est lui que
+ * montrent la pastille et le filtre de la liste.
+ */
+export const STATUTS_COMMANDE = [
+  "BROUILLON", "A_VALIDER", "ENVOYEE", "CONFIRMEE", "ENVOI_EN_ECHEC", "RECUE_PARTIELLEMENT", "RECUE", "ANNULEE",
+] as const;
+export type StatutCommande = (typeof STATUTS_COMMANDE)[number] | "INCONNU";
+
+/** Canal d'envoi d'un bon (VF-92) : avis par courriel ou envoi par l'API du fournisseur. */
+export type CanalEnvoi = "COURRIEL" | "API" | "INCONNU";
 
 export interface Site {
   readonly id: string;
@@ -29,7 +41,8 @@ export interface PageListe<T> {
 export interface FiltresCommandes {
   readonly siteId: string;
   readonly fournisseurId: string;
-  readonly etat: string;
+  /** Statut affiché (VF-92). */
+  readonly statut: string;
 }
 
 /** Commande listée : noms vides si l'organisation ne les connaît plus. */
@@ -42,6 +55,7 @@ export interface CommandeResume {
   readonly fournisseur: string;
   readonly livraisonLe: string;
   readonly etat: EtatCommande;
+  readonly statut: StatutCommande;
   readonly montant: number;
   readonly lignes: number;
 }
@@ -70,6 +84,41 @@ export interface LigneCommande {
   readonly montant: number;
 }
 
+/** Confirmation de la réception du bon : consignée par une personne du client (`INTERNE`) ou par le fournisseur (VF-93). */
+export interface Confirmation extends Acte {
+  readonly origine: "INTERNE" | "FOURNISSEUR";
+}
+
+export interface Annulation extends Acte {
+  readonly motif: string;
+}
+
+/** Échec définitif de l'envoi par un canal, depuis l'instant ISO `le`. */
+export interface EchecEnvoi {
+  readonly canal: CanalEnvoi;
+  readonly le: string;
+}
+
+/** Quantité commandée d'une denrée avant et après un avenant (unités de commande). */
+export interface ChangementAvenant {
+  readonly denreeId: string;
+  readonly denree: string;
+  readonly avant: number;
+  readonly apres: number;
+}
+
+export interface Avenant extends Acte {
+  readonly numero: number;
+  readonly motif: string;
+  readonly lignes: readonly ChangementAvenant[];
+}
+
+/** Saisie d'un avenant : motif et nouvelles quantités des seules lignes changées. */
+export interface SaisieAvenant {
+  readonly motif: string;
+  readonly lignes: readonly { readonly denreeId: string; readonly quantite: number }[];
+}
+
 export interface Commande extends CommandeResume {
   readonly du: string;
   readonly au: string;
@@ -80,6 +129,13 @@ export interface Commande extends CommandeResume {
   readonly commentaire: string | null;
   readonly envoyeeLe: string | null;
   readonly lignesCommandees: readonly LigneCommande[];
+  /** Numéro de l'avenant en vigueur (0 : bon d'origine) et ce qui suit l'envoi (VF-92). */
+  readonly avenant: number;
+  readonly confirmation: Confirmation | null;
+  readonly annulation: Annulation | null;
+  readonly echecsEnvoi: readonly EchecEnvoi[];
+  /** Historique des avenants, du plus récent au plus ancien. */
+  readonly avenants: readonly Avenant[];
 }
 
 /** Saisie d'une préparation : dates ISO, vides tant que non saisies (le serveur refuse par champ). */

@@ -75,7 +75,7 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
         return new NotificationJpa(identite.id().valeur(), new NotificationJpa.Entete(identite.locataire().valeur(), identite.type().name(),
                 identite.destinataire().valeur()), identite.preparee(), new NotificationJpa.Suivi(suivi.statut().name(), suivi.tentatives(),
                 suivi.motif().orElse(null), suivi.traitee().orElse(null))).enLangue(notification.langue().map(LangueCourriel::etiquette)
-                .orElse(null));
+                .orElse(null)).referencee(notification.reference().orElse(null));
     }
 
     private static Notification domaine(NotificationJpa jpa) {
@@ -83,7 +83,8 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
         return new Notification(new Notification.Identite(new NotificationId(jpa.id()), new LocataireId(jpa.locataireId()),
                 TypeNotification.valueOf(jpa.type()), new AdresseCourriel(jpa.destinataire()), jpa.preparee()),
                 new Notification.Suivi(StatutNotification.valueOf(suivi.statut()), suivi.tentatives(), Optional.ofNullable(suivi.motif()),
-                        Optional.ofNullable(suivi.traitee())), Optional.ofNullable(jpa.langue()).flatMap(LangueCourriel::parEtiquette));
+                        Optional.ofNullable(suivi.traitee())), Optional.ofNullable(jpa.langue()).flatMap(LangueCourriel::parEtiquette),
+                jpa.reference());
     }
 
     private static NotificationVue vue(NotificationJpa jpa) {

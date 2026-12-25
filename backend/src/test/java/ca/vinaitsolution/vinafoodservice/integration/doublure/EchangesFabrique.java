@@ -78,6 +78,12 @@ public final class EchangesFabrique {
                 NUMERO_COMMANDE, "{\"numeroCommande\":\"" + NUMERO_COMMANDE + "\"}"), LE);
     }
 
+    /** Envoi programmé du bon de cet avenant de la commande (0 : bon d'origine ; VF-92). */
+    public static EnvoiBon envoi(LocataireId locataire, FournisseurId fournisseur, UUID commande, int avenant) {
+        return EnvoiBon.programmer(new EnvoiBonId(UUID.randomUUID()), locataire, new EnvoiBon.Destination(fournisseur, commande,
+                NUMERO_COMMANDE, "{\"numeroCommande\":\"" + NUMERO_COMMANDE + "\"}", avenant), LE);
+    }
+
     /** Envoi après ce nombre d'essais échoués (abandonné au maximum de la politique par défaut). */
     public static EnvoiBon echoue(EnvoiBon envoi, int essais) {
         EnvoiBon echoue = envoi;

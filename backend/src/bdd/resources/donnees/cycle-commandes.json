@@ -1,0 +1,17 @@
+{
+  "_description": "Cycle de vie des commandes (VF-92, EF-36, EF-37 ; ADR 0206) : confirmation consignée par une personne du client, avenant tracé d'un bon envoyé, annulation motivée qui libère l'engagement, renvoi d'un bon en échec d'envoi, statut dérivé dans la liste.",
+  "requetes": {
+    "la confirmation de la commande": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/confirmation", "entetes": {"If-Match": "\"2\""}},
+    "la confirmation sans version lue": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/confirmation"},
+    "l'avenant de trois caisses de poulet": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/avenants", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": "Hausse des présences au camp", "lignes": [{"denreeId": "${poulet}", "quantite": 3}]}},
+    "l'avenant sans motif": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/avenants", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": " ", "lignes": [{"denreeId": "${poulet}", "quantite": 3}]}},
+    "l'avenant qui ne change rien": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/avenants", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": "Aucun changement", "lignes": [{"denreeId": "${poulet}", "quantite": 1}]}},
+    "l'avenant qui vide la commande": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/avenants", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": "Plus rien", "lignes": [{"denreeId": "${poulet}", "quantite": 0}]}},
+    "l'annulation de la commande": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/annulation", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": "Camp fermé par les feux de forêt"}},
+    "l'annulation sans motif": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/annulation", "entetes": {"If-Match": "\"2\""}, "corps": {"motif": ""}},
+    "la seconde annulation": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/annulation", "entetes": {"If-Match": "\"3\""}, "corps": {"motif": "Encore"}},
+    "le renvoi du bon": {"methode": "POST", "chemin": "/api/v1/approvisionnement/commandes/${commande}/renvoi", "entetes": {"If-Match": "\"2\""}},
+    "les commandes confirmées": {"methode": "GET", "chemin": "/api/v1/approvisionnement/commandes?statut=CONFIRMEE"},
+    "les commandes annulées": {"methode": "GET", "chemin": "/api/v1/approvisionnement/commandes?statut=ANNULEE"}
+  }
+}

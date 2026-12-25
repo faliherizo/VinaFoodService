@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.EnvoiBon;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.EnvoiNonRelancable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.politique.PolitiqueResilience;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceBon;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesFabrique;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -89,6 +90,54 @@ class EnvoiBonTest {
     }
 
     @Test
+    void doitRetirerUnEnvoiEnAttenteSansPlusLeRendreDu() {
+        // Act
+        Optional<EnvoiBon> retire = programme().retirer();
+
+        // Assert
+        assertThat(retire).hasValueSatisfying(envoi -> {
+            assertThat(envoi.suivi()).isEqualTo(new EnvoiBon.Suivi(EtatEnvoi.RETIRE, 0, Optional.empty(), Optional.empty(),
+                    EchangesFabrique.LE, Optional.empty()));
+            assertThat(envoi.estDu(EchangesFabrique.LE)).isFalse();
+            assertThat(envoi.estAbandonne()).isFalse();
+        });
+    }
+
+    @Test
+    void doitRetirerUnEnvoiAbandonne() {
+        // Arrange
+        EnvoiBon abandonne = EchangesFabrique.echoue(programme(), POLITIQUE.essaisMaximum());
+
+        // Act
+        Optional<EnvoiBon> retire = abandonne.retirer();
+
+        // Assert
+        assertThat(retire.map(envoi -> envoi.suivi().etat())).contains(EtatEnvoi.RETIRE);
+    }
+
+    @Test
+    void doitNeRetirerNiUnEnvoiAccuseNiUnEnvoiDejaRetire() {
+        // Arrange
+        EnvoiBon accuse = programme().reussir(EchangesFabrique.LE);
+        EnvoiBon retire = programme().retirer().orElseThrow();
+
+        // Act
+        List<Optional<EnvoiBon>> retraits = List.of(accuse.retirer(), retire.retirer());
+
+        // Assert
+        assertThat(retraits).containsExactly(Optional.empty(), Optional.empty());
+    }
+
+    @Test
+    void doitRefuserDeRelancerUnEnvoiRetire() {
+        // Arrange
+        EnvoiBon retire = programme().retirer().orElseThrow();
+
+        // Act & Assert
+        assertThatExceptionOfType(EnvoiNonRelancable.class).isThrownBy(() -> retire.relancer(EchangesFabrique.LE));
+    }
+
+    @Test
     void doitDiffererSansCompterDEssai() {
         // Arrange
         Instant jusqua = EchangesFabrique.LE.plusSeconds(900);
@@ -154,5 +203,65 @@ class EnvoiBonTest {
         assertThatIllegalArgumentException().isThrownBy(() -> new PolitiqueResilience(Duration.ofMinutes(politique.getLong(0)),
                 Duration.ofMinutes(politique.getLong(1)), politique.getInteger(2), politique.getInteger(3),
                 Duration.ofMinutes(politique.getLong(4))));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, C-2026-0042", "3, C-2026-0042-A3"})
+    void doitDonnerLaCleDIdempotenceDuBonEtDeSonAvenant(int avenant, String cle) {
+        // Arrange
+        EnvoiBon.Destination destination = new EnvoiBon.Destination(EchangesFabrique.fournisseur(), UUID.randomUUID(), "C-2026-0042",
+                "{}", avenant);
+
+        // Act
+        String idempotence = destination.cleIdempotence();
+
+        // Assert
+        assertThat(idempotence).isEqualTo(cle);
+    }
+
+    @Test
+    void doitProgrammerLeBonDOrigineSansAvenant() {
+        // Act
+        EnvoiBon envoi = programme();
+
+        // Assert
+        assertThat(envoi.destination().avenant()).isZero();
+    }
+
+    @Test
+    void doitRefuserUnAvenantNegatif() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new EnvoiBon.Destination(EchangesFabrique.fournisseur(), UUID.randomUUID(),
+                "C-2026-0042", "{}", -1));
+    }
+
+    @Test
+    void doitReconnaitreUnEnvoiAbandonne() {
+        // Arrange
+        EnvoiBon abandonne = EchangesFabrique.echoue(programme(), POLITIQUE.essaisMaximum());
+
+        // Act
+        List<Boolean> etats = List.of(abandonne.estAbandonne(), programme().estAbandonne());
+
+        // Assert
+        assertThat(etats).containsExactly(true, false);
+    }
+
+    @Test
+    void doitRefuserUneReferenceDeBonAAvenantNegatif() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new ReferenceBon(UUID.randomUUID(), -1));
+    }
+
+    @Test
+    void doitReferencerUnBonParCommandeEtAvenant() {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+
+        // Act
+        ReferenceBon bon = new ReferenceBon(commande, 2);
+
+        // Assert
+        assertThat(bon).isEqualTo(new ReferenceBon(commande, 2));
     }
 }

@@ -31,6 +31,7 @@ export interface CommandeDto {
   readonly etat: string;
   readonly montant: number;
   readonly lignes: number;
+  readonly statut?: string | null;
 }
 
 export interface PageCommandesDto {
@@ -73,6 +74,30 @@ export interface CommandeDetailDto {
   readonly commentaire?: string | null;
   readonly envoyeeLe?: string | null;
   readonly lignes?: readonly LigneCommandeDto[] | null;
+  readonly avenant?: number | null;
+  readonly confirmation?: (ActeDto & { readonly origine: string }) | null;
+  readonly annulation?: (ActeDto & { readonly motif: string }) | null;
+  readonly echecsEnvoi?: readonly EchecEnvoiDto[] | null;
+  readonly avenants?: readonly AvenantDto[] | null;
+}
+
+/** Échec définitif de l'envoi par un canal (VF-92). */
+export interface EchecEnvoiDto {
+  readonly canal: string;
+  readonly le: string;
+}
+
+export interface AvenantDto {
+  readonly numero: number;
+  readonly motif: string;
+  readonly par: string;
+  readonly le: string;
+  readonly lignes?: readonly { readonly denreeId: string; readonly denree?: string | null; readonly avant: number;
+    readonly apres: number }[] | null;
+}
+
+export interface AvenantEtabliDto {
+  readonly numero: number;
 }
 
 export interface CommandePrepareeDto {

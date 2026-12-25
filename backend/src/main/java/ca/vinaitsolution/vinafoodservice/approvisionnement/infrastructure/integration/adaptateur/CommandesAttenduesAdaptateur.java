@@ -24,7 +24,7 @@ public class CommandesAttenduesAdaptateur implements CommandesAttendues {
     static final int LIGNES_MAX = 500;
     static final String COMMANDE = """
             select c.id, c.siteId from CommandeJpa c
-            where c.locataireId = :locataire and c.fournisseurId = :fournisseur and c.numero = :numero and c.etat = 'ENVOYEE'
+            where c.locataireId = :locataire and c.fournisseurId = :fournisseur and c.numero = :numero and c.etat in ('ENVOYEE', 'CONFIRMEE')
             """;
     static final String LIGNES = """
             select new ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneCommandeeVue(l.codeProduit, l.denreeNom, l.format,

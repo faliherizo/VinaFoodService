@@ -99,7 +99,7 @@ public final class EchangesPersistanceMappeur {
         EnvoiBonJpa.Suivi suivi = jpa.suivi();
         return new EnvoiBon(new EnvoiBonId(jpa.cle().id()), new LocataireId(jpa.cle().locataireId()), new EnvoiBon.Destination(
                 new FournisseurId(destination.fournisseurId()), destination.commandeId(), destination.numeroCommande(),
-                destination.contenu()), new EnvoiBon.Suivi(EtatEnvoi.valueOf(suivi.etat()), suivi.essais(),
+                destination.contenu(), jpa.avenant()), new EnvoiBon.Suivi(EtatEnvoi.valueOf(suivi.etat()), suivi.essais(),
                 Optional.ofNullable(suivi.prochainEssai()), Optional.ofNullable(suivi.dernierCode()), destination.programmeLe(),
                 Optional.ofNullable(suivi.envoyeLe())));
     }

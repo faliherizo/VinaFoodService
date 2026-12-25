@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 
@@ -14,7 +15,8 @@ import java.util.Optional;
 /**
  * Notification de la boîte d'envoi (MT-08 a, règles 2 et 4) : type et destinataire seulement, jamais une donnée de l'événement.
  * Au plus {@value #TENTATIVES_MAXIMALES} tentatives ; un canal non configuré la met en échec sans attendre. Une langue choisie par
- * le destinataire (VF-59) rend le courriel unilingue.
+ * le destinataire (VF-59) rend le courriel unilingue. Elle peut garder l'identifiant de l'objet qu'elle annonce (VF-92), jamais son
+ * contenu.
  */
 public final class Notification {
 
@@ -22,6 +24,7 @@ public final class Notification {
 
     private final Identite identite;
     private final Optional<LangueCourriel> langue;
+    private final Optional<ReferenceAvis> reference;
     private Suivi suivi;
 
     /** Identifiant, tenant, type, destinataire et moment de la préparation. */
@@ -53,9 +56,15 @@ public final class Notification {
     }
 
     public Notification(Identite identite, Suivi suivi, Optional<LangueCourriel> langue) {
+        this(identite, suivi, langue, Optional.empty());
+    }
+
+    /** Notification qui garde la référence de l'objet qu'elle annonce (une commande, VF-92) pour en signaler l'échec. */
+    public Notification(Identite identite, Suivi suivi, Optional<LangueCourriel> langue, Optional<ReferenceAvis> reference) {
         this.identite = Objects.requireNonNull(identite, "identite");
         this.suivi = Objects.requireNonNull(suivi, "suivi");
         this.langue = Objects.requireNonNull(langue, "langue");
+        this.reference = Objects.requireNonNull(reference, "reference");
     }
 
     public static Notification preparer(Identite identite) {
@@ -97,5 +106,20 @@ public final class Notification {
 
     public Optional<LangueCourriel> langue() {
         return langue;
+    }
+
+    /** Objet annoncé (identifiant seul, jamais son contenu) ; vide pour un avis sans objet suivi. */
+    public Optional<ReferenceAvis> reference() {
+        return reference;
+    }
+
+    /** La même notification, référencée à l'objet qu'elle annonce. */
+    public Notification referencee(Optional<ReferenceAvis> objet) {
+        return new Notification(identite, suivi, langue, objet);
+    }
+
+    /** Vrai si la notification a échoué sans nouvelle tentative possible. */
+    public boolean estEnEchec() {
+        return suivi.statut() == StatutNotification.ECHEC;
     }
 }

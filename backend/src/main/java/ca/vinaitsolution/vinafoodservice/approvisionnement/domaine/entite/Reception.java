@@ -20,7 +20,6 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Consta
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EntreeRecue;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
@@ -148,7 +147,7 @@ public final class Reception {
      * @throws CommandeNonEnvoyee si la commande n'a pas été validée et envoyée
      */
     public static Reception commencer(ReceptionId id, CommandeFournisseur commande, Bon bon, Acte par) {
-        if (commande.etat() != EtatCommandeFournisseur.ENVOYEE) {
+        if (!commande.etat().estEnvoyee()) {
             throw new CommandeNonEnvoyee();
         }
         CommandeFournisseur.Entete commandee = commande.entete();

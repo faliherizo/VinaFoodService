@@ -12,20 +12,29 @@ import java.util.Optional;
 /**
  * Engagement et compte à payer d'une commande d'achat (EF-51 ; ADR 0160) : une commande envoyée engage sa valeur ; dès qu'elle est
  * reçue (réception attestée) ou facturée, l'engagement tombe à zéro et le compte à payer vaut le montant facturé, à défaut la valeur
- * reçue. Chaque fait inscrit l'écart entre ces cibles et ce que le journal porte déjà : rejouer un fait n'inscrit rien.
+ * reçue ; une commande annulée n'engage plus rien (VF-92). Chaque fait inscrit l'écart entre ces cibles et ce que le journal porte
+ * déjà : rejouer un fait n'inscrit rien.
  */
 public final class RegularisationAchat {
 
     private RegularisationAchat() {
     }
 
-    /** Faits connus de la commande : valeur commandée, valeur reçue (si attestée) et montant facturé (s'il y a une facture). */
-    public record FaitsAchat(BigDecimal commande, Optional<BigDecimal> recue, Optional<BigDecimal> facturee) {
+    /**
+     * Faits connus de la commande : valeur commandée, valeur reçue (si attestée), montant facturé (s'il y a une facture) et son
+     * annulation.
+     */
+    public record FaitsAchat(BigDecimal commande, Optional<BigDecimal> recue, Optional<BigDecimal> facturee, boolean estAnnulee) {
 
         public FaitsAchat {
             Objects.requireNonNull(commande, "commande");
             Objects.requireNonNull(recue, "recue");
             Objects.requireNonNull(facturee, "facturee");
+        }
+
+        /** Commande non annulée. */
+        public FaitsAchat(BigDecimal commande, Optional<BigDecimal> recue, Optional<BigDecimal> facturee) {
+            this(commande, recue, facturee, false);
         }
     }
 
@@ -41,7 +50,7 @@ public final class RegularisationAchat {
     /** Écarts à inscrire par nature (engagement, compte à payer), au cent ; une nature sans écart est absente. */
     public static Map<NatureEcriture, BigDecimal> ecarts(FaitsAchat faits, Inscrit inscrit) {
         boolean estConstate = faits.recue().isPresent() || faits.facturee().isPresent();
-        BigDecimal cibleEngage = estConstate ? BigDecimal.ZERO : faits.commande();
+        BigDecimal cibleEngage = estConstate || faits.estAnnulee() ? BigDecimal.ZERO : faits.commande();
         BigDecimal cibleAPayer = faits.facturee().or(faits::recue).orElse(BigDecimal.ZERO);
         Map<NatureEcriture, BigDecimal> ecarts = new EnumMap<>(NatureEcriture.class);
         ajouter(ecarts, NatureEcriture.ENGAGEMENT, cibleEngage.subtract(inscrit.engage()));

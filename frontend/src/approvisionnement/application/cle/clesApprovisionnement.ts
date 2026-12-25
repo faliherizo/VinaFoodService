@@ -8,7 +8,7 @@ export const clesApprovisionnement = {
   fournisseurs: (locataire: string, siteId: string, jour: string) => ["approvisionnement", locataire, "fournisseurs", siteId, jour] as const,
   commandes: (locataire: string) => ["approvisionnement", locataire, "commandes"] as const,
   pageCommandes: (locataire: string, filtres: FiltresCommandes, page: number) =>
-    ["approvisionnement", locataire, "commandes", "liste", filtres.siteId, filtres.fournisseurId, filtres.etat, page] as const,
+    ["approvisionnement", locataire, "commandes", "liste", filtres.siteId, filtres.fournisseurId, filtres.statut, page] as const,
   commande: (locataire: string, id: string) => ["approvisionnement", locataire, "commandes", id] as const,
   canal: (locataire: string, fournisseurId: string) => ["approvisionnement", locataire, "canaux", fournisseurId] as const,
   receptions: (locataire: string) => ["approvisionnement", locataire, "receptions"] as const,

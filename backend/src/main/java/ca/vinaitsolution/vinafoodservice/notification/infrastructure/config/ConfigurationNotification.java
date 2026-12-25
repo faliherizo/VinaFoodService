@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.notification.application.commande.gesti
 import ca.vinaitsolution.vinafoodservice.notification.application.port.ExpediteurCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.application.port.NotificationLecture;
 import ca.vinaitsolution.vinafoodservice.notification.application.port.RedactionNotification;
+import ca.vinaitsolution.vinafoodservice.notification.application.port.SuiviAvisAdresses;
 import ca.vinaitsolution.vinafoodservice.notification.application.requete.gestionnaire.LireDestinatairesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.requete.gestionnaire.ListerNotificationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.port.DestinatairesRepository;
@@ -39,8 +40,14 @@ public class ConfigurationNotification {
 
     @Bean
     ExpedierNotificationsGestionnaire expedierNotificationsGestionnaire(NotificationRepository notifications, RedactionNotification redaction,
-                                                                        ExpediteurCourriel expediteur, Horloge horloge) {
-        return new ExpedierNotificationsGestionnaire(notifications, redaction, expediteur, horloge);
+                                                                        ExpediteurCourriel expediteur,
+                                                                        ExpedierNotificationsGestionnaire.Services services) {
+        return new ExpedierNotificationsGestionnaire(notifications, redaction, expediteur, services);
+    }
+
+    @Bean
+    ExpedierNotificationsGestionnaire.Services servicesExpedition(Horloge horloge, SuiviAvisAdresses suivi) {
+        return new ExpedierNotificationsGestionnaire.Services(horloge, suivi);
     }
 
     @Bean

@@ -65,8 +65,9 @@ export interface Echange {
   readonly reference: string | null;
 }
 
-export type EtatEnvoi = "EN_ATTENTE" | "ENVOYE" | "ABANDONNE";
-export const ETATS_ENVOI: readonly EtatEnvoi[] = ["EN_ATTENTE", "ENVOYE", "ABANDONNE"];
+/** État d'un envoi de bon ; « retiré » : bon remplacé par un avenant ou commande annulée avant l'accusé (VF-92). */
+export type EtatEnvoi = "EN_ATTENTE" | "ENVOYE" | "ABANDONNE" | "RETIRE";
+export const ETATS_ENVOI: readonly EtatEnvoi[] = ["EN_ATTENTE", "ENVOYE", "ABANDONNE", "RETIRE"];
 
 export interface EnvoiBon {
   readonly id: string;

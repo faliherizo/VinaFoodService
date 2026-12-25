@@ -14,8 +14,8 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FournisseurI
 
 /**
  * Programme l'envoi d'un bon validé par l'API de son fournisseur (EF-37, ADR 0157), dans la transaction de la validation (boîte d'envoi
- * transactionnelle) : seulement si le fournisseur a un connecteur actif qui envoie les bons ; un bon déjà programmé ne l'est pas deux
- * fois. Aucun appel réseau ici : l'envoi est servi par le passage planifié.
+ * transactionnelle) : seulement si le fournisseur a un connecteur actif qui envoie les bons ; un bon (commande et avenant, VF-92) déjà
+ * programmé ne l'est pas deux fois. Aucun appel réseau ici : l'envoi est servi par le passage planifié.
  */
 public class ProgrammerEnvoiBonGestionnaire {
 
@@ -44,6 +44,7 @@ public class ProgrammerEnvoiBonGestionnaire {
             return false;
         }
         return envois.programmer(EnvoiBon.programmer(new EnvoiBonId(outils.generateur().nouveau()), commande.locataire(),
-                new EnvoiBon.Destination(fournisseur, bon.commande(), bon.numero(), contenus.rediger(bon)), outils.horloge().maintenant()));
+                new EnvoiBon.Destination(fournisseur, bon.commande(), bon.numero(), contenus.rediger(bon), bon.avenant()),
+                outils.horloge().maintenant()));
     }
 }

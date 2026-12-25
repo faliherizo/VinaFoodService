@@ -49,7 +49,7 @@ public final class NotificationMemoire implements NotificationRepository, Notifi
     }
 
     private static Notification copie(Notification notification) {
-        return new Notification(notification.identite(), notification.suivi(), notification.langue());
+        return new Notification(notification.identite(), notification.suivi(), notification.langue(), notification.reference());
     }
 
     private static NotificationVue vue(Notification notification) {

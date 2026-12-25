@@ -19,10 +19,14 @@ public interface ReceptionsPubliees {
     /** Au plus {@value #COMMANDES_MAX} commandes par lecture. */
     int COMMANDES_MAX = 300;
 
-    /** La commande envoyée de ce numéro ; vide si elle est inconnue, d'un autre tenant ou pas encore envoyée. */
+    /** La commande envoyée ou confirmée de ce numéro ; vide si elle est inconnue, d'un autre tenant, pas encore envoyée ou annulée. */
     Optional<CommandeRecuePublieeVue> commande(LocataireId locataire, String numero);
 
-    /** @throws IllegalArgumentException au-delà de {@value #COMMANDES_MAX} commandes (jamais une liste tronquée) */
+    /**
+     * Les commandes émises parmi celles-ci, annulées après l'envoi comprises ({@code estAnnulee}, VF-92).
+     *
+     * @throws IllegalArgumentException au-delà de {@value #COMMANDES_MAX} commandes (jamais une liste tronquée)
+     */
     @LectureComposeeBornee(borne = "≤ 300 commandes ; deux requêtes, en-têtes puis lignes (≤ 300 × 200)")
     List<CommandeRecuePublieeVue> commandes(LocataireId locataire, Set<UUID> commandes);
 }

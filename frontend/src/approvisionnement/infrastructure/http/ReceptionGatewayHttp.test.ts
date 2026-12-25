@@ -3,7 +3,7 @@ import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { ApprovisionnementGatewayHttp } from "./ApprovisionnementGatewayHttp";
 
 const RESUME = { id: "c", numero: "C-2026-0001", siteId: "s", site: "Camp Nord", fournisseurId: "f", fournisseur: "Distribution Nord",
-  livraisonLe: "2026-12-07", etat: "ENVOYEE", montant: 110.9, lignes: 2 };
+  livraisonLe: "2026-12-07", etat: "ENVOYEE", montant: 110.9, lignes: 2, statut: "ENVOYEE" };
 const ACTE = { par: "chef", le: "2026-12-07T13:00:00Z" };
 const ARTICLE = { denreeId: "d", denree: "Poulet", uniteId: "kg", codeProduit: "N-1", format: "caisses de 18 kg", facteur: 18, commandee: 1,
   prix: 89.5 };

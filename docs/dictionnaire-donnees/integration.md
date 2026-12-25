@@ -221,7 +221,7 @@ Opérations d'API qui la nomment : `GET /api/v1/integration/echanges`
 
 ### `integration.envoi_bon`
 
-- Créée par le changeset `vinafood:integration:002-echanges-fournisseurs` — ADR 0157, EF-09, EF-37, EF-41, VF-28
+- Créée par le changeset `vinafood:integration:002-echanges-fournisseurs` — ADR 0157, ADR 0206, EF-09, EF-37, EF-41, VF-28, VF-92
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, essais, prochain_essai, dernier_code, envoye_le)
@@ -240,13 +240,15 @@ Opérations d'API qui la nomment : `GET /api/v1/integration/echanges`
 | `dernier_code` | VARCHAR(80) | non |  |
 | `programme_le` | TIMESTAMPTZ | oui |  |
 | `envoye_le` | TIMESTAMPTZ | non |  |
+| `avenant` | SMALLINT | oui | 0 |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `envoi_bon_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
-| `envoi_bon_commande_uk` | unicité | `UNIQUE (locataire_id, commande_id)` |
 | `envoi_bon_contenu_ck` | vérification | `CHECK (octet_length(contenu) BETWEEN 2 AND 1048576)` |
-| `envoi_bon_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'ENVOYE', 'ABANDONNE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'ENVOYE') = (envoye_le IS NOT NULL))` |
+| `envoi_bon_avenant_ck` | vérification | `CHECK (avenant BETWEEN 0 AND 99)` |
+| `envoi_bon_commande_uk` | unicité | `UNIQUE (locataire_id, commande_id, avenant)` |
+| `envoi_bon_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'ENVOYE', 'ABANDONNE', 'RETIRE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'ENVOYE') = (envoye_le IS NOT NULL))` |
 
 Index : `envoi_bon_dus_ix` (locataire_id, etat, prochain_essai) ; `envoi_bon_recents_ix` (locataire_id, programme_le DESC, id)
 

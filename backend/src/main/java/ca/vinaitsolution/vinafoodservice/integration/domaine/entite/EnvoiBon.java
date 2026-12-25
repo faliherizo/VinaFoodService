@@ -14,19 +14,36 @@ import java.util.UUID;
 
 /**
  * Envoi d'un bon de commande par l'API du fournisseur (EF-37, ADR 0157) : boîte d'envoi alimentée dans la transaction de la validation,
- * servie hors transaction. Un bon par commande (idempotence par numéro de commande, aussi transmis au fournisseur) ; chaque échec
+ * servie hors transaction. Un bon par commande et par avenant (idempotence par numéro de commande et d'avenant, aussi transmis au
+ * fournisseur ; VF-92) ; chaque échec
  * programme une reprise à délai croissant, puis l'envoi est abandonné, visible et relançable.
  */
 public record EnvoiBon(EnvoiBonId id, LocataireId locataire, Destination destination, Suivi suivi) {
 
-    /** Fournisseur, commande (identifiant et numéro) et contenu à transmettre, figés à la programmation. */
-    public record Destination(FournisseurId fournisseur, UUID commande, String numeroCommande, String contenu) {
+    /**
+     * Fournisseur, commande (identifiant et numéro), contenu à transmettre et numéro d'avenant (0 : bon d'origine ; VF-92), figés à la
+     * programmation.
+     */
+    public record Destination(FournisseurId fournisseur, UUID commande, String numeroCommande, String contenu, int avenant) {
 
         public Destination {
             Objects.requireNonNull(fournisseur, "fournisseur");
             Objects.requireNonNull(commande, "commande");
             Objects.requireNonNull(numeroCommande, "numeroCommande");
             Objects.requireNonNull(contenu, "contenu");
+            if (avenant < 0) {
+                throw new IllegalArgumentException("Avenant négatif");
+            }
+        }
+
+        /** Bon d'origine (aucun avenant). */
+        public Destination(FournisseurId fournisseur, UUID commande, String numeroCommande, String contenu) {
+            this(fournisseur, commande, numeroCommande, contenu, 0);
+        }
+
+        /** Clé d'idempotence transmise au fournisseur : le numéro de commande, suivi de {@code -An} pour l'avenant n. */
+        public String cleIdempotence() {
+            return avenant == 0 ? numeroCommande : numeroCommande + "-A" + avenant;
         }
     }
 
@@ -94,6 +111,23 @@ public record EnvoiBon(EnvoiBonId id, LocataireId locataire, Destination destina
             throw new EnvoiNonRelancable();
         }
         return avec(new Suivi(EtatEnvoi.EN_ATTENTE, 0, Optional.of(le), suivi.dernierCode(), suivi.programmeLe(), Optional.empty()));
+    }
+
+    /**
+     * Retrait d'un bon remplacé par un avenant, ou d'une commande annulée (VF-92) : un envoi non accusé ne part plus et ne se relance
+     * plus ; vide s'il est déjà accusé ou retiré.
+     */
+    public Optional<EnvoiBon> retirer() {
+        if (suivi.etat() == EtatEnvoi.ENVOYE || suivi.etat() == EtatEnvoi.RETIRE) {
+            return Optional.empty();
+        }
+        return Optional.of(avec(new Suivi(EtatEnvoi.RETIRE, suivi.essais(), Optional.empty(), suivi.dernierCode(), suivi.programmeLe(),
+                Optional.empty())));
+    }
+
+    /** Vrai si l'envoi est abandonné (relançable). */
+    public boolean estAbandonne() {
+        return suivi.etat() == EtatEnvoi.ABANDONNE;
     }
 
     private EnvoiBon avec(Suivi nouveau) {

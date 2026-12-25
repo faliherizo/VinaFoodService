@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCour
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.PermissionNotification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 import ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique;
@@ -114,6 +115,21 @@ class NotificationDomaineTest {
 
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new Destinataires(LOCATAIRE, Map.of(TypeNotification.ALERTE_PORTEUR, adresses)));
+    }
+
+    @Test
+    void doitRefuserUneReferenceDAvisDeRangNegatif() {
+        // Arrange
+        UUID objet = UUID.randomUUID();
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new ReferenceAvis(objet, -1)).withMessage("Rang négatif");
+    }
+
+    @Test
+    void doitRefuserUneReferenceDAvisSansObjet() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new ReferenceAvis(null, 0)).withMessage("objet");
     }
 
     @Test
@@ -238,5 +254,33 @@ class NotificationDomaineTest {
         assertThat(type.estDesignable()).isFalse();
         assertThat(type.chemin()).isEqualTo("/alertes#mes-avis");
         assertThat(TypeNotification.designable("AVIS_ALERTES")).isEmpty();
+    }
+
+    @Test
+    void doitGarderLaReferenceDeLObjetAnnonce() {
+        // Arrange
+        ReferenceAvis commande = new ReferenceAvis(UUID.randomUUID(), 2);
+        Notification preparee = NotificationFabrique.preparee(LOCATAIRE, "fournisseur@exemple.ca", MAINTENANT);
+
+        // Act
+        Notification referencee = preparee.referencee(Optional.of(commande));
+
+        // Assert
+        assertThat(referencee.reference()).contains(commande);
+        assertThat(referencee.identite()).isEqualTo(preparee.identite());
+        assertThat(preparee.reference()).isEmpty();
+    }
+
+    @Test
+    void doitSeDireEnEchecApresLAbandon() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "fournisseur@exemple.ca", MAINTENANT);
+        boolean avant = notification.estEnEchec();
+
+        // Act
+        notification.abandonnee("notification.canal-non-configure", MAINTENANT);
+
+        // Assert
+        assertThat(List.of(avant, notification.estEnEchec())).containsExactly(false, true);
     }
 }

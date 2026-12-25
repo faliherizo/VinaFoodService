@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.integration.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
@@ -44,6 +45,8 @@ final class EchangesEssai {
     private final Map<String, Optional<Set<UUID>>> restrictions = new HashMap<>();
     private final FournisseurId connu = EchangesFabrique.fournisseur();
     private final List<ListePrixRecueVue> recues = new ArrayList<>();
+    /** Événements publiés par l'expédition des bons (VF-92). */
+    final List<EvenementDomaine> publies = new ArrayList<>();
     private ListePrixAppliqueeVue appliquee = new ListePrixAppliqueeVue(UUID.randomUUID(), "APPLIQUEE", 2, 0, 0);
     private Optional<ExceptionMetier> refus = Optional.empty();
 
@@ -112,6 +115,6 @@ final class EchangesEssai {
     }
 
     ExpeditionBons expedition() {
-        return new ExpeditionBons(memoire, memoire, disponibles, new ExpeditionBons.Suivi(suivi(), horloge));
+        return new ExpeditionBons(memoire, memoire, disponibles, new ExpeditionBons.Suivi(suivi(), horloge, publies::add));
     }
 }

@@ -2,10 +2,13 @@ package ca.vinaitsolution.vinafoodservice.integration.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.DefinirHotesAutorisesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ProgrammerEnvoiBonGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReprendreEnvoiBonGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RetirerEnvoisBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RecevoirAvisGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReglerConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RelancerEnvoiGestionnaire;
@@ -168,8 +171,8 @@ public class ConfigurationEchanges {
     }
 
     @Bean
-    ExpeditionBons.Suivi suiviExpeditions(SuiviEchanges suivi, Horloge horloge) {
-        return new ExpeditionBons.Suivi(suivi, horloge);
+    ExpeditionBons.Suivi suiviExpeditions(SuiviEchanges suivi, Horloge horloge, PublicateurEvenements publicateur) {
+        return new ExpeditionBons.Suivi(suivi, horloge, publicateur);
     }
 
     @Bean
@@ -226,8 +229,20 @@ public class ConfigurationEchanges {
 
     /** Port publié à l'approvisionnement (EF-37). */
     @Bean
-    EnvoisBons envoisBons(ProgrammerEnvoiBonGestionnaire programmation) {
-        return new EnvoisBonsAdaptateur(programmation);
+    EnvoisBons envoisBons(ProgrammerEnvoiBonGestionnaire programmation, ReprendreEnvoiBonGestionnaire reprise,
+                          RetirerEnvoisBonGestionnaire retrait) {
+        return new EnvoisBonsAdaptateur(programmation, reprise, retrait);
+    }
+
+    @Bean
+    RetirerEnvoisBonGestionnaire retirerEnvoisBonGestionnaire(EnvoiBonRepository envois) {
+        return new RetirerEnvoisBonGestionnaire(envois);
+    }
+
+    @Bean
+    ReprendreEnvoiBonGestionnaire reprendreEnvoiBonGestionnaire(EnvoiBonRepository envois, ProgrammerEnvoiBonGestionnaire programmation,
+                                                                Horloge horloge) {
+        return new ReprendreEnvoiBonGestionnaire(envois, programmation, horloge);
     }
 
     @Bean

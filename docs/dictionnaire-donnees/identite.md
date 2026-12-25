@@ -7,6 +7,11 @@
 ## Exigences servies
 
 - EF-09 — VF-03b
+- EF-18 — VF-90
+- EF-20 — VF-90
+- EF-21 — VF-90
+- EF-22 — VF-90
+- EF-27 — VF-90
 - EF-43 — VF-84
 - EF-47 — VF-50, VF-59, VF-84
 - EF-51 — VF-52, VF-75

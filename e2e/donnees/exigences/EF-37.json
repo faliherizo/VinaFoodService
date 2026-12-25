@@ -3,7 +3,8 @@
   "libelle": "Le bon de commande est produit et envoyé au fournisseur",
   "stories": [
     "VF-09",
-    "VF-28"
+    "VF-28",
+    "VF-92"
   ],
   "scenarios": [
     {
@@ -587,6 +588,503 @@
             }
           },
           "statut": 204
+        }
+      ]
+    },
+    {
+      "titre": "la commande envoyée se confirme, s'amende par un avenant tracé, puis s'annule avec un motif ; chaque refus dit pourquoi (VF-92)",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifRemise": "motifs[code=BRIS].id",
+            "kgRemise": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/denrees",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "stockPoulet": "elements[denreeId={denreePoulet}].theorique"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "population": "administrateur",
+            "corps": {
+              "denreeId": "{denreePoulet}",
+              "quantite": "-{stockPoulet}",
+              "uniteId": "{kgRemise}",
+              "motifId": "{motifRemise}",
+              "commentaire": "Remise à zéro du stock avant un essai de commande de bout en bout"
+            }
+          },
+          "statut": [
+            201,
+            400
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-07-04",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "commande": "id",
+            "numero": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].codeProduit",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "version": "@etag",
+            "prix": "lignes[denreeId={denreePoulet}].prix",
+            "facteur": "lignes[denreeId={denreePoulet}].facteur"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 1
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/6b2e0d7c-0000-4000-8000-0000000002a2",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 0
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": [
+            204,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "fournisseur"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/soumission",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/validation",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/validation",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.statut",
+              "egal": "ENVOYEE"
+            },
+            {
+              "chemin": "avenant",
+              "egal": 0
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/confirmation",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/confirmation",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "CONFIRMEE"
+            },
+            {
+              "chemin": "commande.statut",
+              "egal": "CONFIRMEE"
+            },
+            {
+              "chemin": "confirmation.origine",
+              "egal": "INTERNE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/avenants",
+            "corps": {
+              "motif": "",
+              "lignes": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 2
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.avenant.motif-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/avenants",
+            "corps": {
+              "motif": "Essai de bout en bout",
+              "lignes": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.avenant.sans-changement"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/avenants",
+            "corps": {
+              "motif": "Essai de bout en bout : plus de travailleurs",
+              "lignes": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 2
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "numero",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "avenant",
+              "egal": 1
+            },
+            {
+              "chemin": "commande.statut",
+              "egal": "ENVOYEE"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 2
+            },
+            {
+              "chemin": "avenants",
+              "longueur": 1
+            },
+            {
+              "chemin": "avenants[0].motif",
+              "egal": "Essai de bout en bout : plus de travailleurs"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "fournisseur"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "avenants",
+              "longueur": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/bon"
+          },
+          "statut": 200,
+          "texteContient": [
+            "%PDF"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/renvoi",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "approvisionnement.commande.envoi-non-en-echec"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/annulation",
+            "corps": {
+              "motif": ""
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.commande.motif-annulation-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/annulation",
+            "corps": {
+              "motif": "Essai de bout en bout : camp fermé"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "ANNULEE"
+            },
+            {
+              "chemin": "commande.statut",
+              "egal": "ANNULEE"
+            },
+            {
+              "chemin": "annulation.motif",
+              "egal": "Essai de bout en bout : camp fermé"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/bon"
+          },
+          "statut": [
+            404,
+            409
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/annulation",
+            "corps": {
+              "motif": "Encore"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "approvisionnement.commande.transition-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes?statut=ANNULEE&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "id": "{commande}"
+              }
+            }
+          ]
+        },
+        {
+          "aller": "/approvisionnement/commandes/{commande}",
+          "titre": "{numero}"
+        },
+        {
+          "voir": "Motif : Essai de bout en bout : camp fermé"
         }
       ]
     }

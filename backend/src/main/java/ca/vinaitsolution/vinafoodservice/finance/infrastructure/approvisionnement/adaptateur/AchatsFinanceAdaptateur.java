@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 /**
  * Couche anticorruption vers le port publié des réceptions de l'approvisionnement : valeur commandée (quantités commandées × prix
- * figés) et, réception attestée, valeur gardée (quantités gardées × prix figés), chaque ligne au cent.
+ * figés) et, réception attestée, valeur gardée (quantités gardées × prix figés), chaque ligne au cent ; annulation après l'envoi.
  */
 @Component
 public class AchatsFinanceAdaptateur implements AchatsFinance {
@@ -39,7 +39,7 @@ public class AchatsFinanceAdaptateur implements AchatsFinance {
                 .filter(CommandeRecuePublieeVue.Livraison::estAttestee)
                 .map(livraison -> new AchatFinanceVue.ReceptionFinance(livraison.livreeLe(),
                         valeur(commande, article -> article.gardee().orElse(BigDecimal.ZERO))));
-        return new AchatFinanceVue(commande.numero(), commande.destination().site(), commandee, reception);
+        return new AchatFinanceVue(commande.numero(), commande.destination().site(), commandee, reception, commande.estAnnulee());
     }
 
     private static BigDecimal valeur(CommandeRecuePublieeVue commande, Function<CommandeRecuePublieeVue.Article, BigDecimal> quantite) {

@@ -15,12 +15,13 @@ export const LAIT: LigneCommande = { denreeId: "d-lait", denree: "Lait 2 %", uni
 export const BROUILLON: Commande = { id: "c-1", numero: "C-2026-0001", siteId: "s-nord", site: "Camp Nord", fournisseurId: "f-nord",
   fournisseur: "Distribution Nord", livraisonLe: "2026-12-07", etat: "BROUILLON", montant: 110.9, lignes: 2, du: "2026-12-07",
   au: "2026-12-13", version: 0, preparation: { par: "Alex Morin", le: "2026-12-05T14:00:00Z" }, soumission: null, decision: null,
-  commentaire: null, envoyeeLe: null, lignesCommandees: [LAIT, POULET] };
+  commentaire: null, envoyeeLe: null, lignesCommandees: [LAIT, POULET], statut: "BROUILLON", avenant: 0, confirmation: null,
+  annulation: null, echecsEnvoi: [], avenants: [] };
 
-export const A_VALIDER: Commande = { ...BROUILLON, etat: "A_VALIDER", version: 1,
+export const A_VALIDER: Commande = { ...BROUILLON, etat: "A_VALIDER", statut: "A_VALIDER", version: 1,
   soumission: { par: "Alex Morin", le: "2026-12-05T15:00:00Z" } };
 
-export const ENVOYEE: Commande = { ...A_VALIDER, id: "c-2", numero: "C-2026-0002", etat: "ENVOYEE", version: 2,
+export const ENVOYEE: Commande = { ...A_VALIDER, id: "c-2", numero: "C-2026-0002", etat: "ENVOYEE", statut: "ENVOYEE", version: 2,
   decision: { par: "Sam Tremblay", le: "2026-12-05T16:00:00Z" }, envoyeeLe: "2026-12-05T16:00:00Z" };
 
 /** Données fictives des écrans de réception (VF-10). */
