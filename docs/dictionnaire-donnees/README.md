@@ -17,14 +17,14 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`configuration`](configuration.md) | 5 | 14 | 1 | 6 |
 | [`cout`](cout.md) | 1 | 6 | 4 | 19 |
 | [`finance`](finance.md) | 22 | 46 | 3 | 16 |
-| [`identite`](identite.md) | 25 | 67 | 2 | 7 |
+| [`identite`](identite.md) | 25 | 67 | 2 | 12 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
 | [`integration`](integration.md) | 16 | 38 | 4 | 12 |
 | [`inventaire`](inventaire.md) | 8 | 21 | 3 | 26 |
 | [`locataire`](locataire.md) | 5 | 30 | 0 | 0 |
 | [`menu`](menu.md) | 11 | 38 | 4 | 19 |
 | [`notification`](notification.md) | 2 | 3 | 7 | 10 |
-| [`organisation`](organisation.md) | 6 | 18 | 1 | 4 |
+| [`organisation`](organisation.md) | 6 | 18 | 1 | 9 |
 | [`pilotage`](pilotage.md) | 11 | 28 | 4 | 18 |
 | [`portabilite`](portabilite.md) | 1 | 2 | 0 | 0 |
 | [`prevision`](prevision.md) | 7 | 17 | 6 | 20 |
