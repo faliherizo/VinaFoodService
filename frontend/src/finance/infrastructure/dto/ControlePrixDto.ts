@@ -107,7 +107,8 @@ export interface DetailDemandeDto {
     readonly facteurs: { readonly prixConvenu: number | null; readonly prixFacture: number; readonly quantiteFacturee: number;
       readonly quantiteRecue: number | null; readonly sourcePrix: string | null; readonly ecartPrix: number; readonly ecartQuantite: number } }[];
   readonly actes: { readonly preparation: ActeDto; readonly emission: ActeDto | null;
-    readonly reponse: (ActeDto & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: string }) | null;
+    readonly reponse: (ActeDto & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: string;
+      readonly montantAccepte: number | null }) | null;
     readonly reglement: ActeDto | null };
 }
 

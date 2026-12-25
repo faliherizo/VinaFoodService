@@ -6,6 +6,8 @@
 
 ## Exigences servies
 
+- EF-14 — VF-98
+- EF-50 — VF-98
 - EF-61 — VF-00b
 
 ## Écrans

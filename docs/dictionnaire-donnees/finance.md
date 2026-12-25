@@ -139,10 +139,10 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 
 ### `finance.demande_ajustement`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0174, EF-43, VF-21, VF-46
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0174, ADR 0209, EF-40, EF-43, EF-51, VF-21, VF-46, VF-97
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, emise_par, emise_le, reponse_par, reponse_le, motif_refus, reglee_par, reglee_le), UPDATE (reponse_canal)
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, emise_par, emise_le, reponse_par, reponse_le, motif_refus, reglee_par, reglee_le), UPDATE (reponse_canal), UPDATE (reponse_montant_accepte)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -170,6 +170,7 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 | `reglee_par` | VARCHAR(255) | non |  |
 | `reglee_le` | TIMESTAMPTZ | non |  |
 | `reponse_canal` | VARCHAR(20) | non |  |
+| `reponse_montant_accepte` | NUMERIC(14, 2) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -185,12 +186,13 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 | `demande_ajustement_refus_ck` | vérification | `CHECK ((etat = 'REFUSEE') = (motif_refus IS NOT NULL))` |
 | `demande_ajustement_reglement_ck` | vérification | `CHECK ((etat = 'REGLEE') = (reglee_le IS NOT NULL AND reglee_par IS NOT NULL))` |
 | `demande_ajustement_canal_ck` | vérification | `CHECK (reponse_canal IN ('CONSIGNEE', 'PORTAIL_FOURNISSEUR') AND reponse_le IS NOT NULL OR reponse_canal IS NULL AND reponse_le IS NULL)` |
+| `demande_ajustement_montant_accepte_ck` | vérification | `CHECK (reponse_montant_accepte IS NULL OR reponse_montant_accepte > 0 AND reponse_montant_accepte < montant AND etat IN ('ACCEPTEE', 'REGLEE'))` |
 
 Index : `demande_ajustement_recentes_ix` (locataire_id, preparee_le DESC, numero) ; `demande_ajustement_facture_ix` (locataire_id, facture_id)
 
 ### `finance.ecriture`
 
-- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, ADR 0169, ADR 0176, EF-51, EF-53, EF-57, VF-22, VF-48
+- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, ADR 0169, ADR 0176, ADR 0209, EF-40, EF-43, EF-51, EF-53, EF-57, VF-22, VF-48, VF-97
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -219,7 +221,7 @@ Index : `demande_ajustement_recentes_ix` (locataire_id, preparee_le DESC, numero
 | `ecriture_nature_ck` | vérification | `CHECK (nature IN ('ENGAGEMENT', 'COMPTE_A_PAYER', 'DEBOURS', 'CHARGE_INTERNE', 'AJUSTEMENT'))` |
 | `ecriture_montant_ck` | vérification | `CHECK (montant <> 0 AND (nature <> 'DEBOURS' OR montant > 0))` |
 | `ecriture_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
-| `ecriture_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR'))` |
+| `ecriture_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR', 'REPONSE'))` |
 
 Index : `ecriture_date_ix` (locataire_id, date_effet, site_id) ; `ecriture_commande_ix` (locataire_id, commande_id) WHERE commande_id IS NOT NULL ; `ecriture_facture_ix` (locataire_id, facture_id) WHERE facture_id IS NOT NULL
 
@@ -263,7 +265,7 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 
 ### `finance.imputation_en_echec`
 
-- Créée par le changeset `vinafood:finance:004-suites-controle-et-budgets` — ADR 0169, ADR 0176, EF-43, EF-51, EF-57, VF-41, VF-48
+- Créée par le changeset `vinafood:finance:004-suites-controle-et-budgets` — ADR 0169, ADR 0176, ADR 0209, EF-40, EF-43, EF-51, EF-57, VF-41, VF-48, VF-97
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, essais, prochain_essai, dernier_code, reprise_le)
@@ -292,7 +294,7 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `imputation_en_echec_fait_uk` | unicité | `UNIQUE (locataire_id, source, fait_id)` |
 | `imputation_en_echec_genre_ck` | vérification | `CHECK ((genre = 'ACHAT' AND commande_id IS NOT NULL) OR (genre = 'ECRITURES' AND reference IS NOT NULL AND date_effet IS NOT NULL AND devise ~ '^[A-Z]{3}$'))` |
 | `imputation_en_echec_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'REPRISE', 'ABANDONNEE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'REPRISE') = (reprise_le IS NOT NULL))` |
-| `imputation_en_echec_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR'))` |
+| `imputation_en_echec_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR', 'REPONSE'))` |
 
 Index : `imputation_en_echec_dues_ix` (locataire_id, etat, prochain_essai) ; `imputation_en_echec_recentes_ix` (locataire_id, consignee_le DESC, id)
 

@@ -61,7 +61,7 @@ export function versCorpsDemande(saisie: SaisieDemande): unknown {
 }
 
 export function versCorpsReponse(reponse: ReponseFournisseur): unknown {
-  return { acceptee: reponse.acceptee, motif: texteOuNull(reponse.motif) };
+  return { acceptee: reponse.acceptee, motif: texteOuNull(reponse.motif), montantAccepte: nombreSaisi(reponse.montantAccepte ?? "") };
 }
 
 export function versCorpsParametres(saisie: SaisieParametresControle): unknown {

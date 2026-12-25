@@ -810,6 +810,8 @@
       "finance.demande.lignes-invalides": "Choose lines of this invoice that have a variance",
       "finance.demande.natures-melangees": "A request does not mix credit and charge: split the lines",
       "finance.demande.motif-invalide": "Enter a reason of 1 to 500 characters",
+      "finance.demande.montant-accepte-invalide": "Enter a positive accepted amount, to the cent, below the requested amount; leave it empty for a full acceptance",
+      "finance.ecriture.devise-non-tenue": "This fact is not in the book currency: it is not recorded in the journal",
       "finance.demande.ligne-deja-demandee": "This line already has a request: reload the control",
       "finance.demande.transition-invalide": "This request is no longer in a state that allows this action: reload it",
       "finance.demande.emission-par-l-auteur": "Above the dual-control threshold, a person other than the one who prepared the request issues it",
@@ -7642,7 +7644,8 @@
       "montant": "Amount",
       "etat": "Status",
       "motif": "Reason",
-      "motifRefus": "Refusal reason"
+      "motifRefus": "Refusal reason",
+      "montantAccepte": "Accepted amount"
     },
     "acte": {
       "preparation": "Prepared by {{par}} on {{le}}",
@@ -7659,6 +7662,8 @@
       "titre": "Supplier's answer",
       "motif": "Refusal reason",
       "aideMotif": "Required if the supplier refuses, up to 500 characters.",
+      "montantAccepte": "Accepted amount (optional)",
+      "aideMontantAccepte": "For a partial acceptance only: only the difference is reversed from the site's budget.",
       "acceptee": "Accepted",
       "refusee": "Refused"
     },
@@ -7993,7 +7998,8 @@
         "DEBOURS": "Disbursement",
         "TRANSFERT": "Transfer",
         "DEMANDE": "Adjustment request",
-        "TRAITEUR": "Catering service"
+        "TRAITEUR": "Catering service",
+        "REPONSE": "Supplier response"
       },
       "relancer": "Retry {{fait}}",
       "relancee": "Posting set back to pending: it will be retried on the next pass."
