@@ -2,7 +2,8 @@
   "id": "EF-40",
   "libelle": "Retours, attestation de réception et demande de remboursement au fournisseur sont gérés",
   "stories": [
-    "VF-10"
+    "VF-10",
+    "VF-97"
   ],
   "scenarios": [
     {
@@ -426,6 +427,515 @@
         },
         {
           "voir": "{bon}"
+        }
+      ]
+    },
+    {
+      "titre": "le fournisseur refuse la demande de crédit émise : son imputation est contrepassée au journal du site, dans la devise de tenue",
+      "variables": {
+        "bon": "BL97-#########",
+        "facture": "F97-#########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-06-07",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "commande": "id",
+            "numero": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].codeProduit",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "version": "@etag",
+            "prix": "lignes[denreeId={denreePoulet}].prix",
+            "facteur": "lignes[denreeId={denreePoulet}].facteur"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 1
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/6b2e0d7c-0000-4000-8000-0000000002a2",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 0
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": [
+            204,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/soumission",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/validation",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "ENVOYEE"
+            },
+            {
+              "chemin": "envoyeeLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier",
+            "corps": {
+              "numeroBonLivraison": "{bon}",
+              "livreeLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "EN_COURS"
+            },
+            {
+              "chemin": "numeroBonLivraison",
+              "egal": "{bon}"
+            },
+            {
+              "chemin": "articles",
+              "longueur": 1
+            }
+          ],
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": true
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/attestation",
+            "population": "chef-cuisinier",
+            "corps": {
+              "atteste": true
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/controle-prix/commandes/{numero}",
+            "population": "gestion-contrats"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "receptionAttestee",
+              "egal": true
+            },
+            {
+              "chemin": "articles[denreeId={denreePoulet}].quantiteRecue",
+              "egal": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/factures",
+            "population": "gestion-contrats",
+            "corps": {
+              "numero": "{facture}",
+              "dateFacture": "{aujourdhui}",
+              "commandeNumero": "{numero}",
+              "devise": "CAD",
+              "lignes": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantiteFacturee": 1,
+                  "prixFacture": 999
+                }
+              ]
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "factureId": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/factures",
+            "population": "gestion-contrats",
+            "corps": {
+              "numero": "{facture}",
+              "dateFacture": "{aujourdhui}",
+              "commandeNumero": "{numero}",
+              "devise": "CAD",
+              "lignes": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantiteFacturee": 1,
+                  "prixFacture": 999
+                }
+              ]
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "finance.facture.numero-deja-saisi"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/controle-prix?semaine={semaine+0}&siteId={siteCamp}&ecartsSeulement=true&taille=100",
+            "population": "gestion-contrats"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[factureNumero={facture}].statut",
+              "egal": "EN_ECART"
+            },
+            {
+              "chemin": "lignes.elements[factureNumero={facture}].suite",
+              "egal": "CREDIT"
+            },
+            {
+              "chemin": "lignes.elements[factureNumero={facture}].prixFacture",
+              "egal": 999
+            },
+            {
+              "chemin": "lignes.elements[factureNumero={facture}].prixConvenu",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[factureNumero={facture}].sourcePrix",
+              "existe": true
+            },
+            {
+              "chemin": "indicateurs.lignesEnEcart",
+              "auMoins": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/demandes",
+            "population": "gestion-contrats",
+            "corps": {
+              "factureId": "{factureId}",
+              "denreeIds": [
+                "{denreePoulet}"
+              ],
+              "motif": "Prix facturé au-delà du prix convenu"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "nature",
+              "egal": "CREDIT"
+            },
+            {
+              "chemin": "numero",
+              "contient": "CR-"
+            }
+          ],
+          "memoriser": {
+            "demande": "id",
+            "numeroDemande": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/demandes/{demande}",
+            "population": "fournisseur"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/demandes/{demande}",
+            "population": "gestion-contrats"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "demande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[0].facteurs.prixFacture",
+              "egal": 999
+            }
+          ],
+          "memoriser": {
+            "versionDemande": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/demandes/{demande}/emission",
+            "entetes": {
+              "If-Match": "{versionDemande}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/demandes/{demande}",
+            "population": "fournisseur"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "demande.etat",
+              "egal": "EMISE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/demandes/{demande}",
+            "population": "fournisseur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionDemande": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/demandes/{demande}/reponse",
+            "population": "fournisseur",
+            "corps": {
+              "acceptee": true,
+              "montantAccepte": 999999
+            },
+            "entetes": {
+              "If-Match": "{versionDemande}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "finance.demande.montant-accepte-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/finance/demandes/{demande}/reponse",
+            "population": "fournisseur",
+            "corps": {
+              "acceptee": false,
+              "motif": "Prix révisé au contrat"
+            },
+            "entetes": {
+              "If-Match": "{versionDemande}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/demandes/{demande}",
+            "population": "gestion-contrats"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "demande.etat",
+              "egal": "REFUSEE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/ecritures?exercice={annee}&nature=AJUSTEMENT&siteId={siteCamp}&taille=100",
+            "population": "gestion-contrats"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "reference": "{numeroDemande}",
+                "source": "DEMANDE",
+                "devise": "CAD"
+              }
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "reference": "{numeroDemande}",
+                "source": "REPONSE",
+                "devise": "CAD"
+              }
+            }
+          ]
         }
       ]
     }
