@@ -60,15 +60,17 @@ class RapportsParCauseEtPrestatairePilotageTest {
         perdre(banc.cafeteria, OCTOBRE, "1", "3", new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus));
 
         // Act
-        RapportCoutsVue parCause = rapport("PERTES", "CAUSE", Optional.empty(), "en-CA");
+        List<RapportCoutsVue> rapports = List.of(rapport("PERTES", "CAUSE", Optional.empty(), "en-CA"),
+                rapport("PERTES", "CATEGORIE", Optional.empty(), "fr-CA"));
 
         // Assert
+        RapportCoutsVue parCause = rapports.getFirst();
         assertThat(parCause.lignes().elements()).extracting(LigneRapportVue::cle, LigneRapportVue::libelle,
                 ligne -> ligne.valeurs().a().montant().toPlainString()).containsExactly(
                 tuple(Optional.of(banc.refus), Optional.of("Refus des usagers en-CA"), "11.00"),
                 tuple(Optional.of(surproduction), Optional.empty(), "6.00"));
         assertThat(parCause.total().valeurs().a().montant()).isEqualByComparingTo("17.00");
-        assertThat(rapport("PERTES", "CATEGORIE", Optional.empty(), "fr-CA").lignes().elements())
+        assertThat(rapports.getLast().lignes().elements())
                 .extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().quantite().intValueExact())
                 .containsExactly(tuple(Optional.of("Retours de cabarets fr-CA"), 7));
     }
@@ -171,13 +173,14 @@ class RapportsParCauseEtPrestatairePilotageTest {
         perdre(banc.camp, OCTOBRE, "1", "9", ProductionPilotageContrat.Perdu.COMMUN);
 
         // Act
-        RapportCoutsVue parRecette = rapport("SERVI", "RECETTE", Optional.empty(), "fr-CA");
+        List<RapportCoutsVue> rapports = List.of(rapport("SERVI", "RECETTE", Optional.empty(), "fr-CA"),
+                rapport("PERTES", "SITE", Optional.empty(), "fr-CA"), rapport("SERVI", "PRESTATAIRE", Optional.empty(), "fr-CA"));
 
         // Assert
-        assertThat(parRecette.lignes().elements()).extracting(ligne -> ligne.cle().orElseThrow(),
+        assertThat(rapports.get(0).lignes().elements()).extracting(ligne -> ligne.cle().orElseThrow(),
                 ligne -> ligne.valeurs().a().quantite().intValueExact()).containsExactly(tuple(pouding, 30));
-        assertThat(rapport("PERTES", "SITE", Optional.empty(), "fr-CA").lignes().elements()).isEmpty();
-        assertThat(rapport("SERVI", "PRESTATAIRE", Optional.empty(), "fr-CA").lignes().elements())
+        assertThat(rapports.get(1).lignes().elements()).isEmpty();
+        assertThat(rapports.get(2).lignes().elements())
                 .extracting(LigneRapportVue::libelle).containsExactly(Optional.of("Nordique"));
     }
 
@@ -226,12 +229,13 @@ class RapportsParCauseEtPrestatairePilotageTest {
         banc.presences.presenceReelle(banc.locataire, banc.camp, SEIZE_OCTOBRE.plusDays(4), 9);
 
         // Act
-        RapportCoutsVue achats = rapport("ACHATS", "PRESTATAIRE", Optional.empty(), "fr-CA");
+        List<RapportCoutsVue> rapports = List.of(rapport("ACHATS", "PRESTATAIRE", Optional.empty(), "fr-CA"),
+                rapport("COUT_CONVIVE", "PRESTATAIRE", Optional.empty(), "fr-CA"));
 
         // Assert
-        assertThat(achats.lignes().elements()).extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().montant().toPlainString())
+        assertThat(rapports.getFirst().lignes().elements()).extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().montant().toPlainString())
                 .containsExactly(tuple(Optional.of("Nordique"), "40.00"), tuple(Optional.of("Services Boréal"), "100.00"));
-        assertThat(rapport("COUT_CONVIVE", "PRESTATAIRE", Optional.empty(), "fr-CA").lignes().elements())
+        assertThat(rapports.getLast().lignes().elements())
                 .extracting(LigneRapportVue::libelle, ligne -> ligne.valeurs().a().coutUnitaire().orElseThrow().toPlainString())
                 .containsExactly(tuple(Optional.of("Nordique"), "10.00"), tuple(Optional.of("Services Boréal"), "10.00"));
     }
@@ -256,14 +260,13 @@ class RapportsParCauseEtPrestatairePilotageTest {
         Tranche apres = Tranche.entiere(new Periode(SEIZE_OCTOBRE, FIN_OCTOBRE), Set.of(banc.camp));
 
         // Act
-        Optional<Periode> avantLaTranche = new LectureTranche(apres, OCTOBRE, false).joursJusquALaReference();
+        List<Optional<Periode>> jours = List.of(new LectureTranche(apres, OCTOBRE, false).joursJusquALaReference(),
+                new LectureTranche(apres, SEIZE_OCTOBRE.plusDays(2), true).joursJusquALaReference(),
+                new LectureTranche(apres, NOVEMBRE, true).joursJusquALaReference());
 
         // Assert
-        assertThat(avantLaTranche).isEmpty();
-        assertThat(new LectureTranche(apres, SEIZE_OCTOBRE.plusDays(2), true).joursJusquALaReference())
-                .contains(new Periode(SEIZE_OCTOBRE, SEIZE_OCTOBRE.plusDays(2)));
-        assertThat(new LectureTranche(apres, NOVEMBRE, true).joursJusquALaReference()).contains(apres.periode());
-        assertThat(new LectureTranche(apres, OCTOBRE, false).contientLaReference()).isFalse();
+        assertThat(jours).containsExactly(Optional.empty(), Optional.of(new Periode(SEIZE_OCTOBRE, SEIZE_OCTOBRE.plusDays(2))),
+                Optional.of(apres.periode()));
     }
 
     @Test

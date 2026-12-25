@@ -130,12 +130,12 @@ class AffectationsPrestatairesTest {
                 new AffectationPrestataire(camp, boreal, SEIZE, Optional.empty())));
 
         // Act
-        List<Tranche> aucune = affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.Aucune());
+        List<List<Tranche>> tranches = List.of(affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.Aucune()),
+                affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.DuPrestataire(boreal)));
 
         // Assert
-        assertThat(aucune).isEmpty();
-        assertThat(affectations.tranches(NOVEMBRE, Set.of(camp), new PartBudget.DuPrestataire(boreal)))
-                .extracting(Tranche::periode).containsExactly(new Periode(SEIZE, NOVEMBRE.fin()));
+        assertThat(tranches.getFirst()).isEmpty();
+        assertThat(tranches.getLast()).extracting(Tranche::periode).containsExactly(new Periode(SEIZE, NOVEMBRE.fin()));
     }
 
     @Test
