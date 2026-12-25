@@ -111,3 +111,31 @@ CROSS JOIN generate_series(1, 22) AS i
 CROSS JOIN generate_series(1, 4) AS c
 CROSS JOIN generate_series(1, 3) AS s;
 --rollback DELETE FROM menu.scenario_simulation WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+
+
+--changeset vinafood:menu:volume-006-commentaires-regles-figees context:volume
+-- Jeu « volume » (VF-90) : sur chaque cycle du volume-002 (88 par tenant de mesure), 10 commentaires par cellule (jours 1 à 10,
+-- premier type de repas fictif du volume-003) et un instantané des 5 règles du volume-003, soit 880 commentaires et 440 règles
+-- figées par tenant : les lectures du cycle et de ses contrôles se mesurent sur des tables non vides. Les cycles restent en
+-- brouillon (sans date de figement) : les routes mesurées par les plans vf07 et vf08 gardent leur comportement.
+INSERT INTO menu.commentaire_cellule (locataire_id, id, cycle_id, jour, type_repas_id, commentaire)
+SELECT l.locataire::uuid, md5(l.locataire || 'VF90-C' || i || '-' || c || '-' || d)::uuid, md5(l.locataire || 'VF07-Y' || i || '-' || c)::uuid,
+       d, md5(l.locataire || 'VF08-repas' || 1)::uuid, 'Commentaire de mesure du jour ' || d
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN generate_series(1, 22) AS i
+CROSS JOIN generate_series(1, 4) AS c
+CROSS JOIN generate_series(1, 10) AS d;
+INSERT INTO menu.regle_figee (locataire_id, id, cycle_id, regle_id, regle_version, strategie, familles, accords_premiere,
+                              accords_seconde, seuil, types_repas, types_plat, severite, type_site_id)
+SELECT r.locataire_id, md5(r.locataire_id::text || 'VF90-F' || i || '-' || c || '-' || r.strategie)::uuid,
+       md5(r.locataire_id::text || 'VF07-Y' || i || '-' || c)::uuid, r.id, r.version, r.strategie, r.familles, r.accords_premiere,
+       r.accords_seconde, r.seuil, r.types_repas, r.types_plat, r.severite, NULL
+FROM menu.regle_composition r
+CROSS JOIN generate_series(1, 22) AS i
+CROSS JOIN generate_series(1, 4) AS c
+WHERE r.locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1',
+                         '0f3c2b1a-0000-4000-8000-0000000001f2')
+  AND r.id = md5(r.locataire_id::text || 'VF08-regle' || r.strategie)::uuid;
+--rollback DELETE FROM menu.regle_figee WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+--rollback DELETE FROM menu.commentaire_cellule WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');

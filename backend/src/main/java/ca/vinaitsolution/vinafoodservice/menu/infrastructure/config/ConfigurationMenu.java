@@ -1,13 +1,16 @@
 package ca.vinaitsolution.vinafoodservice.menu.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.AppliquerScenarioGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ClasserMetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.CreerCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.CreerNouvelleVersionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderRecommandationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DefinirRegleGestionnaire;
@@ -39,6 +42,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.SitesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.StocksMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.SurplusMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.UniteDeTravailMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.VariantesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CalendrierCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ComparerScenariosGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ControlerCycleGestionnaire;
@@ -65,13 +69,14 @@ import ca.vinaitsolution.vinafoodservice.menu.application.service.CompositionMen
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Recommandeur;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.ReglesApplicables;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Simulateur;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesRecommandation;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesSimulation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.RetourValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.VariantesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalage;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalageSemaineComplete;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
@@ -93,7 +98,9 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommanda
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.SimulateurScenario;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.adaptateur.CycleMenusRepositoryAdaptateur;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CommentaireCelluleDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RegleFigeeDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -138,8 +145,9 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    LireCycleGestionnaire lireCycleGestionnaire(CycleMenusLecture lecture, MetsMenu mets, PorteeUtilisateur portee) {
-        return new LireCycleGestionnaire(lecture, mets, portee);
+    LireCycleGestionnaire lireCycleGestionnaire(CycleMenusLecture lecture, MetsMenu mets, PorteeUtilisateur portee,
+                                                AnnuaireAuteurs annuaire) {
+        return new LireCycleGestionnaire(lecture, mets, portee, annuaire);
     }
 
     @Bean
@@ -172,13 +180,20 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    CycleMenusRepositoryAdaptateur.Depots depotsCycles(CycleMenusDepot cycles, RepasCycleDepot repas) {
-        return new CycleMenusRepositoryAdaptateur.Depots(cycles, repas);
+    CycleMenusRepositoryAdaptateur.SuiviDepots suiviDepotsCycles(CommentaireCelluleDepot commentaires, RegleFigeeDepot regles) {
+        return new CycleMenusRepositoryAdaptateur.SuiviDepots(commentaires, regles);
     }
 
     @Bean
-    CycleMenusRepositoryAdaptateur.Services servicesCycles(PorteeLocataire portee, GenerateurIdentifiant generateur) {
-        return new CycleMenusRepositoryAdaptateur.Services(portee, generateur);
+    CycleMenusRepositoryAdaptateur.Depots depotsCycles(CycleMenusDepot cycles, RepasCycleDepot repas,
+                                                       CycleMenusRepositoryAdaptateur.SuiviDepots suivis) {
+        return new CycleMenusRepositoryAdaptateur.Depots(cycles, repas, suivis);
+    }
+
+    @Bean
+    CycleMenusRepositoryAdaptateur.Services servicesCycles(PorteeLocataire portee, GenerateurIdentifiant generateur,
+                                                           VerrouTransactionnel verrou) {
+        return new CycleMenusRepositoryAdaptateur.Services(portee, generateur, verrou);
     }
 
     @Bean
@@ -202,7 +217,12 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    Controles controles(ReglesLecture regles, ClassementsLecture classements, MetsMenu mets, Controles.Chiffres chiffres) {
+    ReglesApplicables reglesApplicables(ReglesLecture regles, SitesMenu sites) {
+        return new ReglesApplicables(regles, sites);
+    }
+
+    @Bean
+    Controles controles(ReglesApplicables regles, ClassementsLecture classements, MetsMenu mets, Controles.Chiffres chiffres) {
         return new Controles(regles, classements, mets, chiffres, controleCycle(registreStrategiesComposition()));
     }
 
@@ -228,8 +248,20 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    DeciderCycleGestionnaire deciderCycleGestionnaire(AccesCycle acces, Horloge horloge) {
-        return new DeciderCycleGestionnaire(acces, horloge);
+    DeciderCycleGestionnaire.Services servicesDecisionCycle(ReglesApplicables regles, ReferencesMenu references, UniteDeTravailMenu unite,
+                                                            Horloge horloge) {
+        return new DeciderCycleGestionnaire.Services(regles, new RetourValidation(references), unite, horloge);
+    }
+
+    @Bean
+    DeciderCycleGestionnaire deciderCycleGestionnaire(AccesCycle acces, DeciderCycleGestionnaire.Services services) {
+        return new DeciderCycleGestionnaire(acces, services);
+    }
+
+    @Bean
+    CreerNouvelleVersionGestionnaire creerNouvelleVersionGestionnaire(AccesCycle acces, GenerateurIdentifiant generateur,
+                                                                      Horloge horloge) {
+        return new CreerNouvelleVersionGestionnaire(acces, new CreerNouvelleVersionGestionnaire.Services(generateur, horloge));
     }
 
     @Bean
@@ -280,8 +312,9 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesLectureCycle acces, HistoriqueMenusLecture historique) {
-        return new HistoriqueCycleGestionnaire(acces, historique);
+    HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesLectureCycle acces, HistoriqueMenusLecture historique,
+                                                            AnnuaireAuteurs annuaire) {
+        return new HistoriqueCycleGestionnaire(acces, historique, annuaire);
     }
 
     /** Stratégies de recommandation offertes par le logiciel (ADR 0143) : en offrir une nouvelle, c'est l'ajouter à cette liste. */

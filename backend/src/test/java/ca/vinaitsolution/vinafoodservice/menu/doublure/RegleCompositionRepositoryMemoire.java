@@ -7,8 +7,9 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleFigee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeSiteId;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -44,8 +45,8 @@ public final class RegleCompositionRepositoryMemoire implements RegleComposition
     }
 
     @Override
-    public List<RegleAppliquee> actives(LocataireId locataire) {
-        return du(locataire).stream().filter(regle -> regle.definition().estActive()).map(RegleComposition::appliquee).toList();
+    public List<RegleFigee> enVigueur(LocataireId locataire) {
+        return du(locataire).stream().filter(regle -> regle.definition().estActive()).map(RegleComposition::figee).toList();
     }
 
     @Override
@@ -54,7 +55,8 @@ public final class RegleCompositionRepositoryMemoire implements RegleComposition
                 .sorted(Comparator.comparing((RegleComposition regle) -> regle.definition().strategie())
                         .thenComparing(regle -> regle.id().valeur()))
                 .map(regle -> new RegleVue(regle.id().valeur(), regle.definition().strategie().valeur(), regle.definition().parametres(),
-                        regle.definition().severite(), regle.definition().estActive(), regle.revision().version().numero()))
+                        regle.definition().severite(), regle.definition().estActive(), regle.revision().version().numero(),
+                        regle.definition().portee().map(TypeSiteId::valeur)))
                 .toList();
     }
 

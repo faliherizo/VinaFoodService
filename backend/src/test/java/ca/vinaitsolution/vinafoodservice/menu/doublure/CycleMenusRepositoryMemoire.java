@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.HistoriqueMenusLe
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonModifiable;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.NouvelleVersionExistante;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ModificationMenu;
@@ -21,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Doublure du port d'écriture des cycles et de leur historique ; mêmes garanties que les adaptateurs JPA (suites de contrat). Rend
@@ -33,7 +35,16 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
 
     @Override
     public void ajouter(CycleMenus cycle) {
+        if (cycle.lignee().precedente().flatMap(precedente -> suivante(cycle.locataire(), precedente)).isPresent()) {
+            throw new NouvelleVersionExistante();
+        }
         cycles.put(List.of(cycle.locataire(), cycle.id()), copie(cycle));
+    }
+
+    /** Nouvelle version d'un cycle, s'il en a une (VF-90). */
+    Optional<CycleId> suivante(LocataireId locataire, CycleId cycle) {
+        return cycles.values().stream().filter(candidat -> candidat.locataire().equals(locataire))
+                .filter(candidat -> candidat.lignee().precedente().filter(cycle::equals).isPresent()).map(CycleMenus::id).findFirst();
     }
 
     @Override
@@ -52,7 +63,7 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
             throw revision.concurrente();
         }
         cycles.replace(List.of(cycle.locataire(), cycle.id()), new CycleMenus(cycle.id(), cycle.locataire(), cycle.planification(),
-                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(), courant.menus().variantes(), new CycleMenus.Suivi(
+                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(), courant.details(), new CycleMenus.Suivi(
                         new Revision(revision.version().suivante(), revision.auteur(), revision.le()), courant.validation()))));
     }
 
@@ -85,12 +96,13 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
                 new ModificationMenuVue.Choix(modification.changement().avant().stream().map(RecetteId::valeur).toList(),
                         modification.changement().apres().stream().map(RecetteId::valeur).toList(),
                         CompositionFabrique.parMets(modification.changement().variantesAvant()),
-                        CompositionFabrique.parMets(modification.changement().variantesApres())),
+                        CompositionFabrique.parMets(modification.changement().variantesApres()),
+                        modification.changement().recommandesEcartes().stream().map(RecetteId::valeur).collect(Collectors.toSet())),
                 modification.motif().map(Motif::valeur), modification.par().sujet(), modification.le());
     }
 
     private static CycleMenus copie(CycleMenus cycle) {
         return new CycleMenus(cycle.id(), cycle.locataire(), cycle.planification(), new CycleMenus.Contenu(cycle.etat(),
-                cycle.exceptions(), cycle.repas(), cycle.menus().variantes(), new CycleMenus.Suivi(cycle.revision(), cycle.validation())));
+                cycle.exceptions(), cycle.repas(), cycle.details(), new CycleMenus.Suivi(cycle.revision(), cycle.validation())));
     }
 }

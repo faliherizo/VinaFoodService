@@ -1,13 +1,13 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
-import type { MenuGateway } from "../menu/application/port/MenuGateway";
+import type { MenuGateway, RetourCycle } from "../menu/application/port/MenuGateway";
 import {
-  VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ModificationMenu, type ParametresCout,
+  VALIDATION_VIERGE, type CommentaireCellule, type Controles, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ModificationMenu, type ParametresCout,
   type PopularitesCycle,
   type ReferencesMenu, type Regle,
-  type SaisieRegle, type SaisieRepas, type Strategie,
+  type RepasCompose, type SaisieRegle, type SaisieRepas, type Strategie,
 } from "../menu/domaine/modele/Composition";
 import {
-  estModifiable, type Calage, type Cycle, type CycleResume, type JourCalendrier, type JourneeThematique, type NouveauCycle, type PageListe,
+  estModifiable, LIGNEE_PREMIERE, type Calage, type Cycle, type CycleResume, type JourCalendrier, type JourneeThematique, type NouveauCycle, type PageListe,
   type Site,
 } from "../menu/domaine/modele/Cycle";
 import type { MenuDuJour } from "../menu/domaine/modele/MenuDuJour";
@@ -77,8 +77,18 @@ function verifierVersion(courante: number, lue: number): void {
   }
 }
 
+/** Mets recommandés que la saisie écarte (VF-90) ; les écarter sans motif est refusé comme par l'API. */
+function ecartesExigeantUnMotif(precedent: RepasCompose | undefined, saisie: SaisieRepas): readonly string[] {
+  const ecartes = (precedent?.recommandes ?? []).filter((recetteId) => !saisie.choix.includes(recetteId));
+  if (ecartes.length > 0 && saisie.motif.trim() === "") {
+    throw new ErreurApi(400, INVALIDE, [{ champ: "motif", code: "menu.repas.motif-requis" }]);
+  }
+  return ecartes;
+}
+
 function regleDe(saisie: SaisieRegle): Omit<Regle, "id" | "version"> {
   return { strategie: saisie.strategie, severite: saisie.severite, estActive: saisie.estActive,
+    typeSiteId: saisie.typeSiteId === "" ? null : saisie.typeSiteId,
     parametres: { familles: saisie.familles, accords: saisie.accords, seuil: saisie.seuil.trim() === "" ? null : Number(saisie.seuil),
       typesRepas: saisie.typesRepas, typesPlat: saisie.typesPlat } };
 }
@@ -154,7 +164,7 @@ export class MenuMemoire implements MenuGateway {
       this.valider(nouveau);
       const id = this.nouvelId();
       this.cycles.push({ id, siteId: nouveau.siteId, nom: nouveau.nom.trim(), dureeJours: Number(nouveau.dureeJours), debut: nouveau.debut,
-        etat: "BROUILLON", exceptions: [], version: 0, repas: [], validation: VALIDATION_VIERGE });
+        etat: "BROUILLON", exceptions: [], version: 0, repas: [], validation: VALIDATION_VIERGE, lignee: LIGNEE_PREMIERE });
       return id;
     });
   }
@@ -194,7 +204,7 @@ export class MenuMemoire implements MenuGateway {
   }
 
   lireReferences(): Promise<ReferencesMenu> {
-    return Promise.resolve(this.contenu.references ?? { typesRepas: [], familles: [], typesPlat: [] });
+    return Promise.resolve(this.contenu.references ?? { typesSite: [], typesRepas: [], familles: [], typesPlat: [] });
   }
 
   listerMets(typePlatId: string, page: number): Promise<PageListe<MetsClasse>> {
@@ -213,11 +223,13 @@ export class MenuMemoire implements MenuGateway {
       const autres = cycle.repas.filter((repas) => repas.jour !== saisie.jour || repas.typeRepasId !== saisie.typeRepasId);
       const choix = saisie.choix.map((idMets) => ({ id: idMets, nom: this.nomDuMets(idMets), typePlatId: null, estActif: true }));
       const variantes = choix.length === 0 ? [] : [...saisie.variantes];
+      const ecartes = ecartesExigeantUnMotif(precedent, saisie);
+      const recommandes = (precedent?.recommandes ?? []).filter((recetteId) => saisie.choix.includes(recetteId));
       this.remplacer({ ...cycle, version: cycle.version + 1,
-        repas: choix.length === 0 ? autres : [...autres, { jour: saisie.jour, typeRepasId: saisie.typeRepasId, choix, variantes }] });
+        repas: choix.length === 0 ? autres : [...autres, { jour: saisie.jour, typeRepasId: saisie.typeRepasId, choix, variantes, recommandes }] });
       this.modifications.unshift({ jour: saisie.jour, typeRepasId: saisie.typeRepasId, avant, apres: [...saisie.choix],
-        variantesAvant: precedent?.variantes ?? [], variantesApres: variantes,
-        motif: saisie.motif.trim() === "" ? null : saisie.motif.trim(), auteur: SUJET, le: "2026-12-05T14:00:00Z" });
+        variantesAvant: precedent?.variantes ?? [], variantesApres: variantes, recommandesEcartes: ecartes,
+        motif: saisie.motif.trim() === "" ? null : saisie.motif.trim(), auteur: SUJET, auteurNom: null, le: "2026-12-05T14:00:00Z" });
     });
   }
 
@@ -237,19 +249,42 @@ export class MenuMemoire implements MenuGateway {
     return this.executer(() => this.decider(id, version, null));
   }
 
-  retournerCycle(id: string, commentaire: string, version: number): Promise<void> {
+  retournerCycle(id: string, retour: RetourCycle, version: number): Promise<void> {
     return this.executer(() => {
-      if (commentaire.trim() === "" || commentaire.length > 2000) {
+      const commentaire = retour.commentaire.trim();
+      if ((commentaire === "" && retour.cellules.length === 0) || commentaire.length > 2000) {
         throw new ErreurApi(400, INVALIDE, [{ champ: "commentaire", code: "menu.cycle.commentaire-invalide" }]);
       }
-      this.decider(id, version, commentaire.trim());
+      const erreurs = retour.cellules.flatMap((cellule, rang) => [
+        ...(cellule.jour >= 1 && cellule.jour <= this.trouver(id).dureeJours ? [] : [{ champ: `commentaires[${String(rang)}].jour`,
+          code: "menu.retour.cellule-hors-cycle" }]),
+        ...(cellule.commentaire.trim() === "" ? [{ champ: `commentaires[${String(rang)}].commentaire`, code: "menu.cycle.commentaire-invalide" }]
+          : []),
+      ]);
+      if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
+      this.decider(id, version, commentaire === "" ? null : commentaire, retour.cellules);
+    });
+  }
+
+  creerNouvelleVersion(id: string): Promise<string> {
+    return this.executer(() => {
+      const cycle = this.trouver(id);
+      if (cycle.etat !== "APPROUVE") throw new ErreurApi(409, "menu.cycle.transition-invalide");
+      if (cycle.lignee.suivanteId !== null) throw new ErreurApi(409, "menu.cycle.nouvelle-version-existante");
+      const nouvelle = this.nouvelId();
+      this.remplacer({ ...cycle, lignee: { ...cycle.lignee, suivanteId: nouvelle } });
+      this.cycles.push({ ...cycle, id: nouvelle, etat: "BROUILLON", version: 0, validation: VALIDATION_VIERGE,
+        lignee: { numero: cycle.lignee.numero + 1, precedenteId: cycle.id, creeePar: SUJET, creeeParNom: null, creeeLe: "2026-12-06T14:00:00Z",
+          suivanteId: null } });
+      return nouvelle;
     });
   }
 
   lireControles(id: string): Promise<Controles> {
     return this.executer(() => {
-      this.trouver(id);
-      return this.contenu.controles ?? { date: "2026-12-05", estBloquant: false, regles: [] };
+      const cycle = this.trouver(id);
+      return { ...(this.contenu.controles ?? { date: "2026-12-05", estBloquant: false, regles: [] }),
+        reglesFigeesLe: cycle.validation.reglesFigeesLe };
     });
   }
 
@@ -420,7 +455,8 @@ export class MenuMemoire implements MenuGateway {
     const autres = cycle.repas.filter((candidat) => candidat !== repas);
     const conserves = (repas?.choix ?? []).filter((mets) => mets.id !== proposition.remplace?.recetteId);
     this.remplacer({ ...cycle, version: cycle.version + 1, repas: [...autres, { jour: proposition.jour, typeRepasId: proposition.typeRepasId,
-      variantes: (repas?.variantes ?? []).filter((variante) => variante.recetteId !== proposition.remplace?.recetteId), choix: [...conserves, { id: proposition.propose.recetteId, nom: proposition.propose.nom, typePlatId: null, estActif: true }] }] });
+      variantes: (repas?.variantes ?? []).filter((variante) => variante.recetteId !== proposition.remplace?.recetteId),
+      recommandes: [...(repas?.recommandes ?? []).filter((id) => conserves.some((mets) => mets.id === id)), proposition.propose.recetteId], choix: [...conserves, { id: proposition.propose.recetteId, nom: proposition.propose.nom, typePlatId: null, estActif: true }] }] });
   }
 
   private tracer(proposition: Proposition, decision: DecisionAPrendre, version: number): void {
@@ -431,13 +467,18 @@ export class MenuMemoire implements MenuGateway {
       decidePar: SUJET, decideLe: "2026-12-06T14:00:00Z" });
   }
 
-  private decider(id: string, version: number, commentaire: string | null): void {
+  /** Approbation (`cellules` absentes) ou retour ; l'approbation fige les règles et remplace la version précédente approuvée (VF-90). */
+  private decider(id: string, version: number, commentaire: string | null, cellules?: readonly CommentaireCellule[]): void {
     const cycle = this.trouver(id);
     verifierVersion(cycle.version, version);
     if (cycle.etat !== "EN_VALIDATION") throw new ErreurApi(409, "menu.cycle.transition-invalide");
     if (cycle.validation.soumisPar === SUJET) throw new ErreurApi(409, "menu.cycle.validation-par-l-auteur");
-    this.remplacer({ ...cycle, etat: commentaire === null ? "APPROUVE" : "RETOURNE", version: cycle.version + 1,
-      validation: { ...cycle.validation, decidePar: SUJET, decideLe: "2026-12-05T15:00:00Z", commentaire } });
+    const approuve = cellules === undefined;
+    this.remplacer({ ...cycle, etat: approuve ? "APPROUVE" : "RETOURNE", version: cycle.version + 1,
+      validation: { ...cycle.validation, decidePar: SUJET, decideLe: "2026-12-05T15:00:00Z", commentaire, commentaires: cellules ?? [],
+        reglesFigeesLe: approuve ? "2026-12-05T15:00:00Z" : null } });
+    const precedente = cycle.lignee.precedenteId === null ? undefined : this.cycle(cycle.lignee.precedenteId);
+    if (approuve && precedente?.etat === "APPROUVE") this.remplacer({ ...precedente, etat: "REMPLACE", version: precedente.version + 1 });
   }
 
   private validerChoix(choix: readonly string[]): void {

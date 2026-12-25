@@ -63,6 +63,9 @@ public class RegleCompositionJpa {
     @Column(name = "est_active", nullable = false, updatable = false)
     private boolean estActive;
 
+    @Column(name = "type_site_id", updatable = false)
+    private UUID typeSiteId;
+
     @Column(nullable = false, updatable = false)
     private long version;
 
@@ -81,8 +84,8 @@ public class RegleCompositionJpa {
                              List<UUID> typesRepas, List<UUID> typesPlat) {
     }
 
-    /** Stratégie, sévérité, activité et révision. */
-    public record Definition(String strategie, String severite, boolean estActive, Revision revision) {
+    /** Stratégie, sévérité, activité, portée (type de site, VF-90 ; absente : tous les sites) et révision. */
+    public record Definition(String strategie, String severite, boolean estActive, Optional<UUID> typeSiteId, Revision revision) {
     }
 
     /** Version, auteur et instant de la dernière écriture. */
@@ -98,6 +101,7 @@ public class RegleCompositionJpa {
         this.strategie = definition.strategie();
         this.severite = definition.severite();
         this.estActive = definition.estActive();
+        this.typeSiteId = definition.typeSiteId().orElse(null);
         this.version = definition.revision().version();
         this.modifiePar = definition.revision().modifiePar();
         this.modifieLe = definition.revision().modifieLe();
@@ -118,7 +122,7 @@ public class RegleCompositionJpa {
     }
 
     public Definition definition() {
-        return new Definition(strategie, severite, estActive, new Revision(version, modifiePar, modifieLe));
+        return new Definition(strategie, severite, estActive, Optional.ofNullable(typeSiteId), new Revision(version, modifiePar, modifieLe));
     }
 
     public Parametres parametres() {

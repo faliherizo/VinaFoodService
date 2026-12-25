@@ -2,7 +2,8 @@
   "id": "EF-27",
   "libelle": "Un choix proposé se modifie dans le cycle d'un site et la modification est tracée",
   "stories": [
-    "VF-08"
+    "VF-08",
+    "VF-90"
   ],
   "scenarios": [
     {
@@ -473,6 +474,333 @@
             {
               "chemin": "total",
               "egal": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "une nouvelle version d'un cycle approuvé reprend sa composition en brouillon, garde le lien vers la précédente et la remplace à son approbation (VF-90)",
+      "variables": {
+        "nom": "E2E-EF27 Version ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/soumission",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/approbation",
+            "population": "gestion-contrats",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/nouvelle-version",
+            "population": "gestion-contrats"
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/nouvelle-version"
+          },
+          "statut": 201,
+          "memoriser": {
+            "nouvelle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/nouvelle-version"
+          },
+          "statut": 409,
+          "texteContient": [
+            "menu.cycle.nouvelle-version-existante"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{nouvelle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignee.numero",
+              "egal": 2
+            },
+            {
+              "chemin": "lignee.precedenteId",
+              "egal": "{cycle}"
+            },
+            {
+              "chemin": "repas[0].choix[0]",
+              "egal": "{gabaritSaute}"
+            }
+          ],
+          "memoriser": {
+            "versionNouvelle": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "APPROUVE"
+            },
+            {
+              "chemin": "lignee.suivanteId",
+              "egal": "{nouvelle}"
+            },
+            {
+              "chemin": "reglesFigeesLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{nouvelle}/soumission",
+            "entetes": {
+              "If-Match": "{versionNouvelle}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "versionNouvelle": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{nouvelle}/approbation",
+            "population": "gestion-contrats",
+            "entetes": {
+              "If-Match": "{versionNouvelle}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "REMPLACE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le retour pour correction porte un commentaire par cellule, que l'auteur relit dans le cycle (VF-90)",
+      "variables": {
+        "nom": "E2E-EF27 Retour ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/soumission",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/retour",
+            "population": "gestion-contrats",
+            "corps": {
+              "commentaires": [
+                {
+                  "jour": 9,
+                  "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+                  "commentaire": "Hors cycle"
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "commentaires[0].jour"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/retour",
+            "population": "gestion-contrats",
+            "corps": {
+              "commentaires": [
+                {
+                  "jour": 1,
+                  "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+                  "commentaire": "Ajouter un plat végétarien."
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "RETOURNE"
+            },
+            {
+              "chemin": "validation.commentaires[0].jour",
+              "egal": 1
+            },
+            {
+              "chemin": "validation.commentaires[0].commentaire",
+              "egal": "Ajouter un plat végétarien."
+            },
+            {
+              "chemin": "validation.decideParNom",
+              "existe": true
             }
           ]
         }

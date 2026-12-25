@@ -18,7 +18,7 @@ function avec(...permissions: readonly string[]): ConfigurationMemoire {
 }
 
 function menu(contenu: ContenuMenu = {}): MenuMemoire {
-  return new MenuMemoire([], { references: { typesRepas: [], familles: [], typesPlat: [] }, strategies: [], regles: [], mets: [], ...contenu });
+  return new MenuMemoire([], { references: { typesSite: [], typesRepas: [], familles: [], typesPlat: [] }, strategies: [], regles: [], mets: [], ...contenu });
 }
 
 /** Doublure dont le remplacement de la stratégie répond par un conflit de version. */
@@ -78,7 +78,7 @@ describe("PageRegles — coût par convive (VF-89)", () => {
   it("annonce un conflit de version et conserve la saisie après rechargement", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute(CHEMIN, { menu: new MenuEnConflit([], { references: { typesRepas: [], familles: [], typesPlat: [] } }),
+    rendreRoute(CHEMIN, { menu: new MenuEnConflit([], { references: { typesSite: [], typesRepas: [], familles: [], typesPlat: [] } }),
       configuration: avec("menu.configurer") });
     const liste = await within(await screen.findByRole("region", { name: "Coût par convive" })).findByLabelText("Stratégie");
     await utilisateur.selectOptions(liste, "Popularité observée");
@@ -94,7 +94,7 @@ describe("PageRegles — coût par convive (VF-89)", () => {
 
   it("annonce l'échec de la lecture de la stratégie", async () => {
     // Arrange
-    const doublure = new MenuSansParametres([], { references: { typesRepas: [], familles: [], typesPlat: [] } });
+    const doublure = new MenuSansParametres([], { references: { typesSite: [], typesRepas: [], familles: [], typesPlat: [] } });
 
     // Act
     rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.configurer") });

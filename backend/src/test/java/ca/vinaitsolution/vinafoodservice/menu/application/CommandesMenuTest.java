@@ -22,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.JourneeThematiqueId
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.SitesMenuFixes;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,7 @@ class CommandesMenuTest {
 
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final UUID CAMP = UUID.randomUUID();
-    private static final SitesMenu SITES = (tenant, site) -> site.valeur().equals(CAMP);
+    private static final SitesMenu SITES = SitesMenuFixes.ouverts(CAMP);
     private static final JourneeThematiqueVue PATES = new JourneeThematiqueVue(UUID.randomUUID(), "BAR_A_PATES",
             Map.of("fr-CA", "Bar à pâtes"), true);
     private static final JourneeThematiqueVue RETIREE = new JourneeThematiqueVue(UUID.randomUUID(), "FONDUE",

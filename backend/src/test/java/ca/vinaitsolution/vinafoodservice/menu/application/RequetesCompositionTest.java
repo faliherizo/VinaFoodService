@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.menu.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
@@ -31,6 +32,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidat
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutPrevisionnelVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleLuVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.HistoriqueCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsClasseVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RapportControleVue;
@@ -78,6 +80,7 @@ class RequetesCompositionTest {
 
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final PorteeUtilisateur SANS_COUTS = permission -> "cout.lire".equals(permission) ? Optional.of(Set.of()) : Optional.empty();
+    private static final AnnuaireAuteurs SANS_NOM = (tenant, auteur) -> Optional.empty();
     private static final PorteeUtilisateur HORS_PORTEE = permission -> Optional.of(Set.of(UUID.randomUUID()));
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-02");
 
@@ -100,7 +103,7 @@ class RequetesCompositionTest {
         // Arrange
         RecetteId retire = CompositionFabrique.recette();
         composerSansValider(List.of(pate, retire));
-        LireCycleGestionnaire lecture = new LireCycleGestionnaire(new CycleMenusLectureMemoire(cycles), bottin, TOUT_LE_TENANT);
+        LireCycleGestionnaire lecture = new LireCycleGestionnaire(new CycleMenusLectureMemoire(cycles), bottin, TOUT_LE_TENANT, SANS_NOM);
 
         // Act
         Optional<CycleLuVue> lu = lecture.traiter(new LireCycleRequete(locataire, cycle.id()));
@@ -222,13 +225,13 @@ class RequetesCompositionTest {
         // Arrange
         composer(List.of(pate));
         composer(List.of(filet));
-        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), TOUT_LE_TENANT), cycles);
+        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), TOUT_LE_TENANT), cycles, SANS_NOM);
 
         // Act
-        Optional<Page<ModificationMenuVue>> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
+        Optional<HistoriqueCycleVue> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
 
         // Assert
-        assertThat(page).get().extracting(Page::elements).asInstanceOf(InstanceOfAssertFactories.list(ModificationMenuVue.class))
+        assertThat(page).get().extracting(vue -> vue.page().elements()).asInstanceOf(InstanceOfAssertFactories.list(ModificationMenuVue.class))
                 .extracting(ModificationMenuVue::choix)
                 .containsExactly(new ModificationMenuVue.Choix(List.of(pate.valeur()), List.of(filet.valeur())),
                         new ModificationMenuVue.Choix(List.of(), List.of(pate.valeur())));
@@ -238,10 +241,10 @@ class RequetesCompositionTest {
     void doitTaireLHistoriqueDUnCycleHorsPortee() {
         // Arrange
         cycles.ajouter(cycle);
-        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), HORS_PORTEE), cycles);
+        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), HORS_PORTEE), cycles, SANS_NOM);
 
         // Act
-        Optional<Page<ModificationMenuVue>> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
+        Optional<HistoriqueCycleVue> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
 
         // Assert
         assertThat(page).isEmpty();

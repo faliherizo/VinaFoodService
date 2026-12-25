@@ -42,7 +42,7 @@ public class ReglesAccesMenu implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, MENU + "/menu-du-jour").hasAuthority(CONSULTER_JOUR)
                 .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsPublies.PERMISSION_LECTURE)
                 .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission", CYCLE + "/recommandations/decisions", SIMULATIONS,
-                        SIMULATIONS + "/*/application").hasAuthority(ECRIRE)
+                        SIMULATIONS + "/*/application", CYCLE + "/nouvelle-version").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, EXCEPTION, CYCLE + "/repas").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, CYCLE + "/approbation", CYCLE + "/retour").hasAuthority(VALIDER)

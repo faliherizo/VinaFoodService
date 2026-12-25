@@ -29,6 +29,7 @@ public interface RegleCompositionDepot extends Repository<RegleCompositionJpa, R
               r.accordsSeconde = :#{#regle.parametres().accordsSeconde()}, r.seuil = :#{#regle.parametres().seuil().orElse(null)},
               r.typesRepas = :#{#regle.parametres().typesRepas()}, r.typesPlat = :#{#regle.parametres().typesPlat()},
               r.severite = :#{#regle.definition().severite()}, r.estActive = :#{#regle.definition().estActive()},
+              r.typeSiteId = :#{#regle.definition().typeSiteId().orElse(null)},
               r.version = :#{#regle.definition().revision().version()}, r.modifiePar = :#{#regle.definition().revision().modifiePar()},
               r.modifieLe = :#{#regle.definition().revision().modifieLe()}
             where r.locataireId = :#{#regle.locataireId()} and r.id = :#{#regle.id()} and r.version = :versionLue""")

@@ -29,9 +29,9 @@ function useParametresEcrits(): (regle: Regle, references: ReferencesMenu) => re
   };
 }
 
-/** Règles du tenant : stratégie, paramètres écrits, sévérité, activation et « Modifier » nommant la règle (noms accessibles distincts). */
+/** Règles du tenant : stratégie, paramètres écrits, portée (VF-90), sévérité, activation et « Modifier » nommant la règle (noms accessibles distincts). */
 export function TableauRegles({ regles, references, onModifier }: Proprietes) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ecrire = useParametresEcrits();
   return (
     <table className="tableau-empile">
@@ -39,6 +39,7 @@ export function TableauRegles({ regles, references, onModifier }: Proprietes) {
         <tr>
           <th scope="col">{t("menu.regles.colonne.strategie")}</th>
           <th scope="col">{t("menu.regles.colonne.parametres")}</th>
+          <th scope="col">{t("menu.regles.colonne.portee")}</th>
           <th scope="col">{t("menu.regles.colonne.severite")}</th>
           <th scope="col">{t("menu.regles.colonne.active")}</th>
           {onModifier !== undefined && <th scope="col">{t("menu.regles.colonne.actions")}</th>}
@@ -53,6 +54,8 @@ export function TableauRegles({ regles, references, onModifier }: Proprietes) {
               <td data-libelle={t("menu.regles.colonne.parametres")}>
                 <ul className="liste-recette">{ecrire(regle, references).map((phrase) => <li key={phrase}>{phrase}</li>)}</ul>
               </td>
+              <td data-libelle={t("menu.regles.colonne.portee")}>{regle.typeSiteId === null ? t("menu.regles.tousLesSites")
+                : libelleDe(references.typesSite, regle.typeSiteId, i18n.language)}</td>
               <td data-libelle={t("menu.regles.colonne.severite")}>{t(`menu.regles.severite.${regle.severite}`)}</td>
               <td data-libelle={t("menu.regles.colonne.active")}>{regle.estActive ? t("menu.regles.active") : t("menu.regles.inactive")}</td>
               {onModifier !== undefined && (

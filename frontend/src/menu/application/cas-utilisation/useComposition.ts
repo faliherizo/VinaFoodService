@@ -5,6 +5,7 @@ import type {
 } from "../../domaine/modele/Composition";
 import type { PageListe } from "../../domaine/modele/Cycle";
 import { clesMenu } from "../cle/clesMenu";
+import type { RetourCycle } from "../port/MenuGateway";
 import { useMenuGateway } from "./useMenuGateway";
 
 /** Types de repas, familles d'aliments et types de plat du tenant ; listes vides sans désignation. */
@@ -92,11 +93,11 @@ export function useComposerRepas(cycle: string): UseMutationResult<void, Error, 
   return useMutation({ mutationFn: ({ saisie, version }) => gateway.composerRepas(cycle, saisie, version), onSuccess: invalider });
 }
 
-/** Transition de validation sur la version lue : soumettre, approuver, ou retourner avec un commentaire. */
+/** Transition de validation sur la version lue : soumettre, approuver, ou retourner avec des commentaires (général, par cellule). */
 export type Transition =
   | { readonly nature: "soumission"; readonly version: number }
   | { readonly nature: "approbation"; readonly version: number }
-  | { readonly nature: "retour"; readonly version: number; readonly commentaire: string };
+  | { readonly nature: "retour"; readonly version: number; readonly retour: RetourCycle };
 
 export function useTransitionCycle(cycle: string): UseMutationResult<void, Error, Transition> {
   const gateway = useMenuGateway();
@@ -108,8 +109,15 @@ export function useTransitionCycle(cycle: string): UseMutationResult<void, Error
       case "approbation":
         return gateway.approuverCycle(cycle, transition.version);
       case "retour":
-        return gateway.retournerCycle(cycle, transition.commentaire, transition.version);
+        return gateway.retournerCycle(cycle, transition.retour, transition.version);
     }
   };
   return useMutation({ mutationFn: executer, onSuccess: invalider });
+}
+
+/** Crée la nouvelle version d'un cycle approuvé (VF-90) ; rend son identifiant et relit les cycles du tenant. */
+export function useCreerNouvelleVersion(cycle: string): UseMutationResult<string, Error, void> {
+  const gateway = useMenuGateway();
+  const invalider = useInvaliderCycle();
+  return useMutation({ mutationFn: () => gateway.creerNouvelleVersion(cycle), onSuccess: invalider });
 }

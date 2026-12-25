@@ -28,11 +28,14 @@ public class CycleMenusLectureAdaptateur implements CycleMenusLecture {
 
     private final CycleMenusDepot depot;
     private final RepasCycleDepot repas;
+    private final CycleMenusRepositoryAdaptateur.SuiviDepots suivis;
     private final PorteeLocataire portee;
 
-    public CycleMenusLectureAdaptateur(CycleMenusDepot depot, RepasCycleDepot repas, PorteeLocataire portee) {
+    public CycleMenusLectureAdaptateur(CycleMenusDepot depot, RepasCycleDepot repas, CycleMenusRepositoryAdaptateur.SuiviDepots suivis,
+                                       PorteeLocataire portee) {
         this.depot = depot;
         this.repas = repas;
+        this.suivis = suivis;
         this.portee = portee;
     }
 
@@ -54,7 +57,9 @@ public class CycleMenusLectureAdaptateur implements CycleMenusLecture {
     public Optional<CycleDetailVue> cycle(LocataireId locataire, CycleId cycle) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), cycle.valeur()).map(ligne -> MenuPersistanceMappeur.detail(ligne,
-                repas.findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur())));
+                repas.findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur()),
+                suivis.commentaires().findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur()),
+                depot.findByLocataireIdAndPrecedenteId(locataire.valeur(), cycle.valeur()).map(CycleMenusJpa::id)));
     }
 
     @Override
@@ -62,6 +67,7 @@ public class CycleMenusLectureAdaptateur implements CycleMenusLecture {
     public Optional<MenusDuCycleVue> menus(LocataireId locataire, CycleId cycle) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), cycle.valeur()).map(ligne -> MenuPersistanceMappeur.menus(ligne,
-                repas.findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur())));
+                repas.findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur()),
+                suivis.regles().findByLocataireIdAndCycleIdOrderByRegleIdAsc(locataire.valeur(), cycle.valeur())));
     }
 }

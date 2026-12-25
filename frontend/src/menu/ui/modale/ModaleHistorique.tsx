@@ -7,7 +7,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useModifications } from "../../application/cas-utilisation/useComposition";
 import type { ReferencesMenu } from "../../domaine/modele/Composition";
 import type { Cycle } from "../../domaine/modele/Cycle";
-import { libelleDe } from "../../domaine/regle/composition";
+import { libelleDe, nomDeLaPersonne } from "../../domaine/regle/composition";
 
 interface Proprietes {
   readonly cycle: Cycle;
@@ -22,7 +22,8 @@ function instant(iso: string, langue: string): string {
 }
 
 /**
- * Historique des remplacements de repas (EF-27), du plus récent au plus ancien : repas, choix avant et après, motif, auteur, instant.
+ * Historique des remplacements de repas (EF-27), du plus récent au plus ancien : repas, choix avant et après, mets recommandés écartés,
+ * motif, auteur (son nom affiché, VF-90), instant.
  * Un mets qui n'est plus servi dans le cycle n'a pas de nom connu : il est dit « retiré du cycle ».
  */
 export function ModaleHistorique({ cycle, references, noms, onFermer }: Proprietes) {
@@ -44,8 +45,12 @@ export function ModaleHistorique({ cycle, references, noms, onFermer }: Propriet
                   repas: libelleDe(references.typesRepas, modification.typeRepasId, i18n.language) })}</strong></p>
                 <p>{t("menu.historique.avant", { mets: liste(modification.avant) })}</p>
                 <p>{t("menu.historique.apres", { mets: liste(modification.apres) })}</p>
+                {modification.recommandesEcartes.length > 0 && (
+                  <p>{t("menu.historique.ecartes", { mets: liste(modification.recommandesEcartes) })}</p>
+                )}
                 {modification.motif !== null && <p>{t("menu.historique.motif", { motif: modification.motif })}</p>}
-                <p>{t("menu.historique.auteur", { auteur: modification.auteur, instant: instant(modification.le, i18n.language) })}</p>
+                <p>{t("menu.historique.auteur", { auteur: nomDeLaPersonne(modification.auteur, modification.auteurNom),
+                  instant: instant(modification.le, i18n.language) })}</p>
               </li>
             ))}
           </ol>

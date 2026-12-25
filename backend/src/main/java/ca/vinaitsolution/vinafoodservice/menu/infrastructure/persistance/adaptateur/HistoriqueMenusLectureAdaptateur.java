@@ -14,6 +14,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
+
 /** Historique des remplacements de repas : pagination en base, du plus récent au plus ancien. */
 @Component
 public class HistoriqueMenusLectureAdaptateur implements HistoriqueMenusLecture {
@@ -40,7 +42,8 @@ public class HistoriqueMenusLectureAdaptateur implements HistoriqueMenusLecture 
         ModificationMenuJpa.Changement changement = ligne.changement();
         ModificationMenuJpa.Variantes variantes = ligne.variantes();
         return new ModificationMenuVue(ligne.jour(), ligne.typeRepasId(), new ModificationMenuVue.Choix(changement.avant(),
-                changement.apres(), MenuPersistanceMappeur.parMets(variantes.avant()), MenuPersistanceMappeur.parMets(variantes.apres())),
+                changement.apres(), MenuPersistanceMappeur.parMets(variantes.avant()), MenuPersistanceMappeur.parMets(variantes.apres()),
+                Set.copyOf(changement.recommandesEcartes())),
                 changement.motif(), changement.auteur(), changement.le());
     }
 }

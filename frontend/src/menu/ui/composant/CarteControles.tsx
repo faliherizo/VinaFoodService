@@ -57,13 +57,19 @@ function ElementViolation({ violation, references, noms, onAller }: ProprietesVi
   );
 }
 
-/** Carte « Contrôles du cycle » (EF-20 à EF-22) : chaque règle active, son résultat écrit et l'emplacement de ses violations. */
+/**
+ * Carte « Contrôles du cycle » (EF-20 à EF-22) : chaque règle appliquée, son résultat écrit et l'emplacement de ses violations ; elle
+ * dit si ce sont les règles actives de son site ou celles figées à son approbation (VF-90).
+ */
 export function CarteControles({ controles, references, noms, onAller }: Proprietes) {
   const { t, i18n } = useTranslation();
   return (
     <section aria-labelledby="titre-controles">
       <h2 id="titre-controles">{t("menu.controles.titre")}</h2>
       <p>{controles.estBloquant ? t("menu.controles.bloquant") : t("menu.controles.soumissible")}</p>
+      <p>{controles.reglesFigeesLe === null ? t("menu.controles.reglesActives")
+        : t("menu.controles.reglesFigees", { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" })
+          .format(new Date(controles.reglesFigeesLe)) })}</p>
       {controles.regles.length === 0 ? <p>{t("menu.controles.aucuneRegle")}</p> : (
         <ul className="liste-controles">
           {controles.regles.map((regle) => (

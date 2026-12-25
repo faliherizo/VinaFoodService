@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -22,8 +23,17 @@ import java.util.UUID;
 public record DefinirRegleCommande(LocataireId locataire, Optional<RegleId> regle, Saisie saisie, VersionAgregat versionLue,
                                    Acteur auteur) {
 
-    /** Règle saisie ; la sévérité est un texte, validé. */
-    public record Saisie(String strategie, Parametres parametres, String severite, boolean estActive) {
+    /** Règle saisie ; la sévérité est un texte, validé ; la portée est un type de site du tenant (VF-90 ; absente : tous les sites). */
+    public record Saisie(String strategie, Parametres parametres, String severite, boolean estActive, Optional<UUID> typeSiteId) {
+
+        public Saisie {
+            Objects.requireNonNull(typeSiteId, "typeSiteId");
+        }
+
+        /** Règle saisie pour tous les sites. */
+        public Saisie(String strategie, Parametres parametres, String severite, boolean estActive) {
+            this(strategie, parametres, severite, estActive, Optional.empty());
+        }
     }
 
     /**

@@ -10,7 +10,8 @@
 - EF-05 — VF-88
 - EF-08 — VF-88
 - EF-34 — VF-58
-- EF-39 — VF-58
+- EF-39 — VF-58, VF-91
+- EF-41 — VF-91
 - EF-43 — VF-21, VF-41, VF-44, VF-46, VF-60, VF-84
 - EF-47 — VF-41, VF-84
 - EF-51 — VF-22, VF-41, VF-44, VF-45, VF-48, VF-52, VF-75

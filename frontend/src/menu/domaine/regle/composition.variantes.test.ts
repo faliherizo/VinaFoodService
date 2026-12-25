@@ -5,7 +5,7 @@ import { coutDuChoix, remplacements, varianteDe, variantesSaisies } from "./comp
 const GABARIT: GabaritMets = { recetteId: "saute", version: 2, composantes: [
   { rang: 1, prevue: { id: "lait", nom: "Lait" }, substituts: [{ id: "soya", nom: "Boisson de soya" }, { id: "avoine", nom: null }] },
   { rang: 3, prevue: { id: "farine", nom: "Farine" }, substituts: [{ id: "riz", nom: "Farine de riz" }] }] };
-const REPAS: RepasCompose = { jour: 1, typeRepasId: "diner", choix: [], variantes: [
+const REPAS: RepasCompose = { jour: 1, typeRepasId: "diner", choix: [], recommandes: [], variantes: [
   { recetteId: "soupe", substitutions: [] }, { recetteId: "saute", substitutions: [{ rang: 1, denreeId: "soya" }] }] };
 const COUT: CoutPrevisionnel = { date: "2026-12-05", regle: "popularite-observee", cout: 4, estPartiel: false, moyenneParJour: 4,
   facteurs: { strategie: "popularite-observee", repasParPopularite: 1, repasPartsEgales: 0 }, metsIncomplets: [],

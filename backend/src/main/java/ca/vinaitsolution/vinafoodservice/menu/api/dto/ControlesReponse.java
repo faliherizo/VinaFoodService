@@ -1,11 +1,16 @@
 package ca.vinaitsolution.vinafoodservice.menu.api.dto;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/** Contrôle d'un cycle à la date des prix : chaque règle active, son statut et ses violations expliquées par leurs facteurs. */
-public record ControlesReponse(LocalDate date, boolean estBloquant, List<Regle> regles) {
+/**
+ * Contrôle d'un cycle à la date des prix : chaque règle appliquée, son statut et ses violations expliquées par leurs facteurs. Les
+ * règles sont celles figées à l'approbation du cycle ({@code reglesFigeesLe}, VF-90), sinon les règles actives qui visent son site
+ * ({@code reglesFigeesLe} nul).
+ */
+public record ControlesReponse(LocalDate date, boolean estBloquant, List<Regle> regles, Instant reglesFigeesLe) {
 
     /**
      * Résultat d'une règle : {@code CONFORME}, {@code NON_CONFORME} ou {@code STRATEGIE_INDISPONIBLE} (stratégie que le logiciel

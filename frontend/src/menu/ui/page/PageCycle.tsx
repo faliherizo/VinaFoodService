@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import {
-  useControles, useCoutPrevisionnel, usePopularites, useReferencesComposition, useTransitionCycle,
+  useControles, useCoutPrevisionnel, useCreerNouvelleVersion, usePopularites, useReferencesComposition, useTransitionCycle,
 } from "../../application/cas-utilisation/useComposition";
 import { useCycle } from "../../application/cas-utilisation/useCycles";
 import { useSites } from "../../application/cas-utilisation/useReferencesMenu";
 import type { ReferenceMenu, ReferencesMenu } from "../../domaine/modele/Composition";
-import { estModifiable, nomDuSite, type Cycle } from "../../domaine/modele/Cycle";
+import { estModifiable, nomDuSite, recoitUneNouvelleVersion, type Cycle } from "../../domaine/modele/Cycle";
 import {
-  celluleId, fenetre, joursAffiches, LARGEUR_COUTS_PAR_PLAT, nomsDesMets, premierJourAffichant, typesAffiches,
+  celluleId, fenetre, joursAffiches, LARGEUR_COUTS_PAR_PLAT, nomDeLaPersonne, nomsDesMets, premierJourAffichant, typesAffiches,
 } from "../../domaine/regle/composition";
 import { CarteControles } from "../composant/CarteControles";
 import { CarteCoutPrevisionnel } from "../composant/CarteCoutPrevisionnel";
@@ -54,7 +54,36 @@ function ErreurTransition({ erreur, enRechargement, onRecharger }: { readonly er
   return <AlerteErreur erreur={erreur} />;
 }
 
-/** En-tête : site, durée, premier jour, version, état écrit, et la dernière soumission ou décision. */
+/** Instant lisible dans la langue de l'interface. */
+function instant(iso: string, langue: string): string {
+  return new Intl.DateTimeFormat(langue, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+}
+
+/**
+ * Lignée des versions (VF-90) : numéro de la version, lien vers la précédente (qui l'a créée et quand) et vers la nouvelle version qui
+ * la suit ; rien pour une première version sans suivante.
+ */
+function LigneeDuCycle({ cycle }: { readonly cycle: Cycle }) {
+  const { t, i18n } = useTranslation();
+  const lignee = cycle.lignee;
+  if (lignee.precedenteId === null && lignee.suivanteId === null) return null;
+  return (
+    <div className="bandeau-version">
+      <p>{t("menu.lignee.numero", { numero: lignee.numero })}</p>
+      {lignee.precedenteId !== null && <Link to={`/planification/cycles/${lignee.precedenteId}`}>{t("menu.lignee.precedente")}</Link>}
+      {lignee.creeePar !== null && lignee.creeeLe !== null && (
+        <span>{t("menu.lignee.creeePar", { auteur: nomDeLaPersonne(lignee.creeePar, lignee.creeeParNom),
+          instant: instant(lignee.creeeLe, i18n.language) })}</span>
+      )}
+      {lignee.suivanteId !== null && <Link to={`/planification/cycles/${lignee.suivanteId}`}>{t("menu.lignee.suivante")}</Link>}
+    </div>
+  );
+}
+
+/**
+ * En-tête : site, durée, premier jour, version, état écrit, lignée des versions, la dernière soumission ou décision (noms affichés,
+ * VF-90), le commentaire général d'un retour, et si les contrôles lisent les règles figées à l'approbation.
+ */
 function EnteteCycle({ cycle }: { readonly cycle: Cycle }) {
   const { t, i18n } = useTranslation();
   const sites = useSites().data ?? [];
@@ -66,8 +95,11 @@ function EnteteCycle({ cycle }: { readonly cycle: Cycle }) {
           debut: formaterDateCivile(cycle.debut, i18n.language), version: cycle.version })}</span>
         <span className="pastille">{t(`menu.etat.${cycle.etat}`)}</span>
       </p>
-      {validation.soumisPar !== null && <p>{t("menu.cycle.soumisPar", { auteur: validation.soumisPar })}</p>}
-      {validation.decidePar !== null && <p>{t("menu.cycle.decidePar", { auteur: validation.decidePar })}</p>}
+      <LigneeDuCycle cycle={cycle} />
+      {validation.soumisPar !== null && <p>{t("menu.cycle.soumisPar", { auteur: nomDeLaPersonne(validation.soumisPar, validation.soumisParNom) })}</p>}
+      {validation.decidePar !== null && <p>{t("menu.cycle.decidePar", { auteur: nomDeLaPersonne(validation.decidePar, validation.decideParNom) })}</p>}
+      {validation.commentaires.length > 0 && <p>{t("menu.cycle.commentairesCellules", { count: validation.commentaires.length })}</p>}
+      {validation.reglesFigeesLe !== null && <p>{t("menu.cycle.reglesFigees", { instant: instant(validation.reglesFigeesLe, i18n.language) })}</p>}
       {validation.commentaire !== null && (
         <div className="bandeau-version">
           <p>{t("menu.cycle.commentaireRetour")}</p>
@@ -82,12 +114,19 @@ interface ProprietesCommandes extends ProprietesCycle {
   readonly onOuvrir: (modale: Modale) => void;
 }
 
-/** Commandes selon l'état et les permissions : soumettre (brouillon, retourné), approuver ou retourner (en validation), historique. */
+/**
+ * Commandes selon l'état et les permissions : soumettre (brouillon, retourné), approuver ou retourner (en validation), créer la
+ * nouvelle version d'un cycle approuvé (VF-90 : l'écran passe à elle), historique.
+ */
 function CommandesCycle({ cycle, permissions, enRechargement, onRecharger, onOuvrir }: ProprietesCommandes) {
   const { t } = useTranslation();
+  const naviguer = useNavigate();
   const transition = useTransitionCycle(cycle.id);
+  const nouvelleVersion = useCreerNouvelleVersion(cycle.id);
   const seSoumet = permissions.peutEcrire && estModifiable(cycle);
   const seDecide = permissions.peutValider && cycle.etat === "EN_VALIDATION";
+  const seReprend = permissions.peutEcrire && recoitUneNouvelleVersion(cycle);
+  const creer = () => nouvelleVersion.mutate(undefined, { onSuccess: (id) => { void naviguer(`/planification/cycles/${id}`); } });
   return (
     <>
       <div className="actions commandes-recette">
@@ -104,11 +143,17 @@ function CommandesCycle({ cycle, permissions, enRechargement, onRecharger, onOuv
           </button>
         )}
         {seDecide && <button type="button" onClick={() => onOuvrir({ nature: "retour" })}>{t("menu.cycle.retourner")}</button>}
+        {seReprend && (
+          <button type="button" className="principal" disabled={nouvelleVersion.isPending} onClick={creer}>
+            {t("menu.cycle.nouvelleVersion")}
+          </button>
+        )}
         <button type="button" onClick={() => onOuvrir({ nature: "historique" })}>{t("menu.cycle.historique")}</button>
       </div>
       {transition.error !== null && (
         <ErreurTransition erreur={transition.error} enRechargement={enRechargement} onRecharger={() => { onRecharger(); transition.reset(); }} />
       )}
+      {nouvelleVersion.error !== null && <AlerteErreur erreur={nouvelleVersion.error} />}
     </>
   );
 }
@@ -129,7 +174,7 @@ function ModaleCourante({ modale, cycle, references, noms, enRechargement, onRec
     case "historique":
       return <ModaleHistorique cycle={cycle} references={references} noms={noms} onFermer={onFermer} />;
     case "retour":
-      return <ModaleRetour cycle={cycle} onFermer={onFermer} />;
+      return <ModaleRetour cycle={cycle} typesRepas={references.typesRepas} onFermer={onFermer} />;
   }
 }
 
@@ -236,7 +281,7 @@ function ContenuCycle({ cycle, permissions, enRechargement, onRecharger }: Propr
   const [focus, setFocus] = useState<string | null>(null);
   const references = useReferencesComposition();
   const fenetreJours = useFenetreJours(cycle.dureeJours);
-  const refs: ReferencesMenu = references.data ?? { typesRepas: [], familles: [], typesPlat: [] };
+  const refs: ReferencesMenu = references.data ?? { typesRepas: [], familles: [], typesPlat: [], typesSite: [] };
   const aller = (jour: number, typeRepasId: string) => {
     fenetreJours.afficher(premierJourAffichant(jour, fenetreJours.nombre));
     setFocus(celluleId(jour, typeRepasId));

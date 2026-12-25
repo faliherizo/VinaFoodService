@@ -6,7 +6,7 @@ import {
   VALIDATION_VIERGE, type CoutPrevisionnel, type GabaritMets, type MetsClasse, type ReferenceMenu, type ReferencesMenu, type RepasCompose,
   type SaisieRepas,
 } from "../../domaine/modele/Composition";
-import type { Cycle, Site } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle, type Site } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { MenuMemoire, type ContenuMenu } from "../../../test/MenuMemoire";
@@ -15,17 +15,17 @@ import { rendreRoute } from "../../../test/rendu";
 const CHEMIN = "/planification/cycles/c-hiver";
 const CAMP: Site = { id: "s-camp", code: "CAMP-NORD", nom: "Camp Nord", estActif: true };
 const DINER: ReferenceMenu = { id: "t-diner", code: "DINER", libelles: { "fr-CA": "Dîner", "en-CA": "Lunch" }, estEnVigueur: true };
-const REFERENCES: ReferencesMenu = { typesRepas: [DINER], typesPlat: [], familles: [] };
+const REFERENCES: ReferencesMenu = { typesSite: [], typesRepas: [DINER], typesPlat: [], familles: [] };
 const METS: readonly MetsClasse[] = [
   { id: "m-saute", nom: "Sauté de protéines", typePlatId: null, familles: [], version: 0 },
   { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, familles: [], version: 0 },
   { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, familles: [], version: 0 }];
-const DINER_JOUR_1: RepasCompose = { jour: 1, typeRepasId: "t-diner", choix: [
+const DINER_JOUR_1: RepasCompose = { jour: 1, recommandes: [], typeRepasId: "t-diner", choix: [
   { id: "m-saute", nom: "Sauté de protéines", typePlatId: null, estActif: true },
   { id: "m-soupe", nom: "Soupe aux pois", typePlatId: null, estActif: true },
   { id: "m-tarte", nom: "Tarte au sucre", typePlatId: null, estActif: true }],
 variantes: [{ recetteId: "m-saute", substitutions: [{ rang: 1, denreeId: "d-soya" }] }] };
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 7, debut: "2027-01-04", etat: "BROUILLON",
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 7, debut: "2027-01-04", etat: "BROUILLON",
   exceptions: [], version: 2, validation: VALIDATION_VIERGE, repas: [DINER_JOUR_1] };
 const GABARIT: GabaritMets = { recetteId: "m-saute", version: 3, composantes: [
   { rang: 1, prevue: { id: "d-lait", nom: "Lait" }, substituts: [{ id: "d-soya", nom: "Boisson de soya" }, { id: "d-avoine", nom: null }] },

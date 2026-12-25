@@ -36,6 +36,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RapportControle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ResultatRegle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Retour;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
@@ -534,7 +535,7 @@ class ValeursCompositionTest {
     void doitOublierLaDecisionPrecedenteALaSoumission() {
         // Arrange
         Validation decidee = Validation.soumise(CompositionFabrique.CHEF, Instant.EPOCH)
-                .decidee(CompositionFabrique.CONTRATS, Instant.EPOCH, Optional.of(new Commentaire("À revoir")));
+                .retournee(new Acte(CompositionFabrique.CONTRATS, Instant.EPOCH), Retour.general(new Commentaire("À revoir")));
 
         // Act
         Validation soumise = Validation.soumise(new Acteur("autre-chef"), CompositionFabrique.MAINTENANT);

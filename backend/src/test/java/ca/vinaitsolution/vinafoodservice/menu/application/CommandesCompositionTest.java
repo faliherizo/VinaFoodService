@@ -63,11 +63,11 @@ class CommandesCompositionTest {
     private final RecetteId pate = bottin.mets("Pâté chinois", null);
     private final RecetteId soupe = bottin.mets("Soupe aux pois", null);
     private final AccesCycle acces = new AccesCycle(cycles, TOUT_LE_TENANT);
-    private final Controles controles = ApplicationComposition.controles(new RegleCompositionRepositoryMemoire(),
-            new ClassementMetsRepositoryMemoire(), bottin);
+    private final RegleCompositionRepositoryMemoire regles = new RegleCompositionRepositoryMemoire();
+    private final Controles controles = ApplicationComposition.controles(regles, new ClassementMetsRepositoryMemoire(), bottin);
     private final ComposerRepasGestionnaire composition = new ComposerRepasGestionnaire(acces, new RepasValidation(bottin, bottin, new VariantesValidation(bottin)), horloge);
     private final SoumettreCycleGestionnaire soumission = new SoumettreCycleGestionnaire(acces, controles, horloge);
-    private final DeciderCycleGestionnaire decision = new DeciderCycleGestionnaire(acces, horloge);
+    private final DeciderCycleGestionnaire decision = ApplicationComposition.decision(acces, regles, bottin, horloge);
     private final CycleMenus cycle = MenuFabrique.brouillon(locataire, MenuFabrique.site(), 7, "2026-11-02");
 
     @Test
@@ -260,8 +260,8 @@ class CommandesCompositionTest {
     void doitTaireAuValidateurUnCycleHorsDeSaPortee() {
         // Arrange
         soumettre();
-        DeciderCycleGestionnaire horsPortee = new DeciderCycleGestionnaire(new AccesCycle(cycles,
-                permission -> "menu.valider".equals(permission) ? Optional.of(Set.of()) : Optional.empty()), horloge);
+        DeciderCycleGestionnaire horsPortee = ApplicationComposition.decision(new AccesCycle(cycles,
+                permission -> "menu.valider".equals(permission) ? Optional.of(Set.of()) : Optional.empty()), regles, bottin, horloge);
         DeciderCycleCommande commande = new DeciderCycleCommande(locataire, cycle.id(), DeciderCycleCommande.Decision.approbation(),
                 new VersionAgregat(2), CompositionFabrique.CONTRATS);
 

@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.menu.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.AnnuaireAuteurs;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
@@ -35,6 +36,7 @@ import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusLectureMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.SitesMenuFixes;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,9 +56,10 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Lectures des cycles : calendrier, durée proposée, liste, détail, journées thématiques (VF-07b, CA-8 à CA-11). */
 class RequetesMenuTest {
 
+    private static final AnnuaireAuteurs SANS_NOM = (tenant, auteur) -> Optional.empty();
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final UUID CAMP = UUID.randomUUID();
-    private static final SitesMenu SITES = (tenant, site) -> site.valeur().equals(CAMP);
+    private static final SitesMenu SITES = SitesMenuFixes.ouverts(CAMP);
     private static final LocalDate DEBUT = LocalDate.parse("2026-11-02");
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -265,7 +268,7 @@ class RequetesMenuTest {
     void doitNeLireQueLesCyclesDeLaPortee() {
         // Arrange
         CycleMenus cycle = cycle();
-        LireCycleGestionnaire horsPortee = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), permission -> Optional.of(Set.of(UUID.randomUUID())));
+        LireCycleGestionnaire horsPortee = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), permission -> Optional.of(Set.of(UUID.randomUUID())), SANS_NOM);
 
         // Act
         Optional<CycleLuVue> lu = horsPortee.traiter(new LireCycleRequete(locataire, cycle.id()));
@@ -278,7 +281,7 @@ class RequetesMenuTest {
     void doitLireUnCycleDeLaPortee() {
         // Arrange
         CycleMenus cycle = cycle();
-        LireCycleGestionnaire lireCycle = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), TOUT_LE_TENANT);
+        LireCycleGestionnaire lireCycle = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), TOUT_LE_TENANT, SANS_NOM);
 
         // Act
         Optional<CycleLuVue> lu = lireCycle.traiter(new LireCycleRequete(locataire, cycle.id()));

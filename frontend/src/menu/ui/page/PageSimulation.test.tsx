@@ -8,12 +8,12 @@ import { MenuMemoire } from "../../../test/MenuMemoire";
 import type { ContenuSimulations } from "../../../test/SimulationsMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { VALIDATION_VIERGE, type MetsClasse } from "../../domaine/modele/Composition";
-import type { Cycle } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle } from "../../domaine/modele/Cycle";
 import type { DemandeSimulation, ScenarioResume } from "../../domaine/modele/Simulation";
 
 const CHEMIN = "/planification/recommandations";
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
-  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], jour: 3, typeRepasId: "t-souper",
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
+  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], recommandes: [], jour: 3, typeRepasId: "t-souper",
     choix: [{ id: "m-saute", nom: "Sauté", typePlatId: null, estActif: true }] }] };
 const APPROUVE: Cycle = { ...HIVER, id: "c-ete", nom: "Cycle été", etat: "APPROUVE" };
 const BOTTIN: readonly MetsClasse[] = Array.from({ length: 12 }, (_, rang) => ({ id: `m-${String(rang + 1)}`,

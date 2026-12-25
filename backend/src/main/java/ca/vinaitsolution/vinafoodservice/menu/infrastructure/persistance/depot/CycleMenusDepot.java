@@ -20,6 +20,9 @@ public interface CycleMenusDepot extends Repository<CycleMenusJpa, UUID> {
 
     Optional<CycleMenusJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
+    /** Nouvelle version d'un cycle (au plus une : contrainte {@code cycle_menus_precedente_uk}, VF-90). */
+    Optional<CycleMenusJpa> findByLocataireIdAndPrecedenteId(UUID locataireId, UUID precedenteId);
+
     Page<CycleMenusJpa> findByLocataireIdOrderByDebutDescIdAsc(UUID locataireId, Pageable page);
 
     /** Cycles d'un site dans un état, commencés au plus tard ce jour, du plus récent au plus ancien début (au plus 20 : VF-09). */
@@ -45,7 +48,8 @@ public interface CycleMenusDepot extends Repository<CycleMenusJpa, UUID> {
               c.soumisLe = :#{#cycle.suivi().soumission().orElse(null)?.le()},
               c.decidePar = :#{#cycle.suivi().decision().orElse(null)?.par()},
               c.decideLe = :#{#cycle.suivi().decision().orElse(null)?.le()},
-              c.commentaireRetour = :#{#cycle.suivi().commentaireRetour().orElse(null)}
+              c.commentaireRetour = :#{#cycle.suivi().commentaireRetour().orElse(null)},
+              c.reglesFigeesLe = :#{#cycle.suivi().reglesFigeesLe().orElse(null)}
             where c.locataireId = :#{#cycle.locataireId()} and c.id = :#{#cycle.id()} and c.version = :versionLue""")
     int enregistrerSuivi(@Param("cycle") CycleMenusJpa cycle, @Param("versionLue") long versionLue);
 

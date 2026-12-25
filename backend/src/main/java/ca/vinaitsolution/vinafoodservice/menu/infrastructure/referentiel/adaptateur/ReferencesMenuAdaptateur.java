@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Referenti
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ReferenceMenuVue;
+import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesSitePublies;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.ValeursCatalogue;
@@ -14,7 +15,8 @@ import java.util.List;
 /**
  * Couche anticorruption vers les ports publiés : types de repas et familles d'aliments des catalogues que le tenant a désignés pour
  * les rôles du menu ({@value ReferencesMenu#ROLE_TYPES_REPAS}, {@value ReferencesMenu#ROLE_FAMILLES}) ; types de plat du bottin, tels
- * que le module recette les publie. Aucun nom de catalogue n'est connu du logiciel (ADR 0005).
+ * que le module recette les publie ; types de site, tels que le module organisation les publie (VF-90). Aucun nom de catalogue n'est
+ * connu du logiciel (ADR 0005).
  */
 @Component
 public class ReferencesMenuAdaptateur implements ReferencesMenu {
@@ -22,11 +24,14 @@ public class ReferencesMenuAdaptateur implements ReferencesMenu {
     private final DesignationsCatalogues designations;
     private final ValeursCatalogue valeurs;
     private final ReferencesRecette recette;
+    private final TypesSitePublies structure;
 
-    public ReferencesMenuAdaptateur(DesignationsCatalogues designations, ValeursCatalogue valeurs, ReferencesRecette recette) {
+    public ReferencesMenuAdaptateur(DesignationsCatalogues designations, ValeursCatalogue valeurs, ReferencesRecette recette,
+                                    TypesSitePublies structure) {
         this.designations = designations;
         this.valeurs = valeurs;
         this.recette = recette;
+        this.structure = structure;
     }
 
     @Override
@@ -37,6 +42,8 @@ public class ReferencesMenuAdaptateur implements ReferencesMenu {
             case FAMILLES -> designees(locataire, ROLE_FAMILLES);
             case TYPES_PLAT -> recette.valeurs(locataire, ReferencesRecette.Usage.TYPES_PLAT).stream()
                     .map(valeur -> new ReferenceMenuVue(valeur.id(), valeur.code(), valeur.libelles(), valeur.estEnVigueur())).toList();
+            case TYPES_SITE -> structure.typesSite(locataire).stream()
+                    .map(type -> new ReferenceMenuVue(type.id(), type.code(), type.libelles(), type.estEnVigueur())).toList();
         };
     }
 

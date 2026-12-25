@@ -13,12 +13,16 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Lignee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ReglesFigees;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Doublure de lecture des cycles, sur les cycles de la doublure d'écriture ; mêmes garanties que l'adaptateur (suite de contrat). */
 public final class CycleMenusLectureMemoire implements CycleMenusLecture {
@@ -47,13 +51,26 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
                 .sorted(Comparator.comparingInt(JourneeExceptionVue::jour)).toList(), trouve.revision().version().numero(),
                 trouve.repas().entrySet().stream().map(repas -> new CycleDetailVue.RepasVue(repas.getKey().jour(),
                         repas.getKey().typeRepas().valeur(), repas.getValue().stream().map(RecetteId::valeur).toList(),
-                        CompositionFabrique.parMets(trouve.variantes(repas.getKey())))).toList(),
-                validation(trouve.validation())));
+                        CompositionFabrique.parMets(trouve.variantes(repas.getKey())),
+                        trouve.recommandes(repas.getKey()).stream().map(RecetteId::valeur).collect(Collectors.toSet()))).toList(),
+                validation(trouve.validation()), suivi(trouve, cycles.suivante(locataire, cycle))));
     }
 
     @Override
     public Optional<MenusDuCycleVue> menus(LocataireId locataire, CycleId cycle) {
-        return cycles.charger(locataire, cycle).map(trouve -> new MenusDuCycleVue(trouve.site(), trouve.menus(), trouve.planification().debut()));
+        return cycles.charger(locataire, cycle).map(trouve -> new MenusDuCycleVue(trouve.site(), trouve.menus(), trouve.planification().debut(),
+                trouve.validation().reglesFigees()));
+    }
+
+    private static CycleDetailVue.SuiviVue suivi(CycleMenus cycle, Optional<CycleId> suivante) {
+        Lignee lignee = cycle.lignee();
+        return new CycleDetailVue.SuiviVue(new CycleDetailVue.LigneeVue(lignee.numero(), lignee.precedente().map(CycleId::valeur),
+                lignee.derivation().map(derivation -> derivation.acte().par().sujet()),
+                lignee.derivation().map(derivation -> derivation.acte().le()), suivante.map(CycleId::valeur)),
+                cycle.validation().cellules().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                        .map(cellule -> new CycleDetailVue.CommentaireCelluleVue(cellule.getKey().jour(),
+                                cellule.getKey().typeRepas().valeur(), cellule.getValue().valeur())).toList(),
+                cycle.validation().reglesFigees().map(ReglesFigees::le));
     }
 
     private static CycleDetailVue.ValidationVue validation(Validation validation) {
@@ -64,6 +81,6 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
 
     private static CycleVue vue(CycleMenus cycle) {
         return new CycleVue(cycle.id().valeur(), cycle.site().valeur(), cycle.planification().nom().valeur(),
-                cycle.planification().duree().jours(), cycle.planification().debut(), cycle.etat().name());
+                cycle.planification().duree().jours(), cycle.planification().debut(), cycle.etat().name(), cycle.lignee().numero());
     }
 }

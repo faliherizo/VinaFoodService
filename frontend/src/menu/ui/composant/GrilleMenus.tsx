@@ -2,7 +2,9 @@ import { useTranslation } from "react-i18next";
 import { useVariantesMets } from "../../application/cas-utilisation/useComposition";
 import type { Controles, CoutChoix, CoutPrevisionnel, PopularitesCycle, ReferenceMenu, RepasCompose } from "../../domaine/modele/Composition";
 import type { Cycle } from "../../domaine/modele/Cycle";
-import { celluleId, coutDuChoix, estNonConforme, libelleDe, remplacements, repasDe, varianteDe } from "../../domaine/regle/composition";
+import {
+  celluleId, commentaireDeCellule, coutDuChoix, estNonConforme, libelleDe, remplacements, repasDe, varianteDe,
+} from "../../domaine/regle/composition";
 import { formaterPopularite, populariteDuMets, populariteDuRepas } from "../../domaine/regle/popularite";
 
 interface Proprietes {
@@ -74,7 +76,10 @@ function useRemplacementsDuRepas(repas: RepasCompose | undefined): (recetteId: s
   };
 }
 
-/** Cellule d'un repas : choix dans l'ordre servi (le premier en gras), mentions écrites « Non conforme » et « Exception ». */
+/**
+ * Cellule d'un repas : choix dans l'ordre servi (le premier en gras), mentions écrites « Non conforme » et « Exception », mets
+ * « recommandé » et commentaire du dernier retour sur ce repas (VF-90).
+ */
 function CelluleRepas({ cycle, jour, type, controles, popularites, cout, onComposer, focus, onFocalise }: ProprietesCellule) {
   const { t, i18n } = useTranslation();
   const repas = repasDe(cycle.repas, jour, type.id);
@@ -84,6 +89,7 @@ function CelluleRepas({ cycle, jour, type, controles, popularites, cout, onCompo
   const libelleType = libelleDe([type], type.id, i18n.language);
   const id = celluleId(jour, type.id);
   const remplacementsDe = useRemplacementsDuRepas(repas);
+  const commentaire = commentaireDeCellule(cycle.validation, jour, type.id);
   const focaliser = (cellule: HTMLTableCellElement | null) => {
     if (cellule === null) return;
     cellule.focus();
@@ -92,11 +98,13 @@ function CelluleRepas({ cycle, jour, type, controles, popularites, cout, onCompo
   return (
     <td id={id} ref={id === focus ? focaliser : undefined} tabIndex={-1} className={nonConforme ? "cellule-repas non-conforme" : "cellule-repas"}>
       {nonConforme && <p className="mention-repas">{t("menu.grille.nonConforme")}</p>}
+      {commentaire !== undefined && <p className="commentaire-cellule">{t("menu.grille.commentaireRetour", { commentaire: commentaire.commentaire })}</p>}
       {choix.length === 0 ? <p className="mention-vide">{t("menu.grille.aucunChoix")}</p> : (
         <ol className="choix-repas">
           {choix.map((mets, rang) => (
             <li key={mets.id} className={rang === 0 ? "choix-principal" : undefined}>
               {mets.nom ?? t("menu.grille.metsInactif")}
+              {repas?.recommandes.includes(mets.id) === true && <span className="mets-recommande">{t("menu.grille.recommande")}</span>}
               {remplacementsDe(mets.id).map((texte) => <span key={texte} className="variante-servie">{texte}</span>)}
               <PopulariteDuMets part={populariteDuMets(popularite, mets.id)} />
               <CoutDuPlat choix={coutDuChoix(cout, jour, type.id, mets.id)} />

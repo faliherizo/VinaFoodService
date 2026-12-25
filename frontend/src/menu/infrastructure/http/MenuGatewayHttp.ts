@@ -1,5 +1,5 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
-import type { MenuGateway } from "../../application/port/MenuGateway";
+import type { MenuGateway, RetourCycle } from "../../application/port/MenuGateway";
 import type {
   Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, Regle,
   SaisieRegle, SaisieRepas, Strategie,
@@ -22,7 +22,7 @@ import type { MenuDuJourDto } from "../dto/MenuDuJourDto";
 import type { DecisionCreeeDto, DecisionDto, RecommandationsDto } from "../dto/RecommandationDto";
 import type { ComparaisonScenariosDto, ScenarioAppliqueDto, ScenarioResumeDto, SimulationDto } from "../dto/SimulationDto";
 import {
-  versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versGabarit, versMets, versModification, versPage,
+  versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versDemandeRetour, versGabarit, versMets, versModification, versPage,
   versParametresCout, versReferences, versRegle, versStrategie,
 } from "../mappeur/mappeurComposition";
 import { versMenuDuJour } from "../mappeur/mappeurMenuDuJour";
@@ -127,8 +127,12 @@ export class MenuGatewayHttp implements MenuGateway {
     await this.http.envoyer<unknown>(`${cycle(id)}/approbation`, undefined, version);
   }
 
-  async retournerCycle(id: string, commentaire: string, version: number): Promise<void> {
-    await this.http.envoyer<unknown>(`${cycle(id)}/retour`, { commentaire }, version);
+  async retournerCycle(id: string, retour: RetourCycle, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${cycle(id)}/retour`, versDemandeRetour(retour.commentaire, retour.cellules), version);
+  }
+
+  async creerNouvelleVersion(id: string): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(`${cycle(id)}/nouvelle-version`, undefined)).id;
   }
 
   async lireControles(id: string): Promise<Controles> {

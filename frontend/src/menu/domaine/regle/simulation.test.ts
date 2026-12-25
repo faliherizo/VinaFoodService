@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VALIDATION_VIERGE } from "../modele/Composition";
-import type { Cycle } from "../modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle } from "../modele/Cycle";
 import type { Simulation } from "../modele/Simulation";
 import {
   applicationDe, basculerSelection, changerMode, changerNature, decimalesDe, estApplicable, estComparable, estMonetaire, formaterEcart, formaterIndicateur,
@@ -110,11 +110,11 @@ describe("Règles de la simulation (VF-20, ADR 0151)", () => {
 
   it("liste une fois chaque mets du cycle, par ordre alphabétique, nommé par son identifiant à défaut de nom", () => {
     // Arrange
-    const cycle: Cycle = { id: "c", siteId: "s", nom: "Hiver", dureeJours: 7, debut: "2026-12-07", etat: "BROUILLON", exceptions: [],
+    const cycle: Cycle = { id: "c", lignee: LIGNEE_PREMIERE, siteId: "s", nom: "Hiver", dureeJours: 7, debut: "2026-12-07", etat: "BROUILLON", exceptions: [],
       version: 1, validation: VALIDATION_VIERGE, repas: [
-        { variantes: [], jour: 1, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
+        { variantes: [], recommandes: [], jour: 1, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
           { id: "m1", nom: "Riz", typePlatId: null, estActif: true }] },
-        { variantes: [], jour: 2, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
+        { variantes: [], recommandes: [], jour: 2, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
           { id: "m0", nom: null, typePlatId: null, estActif: true }] }] };
 
     // Act

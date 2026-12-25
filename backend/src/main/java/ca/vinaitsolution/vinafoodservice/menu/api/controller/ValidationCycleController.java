@@ -21,12 +21,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Validation d'un cycle par la gestion de contrats (VF-08, CA-15 à CA-17 ; ADR 0120) : soumission, puis approbation ou retour par
- * une autre personne ; chaque transition exige {@code If-Match} et rend la nouvelle version en {@code ETag}.
+ * une autre personne (commentaires par cellule, VF-90) ; chaque transition exige {@code If-Match} et rend la nouvelle version en
+ * {@code ETag}.
  */
 @RestController
 public class ValidationCycleController {
@@ -66,14 +68,19 @@ public class ValidationCycleController {
     }
 
     @PostMapping(MenusCycleController.CYCLE + "/retour")
-    @Operation(operationId = "retournerCycle", summary = "Retourne un cycle soumis avec un commentaire, sur la version lue")
+    @Operation(operationId = "retournerCycle",
+            summary = "Retourne un cycle soumis avec un commentaire général ou par cellule (au moins l'un des deux), sur la version lue")
     public ResponseEntity<Void> retourner(@PathVariable UUID id,
                                           @Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND, required = true,
                                                   description = MenusCycleController.VERSION_LUE)
                                           // Exigé par le contrat ; facultatif pour Spring afin que son absence soit un 428 métier.
                                           @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                           @RequestBody RetourDemande demande) {
-        return decider(id, siCorrespond, DeciderCycleCommande.Decision.retour(Optional.ofNullable(demande.commentaire())));
+        return decider(id, siCorrespond, DeciderCycleCommande.Decision.retour(Optional.ofNullable(demande.commentaire()),
+                Optional.ofNullable(demande.commentaires()).orElse(List.of()).stream()
+                        // Un élément nul est écarté à la lecture du corps (ConfigurationCommune.elementsNulsIgnores).
+                        .map(cellule -> new DeciderCycleCommande.CelluleSaisie(cellule.jour(), cellule.typeRepasId(), cellule.commentaire()))
+                        .toList()));
     }
 
     private ResponseEntity<Void> decider(UUID id, String siCorrespond, DeciderCycleCommande.Decision choisie) {

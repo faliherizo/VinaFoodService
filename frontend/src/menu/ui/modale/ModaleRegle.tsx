@@ -19,7 +19,7 @@ interface Proprietes {
 }
 
 const CHAMPS = ["strategie", "severite", "parametres.familles", "parametres.accords", "parametres.seuil", "parametres.typesRepas",
-  "parametres.typesPlat"] as const;
+  "parametres.typesPlat", "typeSiteId"] as const;
 const SEVERITES: readonly Severite[] = ["BLOQUANTE", "AVERTISSEMENT"];
 
 function valeurs(formulaire: FormData, nom: string): readonly string[] {
@@ -130,7 +130,36 @@ function saisieDuFormulaire(formulaire: FormData, strategie: string, accords: re
   return { strategie, familles: valeurs(formulaire, "parametres.familles"), accords, seuil: valeurDuChamp(formulaire, "parametres.seuil"),
     typesRepas: valeurs(formulaire, "parametres.typesRepas"), typesPlat: valeurs(formulaire, "parametres.typesPlat"),
     severite: valeurDuChamp(formulaire, "severite") === "BLOQUANTE" ? "BLOQUANTE" : "AVERTISSEMENT",
-    estActive: formulaire.get("estActive") !== null };
+    estActive: formulaire.get("estActive") !== null, typeSiteId: valeurDuChamp(formulaire, "typeSiteId") };
+}
+
+interface ProprietesPortee {
+  readonly saisie: SaisieRegle;
+  readonly typesSite: readonly ReferenceMenu[];
+  readonly erreur: unknown;
+}
+
+/**
+ * Portée de la règle (VF-90, EF-20 à EF-22) : tous les sites, ou un type de site du tenant en vigueur ; un type retiré qui porte encore
+ * la règle reste proposé. L'erreur du serveur est écrite sous la liste.
+ */
+function PorteeRegle({ saisie, typesSite, erreur }: ProprietesPortee) {
+  const { t, i18n } = useTranslation();
+  const id = useId();
+  const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp("typeSiteId") : undefined;
+  const proposes = typesSite.filter((type) => type.estEnVigueur || type.id === saisie.typeSiteId);
+  return (
+    <div className="champ">
+      <label htmlFor={id}>{t("menu.regles.portee")}</label>
+      <p id={`${id}-aide`}>{t("menu.regles.aidePortee")}</p>
+      <select id={id} name="typeSiteId" defaultValue={saisie.typeSiteId} aria-invalid={code !== undefined}
+        aria-describedby={code === undefined ? `${id}-aide` : `${id}-aide ${id}-erreur`}>
+        <option value="">{t("menu.regles.tousLesSites")}</option>
+        {proposes.map((type) => <option key={type.id} value={type.id}>{libelleDe(typesSite, type.id, i18n.language)}</option>)}
+      </select>
+      {code !== undefined && <p id={`${id}-erreur`} className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
+    </div>
+  );
 }
 
 interface ProprietesStrategie {
@@ -213,6 +242,7 @@ export function ModaleRegle({ strategies, references, regle, onFermer }: Proprie
           onChanger={(choisie) => { setCode(choisie); definition.reset(); }} />
         <ParametresStrategie key={code} strategie={strategie} saisie={saisie} references={references} accords={accords}
           onAccords={setAccords} erreur={definition.error} />
+        <PorteeRegle saisie={saisie} typesSite={references.typesSite} erreur={definition.error} />
         <SeveriteEtActivation saisie={saisie} />
         {definition.error !== null && <ErreurRegle erreur={definition.error} onFermer={onFermer} />}
         <div className="actions">

@@ -7,13 +7,13 @@ import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/Configur
 import { MenuMemoire, type ContenuMenu } from "../../../test/MenuMemoire";
 import { rendreRoute } from "../../../test/rendu";
 import { VALIDATION_VIERGE, type ReferenceMenu } from "../../domaine/modele/Composition";
-import type { Cycle } from "../../domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle } from "../../domaine/modele/Cycle";
 import type { DecisionAPrendre, Proposition } from "../../domaine/modele/Recommandation";
 
 const CHEMIN = "/planification/recommandations";
 const SOUPER: ReferenceMenu = { id: "t-souper", code: "SOUPER", libelles: { "fr-CA": "Souper", "en-CA": "Supper" }, estEnVigueur: true };
-const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
-  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], jour: 3, typeRepasId: "t-souper",
+const HIVER: Cycle = { id: "c-hiver", lignee: LIGNEE_PREMIERE, siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
+  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], recommandes: [], jour: 3, typeRepasId: "t-souper",
     choix: [{ id: "m-saute", nom: "Sauté", typePlatId: null, estActif: true }] }] };
 const COMMUNS: Proposition = { cle: "k-communs", strategie: "ingredients-communs", jour: 3, typeRepasId: "t-souper", date: "2026-12-08",
   remplace: { recetteId: "m-saute", nom: "Sauté" }, propose: { recetteId: "m-poulet", nom: "Poulet à la crème" }, surplusId: null,
@@ -32,7 +32,7 @@ function avec(...permissions: readonly string[]): ConfigurationMemoire {
 }
 
 function menu(contenu: ContenuMenu = {}, cycle: Cycle = HIVER): MenuMemoire {
-  return new MenuMemoire([cycle], { references: { typesRepas: [SOUPER], familles: [], typesPlat: [] }, propositions: [COMMUNS, AJOUT, REEMPLOI],
+  return new MenuMemoire([cycle], { references: { typesSite: [], typesRepas: [SOUPER], familles: [], typesPlat: [] }, propositions: [COMMUNS, AJOUT, REEMPLOI],
     introuvables: [{ surplusId: "su-puree", recetteId: "m-puree", nom: "Purée", portions: 12, congelerAvant: "2026-12-09",
       facteurs: [{ code: "repasExamines", valeur: "4" }] }, { surplusId: "su-pain", recetteId: "m-pain", nom: "Pain", portions: 3,
       congelerAvant: null, facteurs: [] }],
@@ -184,7 +184,7 @@ describe("PagePropositions — recommandations expliquées (VF-19 ; EF-26, EF-48
   it("proposition périmée : la carte le dit et « Recalculer » relit les propositions", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    const perime = new MenuPerime([HIVER], { references: { typesRepas: [SOUPER], familles: [], typesPlat: [] }, propositions: [COMMUNS] });
+    const perime = new MenuPerime([HIVER], { references: { typesSite: [], typesRepas: [SOUPER], familles: [], typesPlat: [] }, propositions: [COMMUNS] });
     rendre(perime);
     await utilisateur.click(await screen.findByRole("button", { name: `Accepter : ${TITRE_COMMUNS}` }));
     const alerte = await screen.findByRole("alert");

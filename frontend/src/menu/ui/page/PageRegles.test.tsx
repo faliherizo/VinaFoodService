@@ -17,7 +17,7 @@ function reference(id: string, libelle: string, estEnVigueur = true): ReferenceM
 
 const FAMILLES = [reference("f-volaille", "Volaille"), reference("f-boeuf", "Bœuf"), reference("f-porc", "Porc"), reference("f-pates", "Pâtes"),
   reference("f-poisson", "Poisson"), reference("f-legumes", "Légumes"), reference("f-ancienne", "Ancienne", false)];
-const REFERENCES: ReferencesMenu = { typesRepas: [reference("t-diner", "Dîner")], familles: FAMILLES,
+const REFERENCES: ReferencesMenu = { typesSite: [reference("ts-camp", "Camp éloigné"), reference("ts-ancien", "Ancien type", false)], typesRepas: [reference("t-diner", "Dîner")], familles: FAMILLES,
   typesPlat: [reference("tp-plat", "Plat principal"), reference("tp-soupe", "Soupe")] };
 const STRATEGIES: readonly Strategie[] = [
   { code: "non-redondance", parametres: ["FAMILLES", "TYPES_REPAS"], parametresExiges: ["FAMILLES"], seuilMinimum: null, seuilMaximum: null },
@@ -25,9 +25,9 @@ const STRATEGIES: readonly Strategie[] = [
   { code: "repetition", parametres: ["SEUIL", "TYPES_PLAT"], parametresExiges: ["SEUIL"], seuilMinimum: 1, seuilMaximum: 30 },
   { code: "couverture-types", parametres: ["TYPES_PLAT", "TYPES_REPAS"], parametresExiges: ["TYPES_PLAT"], seuilMinimum: null, seuilMaximum: null },
 ];
-const REGLE: Regle = { id: "r1", strategie: "non-redondance", severite: "AVERTISSEMENT", estActive: true, version: 0,
+const REGLE: Regle = { id: "r1", typeSiteId: null, strategie: "non-redondance", severite: "AVERTISSEMENT", estActive: true, version: 0,
   parametres: { familles: ["f-volaille"], accords: [], seuil: null, typesRepas: [], typesPlat: [] } };
-const COUVERTURE: Regle = { id: "r2", strategie: "couverture-types", severite: "BLOQUANTE", estActive: false, version: 3,
+const COUVERTURE: Regle = { id: "r2", typeSiteId: "ts-camp", strategie: "couverture-types", severite: "BLOQUANTE", estActive: false, version: 3,
   parametres: { familles: [], accords: [{ premiere: "f-porc", seconde: "f-pates" }], seuil: null, typesRepas: ["t-diner"], typesPlat: ["tp-soupe"] } };
 const PATE: MetsClasse = { id: "m-pate", nom: "Pâté chinois", typePlatId: "tp-plat", familles: ["f-boeuf"], version: 1 };
 const SOUPE: MetsClasse = { id: "m-soupe", nom: "Soupe aux pois", typePlatId: "tp-soupe", familles: [], version: 0 };
@@ -84,6 +84,13 @@ class MenuEnPanne extends MenuMemoire {
   }
 }
 
+/** Doublure qui refuse la portée choisie : type de site retiré entre la lecture et l'enregistrement (VF-90). */
+class MenuPorteeRefusee extends MenuMemoire {
+  override creerRegle(): Promise<string> {
+    return Promise.reject(new ErreurApi(400, "commun.validation.requete-invalide", [{ champ: "typeSiteId", code: "menu.regle.reference-inconnue" }]));
+  }
+}
+
 function modale(): HTMLElement {
   return screen.getByRole("dialog");
 }
@@ -118,9 +125,9 @@ describe("PageRegles", () => {
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Règles de composition" })).toBeInTheDocument();
-    expect(await screen.findByRole("row", { name: /^Non-redondance/ })).toHaveTextContent("Familles : VolailleTous les repasAvertissementOui");
+    expect(await screen.findByRole("row", { name: /^Non-redondance/ })).toHaveTextContent("Familles : VolailleTous les repasTous les sitesAvertissementOui");
     expect(screen.getByRole("row", { name: /^Couverture des types/ }))
-      .toHaveTextContent("Porc avec PâtesRepas : DînerTypes de plat exigés : SoupeBloquanteNon");
+      .toHaveTextContent("Porc avec PâtesRepas : DînerTypes de plat exigés : SoupeCamp éloignéBloquanteNon");
     expect(screen.getByRole("button", { name: "Modifier la règle 2 : Couverture des types" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Intervalles de coût des types de plat (coût de revient)" })).toHaveAttribute("href", "/planification/couts");
     const familles = screen.getByRole("region", { name: "Familles des mets" });
@@ -204,7 +211,7 @@ describe("PageRegles", () => {
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /^Répétition/ })).toHaveTextContent("Écart minimal de 3 joursTous les repasBloquanteOui");
+    expect(await screen.findByRole("row", { name: /^Répétition/ })).toHaveTextContent("Écart minimal de 3 joursTous les repasTous les sitesBloquanteOui");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -251,7 +258,7 @@ describe("PageRegles", () => {
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /^Harmonie/ })).toHaveTextContent("Porc avec PâtesRepas : DînerAvertissementOui");
+    expect(await screen.findByRole("row", { name: /^Harmonie/ })).toHaveTextContent("Porc avec PâtesRepas : DînerTous les sitesAvertissementOui");
   });
 
   it("nomme sous la légende un accord exigé et manquant", async () => {
@@ -296,7 +303,7 @@ describe("PageRegles", () => {
 
     // Assert
     await waitFor(() => expect(within(regles()).getByRole("row", { name: /^Non-redondance/ }))
-      .toHaveTextContent("Familles : Volaille et PorcTous les repasAvertissementNon"));
+      .toHaveTextContent("Familles : Volaille et PorcTous les repasTous les sitesAvertissementNon"));
   });
 
   it("annonce un conflit de version sur la règle, sans violation d'accessibilité", async () => {
@@ -495,5 +502,50 @@ describe("PageRegles", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Menu composition rules" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Add a rule" })).toBeInTheDocument();
+  });
+  it("ajoute une règle réservée aux sites d'un type, sans proposer un type retiré", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await ajouterRegle(utilisateur, "Répétition");
+    await utilisateur.type(within(modale()).getByLabelText("Écart minimal en jours (requis)"), "3");
+    expect(within(within(modale()).getByLabelText("Portée de la règle")).queryByRole("option", { name: "Ancien type" })).not.toBeInTheDocument();
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Portée de la règle"), "Camp éloigné");
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+
+    // Assert
+    expect(await screen.findByRole("row", { name: /^Répétition/ })).toHaveTextContent("Écart minimal de 3 joursTous les repasCamp éloigné");
+  });
+
+  it("garde proposé le type retiré qui porte encore la règle modifiée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const retire: Regle = { ...REGLE, typeSiteId: "ts-ancien" };
+    rendreRoute(CHEMIN, { menu: menu({ regles: [retire] }), configuration: avec("menu.configurer") });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier la règle 1 : Non-redondance" }));
+
+    // Assert
+    expect(within(modale()).getByLabelText("Portée de la règle")).toHaveDisplayValue("Ancien type");
+  });
+
+  it("nomme le champ de la portée que le serveur refuse", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: new MenuPorteeRefusee([], { references: REFERENCES, strategies: STRATEGIES, regles: [] }),
+      configuration: avec("menu.configurer") });
+    await ajouterRegle(utilisateur, "Répétition");
+    await utilisateur.type(within(modale()).getByLabelText("Écart minimal en jours (requis)"), "3");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Choisissez des valeurs en vigueur.")).toBeInTheDocument();
+    expect(within(modale()).getByLabelText("Portée de la règle")).toHaveAttribute("aria-invalid", "true");
   });
 });

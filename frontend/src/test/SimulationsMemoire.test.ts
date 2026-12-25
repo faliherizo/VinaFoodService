@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { DemandeSimulation } from "../menu/domaine/modele/Simulation";
 import { VALIDATION_VIERGE } from "../menu/domaine/modele/Composition";
-import type { Cycle } from "../menu/domaine/modele/Cycle";
+import { LIGNEE_PREMIERE, type Cycle } from "../menu/domaine/modele/Cycle";
 import { SimulationsMemoire } from "./SimulationsMemoire";
 
-const CYCLE: Cycle = { id: "c", siteId: "s", nom: "Hiver", dureeJours: 7, debut: "2026-12-07", etat: "BROUILLON", exceptions: [], version: 2,
+const CYCLE: Cycle = { id: "c", lignee: LIGNEE_PREMIERE, siteId: "s", nom: "Hiver", dureeJours: 7, debut: "2026-12-07", etat: "BROUILLON", exceptions: [], version: 2,
   validation: VALIDATION_VIERGE, repas: [] };
 const DEMANDE: DemandeSimulation = { cycleId: "c", date: "", horizonJours: "7", variations: [] };
 
@@ -82,7 +82,7 @@ describe("SimulationsMemoire — mêmes refus que l'API (VF-20)", () => {
 
   it("applique les remplacements aux seuls mets remplacés et augmente la version", async () => {
     // Arrange
-    const simulations = memoire({ ...CYCLE, repas: [{ variantes: [], jour: 1, typeRepasId: "t", choix: [
+    const simulations = memoire({ ...CYCLE, repas: [{ variantes: [], recommandes: [], jour: 1, typeRepasId: "t", choix: [
       { id: "m-a", nom: "A", typePlatId: null, estActif: true }, { id: "m-b", nom: "B", typePlatId: null, estActif: true }] }] });
     const id = await simulations.enregistrerScenario({ nom: "Remplacer A", demande: { ...DEMANDE, variations: [{ cle: "v", nature: "remplacement",
       mode: "ABSOLU", valeur: "", contingentId: "", remplaceId: "m-a", proposeId: "m-c", denreeId: "", metsId: "" }] } });

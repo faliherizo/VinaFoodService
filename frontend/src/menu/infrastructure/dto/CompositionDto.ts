@@ -23,6 +23,7 @@ export interface RepasDto {
   readonly typeRepasId: string;
   readonly choix?: readonly MetsServiDto[] | null;
   readonly variantes?: readonly VarianteServieDto[] | null;
+  readonly recommandes?: readonly string[] | null;
 }
 
 export interface DenreeGabaritDto {
@@ -49,10 +50,13 @@ export interface ParametresCoutDto {
 
 export interface ValidationDto {
   readonly soumisPar?: string | null;
+  readonly soumisParNom?: string | null;
   readonly soumisLe?: string | null;
   readonly decidePar?: string | null;
+  readonly decideParNom?: string | null;
   readonly decideLe?: string | null;
   readonly commentaire?: string | null;
+  readonly commentaires?: readonly { readonly jour: number; readonly typeRepasId: string; readonly commentaire: string }[] | null;
 }
 
 export interface ReferenceMenuDto {
@@ -66,6 +70,7 @@ export interface ReferencesMenuDto {
   readonly typesRepas?: readonly ReferenceMenuDto[] | null;
   readonly familles?: readonly ReferenceMenuDto[] | null;
   readonly typesPlat?: readonly ReferenceMenuDto[] | null;
+  readonly typesSite?: readonly ReferenceMenuDto[] | null;
 }
 
 export interface MetsDto {
@@ -110,12 +115,14 @@ export interface RegleDto {
   readonly parametres: ParametresRegleDto;
   readonly severite: SeveriteDto;
   readonly estActive: boolean;
+  readonly typeSiteId?: string | null;
   readonly version: number;
 }
 
 export interface ControlesDto {
   readonly date: string;
   readonly estBloquant: boolean;
+  readonly reglesFigeesLe?: string | null;
   readonly regles: readonly {
     readonly regleId: string;
     readonly strategie: string;
@@ -170,8 +177,10 @@ export interface ModificationMenuDto {
   readonly apres?: readonly string[] | null;
   readonly variantesAvant?: readonly VarianteServieDto[] | null;
   readonly variantesApres?: readonly VarianteServieDto[] | null;
+  readonly recommandesEcartes?: readonly string[] | null;
   readonly motif?: string | null;
   readonly auteur: string;
+  readonly auteurNom?: string | null;
   readonly le: string;
 }
 

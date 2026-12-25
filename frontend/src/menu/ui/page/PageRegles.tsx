@@ -79,7 +79,7 @@ export function PageRegles({ peutConfigurer, peutLireCouts }: Proprietes) {
   const [modale, setModale] = useState<Modale | null>(null);
   const strategies = useStrategies();
   const references = useReferencesComposition();
-  const refs: ReferencesMenu = references.data ?? { typesRepas: [], familles: [], typesPlat: [] };
+  const refs: ReferencesMenu = references.data ?? { typesSite: [], typesRepas: [], familles: [], typesPlat: [] };
   const offertes = strategies.data ?? [];
   const { modifier, classer } = ouvertures(peutConfigurer, setModale);
   return (
