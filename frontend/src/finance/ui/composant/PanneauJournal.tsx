@@ -23,7 +23,10 @@ function TableauEcritures({ ecritures }: { readonly ecritures: readonly Ecriture
             <th scope="row" data-libelle={colonnes.date}>{jour(ecriture.date)}</th>
             <td data-libelle={colonnes.nature}>{t(`budgets.nature.${ecriture.nature}`)}</td>
             <td data-libelle={colonnes.site}>{ecriture.siteNom}</td>
-            <td data-libelle={colonnes.reference}>{ecriture.reference}</td>
+            <td data-libelle={colonnes.reference}>
+              <span className="valeur-principale">{ecriture.reference}</span>
+              <span className="precision">{t(`budgets.imputations.source.${ecriture.source}`)}</span>
+            </td>
             <td data-libelle={colonnes.montant} className="montant"><MontantConverti {...ecriture} /></td>
           </tr>
         ))}

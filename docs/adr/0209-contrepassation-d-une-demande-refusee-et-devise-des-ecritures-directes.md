@@ -66,7 +66,10 @@ non CAD : l'engagement envoyé au système comptable et la devise proposée à l
 - Négatives :
   - les imputations déjà consignées en reprise avec « CAD » dans un tenant non CAD seraient refusées au rejeu. Aucune n'existe dans
     les données de démonstration ; elles se lisent dans la file et s'abandonnent ;
-  - le refus n'est pas transmis au système comptable : la demande de crédit y est partie, sa contrepassation non.
+  - le refus n'est pas transmis au système comptable : la demande de crédit y est partie, sa contrepassation non ;
+  - si la devise de tenue ne peut être lue au moment d'imputer une charge interne ou un service de traiteur, le fait ne peut être
+    construit : il n'est ni inscrit ni consigné en reprise, seulement journalisé en erreur, comme une consignation impossible
+    (ADR 0169). La lecture se fait dans la même base que la consignation : une panne qui l'empêche empêcherait aussi la consignation.
 - **Si le client répond autrement** :
   - le système comptable doit recevoir la contrepassation (Q-06) : une nature `CONTREPASSATION_DEMANDE` au port
     `EnvoisComptables`, programmée par le même événement, et son traitement dans chaque profil de connecteur ;

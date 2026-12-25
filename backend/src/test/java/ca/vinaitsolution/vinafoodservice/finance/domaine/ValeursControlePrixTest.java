@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationCo
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresControle;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ReponseFournisseurDonnee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.CommandeIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.ControleHorsPortee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.ControleTropVaste;
@@ -15,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.FactureIntrou
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.NumeroFactureDejaSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.TransitionDemandeInvalide;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DecisionFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
@@ -33,11 +35,15 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleContr
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ToleranceEcart;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
+import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -318,5 +324,25 @@ class ValeursControlePrixTest {
                 "finance.facture.numero-deja-saisi", "finance.demande.transition-invalide");
         assertThat(PermissionControlePrix.values()).extracting(PermissionControlePrix::code)
                 .containsExactly("finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre", "finance.controle.repondre");
+    }
+
+    @Test
+    void doitExigerChaqueComposanteDUneDecisionEtDUnEcartDeReponse() {
+        // Arrange
+        Instant le = Instant.parse("2026-11-26T15:00:00Z");
+        UUID site = UUID.randomUUID();
+        List<ThrowingCallable> donnees = List.of(
+                () -> new DecisionFournisseur(true, null, Optional.empty()),
+                () -> new DecisionFournisseur(false, Optional.empty(), null),
+                () -> new ReponseFournisseurDonnee.Ecart(null, true, BigDecimal.ONE, "CAD", le),
+                () -> new ReponseFournisseurDonnee.Ecart(site, true, null, "CAD", le),
+                () -> new ReponseFournisseurDonnee.Ecart(site, true, BigDecimal.ONE, null, le),
+                () -> new ReponseFournisseurDonnee.Ecart(site, true, BigDecimal.ONE, "CAD", null));
+
+        // Act
+        List<Throwable> refus = donnees.stream().map(Assertions::catchThrowable).toList();
+
+        // Assert
+        assertThat(refus).hasSize(6).allMatch(NullPointerException.class::isInstance);
     }
 }

@@ -81,7 +81,7 @@ function FormulaireReponse({ detail, onTerminee }: { readonly detail: DetailDema
   const code = codeDuChamp(transition.error, "motif");
   const partielle = montantAccepte.trim() === "" ? {} : { montantAccepte };
   const repondre = (acceptee: boolean) => transition.mutate({ id: detail.demande.id, version: detail.demande.version,
-    transition: { acte: "repondre", reponse: acceptee ? { acceptee, motif, ...partielle } : { acceptee, motif } } },
+    transition: { acte: "repondre", reponse: { acceptee, motif, ...partielle } } },
   { onSuccess: () => onTerminee(detail.demande.numero, "repondre") });
   return (
     <fieldset className="reponse-fournisseur">

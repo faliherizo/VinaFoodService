@@ -130,20 +130,34 @@ class ImputationFinanceEcouteurTest {
     }
 
     @Test
-    void doitImputerLesDemandesEmisesDansLeurDevise() {
+    void doitImputerUneDemandeDeCreditDansSaDevise() {
         // Arrange
-        DemandeCreditEmise.Destinataire destinataire = new DemandeCreditEmise.Destinataire(UUID.randomUUID(), site);
-        ecouteur.imputerCredit(new DemandeCreditEmise(locataire, demande, "CR-2026-0007", destinataire,
-                new DemandeCreditEmise.Somme(new BigDecimal("12.00"), "EUR"), EMISE_LE));
+        DemandeCreditEmise emise = new DemandeCreditEmise(locataire, demande, "CR-2026-0007",
+                new DemandeCreditEmise.Destinataire(UUID.randomUUID(), site), new DemandeCreditEmise.Somme(new BigDecimal("12.00"), "EUR"),
+                EMISE_LE);
 
         // Act
-        ecouteur.imputerCharge(new DemandeChargeEmise(locataire, demande, "CH-2026-0002", destinataire,
-                new DemandeCreditEmise.Somme(new BigDecimal("5.00"), "EUR"), EMISE_LE));
+        ecouteur.imputerCredit(emise);
 
         // Assert
         assertThat(imputees).extracting(commande -> (FaitBudgetaire.Ecritures) commande.fait())
                 .extracting(fait -> fait.reference().devise(), fait -> fait.lignes().getFirst().montant())
-                .containsExactly(org.assertj.core.groups.Tuple.tuple("EUR", new BigDecimal("-12.00")),
-                        org.assertj.core.groups.Tuple.tuple("EUR", new BigDecimal("5.00")));
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("EUR", new BigDecimal("-12.00")));
+    }
+
+    @Test
+    void doitImputerUneDemandeDeChargeDansSaDevise() {
+        // Arrange
+        DemandeChargeEmise emise = new DemandeChargeEmise(locataire, demande, "CH-2026-0002",
+                new DemandeCreditEmise.Destinataire(UUID.randomUUID(), site), new DemandeCreditEmise.Somme(new BigDecimal("5.00"), "EUR"),
+                EMISE_LE);
+
+        // Act
+        ecouteur.imputerCharge(emise);
+
+        // Assert
+        assertThat(imputees).extracting(commande -> (FaitBudgetaire.Ecritures) commande.fait())
+                .extracting(fait -> fait.reference().devise(), fait -> fait.lignes().getFirst().montant())
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("EUR", new BigDecimal("5.00")));
     }
 }

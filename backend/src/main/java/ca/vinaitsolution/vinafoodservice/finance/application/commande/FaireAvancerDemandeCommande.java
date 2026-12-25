@@ -33,10 +33,6 @@ public record FaireAvancerDemandeCommande(LocataireId locataire, DemandeId deman
             return new Transition(Etape.EMETTRE, Optional.empty(), Optional.empty(), Optional.empty());
         }
 
-        public static Transition reponse(Optional<Boolean> acceptee, Optional<String> motif) {
-            return reponse(acceptee, motif, Optional.empty());
-        }
-
         public static Transition reponse(Optional<Boolean> acceptee, Optional<String> motif, Optional<BigDecimal> montantAccepte) {
             return new Transition(Etape.REPONDRE, acceptee, motif, montantAccepte);
         }

@@ -465,8 +465,6 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     void doitContrepasserAuJournalLeCreditRefuseALaDateDeSonEmission() throws Exception {
         // Arrange
         String demande = emise();
-        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), rattache(jeu.sud),
-                "{\"acceptee\": false, \"motif\": \"Non\"}").andExpect(status().isNotFound());
 
         // Act
         ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
@@ -482,14 +480,28 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitNeRienContrepasserQuandUnAutreFournisseurRepond() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""),
+                rattache(jeu.sud), "{\"acceptee\": false, \"motif\": \"Non\"}");
+
+        // Assert
+        refus.andExpect(status().isNotFound());
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD");
+    }
+
+    @Test
     void doitNeRienContrepasserDeuxFoisQuandLaReponseEstRejouee() throws Exception {
         // Arrange
         String demande = emise();
         envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
                 "{\"acceptee\": false, \"motif\": \"Prix révisé au contrat\"}").andExpect(status().isNoContent());
         ReponseFournisseurDonnee rejouee = new ReponseFournisseurDonnee(new LocataireId(jeu.locataire), UUID.fromString(demande),
-                "CR-2026-0001", "CONSIGNEE", Instant.now(), new ReponseFournisseurDonnee.Ecart(jeu.site, true, new BigDecimal("12.00"), "CAD",
-                Instant.now()));
+                "CR-2026-0001", "CONSIGNEE", emiseLe(demande), new ReponseFournisseurDonnee.Ecart(jeu.site, true, new BigDecimal("12.00"),
+                "CAD", emiseLe(demande)));
 
         // Act
         imputations.contrepasser(rejouee);
@@ -504,10 +516,6 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     void doitNeContrepasserQueLEcartDUneAcceptationPartielle() throws Exception {
         // Arrange
         String demande = emise();
-        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
-                "{\"acceptee\": true, \"montantAccepte\": 12.01}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].champ").value("montantAccepte"))
-                .andExpect(jsonPath("$.erreurs[0].code").value("finance.demande.montant-accepte-invalide"));
 
         // Act
         ResultActions partielle = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
@@ -519,6 +527,22 @@ class ControlePrixControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.demande.etat").value("ACCEPTEE"))
                 .andExpect(jsonPath("$.actes.reponse.montantAccepte").value(8.0));
         assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD", "REPONSE AJUSTEMENT 4.00 CAD");
+    }
+
+    @Test
+    void doitRefuserUnMontantAccepteAuDelaDuMontantDemandeSansRienContrepasser() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": true, \"montantAccepte\": 12.01}");
+
+        // Assert
+        refus.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("montantAccepte"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.demande.montant-accepte-invalide"));
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD");
     }
 
     @Test
@@ -564,6 +588,11 @@ class ControlePrixControllerTest extends IntegrationPostgres {
                 JOIN finance.demande_ajustement d ON d.locataire_id = e.locataire_id AND d.id = e.fait_id
                 WHERE e.locataire_id = :l AND e.fait_id = :d
                 """).param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(Boolean.class).single();
+    }
+
+    private Instant emiseLe(String demande) {
+        return proprietaire().sql("SELECT emise_le FROM finance.demande_ajustement WHERE locataire_id = :l AND id = :d")
+                .param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(java.time.OffsetDateTime.class).single().toInstant();
     }
 
     private int exerciceDeLEmission(String demande) {

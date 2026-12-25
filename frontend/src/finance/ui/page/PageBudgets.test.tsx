@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { BudgetsMemoire, type DonneesBudgets } from "../../../test/BudgetsMemoire";
 import {
-  BUDGET_BROUILLON, COMPTE, CONSOMMATION, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
+  BUDGET_BROUILLON, COMPTE, CONSOMMATION, CONSOMMATION_SANS_BUDGET, contenuBudgets, ECRITURE, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
   SITE_CAMP, SITE_DEUX_PRESTATAIRES,
 } from "../../../test/donneesBudgets";
 import { rendreRoute } from "../../../test/rendu";
@@ -621,6 +621,23 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     expect(within(panneau).queryByRole("row", { name: /Compte à payer/ })).not.toBeInTheDocument();
   });
 
+  it("distingue au journal l'imputation d'une demande de sa contrepassation à la réponse du fournisseur", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const demande = { ...ECRITURE, id: "e3", nature: "AJUSTEMENT", montant: -12, source: "DEMANDE", reference: "CR-2026-0001" } as const;
+    rendre({ ...contenuBudgets(), ecritures: [demande, { ...demande, id: "e4", montant: 12, source: "REPONSE" }] });
+
+    // Act
+    const panneau = await onglet(utilisateur, "Journal");
+
+    // Assert
+    const lignes = await within(panneau).findAllByRole("row", { name: /CR-2026-0001/ });
+    expect(lignes).toHaveLength(2);
+    expect(lignes.map((ligne) => ligne.textContent)).toEqual(expect.arrayContaining([expect.stringContaining("Demande d’ajustement"),
+      expect.stringContaining("Réponse du fournisseur")]));
+    expect(await violations(panneau)).toEqual([]);
+  });
+
   it("présente la consolidation par période", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
@@ -671,6 +688,7 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     const panneau = await onglet(utilisateur, "Imputations en reprise");
     const abandonnee = await within(panneau).findByRole("row", { name: /^CR-2026-0001/ });
     expect(abandonnee).toHaveTextContent("Abandonnée");
+    expect(abandonnee).toHaveTextContent("Demande d’ajustement");
     expect(within(panneau).getByRole("row", { name: /^Réception/ })).toHaveTextContent("En attente");
     expect(within(panneau).getAllByRole("button", { name: /^Relancer/ })).toHaveLength(1);
     expect(await violations(panneau)).toEqual([]);

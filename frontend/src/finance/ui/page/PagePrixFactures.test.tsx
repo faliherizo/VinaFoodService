@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ControlePrixMemoire, type DonneesControlePrix } from "../../../test/ControlePrixMemoire";
@@ -271,6 +271,22 @@ describe("PagePrixFactures — demandes de crédit et de charge", () => {
     expect(controlePrix.transitions).toEqual([{ id: "d1", acte: "repondre", version: 1,
       reponse: { acceptee: true, motif: "", montantAccepte: "20" } }]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("transmet au serveur, pour qu'il le refuse, un montant accepté saisi avant de refuser la demande", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre();
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.type(await within(modale).findByLabelText("Montant accepté (facultatif)"), "20");
+    await utilisateur.type(within(modale).getByLabelText("Motif du refus"), "Non");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Refusée" }));
+
+    // Assert
+    await vi.waitFor(() => expect(controlePrix.transitions).toEqual([{ id: "d1", acte: "repondre", version: 1,
+      reponse: { acceptee: false, motif: "Non", montantAccepte: "20" } }]));
   });
 
   it("relie au champ le refus d'un montant accepté invalide", async () => {

@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.FaireAvancerDemandeCommande;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.FaireAvancerDemandeCommande.Transition;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.PreparerDemandeCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.RemplacerParametresControleCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.FaireAvancerDemandeGestionnaire;
@@ -214,7 +215,7 @@ class CycleDemandeAjustementTest {
         DemandePrepareeVue demande = preparee();
         FaireAvancerDemandeGestionnaire avancer = banc.avancer();
         avancer.traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
-        avancer.traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(false), Optional.of("Prix révisé")), 1,
+        avancer.traiter(transition(demande, Transition.reponse(Optional.of(false), Optional.of("Prix révisé"), Optional.empty()), 1,
                 ACHETEUR));
 
         // Act
@@ -232,7 +233,7 @@ class CycleDemandeAjustementTest {
         DemandePrepareeVue demande = preparee();
         FaireAvancerDemandeGestionnaire avancer = banc.avancer();
         avancer.traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
-        avancer.traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true), Optional.of("  ")), 1,
+        avancer.traiter(transition(demande, Transition.reponse(Optional.of(true), Optional.of("  "), Optional.empty()), 1,
                 ACHETEUR));
 
         // Act
@@ -249,7 +250,7 @@ class CycleDemandeAjustementTest {
         // Arrange
         DemandePrepareeVue demande = preparee();
         banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
-        FaireAvancerDemandeCommande partielle = transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true),
+        FaireAvancerDemandeCommande partielle = transition(demande, Transition.reponse(Optional.of(true),
                 Optional.empty(), Optional.of(new BigDecimal("8.00"))), 1, ACHETEUR);
 
         // Act
@@ -269,8 +270,8 @@ class CycleDemandeAjustementTest {
         // Arrange
         DemandePrepareeVue demande = preparee();
         banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
-        FaireAvancerDemandeCommande sansReponse = transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.empty(),
-                Optional.empty()), 1, ACHETEUR);
+        FaireAvancerDemandeCommande sansReponse = transition(demande, Transition.reponse(Optional.empty(),
+                Optional.empty(), Optional.empty()), 1, ACHETEUR);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.avancer().traiter(sansReponse))
@@ -315,8 +316,8 @@ class CycleDemandeAjustementTest {
         banc.rattacher(destination.fournisseur());
 
         // Act
-        VersionEnregistreeVue version = banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(
-                Optional.of(true), Optional.empty()), 1, ACHETEUR));
+        VersionEnregistreeVue version = banc.avancer().traiter(transition(demande, Transition.reponse(
+                Optional.of(true), Optional.empty(), Optional.empty()), 1, ACHETEUR));
 
         // Assert
         assertThat(version.version()).isEqualTo(2);
@@ -335,7 +336,7 @@ class CycleDemandeAjustementTest {
     }
 
     private FaireAvancerDemandeCommande refus(DemandePrepareeVue demande, long version) {
-        return transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(false), Optional.of("Prix déjà crédité")),
+        return transition(demande, Transition.reponse(Optional.of(false), Optional.of("Prix déjà crédité"), Optional.empty()),
                 version, FOURNISSEUR);
     }
 
@@ -367,7 +368,7 @@ class CycleDemandeAjustementTest {
         banc.restreindre(PermissionControlePrix.REPONDRE);
 
         // Act
-        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true), Optional.empty()), 1,
+        banc.avancer().traiter(transition(demande, Transition.reponse(Optional.of(true), Optional.empty(), Optional.empty()), 1,
                 ACHETEUR));
 
         // Assert
@@ -400,8 +401,8 @@ class CycleDemandeAjustementTest {
         // Arrange
         DemandePrepareeVue demande = emiseAuFournisseur();
         reglerReponseDemandes("FOURNISSEUR");
-        FaireAvancerDemandeCommande consignation = transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true),
-                Optional.empty()), 1, ACHETEUR);
+        FaireAvancerDemandeCommande consignation = transition(demande, Transition.reponse(Optional.of(true),
+                Optional.empty(), Optional.empty()), 1, ACHETEUR);
 
         // Act & Assert
         assertThatExceptionOfType(CanalRepondantRefuse.class).isThrownBy(() -> banc.avancer().traiter(consignation));
@@ -433,7 +434,7 @@ class CycleDemandeAjustementTest {
     void doitRefuserLaSecondeReponseSurLaVersionDejaDepassee() {
         // Arrange
         DemandePrepareeVue demande = emiseAuFournisseur();
-        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true), Optional.empty()), 1,
+        banc.avancer().traiter(transition(demande, Transition.reponse(Optional.of(true), Optional.empty(), Optional.empty()), 1,
                 ACHETEUR));
         banc.rattacher(destination.fournisseur());
 

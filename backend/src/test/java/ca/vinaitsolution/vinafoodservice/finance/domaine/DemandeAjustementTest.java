@@ -40,6 +40,7 @@ import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFab
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Machine à états d'une demande de crédit ou de charge et double contrôle de son émission (VF-21, EF-43 ; ADR 0148). */
 class DemandeAjustementTest {
@@ -363,11 +364,13 @@ class DemandeAjustementTest {
         // Arrange
         DemandeAjustement demande = emise();
 
-        // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> demande.consignerReponse(partielle(montant), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR)))
-                .extracting(ValidationEchouee::erreurs).asList()
-                .containsExactly(new ErreurChamp("montantAccepte", DemandeAjustement.MONTANT_ACCEPTE_INVALIDE));
+        // Act
+        Throwable refus = catchThrowable(() -> demande.consignerReponse(partielle(montant), CanalRepondant.CONSIGNEE,
+                modification(1, ACHETEUR)));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ValidationEchouee.class, erreur -> assertThat(erreur.erreurs())
+                .containsExactly(new ErreurChamp("montantAccepte", DemandeAjustement.MONTANT_ACCEPTE_INVALIDE)));
         assertThat(demande.etat()).isEqualTo(EtatAjustement.EMISE);
     }
 
