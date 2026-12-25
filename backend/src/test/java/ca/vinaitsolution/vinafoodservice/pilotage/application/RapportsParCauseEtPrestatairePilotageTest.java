@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
@@ -12,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AffectationPil
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EvolutionVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.LigneRapportVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.RapportTropVaste;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.AchatsPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -147,6 +150,18 @@ class RapportsParCauseEtPrestatairePilotageTest {
                 ligne -> ligne.valeurs().b().orElseThrow().montant().toPlainString())
                 .containsExactly(tuple(Optional.of("Nordique"), "0.00", "4.00"), tuple(Optional.of("Services Boréal"), "1.00", "0.00"));
         assertThat(compare.explication().tranches()).isEqualTo(4);
+    }
+
+    @Test
+    void doitRefuserLeRapportQuandLesAffectationsAtteignentLeurBorne() {
+        // Arrange
+        banc.affectations.addAll(affectationsDAutresSites(ReferentielBorne.MAXIMUM));
+
+        // Act
+        Throwable refus = catchThrowable(() -> rapport("SERVI", "PRESTATAIRE", Optional.empty(), "fr-CA"));
+
+        // Assert
+        assertThat(refus).isInstanceOf(RapportTropVaste.class);
     }
 
     @Test
@@ -313,6 +328,11 @@ class RapportsParCauseEtPrestatairePilotageTest {
         banc.servir(banc.camp, SEIZE_OCTOBRE, pouding, "30");
         banc.servir(banc.cafeteria, SEIZE_OCTOBRE, pouding, "7");
         perdre(banc.camp, OCTOBRE, portionsDePouding("1", "9"), ProductionPilotageContrat.Perdu.COMMUN);
+    }
+
+    private static List<AffectationPilotageVue> affectationsDAutresSites(int nombre) {
+        return IntStream.range(0, nombre).mapToObj(rang -> new AffectationPilotageVue(UUID.randomUUID(), UUID.randomUUID(),
+                "Prestataire " + rang, LocalDate.of(2020, 1, 1), Optional.empty())).toList();
     }
 
     private void changerDePrestataireLe(LocalDate jour) {

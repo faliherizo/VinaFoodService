@@ -1,10 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PartBudgetUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrestatairesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AffectationPilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.RapportTropVaste;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AffectationPrestataire;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AffectationsPrestataires;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AxeConsolidation;
@@ -49,6 +51,11 @@ public record DecoupagePrestataires(PrestatairesPilotage prestataires, PartBudge
         }
     }
 
+    /**
+     * Tranches des périodes du rapport, lues une fois pour A et B quand l'axe est le prestataire ou que la part n'est pas le site entier.
+     *
+     * @throws RapportTropVaste si la lecture des affectations atteint sa borne ({@value ReferentielBorne#MAXIMUM}) : jamais tronquée
+     */
     public Decoupage decouper(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites) {
         PartBudget part = parts.partBudget();
         Optional<Periode> b = parametres.b();
@@ -58,6 +65,9 @@ public record DecoupagePrestataires(PrestatairesPilotage prestataires, PartBudge
         }
         List<AffectationPilotageVue> lues = sites.isEmpty() || part instanceof PartBudget.Aucune ? List.of()
                 : prestataires.affectations(locataire, debut(parametres), fin(parametres));
+        if (lues.size() >= ReferentielBorne.MAXIMUM) {
+            throw new RapportTropVaste();
+        }
         AffectationsPrestataires affectations = new AffectationsPrestataires(lues.stream().map(vue -> new AffectationPrestataire(
                 vue.siteId(), vue.prestataireId(), vue.debut(), vue.fin())).toList());
         List<Tranche> a = affectations.tranches(parametres.a(), sites, part);

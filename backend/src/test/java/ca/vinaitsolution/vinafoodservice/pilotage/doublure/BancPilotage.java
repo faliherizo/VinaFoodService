@@ -5,7 +5,6 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisate
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
-import ca.vinaitsolution.vinafoodservice.production.application.port.ProductionPubliee;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.EvolutionCoutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterRapportGestionnaire;
@@ -24,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVu
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutUnitaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
+import ca.vinaitsolution.vinafoodservice.production.application.port.ProductionPubliee;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 
 import java.math.BigDecimal;
