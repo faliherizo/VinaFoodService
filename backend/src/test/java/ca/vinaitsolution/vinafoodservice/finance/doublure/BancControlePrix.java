@@ -109,7 +109,8 @@ public final class BancControlePrix {
     }
 
     public ReferencesControleGestionnaire references() {
-        return new ReferencesControleGestionnaire(registres, sources, portee, horloge);
+        return new ReferencesControleGestionnaire(registres, sources, portee, new ReferencesControleGestionnaire.Contexte(horloge,
+                new DeviseTenue(tenant -> Optional.of(new ParametresFinanceVue(Optional.empty(), deviseTenue, 1)))));
     }
 
     public LireCommandeAFacturerGestionnaire lireCommande() {

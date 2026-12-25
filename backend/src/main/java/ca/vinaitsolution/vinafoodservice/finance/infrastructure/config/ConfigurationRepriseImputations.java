@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.ImputationsEnE
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerImputationsEnEchecGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ImputationsEnEchecRepository;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.transaction.adaptateur.ImputationIsoleeAdaptateur;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.DeviseTenuePubliee;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -36,8 +37,8 @@ public class ConfigurationRepriseImputations {
     @Bean
     ImputationIsoleeAdaptateur imputationIsoleeAdaptateur(PlatformTransactionManager transactions,
                                                           ImputerFaitBudgetaireGestionnaire imputation,
-                                                          ConsignerImputationEnEchecGestionnaire consignation) {
-        return new ImputationIsoleeAdaptateur(transactions, imputation::traiter, consignation::traiter);
+                                                          ConsignerImputationEnEchecGestionnaire consignation, DeviseTenuePubliee tenue) {
+        return new ImputationIsoleeAdaptateur(transactions, imputation::traiter, consignation::traiter, tenue::devise);
     }
 
     @Bean

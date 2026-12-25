@@ -39,7 +39,8 @@ class EnvoisComptablesEcouteurTest {
     private final SourcesControlePrixFixes commandes = new SourcesControlePrixFixes();
     private final ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
     private final EnvoisComptablesEcouteur ecouteur = new EnvoisComptablesEcouteur((tenant, ecriture) -> programmees.add(ecriture),
-            achats, commandes, new HorlogeReglable(Instant.parse("2026-12-01T15:00:00Z")));
+            new EnvoisComptablesEcouteur.Achats(achats, commandes), new EnvoisComptablesEcouteur.Contexte(
+            new HorlogeReglable(Instant.parse("2026-12-01T15:00:00Z")), tenant -> "USD"));
 
     private UUID commandeDe(String valeur) {
         CommandeFactureeVue commande = commandes.commande("C-2026-0042", destination, Optional.empty(), "0");
@@ -49,7 +50,7 @@ class EnvoisComptablesEcouteurTest {
     }
 
     @Test
-    void doitEngagerLaValeurDUneCommandeEnvoyee() {
+    void doitEngagerLaValeurDUneCommandeEnvoyeeDansLaDeviseDeTenue() {
         // Arrange
         UUID commande = commandeDe("264.00");
 
@@ -60,7 +61,7 @@ class EnvoisComptablesEcouteurTest {
         assertThat(programmees).containsExactly(new EcritureComptableVue(EcritureComptableVue.Nature.ENGAGEMENT,
                 new EcritureComptableVue.PieceComptable(commande, "C-2026-0042", LocalDate.parse("2026-12-01")),
                 new EcritureComptableVue.ImputationComptable(destination.site().valeur(), destination.fournisseur().valeur()),
-                new EcritureComptableVue.SommeComptable(new BigDecimal("264.00"), "CAD")));
+                new EcritureComptableVue.SommeComptable(new BigDecimal("264.00"), "USD")));
     }
 
     @Test

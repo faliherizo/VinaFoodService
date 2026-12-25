@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.notification.infrastructure.evenement.R
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
@@ -37,7 +38,8 @@ class ReponseFournisseurDonneeEcouteurTest {
     }
 
     private ReponseFournisseurDonnee reponse(String canal) {
-        return new ReponseFournisseurDonnee(locataire, UUID.randomUUID(), "CR-2026-0001", canal, LE);
+        return new ReponseFournisseurDonnee(locataire, UUID.randomUUID(), "CR-2026-0001", canal, LE, new ReponseFournisseurDonnee.Ecart(
+                UUID.randomUUID(), true, BigDecimal.ZERO, "CAD", LE));
     }
 
     @Test

@@ -37,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.finance.doublure.BancControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -241,6 +242,26 @@ class CycleDemandeAjustementTest {
         assertThat(version.version()).isEqualTo(3);
         assertThat(banc.registres.charger(banc.locataire, new DemandeId(demande.id()))).get()
                 .satisfies(reglee -> assertThat(reglee.etat()).isEqualTo(EtatAjustement.REGLEE));
+    }
+
+    @Test
+    void doitConsignerUneAcceptationPartielleEtPublierLEcartAContrepasser() {
+        // Arrange
+        DemandePrepareeVue demande = preparee();
+        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
+        FaireAvancerDemandeCommande partielle = transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true),
+                Optional.empty(), Optional.of(new BigDecimal("8.00"))), 1, ACHETEUR);
+
+        // Act
+        banc.avancer().traiter(partielle);
+
+        // Assert
+        assertThat(banc.registres.charger(banc.locataire, new DemandeId(demande.id()))).get().satisfies(acceptee -> {
+            assertThat(acceptee.etat()).isEqualTo(EtatAjustement.ACCEPTEE);
+            assertThat(acceptee.montantContrepasse()).isEqualByComparingTo("4.00");
+        });
+        assertThat(banc.evenements).last().isInstanceOfSatisfying(ReponseFournisseurDonnee.class, reponse ->
+                assertThat(reponse.ecart().montant()).isEqualByComparingTo("4.00"));
     }
 
     @Test

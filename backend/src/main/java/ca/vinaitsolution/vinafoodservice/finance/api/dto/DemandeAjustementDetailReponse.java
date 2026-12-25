@@ -24,7 +24,11 @@ public record DemandeAjustementDetailReponse(DemandeAjustementReponse demande, S
                                          DemandeAjustementReponse.ActeAjustementReponse reglement) {
     }
 
-    /** Réponse du fournisseur et son canal : {@code CONSIGNEE} par l'acheteur, ou {@code PORTAIL_FOURNISSEUR} (ADR 0174). */
-    public record ReponseAjustementReponse(String par, Instant le, boolean acceptee, String motifRefus, String canal) {
+    /**
+     * Réponse du fournisseur et son canal : {@code CONSIGNEE} par l'acheteur, ou {@code PORTAIL_FOURNISSEUR} (ADR 0174) ; montant accepté
+     * d'une acceptation partielle, nul sinon (ADR 0209).
+     */
+    public record ReponseAjustementReponse(String par, Instant le, boolean acceptee, String motifRefus, String canal,
+                                           BigDecimal montantAccepte) {
     }
 }

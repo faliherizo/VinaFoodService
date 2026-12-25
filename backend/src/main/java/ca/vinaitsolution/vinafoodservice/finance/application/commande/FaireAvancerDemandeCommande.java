@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -15,25 +16,33 @@ public record FaireAvancerDemandeCommande(LocataireId locataire, DemandeId deman
     /** Les trois transitions d'une demande après sa préparation. */
     public enum Etape { EMETTRE, REPONDRE, REGLER }
 
-    /** Étape, et pour une réponse : acceptée ou non (absente si la saisie manque) et motif d'un refus. */
-    public record Transition(Etape etape, Optional<Boolean> acceptee, Optional<String> motif) {
+    /**
+     * Étape, et pour une réponse : acceptée ou non (absente si la saisie manque), motif d'un refus et montant accepté d'une acceptation
+     * partielle (ADR 0209).
+     */
+    public record Transition(Etape etape, Optional<Boolean> acceptee, Optional<String> motif, Optional<BigDecimal> montantAccepte) {
 
         public Transition {
             Objects.requireNonNull(etape, "etape");
             Objects.requireNonNull(acceptee, "acceptee");
             Objects.requireNonNull(motif, "motif");
+            Objects.requireNonNull(montantAccepte, "montantAccepte");
         }
 
         public static Transition emission() {
-            return new Transition(Etape.EMETTRE, Optional.empty(), Optional.empty());
+            return new Transition(Etape.EMETTRE, Optional.empty(), Optional.empty(), Optional.empty());
         }
 
         public static Transition reponse(Optional<Boolean> acceptee, Optional<String> motif) {
-            return new Transition(Etape.REPONDRE, acceptee, motif);
+            return reponse(acceptee, motif, Optional.empty());
+        }
+
+        public static Transition reponse(Optional<Boolean> acceptee, Optional<String> motif, Optional<BigDecimal> montantAccepte) {
+            return new Transition(Etape.REPONDRE, acceptee, motif, montantAccepte);
         }
 
         public static Transition reglement() {
-            return new Transition(Etape.REGLER, Optional.empty(), Optional.empty());
+            return new Transition(Etape.REGLER, Optional.empty(), Optional.empty(), Optional.empty());
         }
     }
 

@@ -28,7 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Imputation d'un service de traiteur servi (VF-48, ADR 0176) : une écriture au site, source {@code TRAITEUR}, nature selon la
- * catégorie du tenant, référence de la demande, jour UTC du service ; un échec est consigné pour reprise.
+ * catégorie du tenant, référence de la demande, jour UTC du service, devise de tenue du tenant (ADR 0209) ; un échec est consigné
+ * pour reprise.
  */
 class ImputationTraiteurEcouteurTest {
 
@@ -60,14 +61,14 @@ class ImputationTraiteurEcouteurTest {
     void doitImputerLeCoutAuSiteSelonLaCategorieDuTenant(String categorie, NatureEcriture nature) {
         // Arrange
         ImputationTraiteurEcouteur ecouteur = new ImputationTraiteurEcouteur(new ImputationIsoleeAdaptateur(TRANSACTIONS, imputees::add,
-                consignees::add));
+                consignees::add, tenant -> "USD"));
 
         // Act
         ecouteur.imputer(evenement(categorie));
 
         // Assert
         assertThat(imputees).containsExactly(new ImputerFaitBudgetaireCommande(locataire, new FaitBudgetaire.Ecritures(
-                SourceEcriture.TRAITEUR, demande, new FaitBudgetaire.Reference("TRAITEUR-ABCDEF12", LocalDate.of(2027, 3, 1), "CAD"),
+                SourceEcriture.TRAITEUR, demande, new FaitBudgetaire.Reference("TRAITEUR-ABCDEF12", LocalDate.of(2027, 3, 1), "USD"),
                 List.of(new FaitBudgetaire.Ligne(site, nature, new BigDecimal("71.26"))))));
         assertThat(consignees).isEmpty();
     }
@@ -77,7 +78,7 @@ class ImputationTraiteurEcouteurTest {
         // Arrange
         ImputationTraiteurEcouteur ecouteur = new ImputationTraiteurEcouteur(new ImputationIsoleeAdaptateur(TRANSACTIONS, commande -> {
             throw new IllegalStateException("panne");
-        }, consignees::add));
+        }, consignees::add, tenant -> "CAD"));
 
         // Act
         ecouteur.imputer(evenement("CONSOMMATION"));

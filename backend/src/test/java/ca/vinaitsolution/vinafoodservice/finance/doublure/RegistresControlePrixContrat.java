@@ -20,6 +20,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.NumerosDemandeRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresControleRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DecisionFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -222,8 +224,8 @@ public interface RegistresControlePrixContrat {
         DemandeAjustement demande = preparee(locataire, saisie(locataire, "F-3002", ControlePrixFabrique.Destination.nouvelle()), 1);
         demande.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
         demandes().enregistrer(demande, VersionAgregat.INITIALE);
-        demande.consignerReponse(false, Optional.of(new Justification("Prix révisé au contrat")), CanalRepondant.PORTAIL_FOURNISSEUR,
-                modification(1, ACHETEUR));
+        demande.consignerReponse(new DecisionFournisseur(false, Optional.empty(), Optional.of(new Justification("Prix révisé au contrat"))),
+                CanalRepondant.PORTAIL_FOURNISSEUR, modification(1, ACHETEUR));
 
         // Act
         demandes().enregistrer(demande, new VersionAgregat(1));
@@ -243,12 +245,13 @@ public interface RegistresControlePrixContrat {
     }
 
     @Test
-    default void doitRelireUneDemandeAccepteePuisReglee() {
+    default void doitRelireUneDemandeAccepteeEnPartiePuisReglee() {
         // Arrange
         LocataireId locataire = locataire();
         DemandeAjustement demande = preparee(locataire, saisie(locataire, "F-3004", ControlePrixFabrique.Destination.nouvelle()), 1);
         demande.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
-        demande.consignerReponse(true, Optional.empty(), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
+        demande.consignerReponse(new DecisionFournisseur(true, Optional.of(new BigDecimal("7.5")), Optional.empty()), CanalRepondant.CONSIGNEE,
+                modification(1, ACHETEUR));
         demande.regler(modification(2, ACHETEUR));
 
         // Act
@@ -260,7 +263,9 @@ public interface RegistresControlePrixContrat {
             assertThat(relue.suivi().reponse()).get().satisfies(reponse -> {
                 assertThat(reponse.estAcceptee()).isTrue();
                 assertThat(reponse.canal()).isEqualTo(CanalRepondant.CONSIGNEE);
+                assertThat(reponse.montantAccepte()).hasValueSatisfying(montant -> assertThat(montant).isEqualByComparingTo("7.50"));
             });
+            assertThat(relue.montantContrepasse()).isEqualByComparingTo("4.50");
             assertThat(relue.suivi().reglement()).isPresent();
         });
     }
@@ -283,7 +288,8 @@ public interface RegistresControlePrixContrat {
         FactureFournisseur facture = saisie(locataire, "F-4001", ControlePrixFabrique.Destination.nouvelle());
         DemandeAjustement refusee = preparee(locataire, facture, 1);
         refusee.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
-        refusee.consignerReponse(false, Optional.of(new Justification("Non")), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
+        refusee.consignerReponse(new DecisionFournisseur(false, Optional.empty(), Optional.of(new Justification("Non"))), CanalRepondant.CONSIGNEE,
+                modification(1, ACHETEUR));
         demandes().enregistrer(refusee, VersionAgregat.INITIALE);
         DenreeId seconde = facture.lignes().get(1).denree();
         DemandeAjustement enCours = ControlePrixFabrique.demande(locataire, facture, 2, List.of(ajustement(seconde, "-3.00")));
@@ -326,7 +332,8 @@ public interface RegistresControlePrixContrat {
         FactureFournisseur facture = saisie(locataire, "F-4102", ControlePrixFabrique.Destination.nouvelle());
         DemandeAjustement refusee = preparee(locataire, facture, 1);
         refusee.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
-        refusee.consignerReponse(false, Optional.of(new Justification("Non")), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
+        refusee.consignerReponse(new DecisionFournisseur(false, Optional.empty(), Optional.of(new Justification("Non"))), CanalRepondant.CONSIGNEE,
+                modification(1, ACHETEUR));
         demandes().enregistrer(refusee, VersionAgregat.INITIALE);
         DemandeAjustement nouvelle = ControlePrixFabrique.demande(locataire, facture, 2,
                 List.of(ajustement(facture.lignes().getFirst().denree(), "12.00")));
@@ -440,7 +447,8 @@ public interface RegistresControlePrixContrat {
         FactureFournisseur facture = saisie(locataire, "F-6001", ControlePrixFabrique.Destination.nouvelle());
         DemandeAjustement demande = preparee(locataire, facture, 1);
         demande.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
-        demande.consignerReponse(true, Optional.empty(), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
+        demande.consignerReponse(new DecisionFournisseur(true, Optional.empty(), Optional.empty()), CanalRepondant.CONSIGNEE,
+                modification(1, ACHETEUR));
         demandes().enregistrer(demande, VersionAgregat.INITIALE);
 
         // Act
@@ -452,7 +460,10 @@ public interface RegistresControlePrixContrat {
             assertThat(vue.motif()).isEqualTo("Prix facturé au-dessus du prix convenu");
             assertThat(vue.lignes()).singleElement().satisfies(ligne -> assertThat(ligne.montant()).isEqualByComparingTo("12.00"));
             assertThat(vue.actes().emission()).isPresent();
-            assertThat(vue.actes().reponse()).get().satisfies(reponse -> assertThat(reponse.estAcceptee()).isTrue());
+            assertThat(vue.actes().reponse()).get().satisfies(reponse -> {
+                assertThat(reponse.estAcceptee()).isTrue();
+                assertThat(reponse.montantAccepte()).isEmpty();
+            });
             assertThat(vue.actes().reglement()).isEmpty();
             assertThat(vue.demande().version()).isEqualTo(2);
         });

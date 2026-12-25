@@ -52,7 +52,7 @@ public final class ControlePrixVueMappeur {
 
     private static DemandeDetailVue.Reponse reponse(ReponseFournisseur reponse) {
         return new DemandeDetailVue.Reponse(acte(reponse.acte()), reponse.estAcceptee(),
-                reponse.motifRefus().map(Justification::valeur), reponse.canal().name());
+                reponse.motifRefus().map(Justification::valeur), reponse.canal().name(), reponse.montantAccepte());
     }
 
     public static ParametresControleVue parametres(ParametresControle parametres) {

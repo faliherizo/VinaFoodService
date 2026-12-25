@@ -16,7 +16,7 @@ public record ReferencesControleReponse(String perimetre, List<FournisseurContro
     public record SiteControleReponse(UUID id, String code, String nom) {
     }
 
-    /** Tolérances en vigueur et devise d'affichage. */
+    /** Tolérances en vigueur et devise de tenue du tenant (ADR 0172), proposée à la saisie d'une facture. */
     public record ParametresReferenceControleReponse(BigDecimal tolerancePourcentage, BigDecimal toleranceMontant,
                                                      BigDecimal seuilDoubleControle, String devise, long version) {
     }

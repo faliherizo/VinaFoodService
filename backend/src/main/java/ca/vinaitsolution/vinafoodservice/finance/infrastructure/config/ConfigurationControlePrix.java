@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ControleFactures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.RapprochementPrixFactures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ProjectionControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
@@ -130,9 +131,14 @@ public class ConfigurationControlePrix {
     }
 
     @Bean
+    ReferencesControleGestionnaire.Contexte contexteReferencesControle(Horloge horloge, DeviseTenue tenue) {
+        return new ReferencesControleGestionnaire.Contexte(horloge, tenue);
+    }
+
+    @Bean
     ReferencesControleGestionnaire referencesControleGestionnaire(ControlePrixLecture lecture, SitesFinance sites, PorteeControle portee,
-                                                                  Horloge horloge) {
-        return new ReferencesControleGestionnaire(lecture, sites, portee, horloge);
+                                                                  ReferencesControleGestionnaire.Contexte contexte) {
+        return new ReferencesControleGestionnaire(lecture, sites, portee, contexte);
     }
 
     @Bean
