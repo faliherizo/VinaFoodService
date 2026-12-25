@@ -10,8 +10,10 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnai
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ReviserBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirFactureGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.AchatsFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.CommandesFacturation;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.DeviseTenuePubliee;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.FournisseursFacturation;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PrestatairesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
@@ -23,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigue
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.BudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.evenement.EnvoisComptablesEcouteur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.integration.adaptateur.CibleComptableFinanceAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleComptable;
 import org.springframework.context.annotation.Bean;
@@ -48,6 +51,18 @@ public class ConfigurationComptabilite {
     @Bean
     AchatsComptables achatsComptables(CommandesFacturation commandes, FournisseursFacturation fournisseurs, UniteDeTravailFinance unite) {
         return new AchatsComptables(commandes, fournisseurs, unite);
+    }
+
+    /** Commandes envoyées lues par la boîte d'envoi comptable (VF-27). */
+    @Bean
+    EnvoisComptablesEcouteur.Achats achatsEnvoisComptables(AchatsFinance valeurs, CommandesFacturation commandes) {
+        return new EnvoisComptablesEcouteur.Achats(valeurs, commandes);
+    }
+
+    /** Date de la pièce et devise de tenue de l'engagement envoyé (ADR 0209). */
+    @Bean
+    EnvoisComptablesEcouteur.Contexte contexteEnvoisComptables(Horloge horloge, DeviseTenuePubliee tenue) {
+        return new EnvoisComptablesEcouteur.Contexte(horloge, tenue);
     }
 
     @Bean

@@ -1,10 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ControlePrixMemoire, type DonneesControlePrix } from "../../../test/ControlePrixMemoire";
-import { contenuControlePrix, permissionsControle, REFERENCES_CONTROLE } from "../../../test/donneesControlePrix";
+import { contenuControlePrix, DETAIL_ACCEPTEE_EN_PARTIE, DETAIL_EMISE, permissionsControle, REFERENCES_CONTROLE } from "../../../test/donneesControlePrix";
 import { rendreRoute } from "../../../test/rendu";
 
 const TOUT = ["finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre", "finance.parametrer"];
@@ -254,6 +254,69 @@ describe("PagePrixFactures — demandes de crédit et de charge", () => {
     // Assert
     expect(await screen.findByText("Réponse du fournisseur consignée pour CR-2026-0001.")).toBeInTheDocument();
     expect(controlePrix.transitions).toEqual([{ id: "d1", acte: "repondre", version: 1, reponse: { acceptee: true, motif: "" } }]);
+  });
+
+  it("consigne une acceptation partielle avec le montant accepté", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix, container } = rendre();
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.type(await within(modale).findByLabelText("Montant accepté (facultatif)"), "20");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Acceptée" }));
+
+    // Assert
+    expect(await screen.findByText("Réponse du fournisseur consignée pour CR-2026-0001.")).toBeInTheDocument();
+    expect(controlePrix.transitions).toEqual([{ id: "d1", acte: "repondre", version: 1,
+      reponse: { acceptee: true, motif: "", montantAccepte: "20" } }]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("transmet au serveur, pour qu'il le refuse, un montant accepté saisi avant de refuser la demande", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre();
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.type(await within(modale).findByLabelText("Montant accepté (facultatif)"), "20");
+    await utilisateur.type(within(modale).getByLabelText("Motif du refus"), "Non");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Refusée" }));
+
+    // Assert
+    await vi.waitFor(() => expect(controlePrix.transitions).toEqual([{ id: "d1", acte: "repondre", version: 1,
+      reponse: { acceptee: false, motif: "Non", montantAccepte: "20" } }]));
+  });
+
+  it("relie au champ le refus d'un montant accepté invalide", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuControlePrix(), refusTransition: new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "montantAccepte", code: "finance.demande.montant-accepte-invalide" }]) });
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.type(await within(modale).findByLabelText("Montant accepté (facultatif)"), "99");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Acceptée" }));
+
+    // Assert
+    expect(await within(modale).findByText(/Saisissez un montant accepté positif/)).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Montant accepté (facultatif)")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("montre le montant accepté d'une demande acceptée en partie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const donnees = contenuControlePrix();
+    rendre({ ...donnees, details: [DETAIL_EMISE, DETAIL_ACCEPTEE_EN_PARTIE] });
+
+    // Act
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0002");
+
+    // Assert
+    expect(await within(modale).findByText("Montant accepté")).toBeInTheDocument();
+    expect(within(modale).getByText("Montant accepté").nextElementSibling).toHaveTextContent("20,00 $");
   });
 
   it("consigne un refus motivé du fournisseur", async () => {

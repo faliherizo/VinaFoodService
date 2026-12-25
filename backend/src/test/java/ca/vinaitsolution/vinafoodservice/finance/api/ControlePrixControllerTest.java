@@ -1,17 +1,23 @@
 package ca.vinaitsolution.vinafoodservice.finance.api;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ReponseFournisseurDonnee;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.evenement.ImputationFinanceEcouteur;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,7 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Contrôle des prix facturés de bout en bout sur PostgreSQL réel (VF-21, EF-43) : prix convenu au contrat lu par le port publié de la
  * tarification, réception attestée lue par celui de l'approvisionnement, saisie d'une facture, écart et ses facteurs, cycle de vie
- * d'une demande de crédit avec double contrôle, portée d'organisation, versions et refus par défaut.
+ * d'une demande de crédit avec double contrôle, portée d'organisation, versions et refus par défaut ; contrepassation d'un refus ou
+ * de l'écart d'une acceptation partielle au journal, idempotente, et devise de tenue proposée à la saisie (VF-97, ADR 0209).
  */
 class ControlePrixControllerTest extends IntegrationPostgres {
 
@@ -40,6 +47,9 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     private static final String COMMANDE = "C-2026-0101";
     private static final String EN_ATTENTE = "C-2026-0102";
     private static final byte[] PDF = "%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n%%EOF".getBytes(StandardCharsets.ISO_8859_1);
+
+    @Autowired
+    private ImputationFinanceEcouteur imputations;
 
     private CoutJeuEssai jeu;
     private String acheteur;
@@ -449,6 +459,150 @@ class ControlePrixControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.reponseDemandes").value("ACHETEUR"));
         envoyer(post(DEMANDES + "/" + consignee + "/reponse").header(HttpHeaders.IF_MATCH, "\"2\""), lecteur, "{\"acceptee\": true}")
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitContrepasserAuJournalLeCreditRefuseALaDateDeSonEmission() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": false, \"motif\": \"Prix révisé au contrat\"}");
+
+        // Assert
+        refus.andExpect(status().isNoContent());
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD", "REPONSE AJUSTEMENT 12.00 CAD");
+        assertThat(datesDEffetALEmission(demande)).isTrue();
+        envoyer(get(FINANCE + "/budgets/ecritures").param("exercice", String.valueOf(exerciceDeLEmission(demande))), acheteurBudget())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.elements[?(@.source == 'REPONSE')].reference")
+                        .value(org.hamcrest.Matchers.contains(matchesPattern("CR-\\d{4}-0001"))));
+    }
+
+    @Test
+    void doitNeRienContrepasserQuandUnAutreFournisseurRepond() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""),
+                rattache(jeu.sud), "{\"acceptee\": false, \"motif\": \"Non\"}");
+
+        // Assert
+        refus.andExpect(status().isNotFound());
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD");
+    }
+
+    @Test
+    void doitNeRienContrepasserDeuxFoisQuandLaReponseEstRejouee() throws Exception {
+        // Arrange
+        String demande = emise();
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": false, \"motif\": \"Prix révisé au contrat\"}").andExpect(status().isNoContent());
+        ReponseFournisseurDonnee rejouee = new ReponseFournisseurDonnee(new LocataireId(jeu.locataire), UUID.fromString(demande),
+                "CR-2026-0001", "CONSIGNEE", emiseLe(demande), new ReponseFournisseurDonnee.Ecart(jeu.site, true, new BigDecimal("12.00"),
+                "CAD", emiseLe(demande)));
+
+        // Act
+        imputations.contrepasser(rejouee);
+
+        // Assert
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD", "REPONSE AJUSTEMENT 12.00 CAD");
+        assertThat(proprietaire().sql("SELECT count(*) FROM finance.imputation_en_echec WHERE locataire_id = :l")
+                .param("l", jeu.locataire).query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void doitNeContrepasserQueLEcartDUneAcceptationPartielle() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions partielle = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": true, \"montantAccepte\": 8}");
+
+        // Assert
+        partielle.andExpect(status().isNoContent());
+        envoyer(get(DEMANDES + "/" + demande), lecteur).andExpect(status().isOk())
+                .andExpect(jsonPath("$.demande.etat").value("ACCEPTEE"))
+                .andExpect(jsonPath("$.actes.reponse.montantAccepte").value(8.0));
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD", "REPONSE AJUSTEMENT 4.00 CAD");
+    }
+
+    @Test
+    void doitRefuserUnMontantAccepteAuDelaDuMontantDemandeSansRienContrepasser() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": true, \"montantAccepte\": 12.01}");
+
+        // Assert
+        refus.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("montantAccepte"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.demande.montant-accepte-invalide"));
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD");
+    }
+
+    @Test
+    void doitNeRienContrepasserDUneAcceptationTotale() throws Exception {
+        // Arrange
+        String demande = emise();
+
+        // Act
+        ResultActions acceptee = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": true}");
+
+        // Assert
+        acceptee.andExpect(status().isNoContent());
+        envoyer(get(DEMANDES + "/" + demande), lecteur).andExpect(jsonPath("$.actes.reponse.montantAccepte").value(nullValue()));
+        assertThat(ecritures(demande)).containsExactly("DEMANDE AJUSTEMENT -12.00 CAD");
+    }
+
+    @Test
+    void doitProposerLaDeviseDeTenueDuTenantALaSaisieDUneFacture() throws Exception {
+        // Arrange
+        envoyer(put(FINANCE + "/parametres").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur, "{\"deviseTenue\": \"USD\"}")
+                .andExpect(status().isNoContent());
+
+        // Act
+        ResultActions references = envoyer(get(CONTROLE + "/references"), lecteur);
+
+        // Assert
+        references.andExpect(status().isOk()).andExpect(jsonPath("$.parametres.devise").value("USD"));
+    }
+
+    /** Écritures du journal nées de la demande : source, nature, montant et devise, dans l'ordre des sources. */
+    private java.util.List<String> ecritures(String demande) {
+        return proprietaire().sql("""
+                SELECT source || ' ' || nature || ' ' || montant || ' ' || devise FROM finance.ecriture
+                WHERE locataire_id = :l AND fait_id = :d ORDER BY source
+                """).param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(String.class).list();
+    }
+
+    /** Vrai si toutes les écritures de la demande sont datées du jour UTC de son émission. */
+    private boolean datesDEffetALEmission(String demande) {
+        return proprietaire().sql("""
+                SELECT bool_and(e.date_effet = (d.emise_le AT TIME ZONE 'UTC')::date) FROM finance.ecriture e
+                JOIN finance.demande_ajustement d ON d.locataire_id = e.locataire_id AND d.id = e.fait_id
+                WHERE e.locataire_id = :l AND e.fait_id = :d
+                """).param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(Boolean.class).single();
+    }
+
+    private Instant emiseLe(String demande) {
+        return proprietaire().sql("SELECT emise_le FROM finance.demande_ajustement WHERE locataire_id = :l AND id = :d")
+                .param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(java.time.OffsetDateTime.class).single().toInstant();
+    }
+
+    private int exerciceDeLEmission(String demande) {
+        return proprietaire().sql("""
+                SELECT extract(year FROM emise_le AT TIME ZONE 'UTC')::int FROM finance.demande_ajustement WHERE locataire_id = :l AND id = :d
+                """).param("l", jeu.locataire).param("d", UUID.fromString(demande)).query(Integer.class).single();
+    }
+
+    private String acheteurBudget() {
+        return Jetons.porteur(jeu.locataire, "finance.budget.lire");
     }
 
     private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {

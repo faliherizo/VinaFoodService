@@ -72,7 +72,7 @@ public final class ControlePrixPersistanceMappeur {
         Revision revision = new Revision(new VersionAgregat(lue.version()), Optional.of(new Acteur(lue.modifiePar())), lue.modifieLe());
         Optional<ReponseFournisseur> reponse = acte(lue.reponsePar(), lue.reponseLe()).map(acte -> new ReponseFournisseur(acte,
                 lue.motifRefus() == null, Optional.ofNullable(lue.motifRefus()).map(Justification::new),
-                CanalRepondant.valueOf(lue.reponseCanal())));
+                CanalRepondant.valueOf(lue.reponseCanal()), Optional.ofNullable(lue.reponseMontantAccepte())));
         return new DemandeAjustement(new DemandeAjustement.Identite(new DemandeId(lue.id()), locataire), entete, contenu,
                 new DemandeAjustement.Suivi(EtatAjustement.valueOf(lue.etat()), revision, acte(lue.emisePar(), lue.emiseLe()), reponse,
                         acte(lue.regleePar(), lue.regleeLe())));

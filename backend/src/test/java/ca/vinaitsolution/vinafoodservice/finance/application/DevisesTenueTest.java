@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.TauxChangeCreeV
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TauxChangeVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresFinance;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TauxChange;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.DeviseNonTenue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -201,7 +202,7 @@ class DevisesTenueTest {
 
         // Act
         budgets.inscrire().traiter(new InscrireEcrituresCommande(budgets.locataire, new InscrireEcrituresCommande.Fait(SourceEcriture.TRANSFERT,
-                UUID.randomUUID(), "T-2026-0001", LocalDate.of(2026, 11, 30), "CAD"),
+                UUID.randomUUID(), "T-2026-0001", LocalDate.of(2026, 11, 30), "USD"),
                 List.of(new InscrireEcrituresCommande.Ligne(camp, NatureEcriture.CHARGE_INTERNE, BigDecimal.TEN))));
 
         // Assert
@@ -211,5 +212,23 @@ class DevisesTenueTest {
             assertThat(ecriture.montant().devise()).isEqualTo("USD");
             assertThat(ecriture.conversion()).isEmpty();
         });
+    }
+
+    @Test
+    void doitRefuserDInscrireDesEcrituresDirectesDansUneAutreDevise() {
+        // Arrange
+        budgets.tenirEn("USD");
+        UUID camp = budgets.sources.site("CAMP");
+        InscrireEcrituresCommande enDollarsCanadiens = new InscrireEcrituresCommande(budgets.locataire, new InscrireEcrituresCommande.Fait(
+                SourceEcriture.REPONSE, UUID.randomUUID(), "CR-2026-0001", LocalDate.of(2026, 11, 30), "CAD"),
+                List.of(new InscrireEcrituresCommande.Ligne(camp, NatureEcriture.AJUSTEMENT, BigDecimal.TEN)));
+
+        // Act
+        Throwable refus = catchThrowable(() -> budgets.inscrire().traiter(enDollarsCanadiens));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(DeviseNonTenue.class, exception ->
+                assertThat(exception.code()).isEqualTo(DeviseNonTenue.CODE));
+        assertThat(budgets.registres.derniereEcriture(budgets.locataire)).isEmpty();
     }
 }

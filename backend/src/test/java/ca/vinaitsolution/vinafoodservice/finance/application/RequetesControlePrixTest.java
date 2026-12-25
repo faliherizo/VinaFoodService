@@ -300,6 +300,19 @@ class RequetesControlePrixTest {
                 assertThat(fournisseur.id()).isEqualTo(nord.fournisseur().valeur()));
         assertThat(references.sites()).hasSize(1);
         assertThat(references.parametres()).isEqualTo(ProjectionControle.PAR_DEFAUT);
+        assertThat(references.deviseTenue()).isEqualTo("CAD");
+    }
+
+    @Test
+    void doitProposerLaDeviseDeTenueDuTenantALaSaisieDUneFacture() {
+        // Arrange
+        banc.tenirEn("USD");
+
+        // Act
+        ReferencesControleVue references = banc.references().traiter(new ReferencesControleRequete(banc.locataire));
+
+        // Assert
+        assertThat(references.deviseTenue()).isEqualTo("USD");
     }
 
     @Test

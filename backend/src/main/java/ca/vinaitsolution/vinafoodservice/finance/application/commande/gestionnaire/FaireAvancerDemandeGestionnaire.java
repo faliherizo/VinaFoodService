@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.DemandeIntrou
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresControleRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DecisionFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
@@ -86,8 +87,9 @@ public class FaireAvancerDemandeGestionnaire {
         FaireAvancerDemandeCommande.Transition transition = commande.transition();
         boolean estAcceptee = transition.acceptee().orElseThrow(() -> ValidationEchouee.surLeChamp("acceptee", REPONSE_INVALIDE));
         parametresDe(commande).reponseDemandes().exigerPermis(canal);
-        return publier(demande, commande, () -> demande.consignerReponse(estAcceptee,
-                transition.motif().filter(texte -> !texte.isBlank()).map(Justification::new), canal, modification));
+        DecisionFournisseur decision = new DecisionFournisseur(estAcceptee, transition.montantAccepte(),
+                transition.motif().filter(texte -> !texte.isBlank()).map(Justification::new));
+        return publier(demande, commande, () -> demande.consignerReponse(decision, canal, modification));
     }
 
     private ParametresControle parametresDe(FaireAvancerDemandeCommande commande) {

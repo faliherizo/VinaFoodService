@@ -38,6 +38,9 @@ function Resume({ detail }: { readonly detail: DetailDemande }) {
         <dt>{t("controlePrix.detail.etat")}</dt><dd>{t(`controlePrix.etat.${demande.etat}`)}</dd>
         <dt>{t("controlePrix.detail.motif")}</dt><dd>{detail.motif}</dd>
         {actes.reponse?.motifRefus != null && <><dt>{t("controlePrix.detail.motifRefus")}</dt><dd>{actes.reponse.motifRefus}</dd></>}
+        {actes.reponse?.montantAccepte != null && (
+          <><dt>{t("controlePrix.detail.montantAccepte")}</dt><dd>{devise(actes.reponse.montantAccepte, demande.devise)}</dd></>
+        )}
       </dl>
       {detail.lignes.map((ligne) => (
         <section key={ligne.denreeId} aria-label={ligne.designation}>
@@ -52,18 +55,38 @@ function Resume({ detail }: { readonly detail: DetailDemande }) {
   );
 }
 
-/** Réponse du fournisseur consignée : acceptée, ou refusée avec son motif. */
+/** Montant accepté d'une acceptation partielle : facultatif, seul l'écart est contrepassé au budget (ADR 0209). */
+function ChampMontantAccepte({ valeur, code, onSaisir }: { readonly valeur: string; readonly code: string | undefined;
+  readonly onSaisir: (valeur: string) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="champ">
+      <label htmlFor={id}>{t("controlePrix.reponse.montantAccepte")}</label>
+      <input id={id} type="text" inputMode="decimal" value={valeur} onChange={(evenement) => onSaisir(evenement.currentTarget.value)}
+        aria-invalid={code !== undefined} aria-describedby={code === undefined ? `${id}-aide` : `${id}-aide ${id}-erreur`} />
+      <p id={`${id}-aide`} className="aide">{t("controlePrix.reponse.aideMontantAccepte")}</p>
+      <ErreurDeChamp id={`${id}-erreur`} code={code} />
+    </div>
+  );
+}
+
+/** Réponse du fournisseur consignée : acceptée, en entier ou en partie, ou refusée avec son motif. */
 function FormulaireReponse({ detail, onTerminee }: { readonly detail: DetailDemande; readonly onTerminee: Proprietes["onTerminee"] }) {
   const { t } = useTranslation();
   const id = useId();
   const transition = useTransitionDemande();
   const [motif, setMotif] = useState("");
+  const [montantAccepte, setMontantAccepte] = useState("");
   const code = codeDuChamp(transition.error, "motif");
+  const partielle = montantAccepte.trim() === "" ? {} : { montantAccepte };
   const repondre = (acceptee: boolean) => transition.mutate({ id: detail.demande.id, version: detail.demande.version,
-    transition: { acte: "repondre", reponse: { acceptee, motif } } }, { onSuccess: () => onTerminee(detail.demande.numero, "repondre") });
+    transition: { acte: "repondre", reponse: { acceptee, motif, ...partielle } } },
+  { onSuccess: () => onTerminee(detail.demande.numero, "repondre") });
   return (
     <fieldset className="reponse-fournisseur">
       <legend>{t("controlePrix.reponse.titre")}</legend>
+      <ChampMontantAccepte valeur={montantAccepte} code={codeDuChamp(transition.error, "montantAccepte")} onSaisir={setMontantAccepte} />
       <div className="champ">
         <label htmlFor={id}>{t("controlePrix.reponse.motif")}</label>
         <textarea id={id} rows={2} maxLength={500} value={motif} onChange={(evenement) => setMotif(evenement.currentTarget.value)}
@@ -71,7 +94,7 @@ function FormulaireReponse({ detail, onTerminee }: { readonly detail: DetailDema
         <p id={`${id}-aide`} className="aide">{t("controlePrix.reponse.aideMotif")}</p>
         <ErreurDeChamp id={`${id}-erreur`} code={code} />
       </div>
-      <ErreursRestantes erreur={transition.error} champs={(champ) => champ === "motif"} />
+      <ErreursRestantes erreur={transition.error} champs={(champ) => champ === "motif" || champ === "montantAccepte"} />
       <div className="actions">
         <button type="button" disabled={transition.isPending} onClick={() => repondre(true)}>{t("controlePrix.reponse.acceptee")}</button>
         <button type="button" className="bouton-danger" disabled={transition.isPending} onClick={() => repondre(false)}>

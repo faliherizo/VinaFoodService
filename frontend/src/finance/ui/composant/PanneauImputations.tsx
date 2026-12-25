@@ -26,12 +26,15 @@ function TableauImputations({ imputations, onRelancer, enCours }: { readonly imp
       <thead><tr>{Object.entries(colonnes).map(([cle, libelle]) => <th key={cle} scope="col">{libelle}</th>)}</tr></thead>
       <tbody>
         {imputations.map((imputation) => {
-          const fait = imputation.reference ?? t(`budgets.imputations.source.${imputation.source}`);
+          const source = t(`budgets.imputations.source.${imputation.source}`);
+          const fait = imputation.reference ?? source;
           return (
             <tr key={imputation.id}>
               <th scope="row" data-libelle={colonnes.fait}>
                 <span className="valeur-principale">{fait}</span>
-                <span className="precision">{t(`budgets.imputations.genre.${imputation.genre}`)} · {instant(imputation.consigneeLe)}</span>
+                <span className="precision">
+                  {imputation.reference === null ? "" : `${source} · `}{t(`budgets.imputations.genre.${imputation.genre}`)} · {instant(imputation.consigneeLe)}
+                </span>
               </th>
               <td data-libelle={colonnes.etat}>{t(`budgets.imputations.etat.${imputation.etat}`)}</td>
               <td data-libelle={colonnes.essais}>{imputation.essais}</td>

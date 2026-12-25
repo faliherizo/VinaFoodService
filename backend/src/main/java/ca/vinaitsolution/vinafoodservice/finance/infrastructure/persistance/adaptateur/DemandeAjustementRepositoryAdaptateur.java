@@ -42,7 +42,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     static final String COLONNES_DEMANDE = """
             select new ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.enregistrement.DemandeEnregistrement(d.id, d.numero, d.nature, d.factureId, d.fournisseurId, d.siteId, d.devise, d.motif, d.etat, d.version, d.prepareePar,
                    d.prepareeLe, d.modifiePar, d.modifieLe, d.emisePar, d.emiseLe, d.reponsePar, d.reponseLe, d.motifRefus, d.regleePar,
-                   d.regleeLe, f.numero, f.fournisseurNom, d.montant, d.reponseCanal)
+                   d.regleeLe, f.numero, f.fournisseurNom, d.montant, d.reponseCanal, d.reponseMontantAccepte)
             from DemandeAjustementJpa d join FactureJpa f on f.locataireId = d.locataireId and f.id = d.factureId
             where d.locataireId = :locataire""";
     static final String DEMANDE = COLONNES_DEMANDE + " and d.id = :id";
@@ -65,7 +65,8 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     private static final String MISE_A_JOUR = """
             update DemandeAjustementJpa d set d.etat = :etat, d.version = :version, d.modifiePar = :par, d.modifieLe = :le,
                    d.emisePar = :emisePar, d.emiseLe = :emiseLe, d.reponsePar = :reponsePar, d.reponseLe = :reponseLe,
-                   d.reponseCanal = :reponseCanal, d.motifRefus = :motifRefus, d.regleePar = :regleePar, d.regleeLe = :regleeLe
+                   d.reponseCanal = :reponseCanal, d.motifRefus = :motifRefus, d.regleePar = :regleePar, d.regleeLe = :regleeLe,
+                   d.reponseMontantAccepte = :montantAccepte
             where d.locataireId = :locataire and d.id = :id and d.version = :versionLue""";
     private static final String LIGNES = """
             select l.denreeId, l.designation, l.ecart, l.prixConvenu, l.sourcePrix, l.prixFacture, l.quantiteFacturee, l.quantiteRecue,
@@ -145,6 +146,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
                 .setParameter("reponsePar", sujet(reponse)).setParameter("reponseLe", reponse.map(Acte::le).orElse(null))
                 .setParameter("reponseCanal", suivi.reponse().map(fait -> fait.canal().name()).orElse(null))
                 .setParameter("motifRefus", suivi.reponse().flatMap(ReponseFournisseur::motifRefus).map(Justification::valeur).orElse(null))
+                .setParameter("montantAccepte", suivi.reponse().flatMap(ReponseFournisseur::montantAccepte).orElse(null))
                 .setParameter("regleePar", sujet(suivi.reglement())).setParameter("regleeLe", suivi.reglement().map(Acte::le).orElse(null))
                 .setParameter("locataire", demande.locataire().valeur()).setParameter("id", demande.id().valeur())
                 .setParameter("versionLue", versionLue.numero()).executeUpdate();

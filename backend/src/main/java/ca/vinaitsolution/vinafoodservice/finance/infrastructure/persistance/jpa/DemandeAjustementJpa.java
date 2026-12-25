@@ -66,6 +66,8 @@ public class DemandeAjustementJpa {
 
     private String motifRefus;
 
+    private BigDecimal reponseMontantAccepte;
+
     private String regleePar;
 
     private Instant regleeLe;

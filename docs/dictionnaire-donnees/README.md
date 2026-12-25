@@ -24,13 +24,13 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`locataire`](locataire.md) | 5 | 30 | 0 | 0 |
 | [`menu`](menu.md) | 11 | 38 | 4 | 19 |
 | [`notification`](notification.md) | 2 | 3 | 7 | 10 |
-| [`organisation`](organisation.md) | 6 | 18 | 1 | 9 |
-| [`pilotage`](pilotage.md) | 11 | 28 | 4 | 18 |
+| [`organisation`](organisation.md) | 6 | 18 | 1 | 11 |
+| [`pilotage`](pilotage.md) | 11 | 28 | 4 | 19 |
 | [`portabilite`](portabilite.md) | 1 | 2 | 0 | 0 |
 | [`prevision`](prevision.md) | 7 | 17 | 6 | 20 |
-| [`production`](production.md) | 4 | 12 | 2 | 7 |
+| [`production`](production.md) | 4 | 12 | 2 | 8 |
 | [`recette`](recette.md) | 8 | 18 | 2 | 16 |
-| [`referentiel`](referentiel.md) | 5 | 19 | 1 | 1 |
+| [`referentiel`](referentiel.md) | 5 | 19 | 1 | 3 |
 | [`retention`](retention.md) | 4 | 8 | 0 | 4 |
 | [`synchronisation`](synchronisation.md) | 2 | 5 | 6 | 5 |
 | [`tarification`](tarification.md) | 8 | 14 | 2 | 13 |

@@ -92,7 +92,7 @@ public class TransitionsDemandeController {
     @Operation(operationId = "consignerReponseDemandeAjustement", summary = "Consigne la réponse du fournisseur, ou la donne comme fournisseur "
             + "dans le portail : acceptée, ou refusée avec motif ; le canal est déduit de la portée de l'appelant (ADR 0174)")
     @ApiResponse(responseCode = "204", description = "Réponse enregistrée avec son canal ; l'événement ReponseFournisseurDonnee est publié")
-    @ApiResponse(responseCode = "400", description = "Réponse manquante ou refus sans motif", content = @Content(mediaType = PROBLEME,
+    @ApiResponse(responseCode = "400", description = "Réponse manquante, refus sans motif ou montant accepté invalide", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "403", description = "Canal de réponse refusé par les paramètres du tenant (finance.demande.canal-refuse)",
             content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
@@ -107,7 +107,7 @@ public class TransitionsDemandeController {
                                                                   @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false)
                                                                   String siCorrespond, @RequestBody ReponseFournisseurDemande demande) {
         return avancer(id, siCorrespond, FaireAvancerDemandeCommande.Transition.reponse(Optional.ofNullable(demande.acceptee()),
-                Optional.ofNullable(demande.motif())));
+                Optional.ofNullable(demande.motif()), Optional.ofNullable(demande.montantAccepte())));
     }
 
     @PostMapping(DEMANDE + "/reglement")

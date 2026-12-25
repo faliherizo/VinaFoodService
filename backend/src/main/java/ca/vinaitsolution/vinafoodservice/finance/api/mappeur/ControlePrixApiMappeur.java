@@ -17,7 +17,6 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.DemandeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.LigneControleeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresControleVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesControleVue;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FacteursEcart;
 
 import java.math.BigDecimal;
@@ -57,7 +56,7 @@ public final class ControlePrixApiMappeur {
                 vue.fournisseurs().stream().map(f -> new ReferencesControleReponse.FournisseurControleReponse(f.id(), f.nom())).toList(),
                 vue.sites().stream().map(s -> new ReferencesControleReponse.SiteControleReponse(s.id(), s.code(), s.nom())).toList(),
                 vue.semaineCourante(), new ReferencesControleReponse.ParametresReferenceControleReponse(parametres.tolerancePourcentage(),
-                parametres.toleranceMontant(), parametres.seuilDoubleControle().orElse(null), Devise.CAD.code(), parametres.version()));
+                parametres.toleranceMontant(), parametres.seuilDoubleControle().orElse(null), vue.deviseTenue(), parametres.version()));
     }
 
     public static ControleHebdomadaireReponse controle(ControleSemaineVue vue) {
@@ -108,7 +107,7 @@ public final class ControlePrixApiMappeur {
                 new DemandeAjustementDetailReponse.ActesAjustementReponse(demande.preparee(),
                         actes.emission().map(ControlePrixApiMappeur::acte).orElse(null),
                         actes.reponse().map(r -> new DemandeAjustementDetailReponse.ReponseAjustementReponse(r.acte().par(), r.acte().le(),
-                                r.estAcceptee(), r.motifRefus().orElse(null), r.canal())).orElse(null),
+                                r.estAcceptee(), r.motifRefus().orElse(null), r.canal(), r.montantAccepte().orElse(null))).orElse(null),
                         actes.reglement().map(ControlePrixApiMappeur::acte).orElse(null)));
     }
 

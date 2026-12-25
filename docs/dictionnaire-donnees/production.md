@@ -6,10 +6,11 @@
 
 ## Exigences servies
 
+- EF-14 — VF-98
 - EF-38 — VF-40
 - EF-45 — VF-13
 - EF-46 — VF-13
-- EF-50 — VF-13
+- EF-50 — VF-13, VF-98
 - EF-58 — VF-40
 - EF-62 — VF-39
 - EF-63 — VF-39

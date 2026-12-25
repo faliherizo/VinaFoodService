@@ -32,3 +32,6 @@ databaseChangeLog:
   - include:
       file: fournisseurs-factures-index.sql
       relativeToChangelogFile: true
+  - include:
+      file: contrepassation-reponse.sql
+      relativeToChangelogFile: true

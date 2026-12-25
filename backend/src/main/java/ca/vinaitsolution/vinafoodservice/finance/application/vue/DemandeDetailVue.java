@@ -23,8 +23,11 @@ public record DemandeDetailVue(DemandeVue demande, String motif, List<Ligne> lig
     public record Acte(String par, Instant le) {
     }
 
-    /** Réponse : qui, quand, acceptée ou refusée, le motif d'un refus et le canal ({@code CONSIGNEE} ou {@code PORTAIL_FOURNISSEUR}). */
-    public record Reponse(Acte acte, boolean estAcceptee, Optional<String> motifRefus, String canal) {
+    /**
+     * Réponse : qui, quand, acceptée ou refusée, le motif d'un refus, le canal ({@code CONSIGNEE} ou {@code PORTAIL_FOURNISSEUR}) et le
+     * montant accepté d'une acceptation partielle (ADR 0209).
+     */
+    public record Reponse(Acte acte, boolean estAcceptee, Optional<String> motifRefus, String canal, Optional<BigDecimal> montantAccepte) {
     }
 
     public DemandeDetailVue {

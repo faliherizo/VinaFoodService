@@ -209,7 +209,9 @@ export interface DetailDemande {
   readonly actes: {
     readonly preparation: ActeDemande;
     readonly emission: ActeDemande | null;
-    readonly reponse: (ActeDemande & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: CanalReponse }) | null;
+    readonly reponse: (ActeDemande & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: CanalReponse;
+      /** Montant accepté d'une acceptation partielle ; `null` pour une acceptation totale ou un refus (ADR 0209). */
+      readonly montantAccepte: number | null }) | null;
     readonly reglement: ActeDemande | null;
   };
 }
@@ -227,10 +229,12 @@ export interface DemandeCreee {
   readonly montant: number;
 }
 
-/** Réponse du fournisseur consignée par la conseillère ; un refus porte son motif. */
+/** Réponse du fournisseur consignée par la conseillère ; un refus porte son motif, une acceptation partielle son montant accepté. */
 export interface ReponseFournisseur {
   readonly acceptee: boolean;
   readonly motif: string;
+  /** Montant accepté tel que tapé ; vide ou absent : acceptation totale. */
+  readonly montantAccepte?: string;
 }
 
 /** Paramètres saisis, tels que tapés ; un seuil vide : aucun double contrôle. */

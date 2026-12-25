@@ -31,7 +31,7 @@ function gateway() {
     actes: { preparation: { par: "c", le: "2026-11-26T14:00:00Z" }, emission: null, reponse: null, reglement: null } }),
     [`${BASE}/demandes/d3`]: () => ({ demande: { ...DEMANDE, id: "d3", etat: "REFUSEE" }, motif: "Prix", lignes: [],
       actes: { preparation: { par: "c", le: "2026-11-26T14:00:00Z" }, emission: null, reponse: { par: "f", le: "2026-11-27T10:00:00Z",
-        acceptee: false, motifRefus: "Non", canal: "PORTAIL_FOURNISSEUR" }, reglement: null } }),
+        acceptee: false, motifRefus: "Non", canal: "PORTAIL_FOURNISSEUR", montantAccepte: null }, reglement: null } }),
     [`${BASE}/demandes`]: () => ({ id: "d2", numero: "CH-2026-0001", nature: "CHARGE", montant: 30 }),
     [`${BASE}/demandes/d2/emission`]: () => undefined,
     [`${BASE}/demandes/d2/reponse`]: () => undefined,
@@ -109,9 +109,11 @@ describe("ControlePrixGatewayHttp", () => {
     expect(http.appels.at(-1)?.corps).toEqual({ factureId: "f1", denreeIds: ["d"], motif: null });
     await controle.emettre("d2", 0);
     await controle.consignerReponse("d2", { acceptee: false, motif: "Refus" }, 1);
+    await controle.consignerReponse("d2", { acceptee: true, motif: "", montantAccepte: "20,5" }, 1);
     await controle.constaterReglement("d2", 2);
-    expect(http.appels.slice(-3)).toEqual([{ chemin: `${BASE}/demandes/d2/emission`, corps: undefined, version: 0 },
-      { chemin: `${BASE}/demandes/d2/reponse`, corps: { acceptee: false, motif: "Refus" }, version: 1 },
+    expect(http.appels.slice(-4)).toEqual([{ chemin: `${BASE}/demandes/d2/emission`, corps: undefined, version: 0 },
+      { chemin: `${BASE}/demandes/d2/reponse`, corps: { acceptee: false, motif: "Refus", montantAccepte: null }, version: 1 },
+      { chemin: `${BASE}/demandes/d2/reponse`, corps: { acceptee: true, motif: null, montantAccepte: 20.5 }, version: 1 },
       { chemin: `${BASE}/demandes/d2/reglement`, corps: undefined, version: 2 }]);
   });
 

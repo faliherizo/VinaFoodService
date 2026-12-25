@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.evenement;
 
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FaitBudgetaire;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceEcriture;
@@ -18,7 +17,7 @@ import java.util.List;
  * Imputation budgétaire d'un service de traiteur servi (VF-48, EF-51, EF-57 ; ADR 0176) : son coût de revient est porté au site qui
  * l'a servi, au réalisé ({@code CHARGE_INTERNE}) ou à l'engagé ({@code ENGAGEMENT}) selon la catégorie du tenant, source
  * {@code TRAITEUR}, à la date du service. Hors de la transaction qui publie, idempotent ; un échec est consigné pour reprise (VF-41,
- * ADR 0169). La devise est celle de tenue, appliquée à l'inscription (ADR 0172).
+ * ADR 0169). Le montant est dans la devise de tenue (ADR 0172), lue au moment de l'imputation (ADR 0209).
  */
 @Component
 public class ImputationTraiteurEcouteur {
@@ -36,8 +35,8 @@ public class ImputationTraiteurEcouteur {
     public void imputer(ServiceTraiteurChiffre evenement) {
         ServiceTraiteurChiffre.Imputation imputation = evenement.imputation();
         NatureEcriture nature = ENGAGEMENT.equals(imputation.categorie()) ? NatureEcriture.ENGAGEMENT : NatureEcriture.CHARGE_INTERNE;
-        transaction.executer(evenement, new FaitBudgetaire.Ecritures(SourceEcriture.TRAITEUR, evenement.demandeId(),
-                new FaitBudgetaire.Reference(imputation.reference(), LocalDate.ofInstant(imputation.le(), ZoneOffset.UTC),
-                        Devise.CAD.code()), List.of(new FaitBudgetaire.Ligne(evenement.siteId(), nature, imputation.montant()))));
+        transaction.executerEnDeviseDeTenue(evenement, devise -> new FaitBudgetaire.Ecritures(SourceEcriture.TRAITEUR,
+                evenement.demandeId(), new FaitBudgetaire.Reference(imputation.reference(), LocalDate.ofInstant(imputation.le(),
+                ZoneOffset.UTC), devise), List.of(new FaitBudgetaire.Ligne(evenement.siteId(), nature, imputation.montant()))));
     }
 }

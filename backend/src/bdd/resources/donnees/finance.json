@@ -1,5 +1,5 @@
 {
-  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives. Contrôle des prix facturés (VF-21 ; EF-43) : facture du poulet reçu, contrôle de la semaine ISO, tolérances et seuil de double contrôle, demandes de crédit et de charge et leur cycle de vie. Lots dans les transferts et annulation en transit (VF-58 ; EF-54) : lots transférables, envoi d'un lot choisi, réception des lots à la cafétéria, annulation motivée.",
+  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives. Contrôle des prix facturés (VF-21 ; EF-43) : facture du poulet reçu, contrôle de la semaine ISO, tolérances et seuil de double contrôle, demandes de crédit et de charge et leur cycle de vie. Lots dans les transferts et annulation en transit (VF-58 ; EF-54) : lots transférables, envoi d'un lot choisi, réception des lots à la cafétéria, annulation motivée. Contrepassation d'un refus ou de l'écart d'une acceptation partielle au journal (VF-97 ; EF-40).",
   "requetes": {
     "la cafétéria": {
       "methode": "POST",
@@ -578,6 +578,32 @@
       "corps": {
         "motif": "Trop tard"
       }
+    },
+    "l'acceptation partielle de la demande": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reponse",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "acceptee": true,
+        "montantAccepte": 2.5
+      }
+    },
+    "l'acceptation de la demande au-delà du montant demandé": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reponse",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "acceptee": true,
+        "montantAccepte": 6.01
+      }
+    },
+    "les ajustements du journal de l'exercice en cours": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/ecritures?exercice=${annee}&nature=AJUSTEMENT"
     }
   }
 }

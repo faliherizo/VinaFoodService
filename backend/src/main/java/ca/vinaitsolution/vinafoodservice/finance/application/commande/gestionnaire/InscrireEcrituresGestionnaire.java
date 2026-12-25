@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.InscrireEcrituresCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.DeviseNonTenue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
@@ -16,8 +17,9 @@ import java.util.List;
 /**
  * Inscrit les écritures directes d'un fait de la finance (VF-22 ; ADR 0160) : charge interne d'un transfert reçu (au bénéficiaire, et
  * son crédit au site d'origine), demande de crédit ou de charge émise (ajustement). Uniques par fait, nature et site : rejouer le
- * fait n'inscrit rien. Un montant nul n'est pas inscrit. Les écritures sont dans la devise de tenue du tenant (ADR 0172) : les coûts
- * de l'inventaire et les demandes y sont déjà exprimés.
+ * fait n'inscrit rien. Un montant nul n'est pas inscrit. Les écritures sont dans la devise de tenue du tenant (ADR 0172) : chaque
+ * abonné passe la devise dans laquelle ses montants sont exprimés, et un fait d'une autre devise est refusé ({@link DeviseNonTenue}),
+ * jamais additionné sans conversion ; il va à la file de reprise (ADR 0209).
  */
 public class InscrireEcrituresGestionnaire {
 
@@ -38,6 +40,9 @@ public class InscrireEcrituresGestionnaire {
         Acte inscrite = new Acte(ImputerAchatGestionnaire.IMPUTATION, horloge.maintenant());
         Ecriture.Origine origine = new Ecriture.Origine(fait.source(), fait.id(), fait.reference(), Ecriture.Rattachement.AUCUN);
         Devise devise = tenue.de(commande.locataire());
+        if (!devise.code().equals(fait.devise())) {
+            throw new DeviseNonTenue();
+        }
         List<Ecriture> ecritures = commande.lignes().stream().filter(ligne -> ligne.montant().signum() != 0)
                 .map(ligne -> new Ecriture(new EcritureId(identifiants.nouveau()), commande.locataire(),
                         new Ecriture.Imputation(new SiteId(ligne.site()), fait.date()),

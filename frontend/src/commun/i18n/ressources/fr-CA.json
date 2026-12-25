@@ -810,6 +810,8 @@
       "finance.demande.lignes-invalides": "Choisissez des lignes en écart de cette facture",
       "finance.demande.natures-melangees": "Une demande ne mêle pas crédit et charge : séparez les lignes",
       "finance.demande.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.demande.montant-accepte-invalide": "Saisissez un montant accepté positif, au cent, inférieur au montant demandé ; laissez-le vide pour une acceptation totale",
+      "finance.ecriture.devise-non-tenue": "Ce fait n'est pas dans la devise de tenue des livres : il n'est pas inscrit au journal",
       "finance.demande.ligne-deja-demandee": "Cette ligne fait déjà l'objet d'une demande : relisez le contrôle",
       "finance.demande.transition-invalide": "Cette demande n'est plus dans un état qui permet cette action : relisez-la",
       "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet",
@@ -7642,7 +7644,8 @@
       "montant": "Montant",
       "etat": "État",
       "motif": "Motif",
-      "motifRefus": "Motif du refus"
+      "motifRefus": "Motif du refus",
+      "montantAccepte": "Montant accepté"
     },
     "acte": {
       "preparation": "Préparée par {{par}} le {{le}}",
@@ -7659,6 +7662,8 @@
       "titre": "Réponse du fournisseur",
       "motif": "Motif du refus",
       "aideMotif": "Requis si le fournisseur refuse, jusqu'à 500 caractères.",
+      "montantAccepte": "Montant accepté (facultatif)",
+      "aideMontantAccepte": "Pour une acceptation partielle seulement : seul l'écart est annulé au budget du site.",
       "acceptee": "Acceptée",
       "refusee": "Refusée"
     },
@@ -7993,7 +7998,8 @@
         "DEBOURS": "Débours",
         "TRANSFERT": "Transfert",
         "DEMANDE": "Demande d’ajustement",
-        "TRAITEUR": "Service de traiteur"
+        "TRAITEUR": "Service de traiteur",
+        "REPONSE": "Réponse du fournisseur"
       },
       "relancer": "Relancer {{fait}}",
       "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."
