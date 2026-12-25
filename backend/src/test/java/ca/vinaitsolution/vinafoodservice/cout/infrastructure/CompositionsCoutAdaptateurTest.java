@@ -1,12 +1,18 @@
 package ca.vinaitsolution.vinafoodservice.cout.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
-import ca.vinaitsolution.vinafoodservice.cout.infrastructure.recette.adaptateur.CompositionsCoutAdaptateur;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
+import ca.vinaitsolution.vinafoodservice.cout.infrastructure.recette.adaptateur.CompositionsCoutAdaptateur;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesRecettes;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.VariantesServies;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DemandeVarianteVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.GabaritActifVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.LigneCompositionVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.VarianteServieVue;
 import ca.vinaitsolution.vinafoodservice.recette.doublure.CompositionsRecettesFixes;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +46,22 @@ class CompositionsCoutAdaptateurTest {
         demandes.add(demande);
         return demande.recette().equals(crepes.id()) ? Optional.of(crepes) : Optional.empty();
     };
-    private final CompositionsCoutAdaptateur compositions = new CompositionsCoutAdaptateur(bottin, variantes);
+    private final List<List<DemandeVarianteVue>> servies = new ArrayList<>();
+    private final VariantesServies variantesServies = new VariantesServies() {
+        @Override
+        public Map<UUID, GabaritActifVue> gabarits(LocataireId locataire, Set<UUID> recettes) {
+            return Map.of();
+        }
+
+        @Override
+        public List<VarianteServieVue> variantes(LocataireId locataire, List<DemandeVarianteVue> demandes) {
+            servies.add(demandes);
+            return demandes.stream().map(demande -> demande.recette().equals(crepes.id())
+                    ? new VarianteServieVue(demande, VarianteServieVue.Etat.APPLICABLE, Optional.of(crepes))
+                    : new VarianteServieVue(demande, VarianteServieVue.Etat.NON_PREVUE, Optional.empty())).toList();
+        }
+    };
+    private final CompositionsCoutAdaptateur compositions = new CompositionsCoutAdaptateur(bottin, variantes, variantesServies);
 
     @Test
     void doitLireLesRecettesDemandeesEnUneLectureParIdentifiants() {
@@ -92,5 +113,35 @@ class CompositionsCoutAdaptateurTest {
 
         // Assert
         assertThat(lue).isEmpty();
+    }
+
+    @Test
+    void doitRelireLesVariantesServiesEnUneDemandeEtTraduireLeurEtat() {
+        // Arrange
+        UUID tofu = UUID.randomUUID();
+        List<VarianteDemandeeVue> demandees = List.of(new VarianteDemandeeVue(crepes.id(), Map.of(1, tofu)),
+                new VarianteDemandeeVue(soupe.id(), Map.of(1, tofu)));
+
+        // Act
+        List<VarianteServieLueVue> lues = compositions.variantesServies(LOCATAIRE, demandees);
+
+        // Assert
+        assertThat(lues).extracting(VarianteServieLueVue::variante).containsExactlyElementsOf(demandees);
+        assertThat(lues).extracting(VarianteServieLueVue::etat).containsExactly(VarianteServieLueVue.Etat.APPLICABLE,
+                VarianteServieLueVue.Etat.NON_PREVUE);
+        assertThat(lues.getFirst().composition()).contains(new CompositionVue(crepes.id(), "Crêpes", TYPE, 2, 10,
+                List.of(new CompositionVue.Ingredient(1, FARINE, new BigDecimal("0.25"), KG))));
+        assertThat(servies).containsExactly(List.of(new DemandeVarianteVue(crepes.id(), Map.of(1, tofu)),
+                new DemandeVarianteVue(soupe.id(), Map.of(1, tofu))));
+    }
+
+    @Test
+    void doitNeRienLireSansVarianteServie() {
+        // Act
+        List<VarianteServieLueVue> lues = compositions.variantesServies(LOCATAIRE, List.of());
+
+        // Assert
+        assertThat(lues).isEmpty();
+        assertThat(servies).isEmpty();
     }
 }

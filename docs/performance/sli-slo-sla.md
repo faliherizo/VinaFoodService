@@ -250,11 +250,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/menu/menu-du-jour` | L3 | 1 s | à mesurer (plan `vf42`) — sites consultables de la portée, cycle approuvé du site au jour (≤ 3 lus), mets et allergènes publiés (≤ 500 recettes), sans écriture (VF-42) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1431 éch.) : p95 127 ms ✔ — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 390 éch.) : p95 154 ms ✔ — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/menu/mets/variantes` | L1 | 150 ms | à mesurer (fin de semaine, plan `vf08-menus`) — composantes substituables nommées des gabarits parmi 1 à 8 mets (VF-89) |
 | `GET /api/v1/menu/references` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1040 éch.) : p95 118 ms ✔ — types de repas, familles et types de plat du tenant (VF-08) |
 | `GET /api/v1/menu/strategies` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1039 éch.) : p95 70 ms ✔ — stratégies de composition offertes (VF-08) |
 | `GET /api/v1/menu/regles` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1039 éch.) : p95 79 ms ✔ — règles du tenant, au plus 30 (VF-08) |
 | `POST /api/v1/menu/regles` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1 éch.) : p95 69 ms ✔ — règle créée sous verrou du plafond, journal de configuration (VF-08) |
 | `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 391 éch.) : p95 157 ms ✔ — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/menu/parametres-cout` | L1 | 150 ms | à mesurer (fin de semaine, plan `vf08-menus`) — stratégie du coût par convive du tenant et stratégies offertes (VF-89) |
+| `PUT /api/v1/menu/parametres-cout` | E1 | 500 ms | à mesurer (fin de semaine, plan `vf08-menus`) — stratégie remplacée sous `If-Match`, journal de configuration (VF-89) |
 | `GET /api/v1/production/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 198 éch.) : p95 218 ms ✔ · charge 100 util. (`vf34-charge`, 396 éch.) : p95 146 ms ✔ · 10 util. (`vf13`, 3065 éch.) : p95 111 ms ✔ — types de repas, catégories et causes de pertes, unités désignés, lieux de stockage du site (VF-13) |
 | `GET /api/v1/production/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3058 éch.) : p95 93 ms ✔ — mets actifs du bottin, paginés (VF-13) |
 | `GET /api/v1/production/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3056 éch.) : p95 66 ms ✔ — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-13) |

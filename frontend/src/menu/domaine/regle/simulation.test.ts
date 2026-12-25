@@ -112,9 +112,9 @@ describe("Règles de la simulation (VF-20, ADR 0151)", () => {
     // Arrange
     const cycle: Cycle = { id: "c", siteId: "s", nom: "Hiver", dureeJours: 7, debut: "2026-12-07", etat: "BROUILLON", exceptions: [],
       version: 1, validation: VALIDATION_VIERGE, repas: [
-        { jour: 1, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
+        { variantes: [], jour: 1, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
           { id: "m1", nom: "Riz", typePlatId: null, estActif: true }] },
-        { jour: 2, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
+        { variantes: [], jour: 2, typeRepasId: "t", choix: [{ id: "m2", nom: "Sauté", typePlatId: null, estActif: true },
           { id: "m0", nom: null, typePlatId: null, estActif: true }] }] };
 
     // Act

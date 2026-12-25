@@ -1,8 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { MenuGateway } from "../../application/port/MenuGateway";
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, Regle, SaisieRegle, SaisieRepas,
-  Strategie,
+  Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, Regle,
+  SaisieRegle, SaisieRepas, Strategie,
 } from "../../domaine/modele/Composition";
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
@@ -14,16 +14,16 @@ import type {
 } from "../../domaine/modele/Simulation";
 import type { CalageDto, CalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
 import type {
-  ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, PopularitesCycleDto, ReferencesMenuDto, RegleDto,
-  StrategieDto,
+  ControlesDto, CoutPrevisionnelDto, GabaritMetsDto, MetsDto, ModificationMenuDto, PageDto, ParametresCoutDto, PopularitesCycleDto,
+  ReferencesMenuDto, RegleDto, StrategieDto,
 } from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
 import type { MenuDuJourDto } from "../dto/MenuDuJourDto";
 import type { DecisionCreeeDto, DecisionDto, RecommandationsDto } from "../dto/RecommandationDto";
 import type { ComparaisonScenariosDto, ScenarioAppliqueDto, ScenarioResumeDto, SimulationDto } from "../dto/SimulationDto";
 import {
-  versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
-  versStrategie,
+  versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versGabarit, versMets, versModification, versPage,
+  versParametresCout, versReferences, versRegle, versStrategie,
 } from "../mappeur/mappeurComposition";
 import { versMenuDuJour } from "../mappeur/mappeurMenuDuJour";
 import { versPopularites } from "../mappeur/mappeurPopularite";
@@ -100,6 +100,19 @@ export class MenuGatewayHttp implements MenuGateway {
   async listerMets(typePlatId: string, page: number): Promise<PageListe<MetsClasse>> {
     const parametres = requete({ typePlatId, page: String(page), taille: String(TAILLE) });
     return versPage(await this.http.lire<PageDto<MetsDto>>(`${MENU}/mets?${parametres}`), versMets);
+  }
+
+  async lireVariantesMets(recettes: readonly string[]): Promise<readonly GabaritMets[]> {
+    const parametres = new URLSearchParams(recettes.map((recette) => ["recetteId", recette])).toString();
+    return (await this.http.lire<readonly GabaritMetsDto[]>(`${MENU}/mets/variantes?${parametres}`)).map(versGabarit);
+  }
+
+  async lireParametresCout(): Promise<ParametresCout> {
+    return versParametresCout(await this.http.lire<ParametresCoutDto>(`${MENU}/parametres-cout`));
+  }
+
+  async remplacerParametresCout(strategie: string, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${MENU}/parametres-cout`, { strategie }, version);
   }
 
   async composerRepas(id: string, saisie: SaisieRepas, version: number): Promise<void> {

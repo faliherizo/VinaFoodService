@@ -61,7 +61,7 @@ class JournalConfigurationArchitectureTest {
             "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire",
             "RemplacerBornesGestionnaire", "AjouterPhotoGestionnaire", "ModifierTextePhotoGestionnaire", "RetirerPhotoGestionnaire",
             "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire",
-            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire",
+            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire", "RemplacerParametresCoutGestionnaire",
             "RemplacerParametresFinanceGestionnaire", "AjouterTauxChangeGestionnaire",
             "RemplacerParametresControleGestionnaire", "RemplacerParametresBudgetGestionnaire",
             "RemplacerParametresQuantitesGestionnaire", "RemplacerParametresAlertesGestionnaire", "RemplacerParametresAnomaliesGestionnaire",

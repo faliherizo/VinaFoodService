@@ -76,6 +76,7 @@ import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf88 from "../donnees/vf88-cout-bottin.json" with { type: "json" };
+import vf89 from "../donnees/vf89-couts-menus.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
@@ -886,6 +887,15 @@ export const VF88 = {
 };
 exiger(/^[1-9]\d*$/.test(VF88.textes.portions) && VF88.textes.lot.includes(VF88.textes.portions),
   "vf88.textes.portions : entier positif, repris dans le libellé du lot");
+
+/**
+ * VF-89 — coûts des menus (EF-11) : coûts par plat dans la grille du cycle d'hiver du camp, stratégie du coût par convive sur l'écran
+ * des règles. Rien n'est écrit : la variante servie et le coût pondéré sont vérifiés par les scénarios API d'EF-11.
+ */
+export const VF89 = {
+  libelles: textes(vf89.libelles, "vf89.libelles"),
+  textes: textes(vf89.textes, "vf89.textes"),
+};
 
 /** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
 export function titreVf04(gabarit: string, numero: number): string {

@@ -26,11 +26,13 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariantesRepas;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +51,8 @@ public final class CycleMenus {
 
     public static final String JOUR_HORS_CYCLE = "menu.exception.jour-hors-cycle";
     public static final String METS_TROP_NOMBREUX = "menu.cycle.mets-trop-nombreux";
+    public static final String VARIANTE_METS_ABSENT = "menu.variante.mets-absent";
+    public static final String VARIANTES_TROP_NOMBREUSES = "menu.cycle.variantes-trop-nombreuses";
     /** Mets distincts d'un cycle, au plus : le coût et les contrôles les chiffrent en une lecture bornée (ADR 0121). */
     public static final int METS_MAX = 500;
     private static final Revision JAMAIS_MODIFIE = new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH);
@@ -59,6 +63,7 @@ public final class CycleMenus {
     private EtatCycle etat;
     private final SortedMap<Integer, JourneeThematiqueId> exceptions = new TreeMap<>();
     private final SortedMap<RepasDuCycle, List<RecetteId>> repas = new TreeMap<>();
+    private final Map<RepasDuCycle, VariantesRepas> variantes = new HashMap<>();
     private Suivi suivi;
     private final List<ModificationMenu> modifications = new ArrayList<>();
 
@@ -84,15 +89,21 @@ public final class CycleMenus {
         }
     }
 
-    /** État, journées d'exception (jour du cycle → journée thématique), repas composés et suivi. */
+    /** État, journées d'exception (jour du cycle → journée thématique), repas composés, leurs variantes servies et suivi. */
     public record Contenu(EtatCycle etat, Map<Integer, JourneeThematiqueId> exceptions, Map<RepasDuCycle, List<RecetteId>> repas,
-                          Suivi suivi) {
+                          Map<RepasDuCycle, VariantesRepas> variantes, Suivi suivi) {
 
         public Contenu {
             Objects.requireNonNull(etat, "etat");
             exceptions = Map.copyOf(exceptions);
             repas = Map.copyOf(repas);
+            variantes = Map.copyOf(variantes);
             Objects.requireNonNull(suivi, "suivi");
+        }
+
+        /** Contenu dont chaque mets est servi selon sa composition prévue. */
+        public Contenu(EtatCycle etat, Map<Integer, JourneeThematiqueId> exceptions, Map<RepasDuCycle, List<RecetteId>> repas, Suivi suivi) {
+            this(etat, exceptions, repas, Map.of(), suivi);
         }
 
         /** Contenu d'un cycle sans repas composé ni suivi (VF-07). */
@@ -108,6 +119,12 @@ public final class CycleMenus {
         this.etat = contenu.etat();
         this.exceptions.putAll(contenu.exceptions());
         contenu.repas().forEach((repasDuCycle, choix) -> this.repas.put(repasDuCycle, List.copyOf(choix)));
+        contenu.variantes().forEach((repasDuCycle, servies) -> {
+            VariantesRepas gardees = servies.restreintes(this.repas.getOrDefault(repasDuCycle, List.of()));
+            if (!gardees.estVide()) {
+                this.variantes.put(repasDuCycle, gardees);
+            }
+        });
         this.suivi = contenu.suivi();
     }
 
@@ -134,16 +151,59 @@ public final class CycleMenus {
     }
 
     /**
-     * Remplace les choix d'un repas (EF-18) sur la version lue ; un choix vide efface le repas. Le remplacement est tracé (EF-27).
+     * Remplace les choix d'un repas (EF-18) sur la version lue ; un choix vide efface le repas. Les mets restés au repas gardent leur
+     * variante servie (VF-89 : recommandation, scénario appliqué). Le remplacement est tracé (EF-27).
      *
      * @throws CycleNonModifiable   si le cycle est en validation ou approuvé
      * @throws ValidationEchouee     sur {@code jour} hors du cycle, ou {@code choix} au-delà de {@value #METS_MAX} mets distincts
      * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente si la version lue est dépassée
      */
     public ModificationMenu composer(RepasDuCycle repasDuCycle, ChoixRepas choix, Optional<Motif> motif, Modification modification) {
+        return composer(repasDuCycle, new Composition(choix, variantes.getOrDefault(repasDuCycle, VariantesRepas.AUCUNE)
+                .restreintes(choix.mets())), motif, modification);
+    }
+
+    /** Choix d'un repas et variantes servies de ses mets (VF-89) ; un mets sans variante est servi selon sa composition prévue. */
+    public record Composition(ChoixRepas choix, VariantesRepas variantes) {
+
+        public Composition {
+            Objects.requireNonNull(choix, "choix");
+            Objects.requireNonNull(variantes, "variantes");
+        }
+    }
+
+    /**
+     * Remplace les choix d'un repas et les variantes servies de ses mets (VF-89), exactement comme demandé ; tracé (EF-27), même si
+     * seule une variante change.
+     *
+     * @throws ValidationEchouee sur {@code variantes} si une variante vise un mets absent des choix, ou au-delà de {@value #METS_MAX}
+     *                           variantes distinctes dans le cycle ; et comme {@link #composer(RepasDuCycle, ChoixRepas, Optional,
+     *                           Modification)}
+     */
+    public ModificationMenu composer(RepasDuCycle repasDuCycle, Composition composition, Optional<Motif> motif, Modification modification) {
         verifierModifiable(repasDuCycle.jour());
+        ChoixRepas choix = composition.choix();
+        if (!choix.mets().containsAll(composition.variantes().parMets().keySet())) {
+            throw ValidationEchouee.surLeChamp("variantes", VARIANTE_METS_ABSENT);
+        }
         Revision suivante = suivi.revision().succeder(modification);
         List<RecetteId> avant = repas.getOrDefault(repasDuCycle, List.of());
+        VariantesRepas variantesAvant = variantes.getOrDefault(repasDuCycle, VariantesRepas.AUCUNE);
+        SortedMap<RepasDuCycle, List<RecetteId>> apres = repasApres(repasDuCycle, choix);
+        Map<RepasDuCycle, VariantesRepas> variantesApres = variantesApres(repasDuCycle, composition.variantes());
+        repas.clear();
+        repas.putAll(apres);
+        variantes.clear();
+        variantes.putAll(variantesApres);
+        suivi = new Suivi(suivante, suivi.validation());
+        ModificationMenu trace = new ModificationMenu(repasDuCycle, new ModificationMenu.Changement(avant, choix.mets(), variantesAvant,
+                composition.variantes()), motif, new Acte(modification.auteur(), modification.le()));
+        modifications.add(trace);
+        return trace;
+    }
+
+    /** Repas du cycle une fois ce repas recomposé ; au-delà de {@value #METS_MAX} mets distincts, refus sur {@code choix}. */
+    private SortedMap<RepasDuCycle, List<RecetteId>> repasApres(RepasDuCycle repasDuCycle, ChoixRepas choix) {
         SortedMap<RepasDuCycle, List<RecetteId>> apres = new TreeMap<>(repas);
         apres.remove(repasDuCycle);
         if (!choix.estVide()) {
@@ -152,13 +212,20 @@ public final class CycleMenus {
         if (apres.values().stream().flatMap(List::stream).distinct().count() > METS_MAX) {
             throw ValidationEchouee.surLeChamp("choix", METS_TROP_NOMBREUX);
         }
-        repas.clear();
-        repas.putAll(apres);
-        suivi = new Suivi(suivante, suivi.validation());
-        ModificationMenu trace = new ModificationMenu(repasDuCycle, new ModificationMenu.Changement(avant, choix.mets()), motif,
-                new Acte(modification.auteur(), modification.le()));
-        modifications.add(trace);
-        return trace;
+        return apres;
+    }
+
+    /** Variantes du cycle une fois ce repas recomposé ; au-delà de {@value #METS_MAX} variantes distinctes, refus sur {@code variantes}. */
+    private Map<RepasDuCycle, VariantesRepas> variantesApres(RepasDuCycle repasDuCycle, VariantesRepas servies) {
+        Map<RepasDuCycle, VariantesRepas> apres = new HashMap<>(variantes);
+        apres.remove(repasDuCycle);
+        if (!servies.estVide()) {
+            apres.put(repasDuCycle, servies);
+        }
+        if (apres.values().stream().flatMap(lues -> lues.parMets().entrySet().stream()).distinct().count() > METS_MAX) {
+            throw ValidationEchouee.surLeChamp("variantes", VARIANTES_TROP_NOMBREUSES);
+        }
+        return apres;
     }
 
     /**
@@ -222,9 +289,14 @@ public final class CycleMenus {
         return Optional.ofNullable(exceptions.get(jour));
     }
 
-    /** Menus tels que les règles et le coût prévisionnel les lisent. */
+    /** Menus tels que les règles et le coût prévisionnel les lisent, variantes servies comprises. */
     public MenusCycle menus() {
-        return new MenusCycle(planification.duree(), exceptions.keySet(), repas);
+        return new MenusCycle(planification.duree(), exceptions.keySet(), repas, variantes);
+    }
+
+    /** Variantes servies des mets d'un repas ; aucune s'il n'en a pas. */
+    public VariantesRepas variantes(RepasDuCycle repasDuCycle) {
+        return variantes.getOrDefault(repasDuCycle, VariantesRepas.AUCUNE);
     }
 
     public CycleId id() {

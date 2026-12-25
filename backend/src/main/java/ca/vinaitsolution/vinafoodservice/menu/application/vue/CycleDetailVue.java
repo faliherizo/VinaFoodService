@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.menu.application.vue;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,12 +14,13 @@ import java.util.UUID;
 public record CycleDetailVue(CycleVue cycle, List<JourneeExceptionVue> exceptions, long version, List<RepasVue> repas,
                              ValidationVue validation) {
 
-    /** Repas composé : ses mets, dans l'ordre servi. */
-    public record RepasVue(int jour, UUID typeRepasId, List<UUID> choix) {
+    /** Repas composé : ses mets, dans l'ordre servi, et la variante servie d'un mets (rang d'ingrédient → denrée ; VF-89). */
+    public record RepasVue(int jour, UUID typeRepasId, List<UUID> choix, Map<UUID, Map<Integer, UUID>> variantes) {
 
         public RepasVue {
             Objects.requireNonNull(typeRepasId, "typeRepasId");
             choix = List.copyOf(choix);
+            variantes = Map.copyOf(variantes);
         }
     }
 

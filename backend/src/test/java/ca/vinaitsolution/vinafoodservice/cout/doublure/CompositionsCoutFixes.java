@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CompositionsCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
 import java.math.BigDecimal;
@@ -59,6 +61,26 @@ public final class CompositionsCoutFixes implements CompositionsCout {
     public Optional<CompositionVue> variante(LocataireId locataire, Variante variante) {
         return compositions.stream().filter(composition -> composition.recetteId().equals(variante.recette())
                 && composition.version() == variante.numero()).findFirst().map(composition -> substituer(composition, variante.choix()));
+    }
+
+    @Override
+    public List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteDemandeeVue> variantes) {
+        return variantes.stream().map(this::servie).toList();
+    }
+
+    /** La composition fixe tient lieu de version active ; un choix non déclaré n'est pas prévu, comme le bottin. */
+    private VarianteServieLueVue servie(VarianteDemandeeVue variante) {
+        Optional<CompositionVue> active = compositions.stream().filter(composition -> composition.recetteId().equals(variante.recette()))
+                .findFirst();
+        if (active.isEmpty()) {
+            return new VarianteServieLueVue(variante, VarianteServieLueVue.Etat.SANS_VERSION_ACTIVE, Optional.empty());
+        }
+        try {
+            return new VarianteServieLueVue(variante, VarianteServieLueVue.Etat.APPLICABLE,
+                    Optional.of(substituer(active.get(), variante.choix())));
+        } catch (ValidationEchouee nonPrevue) {
+            return new VarianteServieLueVue(variante, VarianteServieLueVue.Etat.NON_PREVUE, Optional.empty());
+        }
     }
 
     /** Identifiants demandés à chaque lecture par identifiants, dans l'ordre des appels. */

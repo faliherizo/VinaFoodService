@@ -1,0 +1,18 @@
+{
+  "libelles": {
+    "coutsParPlat": "Afficher les coûts par plat",
+    "coutParPortion": "Coût par portion",
+    "carteCoutConvive": "Coût par convive",
+    "strategie": "Stratégie",
+    "variantes": "Variantes servies",
+    "typePlat": "Type de plat",
+    "ajouterGabarit": "Ajouter Sauté de protéines",
+    "composanteProteine": "Au lieu de Poitrine de poulet désossée"
+  },
+  "textes": {
+    "partsEgales": "Parts égales",
+    "ponderation": "Repas pondérés par la popularité",
+    "casserole": "Casserole",
+    "gabarit": "Sauté de protéines"
+  }
+}

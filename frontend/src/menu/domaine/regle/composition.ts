@@ -1,5 +1,7 @@
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
-import type { Controles, Facteur, ReferenceMenu, ReferencesMenu, Regle, RepasCompose, SaisieRegle } from "../modele/Composition";
+import type {
+  Controles, CoutChoix, CoutPrevisionnel, Facteur, GabaritMets, ReferenceMenu, ReferencesMenu, Regle, RepasCompose, SaisieRegle, VarianteServie,
+} from "../modele/Composition";
 
 /** Libellé d'une valeur de référentiel ; son identifiant si elle n'est plus dans la liste lue. */
 export function libelleDe(references: readonly ReferenceMenu[], id: string, langue: string): string {
@@ -92,4 +94,46 @@ export function repasDe(repas: readonly RepasCompose[], jour: number, typeRepasI
 export function estNonConforme(controles: Controles | undefined, jour: number, typeRepasId: string): boolean {
   return controles?.regles.some((regle) => regle.violations.some((violation) => violation.jour === jour
     && violation.typeRepasId === typeRepasId)) === true;
+}
+
+/** Largeur à partir de laquelle la grille affiche d'office le coût de chaque plat (maquette 09). */
+export const LARGEUR_COUTS_PAR_PLAT = 1680;
+
+/** Coût d'un plat servi à un repas, tel que le coût prévisionnel le publie ; `undefined` si le repas n'est pas chiffré. */
+export function coutDuChoix(cout: CoutPrevisionnel | undefined, jour: number, typeRepasId: string, recetteId: string): CoutChoix | undefined {
+  return cout?.jours.find((candidat) => candidat.jour === jour)?.repas.find((repas) => repas.typeRepasId === typeRepasId)?.choix
+    .find((choix) => choix.recetteId === recetteId);
+}
+
+/** Variante servie d'un mets au repas ; `undefined` : le mets est servi selon sa composition prévue. */
+export function varianteDe(repas: RepasCompose | undefined, recetteId: string): VarianteServie | undefined {
+  return repas?.variantes.find((variante) => variante.recetteId === recetteId && variante.substitutions.length > 0);
+}
+
+/** Remplacement d'une composante : la denrée servie au lieu de la denrée prévue (noms connus du gabarit, sinon `null`). */
+export interface Remplacement {
+  readonly rang: number;
+  readonly servie: string | null;
+  readonly prevue: string | null;
+}
+
+/** Remplacements d'une variante, par rang ; une denrée que le gabarit ne nomme plus a un nom `null`. */
+export function remplacements(variante: VarianteServie, gabarit: GabaritMets | undefined): readonly Remplacement[] {
+  return variante.substitutions.map((substitution) => {
+    const composante = gabarit?.composantes.find((candidate) => candidate.rang === substitution.rang);
+    const denrees = composante === undefined ? [] : [composante.prevue, ...composante.substituts];
+    return { rang: substitution.rang, servie: denrees.find((denree) => denree.id === substitution.denreeId)?.nom ?? null,
+      prevue: composante?.prevue.nom ?? null };
+  });
+}
+
+/** Variantes saisies : seules les composantes dont la denrée choisie n'est pas la denrée prévue sont gardées. */
+export function variantesSaisies(choix: ReadonlyMap<string, ReadonlyMap<number, string>>, gabarits: readonly GabaritMets[]): readonly VarianteServie[] {
+  return [...choix.entries()].flatMap(([recetteId, rangs]) => {
+    const gabarit = gabarits.find((candidat) => candidat.recetteId === recetteId);
+    const substitutions = [...rangs.entries()].filter(([rang, denreeId]) => gabarit?.composantes
+      .some((composante) => composante.rang === rang && composante.prevue.id !== denreeId) ?? false)
+      .sort(([a], [b]) => a - b).map(([rang, denreeId]) => ({ rang, denreeId }));
+    return substitutions.length === 0 ? [] : [{ recetteId, substitutions }];
+  });
 }

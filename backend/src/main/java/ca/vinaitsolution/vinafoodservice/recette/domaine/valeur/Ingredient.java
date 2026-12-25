@@ -45,6 +45,11 @@ public record Ingredient(DenreeId denree, Quantite quantite, Optional<Precision>
         return !substituts.isEmpty();
     }
 
+    /** Vrai si la composante peut prendre cette denrée : la prévue ou l'un de ses substituts déclarés (EF-02). */
+    public boolean admet(DenreeId choix) {
+        return choix.equals(denree) || substituts.stream().anyMatch(candidat -> candidat.denree().equals(choix));
+    }
+
     /**
      * Ligne effective quand la composante prend cette denrée : la denrée prévue rend la ligne telle quelle ; un substitut prend sa
      * place avec sa quantité et garde la précision.

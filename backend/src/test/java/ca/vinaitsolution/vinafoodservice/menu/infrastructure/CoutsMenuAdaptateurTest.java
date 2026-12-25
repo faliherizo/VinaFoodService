@@ -38,7 +38,7 @@ class CoutsMenuAdaptateurTest extends IntegrationPostgres implements CoutsMenuCo
 
     @BeforeEach
     void preparerLeJeu() {
-        jeu = new CoutJeuEssai(proprietaire()).preparer();
+        jeu = new CoutJeuEssai(proprietaire()).preparer().gabarit();
         locataire = new LocataireId(jeu.locataire);
     }
 
@@ -50,7 +50,7 @@ class CoutsMenuAdaptateurTest extends IntegrationPostgres implements CoutsMenuCo
     @Override
     public JeuCouts jeuCouts() {
         return new JeuCouts(locataire, new SiteId(jeu.site), CoutJeuEssai.JOUR, new RecetteId(jeu.saute), new RecetteId(jeu.pouding),
-                new RecetteId(jeu.crepes));
+                new RecetteId(jeu.crepes), new RecetteId(jeu.gabarit), jeu.lait);
     }
 
     @Test

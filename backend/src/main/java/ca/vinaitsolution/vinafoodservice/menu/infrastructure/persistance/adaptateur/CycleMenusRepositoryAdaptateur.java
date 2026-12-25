@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.R
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.ModificationMenuJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RepasCycleJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.VariantesColonnesJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.MenuPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -113,14 +114,17 @@ public class CycleMenusRepositoryAdaptateur implements CycleMenusRepository {
     private void remplacer(CycleMenus cycle, ModificationMenu modification) {
         RepasCycleJpa.Cle vise = new RepasCycleJpa.Cle(cycle.locataire().valeur(), cycle.id().valeur(), modification.repas().jour(),
                 modification.repas().typeRepas().valeur());
-        List<UUID> apres = identifiants(modification.changement().apres());
+        ModificationMenu.Changement changement = modification.changement();
+        List<UUID> apres = identifiants(changement.apres());
+        VariantesColonnesJpa variantesApres = MenuPersistanceMappeur.colonnes(changement.variantesApres());
         repas.supprimer(vise);
         if (!apres.isEmpty()) {
-            entites.persist(new RepasCycleJpa(vise, apres));
+            entites.persist(new RepasCycleJpa(vise, apres, variantesApres));
         }
         entites.persist(new ModificationMenuJpa(generateur.nouveau(), vise, new ModificationMenuJpa.Changement(
-                identifiants(modification.changement().avant()), apres, modification.motif().map(Motif::valeur), modification.par().sujet(),
-                modification.le())));
+                identifiants(changement.avant()), apres, modification.motif().map(Motif::valeur), modification.par().sujet(),
+                modification.le()), new ModificationMenuJpa.Variantes(MenuPersistanceMappeur.colonnes(changement.variantesAvant()),
+                variantesApres)));
     }
 
     private static List<UUID> identifiants(List<RecetteId> mets) {

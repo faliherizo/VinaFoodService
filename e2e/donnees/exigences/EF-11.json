@@ -2,14 +2,10 @@
   "id": "EF-11",
   "libelle": "Le coût prévisionnel d'un menu et d'un cycle est connu avant la mise en production",
   "stories": [
-    "VF-08"
+    "VF-08",
+    "VF-89"
   ],
-  "ecarts": [
-    {
-      "description": "La variante servie d'un gabarit n'entre pas au coût prévisionnel : le menu chiffre la composition prévue.",
-      "story": "VF-08"
-    }
-  ],
+  "ecarts": [],
   "scenarios": [
     {
       "titre": "le coût prévisionnel par convive se calcule par repas, par jour et pour le cycle avant sa production",
@@ -158,6 +154,194 @@
         },
         {
           "voir": "Coût prévisionnel"
+        }
+      ]
+    },
+    {
+      "titre": "la variante servie d'un gabarit est enregistrée avec le repas et chiffrée au coût prévisionnel, plat par plat",
+      "population": "conseillere",
+      "variables": {
+        "nom": "E2E EF11 variante ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/mets/variantes?recetteId={gabaritSaute}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "[0].recetteId",
+              "egal": "{gabaritSaute}"
+            },
+            {
+              "chemin": "[0].composantes[rang=1].substituts",
+              "contient": {
+                "id": "{denreeTofu}"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2020-01-06"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ],
+              "variantes": [
+                {
+                  "recetteId": "{gabaritSaute}",
+                  "substitutions": [
+                    {
+                      "rang": 1,
+                      "denreeId": "{recettePouletCreme}"
+                    }
+                  ]
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 400
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ],
+              "variantes": [
+                {
+                  "recetteId": "{gabaritSaute}",
+                  "substitutions": [
+                    {
+                      "rang": 1,
+                      "denreeId": "{denreeTofu}"
+                    }
+                  ]
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[0].variantes[0].substitutions[0].denreeId",
+              "egal": "{denreeTofu}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications?page=1&taille=10"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].variantesApres[0].recetteId",
+              "egal": "{gabaritSaute}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/cout-previsionnel?date=2026-12-04"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "facteurs.strategie",
+              "egal": "parts-egales"
+            },
+            {
+              "chemin": "jours[0].repas[0].ponderation",
+              "egal": "PARTS_EGALES"
+            },
+            {
+              "chemin": "jours[0].repas[0].choix",
+              "longueur": 1
+            },
+            {
+              "chemin": "jours[0].repas[0].choix[0].substitutions[0].denreeId",
+              "egal": "{denreeTofu}"
+            },
+            {
+              "chemin": "jours[0].repas[0].choix[0].part",
+              "egal": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/parametres-cout"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "strategies",
+              "contient": "popularite-observee"
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "voir": "Afficher les coûts par plat"
         }
       ]
     },

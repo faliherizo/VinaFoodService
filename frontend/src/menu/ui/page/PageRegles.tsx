@@ -5,6 +5,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useReferencesComposition } from "../../application/cas-utilisation/useComposition";
 import { useRegles, useStrategies } from "../../application/cas-utilisation/useRegles";
 import type { MetsClasse, ReferencesMenu, Regle, Strategie } from "../../domaine/modele/Composition";
+import { CarteCoutConvive } from "../composant/CarteCoutConvive";
 import { CarteFamillesMets } from "../composant/CarteFamillesMets";
 import { TableauRegles } from "../composant/TableauRegles";
 import { ModaleFamillesMets } from "../modale/ModaleFamillesMets";
@@ -90,6 +91,7 @@ export function PageRegles({ peutConfigurer, peutLireCouts }: Proprietes) {
       {peutConfigurer && <AjoutRegle strategies={offertes} onAjouter={() => setModale({ nature: "regle" })} />}
       <ListeRegles references={refs} onModifier={modifier} />
       {peutLireCouts && <p><Link to="/planification/couts">{t("menu.regles.intervalles")}</Link></p>}
+      <CarteCoutConvive peutConfigurer={peutConfigurer} />
       <CarteFamillesMets references={refs} onClasser={classer} />
       {modale !== null && <ModaleCourante modale={modale} strategies={offertes} references={refs} onFermer={() => setModale(null)} />}
     </main>

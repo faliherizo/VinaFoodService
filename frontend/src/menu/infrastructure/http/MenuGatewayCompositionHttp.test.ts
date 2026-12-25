@@ -12,7 +12,8 @@ function gateway() {
   const http = new ClientHttpFactice({
     [CYCLE]: () => ({ id: "c/1", siteId: "s", nom: "Cycle", dureeJours: 7, debut: "2027-01-04", etat: "EN_VALIDATION", version: 4,
       repas: [{ jour: 2, typeRepasId: "souper", choix: null },
-        { jour: 1, typeRepasId: "souper", choix: [{ id: "m1", nom: "Ragoût", typePlatId: "plat", estActif: true }] },
+        { jour: 1, typeRepasId: "souper", choix: [{ id: "m1", nom: "Ragoût", typePlatId: "plat", estActif: true }],
+          variantes: [{ recetteId: "m1", substitutions: [{ rang: 3, denreeId: "riz" }, { rang: 1, denreeId: "soya" }] }] },
         { jour: 1, typeRepasId: "diner", choix: [{ id: "m2", estActif: false }] }],
       validation: { soumisPar: "moi", soumisLe: "2026-11-02T14:00:00Z" } }),
     [`PUT ${CYCLE}/repas`]: () => undefined,
@@ -30,7 +31,8 @@ function gateway() {
     "/api/v1/menu/cycles/c%2F2/cout-previsionnel": () => ({ date: "2026-11-02", regle: "PARTS_EGALES", cout: 0, estPartiel: false,
       moyenneParJour: 0 }),
     [`${CYCLE}/modifications?page=1&taille=10`]: () => ({ page: 1, totalPages: 1, elements: [
-      { jour: 1, typeRepasId: "diner", avant: ["m1"], apres: null, motif: null, auteur: "moi", le: "2026-11-02T14:00:00Z" },
+      { jour: 1, typeRepasId: "diner", avant: ["m1"], apres: null, motif: null, auteur: "moi", le: "2026-11-02T14:00:00Z",
+        variantesAvant: [{ recetteId: "m1", substitutions: [{ rang: 1, denreeId: "soya" }] }], variantesApres: null },
       { jour: 2, typeRepasId: "diner", avant: null, apres: ["m2"], motif: "Livraison manquée", auteur: "moi", le: "2026-11-02T15:00:00Z" }] }),
     "/api/v1/menu/references": () => ({ typesRepas: null, familles: [VOLAILLE] }),
     "/api/v1/menu/mets?page=2&taille=10": () => ({ page: 2, totalPages: 3, elements: [{ id: "m1", nom: "Ragoût", version: 0 }] }),
@@ -56,9 +58,10 @@ describe("MenuGatewayHttp — composition", () => {
     // Assert
     expect(cycle.version).toBe(4);
     expect(cycle.repas).toEqual([
-      { jour: 1, typeRepasId: "diner", choix: [{ id: "m2", nom: null, typePlatId: null, estActif: false }] },
-      { jour: 1, typeRepasId: "souper", choix: [{ id: "m1", nom: "Ragoût", typePlatId: "plat", estActif: true }] },
-      { jour: 2, typeRepasId: "souper", choix: [] }]);
+      { jour: 1, typeRepasId: "diner", choix: [{ id: "m2", nom: null, typePlatId: null, estActif: false }], variantes: [] },
+      { jour: 1, typeRepasId: "souper", choix: [{ id: "m1", nom: "Ragoût", typePlatId: "plat", estActif: true }],
+        variantes: [{ recetteId: "m1", substitutions: [{ rang: 1, denreeId: "soya" }, { rang: 3, denreeId: "riz" }] }] },
+      { jour: 2, typeRepasId: "souper", choix: [], variantes: [] }]);
     expect(cycle.validation).toEqual({ soumisPar: "moi", soumisLe: "2026-11-02T14:00:00Z", decidePar: null, decideLe: null, commentaire: null });
   });
 
@@ -67,10 +70,10 @@ describe("MenuGatewayHttp — composition", () => {
     const { http, menu } = gateway();
 
     // Act
-    await menu.composerRepas("c/1", { jour: 3, typeRepasId: "diner", choix: ["m1", "m2"], motif: "  " }, 4);
+    await menu.composerRepas("c/1", { variantes: [], jour: 3, typeRepasId: "diner", choix: ["m1", "m2"], motif: "  " }, 4);
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: `PUT ${CYCLE}/repas`, corps: { jour: 3, typeRepasId: "diner", choix: ["m1", "m2"], motif: null },
+    expect(http.appels).toEqual([{ chemin: `PUT ${CYCLE}/repas`, corps: { jour: 3, typeRepasId: "diner", choix: ["m1", "m2"], variantes: [], motif: null },
       version: 4 }]);
   });
 
@@ -79,10 +82,10 @@ describe("MenuGatewayHttp — composition", () => {
     const { http, menu } = gateway();
 
     // Act
-    await menu.composerRepas("c/1", { jour: 3, typeRepasId: "diner", choix: [], motif: "Livraison manquée" }, 4);
+    await menu.composerRepas("c/1", { variantes: [], jour: 3, typeRepasId: "diner", choix: [], motif: "Livraison manquée" }, 4);
 
     // Assert
-    expect(http.appels[0]?.corps).toEqual({ jour: 3, typeRepasId: "diner", choix: [], motif: "Livraison manquée" });
+    expect(http.appels[0]?.corps).toEqual({ jour: 3, typeRepasId: "diner", choix: [], variantes: [], motif: "Livraison manquée" });
   });
 
   it("soumet, approuve et retourne un cycle sur la version lue", async () => {
@@ -122,7 +125,9 @@ describe("MenuGatewayHttp — composition", () => {
 
     // Assert
     expect(cout).toEqual({ date: "2026-11-02", regle: "PARTS_EGALES", cout: 15, estPartiel: true, moyenneParJour: 7.5,
-      jours: [{ jour: 1, cout: 8, estPartiel: false, repas: [{ typeRepasId: "diner", cout: 8, estPartiel: false }] },
+      facteurs: { strategie: "PARTS_EGALES", repasParPopularite: 0, repasPartsEgales: 0 },
+      jours: [{ jour: 1, cout: 8, estPartiel: false, repas: [{ typeRepasId: "diner", cout: 8, estPartiel: false, ponderation: "PARTS_EGALES",
+        choix: [] }] },
         { jour: 2, cout: 7, estPartiel: true, repas: [] }], metsIncomplets: ["m2"] });
   });
 
@@ -135,7 +140,7 @@ describe("MenuGatewayHttp — composition", () => {
 
     // Assert
     expect(cout).toEqual({ date: "2026-11-02", regle: "PARTS_EGALES", cout: 0, estPartiel: false, moyenneParJour: 0, jours: [],
-      metsIncomplets: [] });
+      facteurs: { strategie: "PARTS_EGALES", repasParPopularite: 0, repasPartsEgales: 0 }, metsIncomplets: [] });
   });
 
   it("lit une page de l'historique des remplacements", async () => {
@@ -147,8 +152,10 @@ describe("MenuGatewayHttp — composition", () => {
 
     // Assert
     expect(page).toEqual({ page: 1, totalPages: 1, elements: [
-      { jour: 1, typeRepasId: "diner", avant: ["m1"], apres: [], motif: null, auteur: "moi", le: "2026-11-02T14:00:00Z" },
-      { jour: 2, typeRepasId: "diner", avant: [], apres: ["m2"], motif: "Livraison manquée", auteur: "moi", le: "2026-11-02T15:00:00Z" }] });
+      { jour: 1, typeRepasId: "diner", avant: ["m1"], apres: [], variantesAvant: [{ recetteId: "m1", substitutions: [{ rang: 1, denreeId: "soya" }] }],
+        variantesApres: [], motif: null, auteur: "moi", le: "2026-11-02T14:00:00Z" },
+      { jour: 2, typeRepasId: "diner", avant: [], apres: ["m2"], variantesAvant: [], variantesApres: [], motif: "Livraison manquée", auteur: "moi",
+        le: "2026-11-02T15:00:00Z" }] });
   });
 
   it("lit les référentiels ; une liste absente devient vide", async () => {

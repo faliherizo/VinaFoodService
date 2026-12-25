@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, SaisieRepas,
+  Controles, CoutPrevisionnel, GabaritMets, MetsClasse, ModificationMenu, ParametresCout, PopularitesCycle, ReferencesMenu, SaisieRepas,
 } from "../../domaine/modele/Composition";
 import type { PageListe } from "../../domaine/modele/Cycle";
 import { clesMenu } from "../cle/clesMenu";
@@ -19,6 +19,34 @@ export function useMets(typePlatId: string, page: number): UseQueryResult<PageLi
   const gateway = useMenuGateway();
   const session = useSession();
   return useQuery({ queryKey: clesMenu.pageMets(session.locataire(), typePlatId, page), queryFn: () => gateway.listerMets(typePlatId, page) });
+}
+
+/** Gabarits parmi les mets d'un repas (1 à 8, triés pour la clé) ; rien n'est demandé sans mets. */
+export function useVariantesMets(recettes: readonly string[]): UseQueryResult<readonly GabaritMets[]> {
+  const gateway = useMenuGateway();
+  const session = useSession();
+  const triees = [...new Set(recettes)].sort();
+  return useQuery({ queryKey: clesMenu.variantesMets(session.locataire(), triees), queryFn: () => gateway.lireVariantesMets(triees),
+    enabled: triees.length > 0 });
+}
+
+/** Stratégie du coût par convive du tenant et stratégies offertes. */
+export function useParametresCout(): UseQueryResult<ParametresCout> {
+  const gateway = useMenuGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesMenu.parametresCout(session.locataire()), queryFn: () => gateway.lireParametresCout() });
+}
+
+/** Remplace la stratégie du coût par convive sur la version lue ; relit les paramètres et les coûts des cycles. */
+export function useRemplacerParametresCout(): UseMutationResult<void, Error, { readonly strategie: string; readonly version: number }> {
+  const gateway = useMenuGateway();
+  const session = useSession();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: ({ strategie, version }) => gateway.remplacerParametresCout(strategie, version),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: clesMenu.parametresCout(session.locataire()) });
+      await client.invalidateQueries({ queryKey: clesMenu.cycles(session.locataire()) });
+    } });
 }
 
 /** Contrôle du cycle par les règles actives, au jour de l'horloge du serveur. */

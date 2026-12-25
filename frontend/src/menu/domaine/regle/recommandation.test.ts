@@ -13,7 +13,7 @@ const REEMPLOI: Proposition = { ...PROPOSITION, cle: "k2", strategie: "reemploi-
 const RECOMMANDATIONS: Recommandations = { cycleId: "c", version: 3, etat: "BROUILLON", modifiable: true, strategie: "ingredients-communs",
   strategies: [], du: "2026-12-06", au: "2026-12-19", propositions: [PROPOSITION, REEMPLOI],
   introuvables: [{ surplusId: "su2", recetteId: "m-puree", nom: "Purée", portions: 4, congelerAvant: null, facteurs: [] }], facteurs: [] };
-const CYCLE: Pick<Cycle, "repas"> = { repas: [{ jour: 1, typeRepasId: "diner", choix: [
+const CYCLE: Pick<Cycle, "repas"> = { repas: [{ variantes: [], jour: 1, typeRepasId: "diner", choix: [
   { id: "m-soupe", nom: "Soupe", typePlatId: null, estActif: true }, { id: "m-sans-nom", nom: null, typePlatId: null, estActif: false }] }] };
 
 describe("règles des recommandations (VF-19)", () => {

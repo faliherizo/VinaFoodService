@@ -12,6 +12,9 @@ databaseChangeLog:
       file: schema-004-simulations.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-005-variantes-cout.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

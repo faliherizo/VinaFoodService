@@ -9601,6 +9601,40 @@
         "tags" : [ "mets-menu-controller" ]
       }
     },
+    "/api/v1/menu/mets/variantes" : {
+      "get" : {
+        "operationId" : "variantesMetsMenu",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "recetteId",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GabaritMetsReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gabarits parmi 1 à 8 mets, avec leurs composantes substituables (ni quantité ni prix)",
+        "tags" : [ "variantes-mets-controller" ]
+      }
+    },
     "/api/v1/menu/mets/{recetteId}/familles" : {
       "put" : {
         "operationId" : "classerMets",
@@ -9638,6 +9672,54 @@
         },
         "summary" : "Familles d'aliments d'un mets, sur la version lue",
         "tags" : [ "mets-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/parametres-cout" : {
+      "get" : {
+        "operationId" : "lireParametresCout",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresCoutReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stratégie du coût par convive retenue, appliquée et offertes",
+        "tags" : [ "parametres-cout-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresCout",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\" ; \"0\" pour des paramètres jamais fixés",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresCoutDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stratégie du coût par convive du tenant, sur la version lue",
+        "tags" : [ "parametres-cout-controller" ]
       }
     },
     "/api/v1/menu/reemplois" : {
@@ -18604,6 +18686,33 @@
           }
         }
       },
+      "Choix" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "coutParPortion" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "part" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "substitutions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubstitutionReponse"
+            }
+          }
+        }
+      },
       "ChoixObservesReponse" : {
         "type" : "object",
         "properties" : {
@@ -18846,6 +18955,24 @@
           },
           "cle" : {
             "type" : "string"
+          }
+        }
+      },
+      "Composante" : {
+        "type" : "object",
+        "properties" : {
+          "prevue" : {
+            "$ref" : "#/components/schemas/Denree"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "substituts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Denree"
+            }
           }
         }
       },
@@ -19843,6 +19970,9 @@
           "estPartiel" : {
             "type" : "boolean"
           },
+          "facteurs" : {
+            "$ref" : "#/components/schemas/Facteurs"
+          },
           "jours" : {
             "type" : "array",
             "items" : {
@@ -20464,6 +20594,18 @@
           "typeTraiteurId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "Denree" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },
@@ -21601,6 +21743,22 @@
           }
         }
       },
+      "Facteurs" : {
+        "type" : "object",
+        "properties" : {
+          "repasParPopularite" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "repasPartsEgales" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
       "FacteursAjustementReponse" : {
         "type" : "object",
         "properties" : {
@@ -21957,6 +22115,25 @@
           },
           "strategie" : {
             "type" : "string"
+          }
+        }
+      },
+      "GabaritMetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "composantes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Composante"
+            }
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -23903,6 +24080,12 @@
           "recetteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "substitutions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubstitutionReponse"
+            }
           }
         }
       },
@@ -24145,6 +24328,18 @@
           "typeRepasId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "variantesApres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VarianteServieReponse"
+            }
+          },
+          "variantesAvant" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VarianteServieReponse"
+            }
           }
         }
       },
@@ -27284,6 +27479,35 @@
           }
         }
       },
+      "ParametresCoutDemande" : {
+        "type" : "object",
+        "properties" : {
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresCoutReponse" : {
+        "type" : "object",
+        "properties" : {
+          "appliquee" : {
+            "type" : "string"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "strategies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresFinanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -30380,11 +30604,20 @@
       "Repas" : {
         "type" : "object",
         "properties" : {
+          "choix" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Choix"
+            }
+          },
           "cout" : {
             "type" : "number"
           },
           "estPartiel" : {
             "type" : "boolean"
+          },
+          "ponderation" : {
+            "type" : "string"
           },
           "typeRepasId" : {
             "type" : "string",
@@ -30412,6 +30645,12 @@
           "typeRepasId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "variantes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VarianteServieDemande"
+            }
           }
         }
       },
@@ -30465,6 +30704,12 @@
           "typeRepasId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "variantes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VarianteServieReponse"
+            }
           }
         }
       },
@@ -31670,6 +31915,19 @@
           }
         }
       },
+      "SubstitutionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "SubstitutionReceptionDemande" : {
         "type" : "object",
         "properties" : {
@@ -31695,6 +31953,19 @@
           },
           "prix" : {
             "type" : "number"
+          }
+        }
+      },
+      "SubstitutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -32735,6 +33006,36 @@
           "valideJusquau" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "VarianteServieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "substitutions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubstitutionDemande"
+            }
+          }
+        }
+      },
+      "VarianteServieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "substitutions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubstitutionReponse"
+            }
           }
         }
       },

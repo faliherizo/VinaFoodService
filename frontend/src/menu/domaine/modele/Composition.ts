@@ -23,11 +23,52 @@ export interface MetsServi {
   readonly estActif: boolean;
 }
 
-/** Repas composé d'un jour du cycle : ses mets dans l'ordre servi. */
+/** Composante substituable servie (VF-89) : rang d'ingrédient (à partir de 1) et denrée servie. */
+export interface Substitution {
+  readonly rang: number;
+  readonly denreeId: string;
+}
+
+/** Variante servie d'un mets du repas (VF-89, EF-02) : ses composantes choisies, par rang croissant. */
+export interface VarianteServie {
+  readonly recetteId: string;
+  readonly substitutions: readonly Substitution[];
+}
+
+/** Repas composé d'un jour du cycle : ses mets dans l'ordre servi et la variante servie d'un gabarit (aucune : composition prévue). */
 export interface RepasCompose {
   readonly jour: number;
   readonly typeRepasId: string;
   readonly choix: readonly MetsServi[];
+  readonly variantes: readonly VarianteServie[];
+}
+
+/** Denrée d'un gabarit et son nom (`null` si le catalogue ne la connaît plus). */
+export interface DenreeGabarit {
+  readonly id: string;
+  readonly nom: string | null;
+}
+
+/** Composante substituable d'un gabarit : rang, denrée prévue et substituts déclarés. */
+export interface ComposanteGabarit {
+  readonly rang: number;
+  readonly prevue: DenreeGabarit;
+  readonly substituts: readonly DenreeGabarit[];
+}
+
+/** Gabarit d'un mets (version active) : ses composantes substituables ; ni quantité ni prix. */
+export interface GabaritMets {
+  readonly recetteId: string;
+  readonly version: number;
+  readonly composantes: readonly ComposanteGabarit[];
+}
+
+/** Stratégie du coût par convive retenue par le tenant (version 0 : jamais fixée), celle appliquée et les stratégies offertes. */
+export interface ParametresCout {
+  readonly strategie: string;
+  readonly version: number;
+  readonly appliquee: string;
+  readonly strategies: readonly string[];
 }
 
 /** Dernière soumission et décision (sujets des personnes), commentaire d'un retour. */
@@ -134,10 +175,35 @@ export interface Controles {
   readonly regles: readonly ResultatRegle[];
 }
 
+/** Pourquoi un plat n'a pas de coût complet. */
+export type CauseCout = "SANS_VERSION_ACTIVE" | "VARIANTE_NON_PREVUE" | "COUT_PARTIEL";
+
+/** Choix d'un repas tel qu'il est servi : coût par portion (`null` sans coût), cause d'un coût absent ou partiel, part dans le coût par convive. */
+export interface CoutChoix {
+  readonly recetteId: string;
+  readonly substitutions: readonly Substitution[];
+  readonly coutParPortion: number | null;
+  readonly estPartiel: boolean;
+  readonly cause: CauseCout | null;
+  readonly part: number;
+}
+
+/** Origine des parts d'un repas : la popularité observée, ou les parts égales (stratégie ou repli). */
+export type Ponderation = "POPULARITE" | "PARTS_EGALES";
+
 export interface CoutRepas {
   readonly typeRepasId: string;
   readonly cout: number;
   readonly estPartiel: boolean;
+  readonly ponderation: Ponderation;
+  readonly choix: readonly CoutChoix[];
+}
+
+/** Facteurs du coût par convive (ADR 0104) : stratégie retenue et nombre de repas selon l'origine de leurs parts. */
+export interface FacteursCout {
+  readonly strategie: string;
+  readonly repasParPopularite: number;
+  readonly repasPartsEgales: number;
 }
 
 export interface CoutJour {
@@ -151,6 +217,7 @@ export interface CoutJour {
 export interface CoutPrevisionnel {
   readonly date: string;
   readonly regle: string;
+  readonly facteurs: FacteursCout;
   readonly cout: number;
   readonly estPartiel: boolean;
   readonly moyenneParJour: number;
@@ -164,16 +231,19 @@ export interface ModificationMenu {
   readonly typeRepasId: string;
   readonly avant: readonly string[];
   readonly apres: readonly string[];
+  readonly variantesAvant: readonly VarianteServie[];
+  readonly variantesApres: readonly VarianteServie[];
   readonly motif: string | null;
   readonly auteur: string;
   readonly le: string;
 }
 
-/** Nouveaux choix d'un repas, dans l'ordre servi. */
+/** Nouveaux choix d'un repas, dans l'ordre servi, et variantes servies (une variante sans substitution n'est pas envoyée). */
 export interface SaisieRepas {
   readonly jour: number;
   readonly typeRepasId: string;
   readonly choix: readonly string[];
+  readonly variantes: readonly VarianteServie[];
   readonly motif: string;
 }
 

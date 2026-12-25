@@ -11,8 +11,8 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
 
 /**
- * Remplace les choix d'un repas du cycle sur la version lue (VF-08, CA-13, EF-18) ; le remplacement est ajouté à l'historique du
- * cycle dans la même transaction (CA-14, EF-27).
+ * Remplace les choix d'un repas du cycle et les variantes servies de ses mets (VF-89) sur la version lue (VF-08, CA-13, EF-18) ; le
+ * remplacement est ajouté à l'historique du cycle dans la même transaction (CA-14, EF-27).
  */
 public class ComposerRepasGestionnaire {
 
@@ -29,7 +29,7 @@ public class ComposerRepasGestionnaire {
     public VersionEnregistreeVue traiter(ComposerRepasCommande commande) {
         CycleMenus cycle = acces.exiger(commande.locataire(), commande.cycle(), PermissionMenu.ECRIRE);
         RepasValidee repas = validation.valider(cycle, commande);
-        cycle.composer(repas.repas(), repas.choix(), repas.motif(),
+        cycle.composer(repas.repas(), new CycleMenus.Composition(repas.choix(), repas.variantes()), repas.motif(),
                 new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         acces.cycles().enregistrer(cycle, commande.versionLue());
         return new VersionEnregistreeVue(cycle.revision().version().numero());

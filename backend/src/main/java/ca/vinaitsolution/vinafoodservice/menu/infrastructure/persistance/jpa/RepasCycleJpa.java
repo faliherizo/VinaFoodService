@@ -13,7 +13,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Entité JPA de {@code menu.repas_cycle} (ADR 0009) : choix ordonnés d'un repas d'un jour du cycle. Une ligne remplacée est
+ * Entité JPA de {@code menu.repas_cycle} (ADR 0009) : choix ordonnés d'un repas d'un jour du cycle et variantes servies de ses mets
+ * (VF-89). Une ligne remplacée est
  * supprimée puis insérée ; un repas sans choix n'a pas de ligne.
  */
 @Entity
@@ -40,6 +41,18 @@ public class RepasCycleJpa {
     @Column(nullable = false, updatable = false)
     private List<UUID> choix;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variante_recettes", nullable = false, updatable = false)
+    private List<UUID> varianteRecettes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variante_rangs", nullable = false, updatable = false)
+    private List<Integer> varianteRangs;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "variante_denrees", nullable = false, updatable = false)
+    private List<UUID> varianteDenrees;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID cycleId, int jour, UUID typeRepasId) implements Serializable {
     }
@@ -47,12 +60,16 @@ public class RepasCycleJpa {
     protected RepasCycleJpa() {
     }
 
-    public RepasCycleJpa(Cle cle, List<UUID> choix) {
+    /** Repas dont les mets sont servis selon les variantes données (VF-89). */
+    public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes) {
         this.locataireId = cle.locataireId();
         this.cycleId = cle.cycleId();
         this.jour = cle.jour();
         this.typeRepasId = cle.typeRepasId();
         this.choix = List.copyOf(choix);
+        this.varianteRecettes = variantes.recettes();
+        this.varianteRangs = variantes.rangs();
+        this.varianteDenrees = variantes.denrees();
     }
 
     public int jour() {
@@ -65,5 +82,9 @@ public class RepasCycleJpa {
 
     public List<UUID> choix() {
         return List.copyOf(choix);
+    }
+
+    public VariantesColonnesJpa variantes() {
+        return new VariantesColonnesJpa(varianteRecettes, varianteRangs, varianteDenrees);
     }
 }

@@ -244,4 +244,41 @@ class ComposantesSubstituablesTest {
     private static List<Substitut> substituts(int nombre) {
         return IntStream.range(0, nombre).mapToObj(rang -> new Substitut(new DenreeId(new UUID(7L, rang)), KILO)).toList();
     }
+
+    @Test
+    void doitAdmettreUnSubstitutDeclareEtLaDenreePrevue() {
+        // Arrange
+        ContenuVersion gabarit = RecetteFabrique.gabarit();
+        Substitutions choix = new Substitutions(Map.of(1, RecetteFabrique.TOFU, 2, gabarit.ingredients().get(1).denree()));
+
+        // Act
+        boolean admis = gabarit.admet(choix);
+
+        // Assert
+        assertThat(admis).isTrue();
+    }
+
+    @Test
+    void doitNePasAdmettreUneDenreeQuiNEstPasPrevueAuRang() {
+        // Arrange
+        Substitutions choix = new Substitutions(Map.of(1, RecetteFabrique.FARINE));
+
+        // Act
+        boolean admis = RecetteFabrique.gabarit().admet(choix);
+
+        // Assert
+        assertThat(admis).isFalse();
+    }
+
+    @Test
+    void doitNePasAdmettreUnRangAbsentDeLaVersion() {
+        // Arrange
+        Substitutions choix = new Substitutions(Map.of(59, RecetteFabrique.TOFU));
+
+        // Act
+        boolean admis = RecetteFabrique.gabarit().admet(choix);
+
+        // Assert
+        assertThat(admis).isFalse();
+    }
 }

@@ -35,6 +35,7 @@ public class ReglesAccesMenu implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLE, CYCLE + "/calendrier", MENU + "/calage",
                         MENU + "/journees-thematiques", MENU + "/references", MENU + "/strategies", MENU + "/regles", MENU + "/mets",
+                        MENU + "/mets/variantes", MENU + "/parametres-cout",
                         CYCLE + "/modifications", CYCLE + "/controles", CYCLE + "/popularites", CYCLE + "/recommandations",
                         CYCLE + "/recommandations/decisions", MENU + "/reemplois", SIMULATIONS, SIMULATIONS + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, SIMULATIONS + "/calcul").hasAuthority(LIRE)
@@ -46,6 +47,7 @@ public class ReglesAccesMenu implements ReglesAcces {
                 .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, CYCLE + "/approbation", CYCLE + "/retour").hasAuthority(VALIDER)
                 .requestMatchers(HttpMethod.POST, MENU + "/regles").hasAuthority(CONFIGURER)
-                .requestMatchers(HttpMethod.PUT, MENU + "/regles/*", MENU + "/mets/*/familles").hasAuthority(CONFIGURER);
+                .requestMatchers(HttpMethod.PUT, MENU + "/regles/*", MENU + "/mets/*/familles", MENU + "/parametres-cout")
+                .hasAuthority(CONFIGURER);
     }
 }

@@ -13,7 +13,7 @@ import type { DecisionAPrendre, Proposition } from "../../domaine/modele/Recomma
 const CHEMIN = "/planification/recommandations";
 const SOUPER: ReferenceMenu = { id: "t-souper", code: "SOUPER", libelles: { "fr-CA": "Souper", "en-CA": "Supper" }, estEnVigueur: true };
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2026-12-06", etat: "BROUILLON",
-  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ jour: 3, typeRepasId: "t-souper",
+  exceptions: [], version: 3, validation: VALIDATION_VIERGE, repas: [{ variantes: [], jour: 3, typeRepasId: "t-souper",
     choix: [{ id: "m-saute", nom: "Sauté", typePlatId: null, estActif: true }] }] };
 const COMMUNS: Proposition = { cle: "k-communs", strategie: "ingredients-communs", jour: 3, typeRepasId: "t-souper", date: "2026-12-08",
   remplace: { recetteId: "m-saute", nom: "Sauté" }, propose: { recetteId: "m-poulet", nom: "Poulet à la crème" }, surplusId: null,

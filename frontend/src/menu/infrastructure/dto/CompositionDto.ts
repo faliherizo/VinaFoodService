@@ -8,10 +8,43 @@ export interface MetsServiDto {
   readonly estActif: boolean;
 }
 
+export interface SubstitutionDto {
+  readonly rang: number;
+  readonly denreeId: string;
+}
+
+export interface VarianteServieDto {
+  readonly recetteId: string;
+  readonly substitutions?: readonly SubstitutionDto[] | null;
+}
+
 export interface RepasDto {
   readonly jour: number;
   readonly typeRepasId: string;
   readonly choix?: readonly MetsServiDto[] | null;
+  readonly variantes?: readonly VarianteServieDto[] | null;
+}
+
+export interface DenreeGabaritDto {
+  readonly id: string;
+  readonly nom?: string | null;
+}
+
+export interface GabaritMetsDto {
+  readonly recetteId: string;
+  readonly version: number;
+  readonly composantes?: readonly {
+    readonly rang: number;
+    readonly prevue: DenreeGabaritDto;
+    readonly substituts?: readonly DenreeGabaritDto[] | null;
+  }[] | null;
+}
+
+export interface ParametresCoutDto {
+  readonly strategie: string;
+  readonly version: number;
+  readonly appliquee: string;
+  readonly strategies?: readonly string[] | null;
 }
 
 export interface ValidationDto {
@@ -99,9 +132,19 @@ export interface ControlesDto {
 }
 
 /** Montants sérialisés en nombres JSON (BigDecimal) ; arrondis au cent à l'affichage seulement. */
+export interface CoutChoixDto {
+  readonly recetteId: string;
+  readonly substitutions?: readonly SubstitutionDto[] | null;
+  readonly coutParPortion?: number | null;
+  readonly estPartiel: boolean;
+  readonly cause?: "SANS_VERSION_ACTIVE" | "VARIANTE_NON_PREVUE" | "COUT_PARTIEL" | null;
+  readonly part: number;
+}
+
 export interface CoutPrevisionnelDto {
   readonly date: string;
   readonly regle: string;
+  readonly facteurs?: { readonly strategie: string; readonly repasParPopularite: number; readonly repasPartsEgales: number } | null;
   readonly cout: number;
   readonly estPartiel: boolean;
   readonly moyenneParJour: number;
@@ -109,7 +152,13 @@ export interface CoutPrevisionnelDto {
     readonly jour: number;
     readonly cout: number;
     readonly estPartiel: boolean;
-    readonly repas?: readonly { readonly typeRepasId: string; readonly cout: number; readonly estPartiel: boolean }[] | null;
+    readonly repas?: readonly {
+      readonly typeRepasId: string;
+      readonly cout: number;
+      readonly estPartiel: boolean;
+      readonly ponderation?: "POPULARITE" | "PARTS_EGALES" | null;
+      readonly choix?: readonly CoutChoixDto[] | null;
+    }[] | null;
   }[] | null;
   readonly metsIncomplets?: readonly string[] | null;
 }
@@ -119,6 +168,8 @@ export interface ModificationMenuDto {
   readonly typeRepasId: string;
   readonly avant?: readonly string[] | null;
   readonly apres?: readonly string[] | null;
+  readonly variantesAvant?: readonly VarianteServieDto[] | null;
+  readonly variantesApres?: readonly VarianteServieDto[] | null;
   readonly motif?: string | null;
   readonly auteur: string;
   readonly le: string;

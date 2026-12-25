@@ -53,11 +53,26 @@ public record RepartitionObservee(Map<RecetteId, TypePlatId> types, Map<TypesOff
 
     /** Parts de base des choix du repas : par la popularité estimée de sa configuration, sinon égales. */
     public Base base(RepasDate repas, List<RecetteId> choix) {
-        return configuration(repas, choix).map(parts::get).flatMap(prevues -> parPopularite(choix, prevues))
+        return configuration(repas, choix).map(parts::get).flatMap(prevues -> parPopularite(choix, types, prevues))
                 .map(calculees -> new Base(calculees, true)).orElseGet(() -> new Base(egales(choix), false));
     }
 
-    private Optional<Map<RecetteId, BigDecimal>> parPopularite(List<RecetteId> choix, Map<TypePlatId, BigDecimal> prevues) {
+    /**
+     * Parts des choix d'un repas par la popularité prévue de leurs types (VF-89 : même règle pour le coût par convive) : vide si un choix
+     * n'a pas de type, si un seul type est offert ou si aucune part prévue n'est positive.
+     *
+     * @param prevues part prévue de chaque type de plat offert, en fraction (0 à 1)
+     */
+    public static Optional<Map<RecetteId, BigDecimal>> ponderer(List<RecetteId> choix, Map<RecetteId, TypePlatId> types,
+                                                               Map<TypePlatId, BigDecimal> prevues) {
+        if (!types.keySet().containsAll(choix) || choix.stream().map(types::get).distinct().count() < 2) {
+            return Optional.empty();
+        }
+        return parPopularite(choix, types, prevues);
+    }
+
+    private static Optional<Map<RecetteId, BigDecimal>> parPopularite(List<RecetteId> choix, Map<RecetteId, TypePlatId> types,
+                                                                     Map<TypePlatId, BigDecimal> prevues) {
         Map<TypePlatId, Integer> metsDuType = new HashMap<>();
         choix.forEach(mets -> metsDuType.merge(types.get(mets), 1, Integer::sum));
         Map<RecetteId, BigDecimal> brutes = new HashMap<>();

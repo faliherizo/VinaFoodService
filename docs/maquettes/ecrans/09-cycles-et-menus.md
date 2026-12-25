@@ -92,3 +92,16 @@ Livrés avec [VF-17](../../stories/VF-17.md) (menus composés selon la popularit
 - **Modale « Choisir les plats »** : une section « Popularité prévue » rappelle la part de chaque mets du repas et ses facteurs.
 - **Règles** : la stratégie « Popularité minimale » (seuil 1 à 50 %, types de repas visés) s'ajoute aux cinq stratégies de
   VF-08 ; ses violations nomment la popularité prévue, le seuil et les services observés.
+
+## Écarts de la livraison VF-89
+
+Livrés avec [VF-89](../../stories/VF-89.md) (coûts des menus, EF-11 ; [ADR 0204](../../adr/0204-variante-servie-et-cout-par-convive-pondere-par-la-popularite.md)).
+
+- **Coûts par plat** : la case « Afficher les coûts par plat » n'est offerte qu'avec `cout.lire` ; cochée d'office à 1 680 px et
+  plus. Chaque plat montre son coût par portion, « au moins … » s'il est partiel, ou « Non disponible » et sa cause écrite.
+- **Variante servie** : la modale « Choix du repas » ajoute une section « Variantes servies » (une liste par composante
+  substituable de chaque gabarit choisi, la denrée prévue d'abord) ; la grille écrit « Tofu au lieu de Poulet » sous le plat.
+- **Coût prévisionnel** : la carte nomme la stratégie appliquée et le nombre de repas pondérés par la popularité ou aux parts
+  égales.
+- **Règles de composition** : une carte « Coût par convive » (stratégie du tenant, Enregistrer ; lecture seule sans
+  `menu.configurer`), absente de la maquette.

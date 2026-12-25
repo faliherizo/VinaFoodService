@@ -13,7 +13,7 @@ import { useSites } from "../../application/cas-utilisation/useReferencesMenu";
 import type { ReferenceMenu, ReferencesMenu } from "../../domaine/modele/Composition";
 import { estModifiable, nomDuSite, type Cycle } from "../../domaine/modele/Cycle";
 import {
-  celluleId, fenetre, joursAffiches, nomsDesMets, premierJourAffichant, typesAffiches,
+  celluleId, fenetre, joursAffiches, LARGEUR_COUTS_PAR_PLAT, nomsDesMets, premierJourAffichant, typesAffiches,
 } from "../../domaine/regle/composition";
 import { CarteControles } from "../composant/CarteControles";
 import { CarteCoutPrevisionnel } from "../composant/CarteCoutPrevisionnel";
@@ -193,19 +193,40 @@ interface ProprietesGrille {
   readonly focus: string | null;
   readonly onFocalise: () => void;
   readonly onComposer: ((jour: number, typeRepasId: string) => void) | undefined;
+  readonly peutLireCouts: boolean;
 }
 
-/** Grille du cycle, signalée par les contrôles ; sans type de repas désigné, l'explication en tient lieu. */
-function GrilleCycle({ cycle, types, jours, focus, onFocalise, onComposer }: ProprietesGrille) {
+/** Case « Afficher les coûts par plat » (VF-89) : cochée d'office à 1 680 px et plus, tant que l'utilisatrice n'a rien choisi. */
+function useCoutsParPlat(): { readonly affiches: boolean; readonly changer: (affiches: boolean) => void } {
+  const largeur = useLargeurFenetre();
+  const [choisi, setChoisi] = useState<boolean | null>(null);
+  return { affiches: choisi ?? largeur >= LARGEUR_COUTS_PAR_PLAT, changer: setChoisi };
+}
+
+/**
+ * Grille du cycle, signalée par les contrôles ; sans type de repas désigné, l'explication en tient lieu. Avec `cout.lire`, la case
+ * « Afficher les coûts par plat » montre le coût par portion de chaque plat (aucune demande au coût sans cette permission).
+ */
+function GrilleCycle({ cycle, types, jours, focus, onFocalise, onComposer, peutLireCouts }: ProprietesGrille) {
   const { t } = useTranslation();
   const controles = useControles(cycle.id);
   const popularites = usePopularites(cycle.id);
+  const coutsParPlat = useCoutsParPlat();
+  const cout = useCoutPrevisionnel(cycle.id, peutLireCouts);
   if (types.length === 0) return <p>{t("menu.grille.aucunTypeRepas")}</p>;
   return (
-    <div className="region-grille">
-      <GrilleMenus cycle={cycle} types={types} jours={jours} controles={controles.data} popularites={popularites.data}
-        onComposer={onComposer} focus={focus} onFocalise={onFocalise} />
-    </div>
+    <>
+      {peutLireCouts && (
+        <label className="case">
+          <input type="checkbox" checked={coutsParPlat.affiches} onChange={(evenement) => coutsParPlat.changer(evenement.currentTarget.checked)} />
+          {t("menu.coutPlat.afficher")}
+        </label>
+      )}
+      <div className="region-grille">
+        <GrilleMenus cycle={cycle} types={types} jours={jours} controles={controles.data} popularites={popularites.data}
+          cout={peutLireCouts && coutsParPlat.affiches ? cout.data : undefined} onComposer={onComposer} focus={focus} onFocalise={onFocalise} />
+      </div>
+    </>
   );
 }
 
@@ -228,7 +249,8 @@ function ContenuCycle({ cycle, permissions, enRechargement, onRecharger }: Propr
       <NavigationJours fenetreJours={fenetreJours} duree={cycle.dureeJours} />
       {references.isError && <AlerteErreur erreur={references.error} />}
       {references.isSuccess && <GrilleCycle cycle={cycle} types={typesAffiches(refs.typesRepas, cycle.repas)} jours={fenetreJours.jours}
-        focus={focus} onFocalise={() => setFocus(null)} onComposer={permissions.peutEcrire && estModifiable(cycle) ? composer : undefined} />}
+        focus={focus} onFocalise={() => setFocus(null)} onComposer={permissions.peutEcrire && estModifiable(cycle) ? composer : undefined}
+        peutLireCouts={permissions.peutLireCouts} />}
       <CartesCycle cycle={cycle} references={refs} peutLireCouts={permissions.peutLireCouts} onAller={aller} />
       {modale !== null && <ModaleCourante modale={modale} cycle={cycle} permissions={permissions} references={refs}
         noms={nomsDesMets(cycle.repas)} enRechargement={enRechargement} onRecharger={onRecharger} onFermer={() => setModale(null)} />}

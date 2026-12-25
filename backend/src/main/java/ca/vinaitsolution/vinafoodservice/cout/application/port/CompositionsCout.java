@@ -4,6 +4,8 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteDemandeeVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.VarianteServieLueVue;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 
 import java.util.List;
@@ -32,6 +34,13 @@ public interface CompositionsCout {
      *         pas prévu par la version
      */
     Optional<CompositionVue> variante(LocataireId locataire, Variante variante);
+
+    /**
+     * Variantes servies par un menu (VF-89), relues sur la version active de chaque recette, dans l'ordre des demandes (au plus 500) :
+     * la composition effective, ou pourquoi elle manque ({@link VarianteServieLueVue.Etat}).
+     */
+    List<VarianteServieLueVue> variantesServies(LocataireId locataire, List<VarianteDemandeeVue> variantes);
+
 
     /** Recette, numéro de version et denrée retenue par rang d'ingrédient (à partir de 1 ; aucun choix : la composition prévue). */
     record Variante(UUID recette, int numero, Map<Integer, UUID> choix) {
