@@ -10,6 +10,8 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.recette.adaptateur.MetsMenuAdaptateur;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.referentiel.adaptateur.ReferencesMenuAdaptateur;
+import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeStructureVue;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.CompositionRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferenceRecetteVue;
@@ -35,11 +37,14 @@ class AnticorruptionMenuTest {
     private static final UUID REPAS = UUID.randomUUID();
     private static final ValeurCatalogueVue DINER = new ValeurCatalogueVue(UUID.randomUUID(), REPAS, "DINER", Map.of("fr-CA", "Dîner"), 1,
             LocalDate.parse("2026-01-01"), Optional.empty(), true, false);
+    private static final TypeStructureVue CAMP_ELOIGNE = new TypeStructureVue(UUID.randomUUID(), "CAMP_ELOIGNE",
+            Map.of("fr-CA", "Camp éloigné"), true);
     private static final ReferenceRecetteVue SOUPE = new ReferenceRecetteVue(UUID.randomUUID(), "SOUPE", Map.of("fr-CA", "Soupe"), false);
 
     private final ReferencesMenuAdaptateur references = new ReferencesMenuAdaptateur(
             (locataire, role) -> ReferencesMenu.ROLE_TYPES_REPAS.equals(role) ? Optional.of(REPAS) : Optional.empty(),
-            new CatalogueFixe(), (locataire, usage) -> usage == ReferencesRecette.Usage.TYPES_PLAT ? List.of(SOUPE) : List.of());
+            new CatalogueFixe(), (locataire, usage) -> usage == ReferencesRecette.Usage.TYPES_PLAT ? List.of(SOUPE) : List.of(),
+            (locataire, usage) -> usage == UsageCatalogue.TYPES_SITE ? List.of(CAMP_ELOIGNE) : List.of());
 
     @Test
     void doitLireLesTypesDeRepasDuCatalogueDesigne() {
@@ -66,6 +71,15 @@ class AnticorruptionMenuTest {
 
         // Assert
         assertThat(types).containsExactly(new ReferenceMenuVue(SOUPE.id(), "SOUPE", Map.of("fr-CA", "Soupe"), false));
+    }
+
+    @Test
+    void doitLireLesTypesDeSiteDeLaStructureDuTenant() {
+        // Act
+        List<ReferenceMenuVue> types = references.valeurs(LOCATAIRE, ReferencesMenu.Usage.TYPES_SITE);
+
+        // Assert
+        assertThat(types).containsExactly(new ReferenceMenuVue(CAMP_ELOIGNE.id(), "CAMP_ELOIGNE", Map.of("fr-CA", "Camp éloigné"), true));
     }
 
     @Test

@@ -1,9 +1,14 @@
 package ca.vinaitsolution.vinafoodservice.menu.application;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.ReglesApplicables;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.RetourValidation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.ClassementMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
@@ -25,8 +30,10 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.ClassementMetsRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CompositionFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.DecisionsRecommandationMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.PopularitesMenuFixes;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.RegleCompositionRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.SitesMenuFixes;
 
 import java.util.List;
 import java.util.Set;
@@ -51,8 +58,14 @@ final class ApplicationComposition {
     /** Contrôles qui lisent la popularité prévue des repas dans cette doublure (VF-17). */
     static Controles controles(RegleCompositionRepositoryMemoire regles, ClassementMetsRepositoryMemoire classements, BottinMenuFixe bottin,
                                PopularitesMenuFixes popularites) {
-        return new Controles(regles, classements, bottin, new Controles.Chiffres(bottin, new PopularitesDuCycle(popularites)),
-                new ControleCycle(registre()));
+        return new Controles(new ReglesApplicables(regles, new SitesMenuFixes()), classements, bottin,
+                new Controles.Chiffres(bottin, new PopularitesDuCycle(popularites)), new ControleCycle(registre()));
+    }
+
+    /** Décision d'un cycle : règles du tenant figées à l'approbation, retour validé contre les références du bottin (VF-90). */
+    static DeciderCycleGestionnaire decision(AccesCycle acces, RegleCompositionRepositoryMemoire regles, BottinMenuFixe bottin, Horloge horloge) {
+        return new DeciderCycleGestionnaire(acces, new DeciderCycleGestionnaire.Services(new ReglesApplicables(regles, new SitesMenuFixes()),
+                new RetourValidation(bottin), new DecisionsRecommandationMemoire(), horloge));
     }
 
     /** Règle active du tenant, créée par le chef de production. */

@@ -304,8 +304,8 @@ class VariantesServiesTest {
         // Act
         CycleMenus cycle = new CycleMenus(new CycleId(UUID.randomUUID()), locataire, MenuFabrique.planification(MenuFabrique.site(), 7,
                 "2026-11-02"), new CycleMenus.Contenu(EtatCycle.BROUILLON, Map.of(), Map.of(repas, List.of(saute)),
-                Map.of(repas, new VariantesRepas(Map.of(saute, auLait, soupe, auLait)), new RepasDuCycle(2, diner),
-                        new VariantesRepas(Map.of(saute, auLait))), CycleMenus.Suivi.INITIAL));
+                new CycleMenus.DetailsRepas(Map.of(repas, new VariantesRepas(Map.of(saute, auLait, soupe, auLait)), new RepasDuCycle(2, diner),
+                        new VariantesRepas(Map.of(saute, auLait)))), CycleMenus.Suivi.INITIAL));
 
         // Assert
         assertThat(cycle.variantes(repas).parMets()).containsOnlyKeys(saute);
