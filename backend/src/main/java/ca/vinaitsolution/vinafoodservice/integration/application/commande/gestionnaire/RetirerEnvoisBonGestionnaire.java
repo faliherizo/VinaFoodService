@@ -22,8 +22,8 @@ public class RetirerEnvoisBonGestionnaire {
     /** Nombre d'envois retirés. */
     public int traiter(RetirerEnvoisBonCommande commande) {
         int retires = 0;
-        for (int avenant = 0; avenant < commande.jusqua(); avenant++) {
-            Optional<EnvoiBon> retire = envois.charger(commande.locataire(), new ReferenceBon(commande.commande(), avenant))
+        for (int avenant = 0; avenant < commande.bons().jusqua(); avenant++) {
+            Optional<EnvoiBon> retire = envois.charger(commande.locataire(), new ReferenceBon(commande.bons().commande(), avenant))
                     .flatMap(EnvoiBon::retirer);
             if (retire.isPresent()) {
                 envois.enregistrer(retire.get());

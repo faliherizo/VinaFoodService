@@ -26,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons
 import ca.vinaitsolution.vinafoodservice.integration.application.service.SuiviEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.TirageListesPrix;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonsDepassesVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneBonVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ListePrixAppliqueeVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ResultatEchangeVue;
@@ -596,7 +597,8 @@ class EchangesGestionnairesTest {
         essai.memoire.programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 2));
 
         // Act
-        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire, commande, 2));
+        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire,
+                new BonsDepassesVue(commande, 2)));
 
         // Assert
         assertThat(retires).isOne();
@@ -612,8 +614,8 @@ class EchangesGestionnairesTest {
                 PolitiqueResilience.PAR_DEFAUT.essaisMaximum()));
 
         // Act
-        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire, commande,
-                EnvoisBons.TOUS));
+        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire,
+                new BonsDepassesVue(commande, EnvoisBons.TOUS)));
 
         // Assert
         assertThat(retires).isOne();
@@ -628,7 +630,7 @@ class EchangesGestionnairesTest {
         UUID commande = UUID.randomUUID();
 
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new RetirerEnvoisBonCommande(locataire, commande, jusqua));
+        assertThatIllegalArgumentException().isThrownBy(() -> new BonsDepassesVue(commande, jusqua));
     }
 
     @Test

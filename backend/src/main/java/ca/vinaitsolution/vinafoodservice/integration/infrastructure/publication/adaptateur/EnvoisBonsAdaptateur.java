@@ -8,8 +8,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RetirerEnvoisBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
-
-import java.util.UUID;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonsDepassesVue;
 
 /**
  * Port publié à l'approvisionnement : programme l'envoi du bon, le reprend ou retire les bons dépassés (VF-92), par les commandes du module, dans la transaction
@@ -29,8 +28,8 @@ public class EnvoisBonsAdaptateur implements EnvoisBons {
     }
 
     @Override
-    public void retirer(LocataireId locataire, UUID commande, int jusqua) {
-        retrait.traiter(new RetirerEnvoisBonCommande(locataire, commande, jusqua));
+    public void retirer(LocataireId locataire, BonsDepassesVue bons) {
+        retrait.traiter(new RetirerEnvoisBonCommande(locataire, bons));
     }
 
     @Override

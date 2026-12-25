@@ -2,8 +2,7 @@ package ca.vinaitsolution.vinafoodservice.integration.application.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
-
-import java.util.UUID;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonsDepassesVue;
 
 /**
  * Port publié par le module integration à l'approvisionnement (VF-28, EF-37) : un bon validé entre dans la boîte d'envoi, dans la
@@ -27,5 +26,5 @@ public interface EnvoisBons {
      * Bons dépassés (VF-92) : les envois non accusés des bons de la commande antérieurs à l'avenant {@code jusqua} (exclu) sont
      * retirés ; {@link #TOUS} les retire tous (commande annulée).
      */
-    void retirer(LocataireId locataire, UUID commande, int jusqua);
+    void retirer(LocataireId locataire, BonsDepassesVue bons);
 }

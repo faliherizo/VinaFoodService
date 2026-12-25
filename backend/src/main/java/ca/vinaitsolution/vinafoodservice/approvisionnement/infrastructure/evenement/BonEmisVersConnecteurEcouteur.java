@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.Com
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonsDepassesVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneBonVue;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -41,7 +42,7 @@ public class BonEmisVersConnecteurEcouteur {
     /** L'avenant remplace les bons précédents : leurs envois sans accusé sont retirés avant que le sien soit programmé. */
     @EventListener
     public void programmer(AvenantEmis evenement) {
-        envois.retirer(evenement.locataire(), evenement.commande(), evenement.numero());
+        envois.retirer(evenement.locataire(), new BonsDepassesVue(evenement.commande(), evenement.numero()));
         commandes.commande(evenement.locataire(), new CommandeId(evenement.commande()))
                 .ifPresent(detail -> envois.programmer(evenement.locataire(), bon(detail)));
     }
@@ -50,7 +51,8 @@ public class BonEmisVersConnecteurEcouteur {
     @EventListener
     public void retirer(CommandeAnnulee evenement) {
         commandes.commande(evenement.locataire(), new CommandeId(evenement.commande()))
-                .ifPresent(detail -> envois.retirer(evenement.locataire(), evenement.commande(), detail.cycle().avenant() + 1));
+                .ifPresent(detail -> envois.retirer(evenement.locataire(), new BonsDepassesVue(evenement.commande(),
+                        detail.cycle().avenant() + 1)));
     }
 
     @EventListener
