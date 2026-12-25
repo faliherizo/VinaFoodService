@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonsDepasse
  */
 public interface EnvoisBons {
 
-    /** Au-delà du dernier avenant possible (99) : tous les bons de la commande. */
+    /** Borne supérieure de {@link BonsDepassesVue#jusqua()} : au-delà du dernier avenant possible (99). */
     int TOUS = 100;
 
     void programmer(LocataireId locataire, BonAEnvoyerVue bon);
@@ -24,7 +24,7 @@ public interface EnvoisBons {
 
     /**
      * Bons dépassés (VF-92) : les envois non accusés des bons de la commande antérieurs à l'avenant {@code jusqua} (exclu) sont
-     * retirés ; {@link #TOUS} les retire tous (commande annulée).
+     * retirés ; une annulation passe le dernier avenant de la commande + 1, ce qui les retire tous sans lire les bons inexistants.
      */
     void retirer(LocataireId locataire, BonsDepassesVue bons);
 }

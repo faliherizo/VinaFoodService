@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Bons dépassés d'une commande (VF-92) : ceux dont l'avenant précède {@code jusqua} (exclu) ; {@link EnvoisBons#TOUS} les désigne
- * tous (commande annulée). Types neutres.
+ * Bons dépassés d'une commande (VF-92) : ceux dont l'avenant précède {@code jusqua} (exclu), au plus {@link EnvoisBons#TOUS} ; pour
+ * une commande annulée, le dernier avenant + 1. Types neutres.
  */
 public record BonsDepassesVue(UUID commande, int jusqua) {
 
