@@ -6,11 +6,11 @@
 
 ## Exigences servies
 
-- EF-02 — VF-88
+- EF-02 — VF-88, VF-89
 - EF-05 — VF-88
 - EF-08 — VF-06, VF-88
 - EF-10 — VF-06
-- EF-11 — VF-08
+- EF-11 — VF-08, VF-89
 - EF-12 — VF-06
 - EF-13 — VF-24, VF-80, VF-81
 - EF-14 — VF-24, VF-80, VF-81
@@ -20,7 +20,7 @@
 - EF-20 — VF-08
 - EF-21 — VF-08
 - EF-22 — VF-08
-- EF-27 — VF-08
+- EF-27 — VF-08, VF-89
 - EF-28 — VF-20
 - EF-47 — VF-80
 - EF-55 — VF-81
