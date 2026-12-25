@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.commande.ComposerRepas
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.RemplacerParametresCoutCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.RemplacerParametresCoutGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PopularitesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.CoutPrevisionnelRequete;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.LireParametresCoutRequete;
@@ -26,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.validator.VariantesVal
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutPrevisionnelVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.GabaritMetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.PopulariteRepasVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.StrategiesCoutVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ParametrageHorsPortee;
@@ -250,6 +252,40 @@ class CoutsMenusApplicationTest {
         assertThat(vue.strategie().appliquee()).isEqualTo(PolitiqueCoutConvivePopularite.CODE);
         assertThat(vue.cout().repas().get(repas).montant().exact()).isEqualByComparingTo("5");
         assertThat(vue.cout().repasPonderes(Ponderation.POPULARITE)).isEqualTo(1);
+        assertThat(vue.cout().repasPonderes(Ponderation.PARTS_EGALES)).isEqualTo(1);
+    }
+
+    @Test
+    void doitChiffrerSousLaPopulariteUnCycleQuiNeSertAucunMets() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+
+        // Act
+        CoutPrevisionnelVue vue = cout(TOUT_LE_TENANT).traiter(requete()).orElseThrow();
+
+        // Assert
+        assertThat(vue.strategie().appliquee()).isEqualTo(PolitiqueCoutConvivePopularite.CODE);
+        assertThat(vue.cout().repas()).isEmpty();
+    }
+
+    @Test
+    void doitRevenirAuxPartsEgalesQuandLaPopulariteEstimeeNePublieAucunePart() {
+        // Arrange
+        retenir(PolitiqueCoutConvivePopularite.CODE);
+        bottin.cout(saute, "6.00", false, Optional.empty());
+        bottin.cout(tarte, "2.00", false, Optional.empty());
+        composerSansValider(repas, List.of(saute, tarte), Map.of());
+        PopularitesMenu sansPart = (locataireLu, site, demandes) -> demandes.stream().map(demande -> new PopulariteRepasVue(
+                demande.repas(), demande.jour(), new PopulariteRepasVue.Estimation(true, false, 12), Map.of(), List.of())).toList();
+        CoutPrevisionnelGestionnaire gestionnaire = new CoutPrevisionnelGestionnaire(new AccesLectureCycle(
+                new CycleMenusLectureMemoire(cycles), TOUT_LE_TENANT), new CoutPrevisionnelGestionnaire.Sources(bottin, bottin,
+                new PopularitesDuCycle(sansPart)), new CoutPrevisionnelGestionnaire.Strategies(parametres, registre), horloge);
+
+        // Act
+        CoutPrevisionnelVue vue = gestionnaire.traiter(requete()).orElseThrow();
+
+        // Assert
+        assertThat(vue.cout().repas().get(repas).montant().exact()).isEqualByComparingTo("4");
         assertThat(vue.cout().repasPonderes(Ponderation.PARTS_EGALES)).isEqualTo(1);
     }
 

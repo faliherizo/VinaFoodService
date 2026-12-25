@@ -22,11 +22,6 @@ public record CycleDetailVue(CycleVue cycle, List<JourneeExceptionVue> exception
             choix = List.copyOf(choix);
             variantes = Map.copyOf(variantes);
         }
-
-        /** Repas dont chaque mets est servi selon sa composition prévue. */
-        public RepasVue(int jour, UUID typeRepasId, List<UUID> choix) {
-            this(jour, typeRepasId, choix, Map.of());
-        }
     }
 
     /** Dernière soumission, décision qui l'a suivie, commentaire d'un retour ; sujets des personnes, jamais leur nom. */

@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -70,6 +71,30 @@ class VariantesServiesTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(rangZero))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("variantes", VarianteServie.INVALIDE));
+    }
+
+    @Test
+    void doitRefuserPlusDeChoixQueDIngredientsDUneVersion() {
+        // Arrange
+        SortedMap<Integer, UUID> trop = new TreeMap<>();
+        IntStream.rangeClosed(1, VarianteServie.CHOIX_MAX + 1).forEach(rang -> trop.put(rang, lait));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(trop))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("variantes", VarianteServie.INVALIDE));
+    }
+
+    @Test
+    void doitRefuserUnRangAbsent() {
+        // Arrange
+        SortedMap<Integer, UUID> rangAbsent = new TreeMap<>(Comparator.nullsFirst(Comparator.<Integer>naturalOrder()));
+        rangAbsent.put(null, lait);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new VarianteServie(rangAbsent))
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("variantes", VarianteServie.INVALIDE));
     }

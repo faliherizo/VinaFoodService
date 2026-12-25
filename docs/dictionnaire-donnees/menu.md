@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-9 table(s), 34 opération(s) d'API.
+9 table(s), 37 opération(s) d'API.
 
 ## Exigences servies
 
@@ -207,6 +207,8 @@ Index : `modification_menu_cycle_ix` (locataire_id, cycle_id, le DESC)
 | `parametres_cout_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
 | `parametres_cout_version_ck` | vérification | `CHECK (version >= 1)` |
 
+Opérations d'API qui la nomment : `GET /api/v1/menu/parametres-cout` ; `PUT /api/v1/menu/parametres-cout`
+
 ### `menu.regle_composition`
 
 - Créée par le changeset `vinafood:menu:002-menus-regles-validation` — ADR 0040, ADR 0119, ADR 0120, EF-11, EF-18, EF-20, EF-22, EF-27, VF-08
@@ -323,7 +325,10 @@ Index : `scenario_simulation_cycle_ix` (locataire_id, cycle_id, cree_le DESC)
 | GET | `/api/v1/menu/journees-thematiques` | `listerJourneesThematiques` |
 | GET | `/api/v1/menu/menu-du-jour` | `lireMenuDuJour` |
 | GET | `/api/v1/menu/mets` | `listerMetsMenu` |
+| GET | `/api/v1/menu/mets/variantes` | `variantesMetsMenu` |
 | PUT | `/api/v1/menu/mets/{recetteId}/familles` | `classerMets` |
+| GET | `/api/v1/menu/parametres-cout` | `lireParametresCout` |
+| PUT | `/api/v1/menu/parametres-cout` | `remplacerParametresCout` |
 | GET | `/api/v1/menu/reemplois` | `reemploisSurplus` |
 | GET | `/api/v1/menu/references` | `lireReferencesMenu` |
 | GET | `/api/v1/menu/regles` | `listerReglesComposition` |
