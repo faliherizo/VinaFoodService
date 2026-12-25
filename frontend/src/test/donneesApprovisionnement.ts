@@ -29,11 +29,13 @@ export const MOTIF_QUALITE: MotifRetour = { id: "m-qualite", code: "MAUVAISE_QUA
 export const MOTIF_RETIRE: MotifRetour = { id: "m-retire", code: "ANCIEN", libelles: { "fr-CA": "Ancien motif" }, estEnVigueur: false };
 
 export const ARTICLE_POULET: ArticleReception = { denreeId: "d-poulet", denree: "Poitrine de poulet", uniteId: "u-kg", codeProduit: "N-118",
-  format: "caisses de 18 kg", facteur: 18, commandee: 1, prix: 89.5, constat: null };
+  format: "caisses de 18 kg", facteur: 18, commandee: 1, commandeeInitiale: 1, prix: 89.5, restante: null, constat: null, photos: [] };
 export const ARTICLE_LAIT: ArticleReception = { denreeId: "d-lait", denree: "Lait 2 %", uniteId: "u-l", codeProduit: "N-204",
-  format: "caisses de 16 L", facteur: 16, commandee: 1, prix: 21.4, constat: null };
+  format: "caisses de 16 L", facteur: 16, commandee: 1, commandeeInitiale: 1, prix: 21.4, restante: null, constat: null,
+  photos: [] };
 
-export const A_RECEVOIR: Reception = { commande: { ...ENVOYEE, etat: "ENVOYEE" }, etat: "A_RECEVOIR", version: 0,
+export const A_RECEVOIR: Reception = { commande: { ...ENVOYEE, etat: "ENVOYEE" }, etat: "A_RECEVOIR", version: 0, rang: 1,
+  reliquat: "AUCUN", soldeReliquat: null, livraisonsPrecedentes: [],
   numeroBonLivraison: null, livreeLe: null, commencee: null, attestee: null, articles: [ARTICLE_LAIT, ARTICLE_POULET], montantRetours: 0,
   remboursement: null, avis: null };
 

@@ -1,6 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.PhotoNonConformite;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ProduitSubstitue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ArticleAttenduJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.PhotoConstatJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
@@ -45,10 +52,25 @@ public final class ReceptionPersistanceMappeur {
         Optional<Retour> retour = Optional.ofNullable(quantites.motifRetourId())
                 .map(motif -> new Retour(new MotifRetourId(motif), new QuantiteRecue(quantites.retournee())));
         Optional<Substitution> substitution = Optional.ofNullable(produit.description())
-                .map(description -> new Substitution(description, Optional.ofNullable(produit.prix()), produit.acceptee()));
+                .map(description -> new Substitution(description, Optional.ofNullable(produit.prix()), produit.acceptee(),
+                        Optional.ofNullable(produit.produit()).map(ReceptionPersistanceMappeur::substitue)));
         ConstatArticle constat = new ConstatArticle(new QuantiteRecue(quantites.livree()), retour, substitution,
-                Optional.ofNullable(saisie.peremptionLe()), Optional.ofNullable(saisie.numeroLot()).map(NumeroLotFournisseur::new));
+                Optional.ofNullable(saisie.peremptionLe()), Optional.ofNullable(saisie.numeroLot()).map(NumeroLotFournisseur::new),
+                Optional.ofNullable(saisie.lieuId()).map(LieuStockageId::new));
         return new ConstatSaisi(new DenreeId(ligne.denreeId()), constat, new Acte(new Acteur(saisie.par()), saisie.le()));
+    }
+
+    private static ProduitSubstitue substitue(ConstatReceptionJpa.Produit produit) {
+        ConstatReceptionJpa.Article article = produit.article();
+        return new ProduitSubstitue(new DenreeId(produit.denreeId()), produit.nom(), new UniteId(produit.uniteId()), new ArticleId(article.id()),
+                new Conditionnement(article.code(), article.format(), article.prix().facteur()), article.prix().prixConvenu());
+    }
+
+    private static ConstatReceptionJpa.Produit produit(ProduitSubstitue produit) {
+        Conditionnement conditionnement = produit.conditionnement();
+        return new ConstatReceptionJpa.Produit(produit.denree().valeur(), produit.nom(), produit.unite().valeur(),
+                new ConstatReceptionJpa.Article(produit.article().valeur(), conditionnement.codeProduit(), conditionnement.format(),
+                        new ConstatReceptionJpa.Facteur(conditionnement.facteur(), produit.prixConvenu())));
     }
 
     /** Retour enregistré → retour au fournisseur. */
@@ -62,7 +84,8 @@ public final class ReceptionPersistanceMappeur {
     public static ReceptionJpa entite(Reception reception) {
         Reception.Entete entete = reception.entete();
         return new ReceptionJpa(new ReceptionJpa.Cle(reception.locataire().valeur(), reception.id().valeur()),
-                entete.origine().commande().valeur(), new ReceptionJpa.Bon(entete.bon().numero().numero(), entete.bon().livreLe()),
+                entete.origine().commande().valeur(), new ReceptionJpa.Bon(entete.bon().numero().numero(), entete.bon().livreLe(),
+                        entete.rang()),
                 new ReceptionJpa.Debut(reception.etat().name(), reception.revision().version().numero(), entete.commencee().par().sujet(),
                         entete.commencee().le()));
     }
@@ -76,9 +99,26 @@ public final class ReceptionPersistanceMappeur {
                 new ConstatReceptionJpa.Quantites(constat.livree().valeur(), constat.retournee(),
                         constat.retour().map(retour -> retour.motif().valeur()).orElse(null)),
                 new ConstatReceptionJpa.Substitution(substitution.map(Substitution::description).orElse(null),
-                        substitution.flatMap(Substitution::prix).orElse(null), substitution.map(Substitution::estAcceptee).orElse(null)),
+                        substitution.flatMap(Substitution::prix).orElse(null), substitution.map(Substitution::estAcceptee).orElse(null),
+                        substitution.flatMap(Substitution::produit).map(ReceptionPersistanceMappeur::produit).orElse(null)),
                 new ConstatReceptionJpa.Saisie(constat.peremption().orElse(null), constat.lot().map(NumeroLotFournisseur::valeur).orElse(null),
-                        saisi.saisie().par().sujet(), saisi.saisie().le()));
+                        constat.lieu().map(LieuStockageId::valeur).orElse(null),
+                        new ConstatReceptionJpa.Acte(saisi.saisie().par().sujet(), saisi.saisie().le())));
+    }
+
+    /** Article qu'attend une réception suivante → ligne à insérer (VF-91). */
+    public static ArticleAttenduJpa entite(Reception reception, ArticleAttendu article) {
+        return new ArticleAttenduJpa(new ArticleAttenduJpa.Cle(reception.locataire().valeur(), reception.id().valeur(), article.denree().valeur()),
+                article.commande().quantite());
+    }
+
+    /** Photo de non-conformité → ligne à insérer (VF-91). */
+    public static PhotoConstatJpa entite(PhotoNonConformite photo) {
+        PhotoNonConformite.Fichier fichier = photo.fichier();
+        return new PhotoConstatJpa(new PhotoConstatJpa.Cle(photo.locataire().valeur(), photo.id().valeur()),
+                new PhotoConstatJpa.Article(photo.reception().valeur(), photo.denree().valeur()),
+                new PhotoConstatJpa.Fichier(fichier.format().typeMedia(), fichier.taille(), fichier.empreinte()),
+                new PhotoConstatJpa.Depot(photo.depot().par().sujet(), photo.depot().le()));
     }
 
     /** Demande de remboursement → ligne à insérer, identifiée par sa réception, émise à l'attestation. */

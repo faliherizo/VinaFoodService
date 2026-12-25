@@ -5,20 +5,25 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ConstatRecept
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.NouvelleReceptionDemande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ReceptionCommenceeReponse;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ReceptionDetailReponse;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.SoldeReliquatDemande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.SubstitutionReceptionDemande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.mappeur.ReceptionMappeur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.AttesterReceptionCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.CommencerReceptionCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.SolderReliquatCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.ConstaterArticleCommande;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.AttesterReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.CommencerReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ConstaterArticleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.SolderReliquatGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.LireReceptionRequete;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LireReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionCommenceeVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.ReceptionIntrouvable;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LieuStockageId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
 import ca.vinaitsolution.vinafoodservice.commun.api.traducteur.VersionTraducteur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
@@ -44,7 +49,8 @@ import java.util.UUID;
 
 /**
  * Réception d'une commande envoyée (EF-39 à EF-42 ; ADR 0130) : lecture (version en {@code ETag}), commencement avec le bon de
- * livraison, constat de chaque article et attestation, ces deux derniers sous {@code If-Match}.
+ * livraison (ou de la livraison suivante du reliquat), constat de chaque article, attestation et solde du reliquat (VF-91), ces trois
+ * derniers sous {@code If-Match}.
  */
 @RestController
 public class ReceptionCommandeController {
@@ -60,7 +66,7 @@ public class ReceptionCommandeController {
     /** Gestionnaires des écritures de la réception (composant, l'assemblage du module ne connaissant pas l'API). */
     @Component
     public record Ecritures(CommencerReceptionGestionnaire commencement, ConstaterArticleGestionnaire constat,
-                            AttesterReceptionGestionnaire attestation) {
+                            AttesterReceptionGestionnaire attestation, SolderReliquatGestionnaire solde) {
     }
 
     public ReceptionCommandeController(ContexteLocataire contexte, ContexteUtilisateur utilisateur, LireReceptionGestionnaire lecture,
@@ -105,6 +111,19 @@ public class ReceptionCommandeController {
                 VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), utilisateur.acteur())).version());
     }
 
+    @PostMapping(RECEPTION + "/reliquat/solde")
+    @Operation(operationId = "solderReliquat", summary = "Solde le reliquat attendu de la commande, avec un motif (VF-91)")
+    public ResponseEntity<Void> solderReliquat(@PathVariable UUID id,
+                                               @Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND, required = true,
+                                                       description = VERSION_LUE)
+                                               // Exigé par le contrat ; facultatif pour Spring afin que son absence soit un 428 métier.
+                                               @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
+                                               @RequestBody SoldeReliquatDemande demande) {
+        return version(ecritures.solde().traiter(new SolderReliquatCommande(contexte.locataireId(), new CommandeId(id),
+                Optional.ofNullable(demande.motif()), VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)),
+                utilisateur.acteur())).version());
+    }
+
     @PostMapping(RECEPTION + "/attestation")
     @Operation(operationId = "attesterReception",
             summary = "Atteste la réception : met en inventaire ce qui est gardé et demande le remboursement des retours")
@@ -116,7 +135,7 @@ public class ReceptionCommandeController {
                                                   @RequestBody AttestationReceptionDemande demande) {
         return version(ecritures.attestation().traiter(new AttesterReceptionCommande(contexte.locataireId(), new CommandeId(id),
                 Boolean.TRUE.equals(demande.atteste()), VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)),
-                utilisateur.acteur())).version());
+                utilisateur.acteur(), Boolean.TRUE.equals(demande.reliquatAttendu()))).version());
     }
 
     private static ConstaterArticleCommande.Saisie saisie(ConstatReceptionDemande demande) {
@@ -125,12 +144,13 @@ public class ReceptionCommandeController {
         return new ConstaterArticleCommande.Saisie(Optional.ofNullable(demande.quantiteLivree()), qualite,
                 Optional.ofNullable(demande.substitution()).map(ReceptionCommandeController::substitution),
                 new ConstaterArticleCommande.Tracabilite(Optional.ofNullable(demande.peremptionLe()),
-                        Optional.ofNullable(demande.numeroLot())));
+                        Optional.ofNullable(demande.numeroLot()), Optional.ofNullable(demande.lieuStockageId()).map(LieuStockageId::new)));
     }
 
     private static ConstaterArticleCommande.SaisieSubstitution substitution(SubstitutionReceptionDemande substitution) {
         return new ConstaterArticleCommande.SaisieSubstitution(Optional.ofNullable(substitution.description()),
-                Optional.ofNullable(substitution.prix()), Boolean.TRUE.equals(substitution.estAcceptee()));
+                Optional.ofNullable(substitution.prix()), Boolean.TRUE.equals(substitution.estAcceptee()),
+                Optional.ofNullable(substitution.denreeId()).map(DenreeId::new), Optional.ofNullable(substitution.articleId()).map(ArticleId::new));
     }
 
     private static ResponseEntity<Void> version(long version) {

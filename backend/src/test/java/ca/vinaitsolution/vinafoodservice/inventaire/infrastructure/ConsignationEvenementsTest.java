@@ -51,7 +51,7 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
         ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(reception, UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
-                        Optional.of(JOUR.plusDays(5)), Optional.empty())));
+                        Optional.of(JOUR.plusDays(5)), Optional.empty(), Optional.empty())));
         publication.publishEvent(attestee);
 
         // Act
@@ -72,9 +72,9 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
         ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(UUID.randomUUID(), UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
-                        Optional.of(JOUR.plusDays(5)), Optional.empty()),
+                        Optional.of(JOUR.plusDays(5)), Optional.empty(), Optional.empty()),
                         new ReceptionAttestee.Entree(jeu.lait, new BigDecimal("4"), jeu.litre, new BigDecimal("1.5"), Optional.empty(),
-                                Optional.of("LOT-LAIT-12"))));
+                                Optional.of("LOT-LAIT-12"), Optional.empty())));
 
         // Act
         publication.publishEvent(attestee);

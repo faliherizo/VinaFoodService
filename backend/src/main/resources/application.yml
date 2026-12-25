@@ -95,6 +95,15 @@ vinafood:
       seau: ${VINAFOOD_PIECES_JOINTES_SEAU:${VINAFOOD_PHOTOS_SEAU:}}
       region: ${VINAFOOD_PIECES_JOINTES_REGION:${VINAFOOD_PHOTOS_REGION:ca-central-1}}
       point-acces: ${VINAFOOD_PIECES_JOINTES_POINT_ACCES:${VINAFOOD_PHOTOS_POINT_ACCES:}}
+  # Photos de non-conformité des réceptions (VF-91, ADR 0203) : mêmes stockages que les photographies, sous le préfixe
+  # photos-reception/ ; par défaut, le seau des photographies.
+  photos-reception:
+    stockage: ${VINAFOOD_PHOTOS_RECEPTION_STOCKAGE:${VINAFOOD_PHOTOS_STOCKAGE:fichiers}}
+    repertoire: ${VINAFOOD_PHOTOS_RECEPTION_REPERTOIRE:${java.io.tmpdir}/vinafood-photos-reception}
+    objet:
+      seau: ${VINAFOOD_PHOTOS_RECEPTION_SEAU:${VINAFOOD_PHOTOS_SEAU:}}
+      region: ${VINAFOOD_PHOTOS_RECEPTION_REGION:${VINAFOOD_PHOTOS_REGION:ca-central-1}}
+      point-acces: ${VINAFOOD_PHOTOS_RECEPTION_POINT_ACCES:${VINAFOOD_PHOTOS_POINT_ACCES:}}
   securite:
     jeton:
       # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.

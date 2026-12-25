@@ -1,0 +1,200 @@
+{
+  "_description": "Réception complète (VF-91, EF-39, EF-41 ; ADR 0203) : livraison partielle et reliquat attendu, réception suivante du reliquat, solde explicite avec motif, lieu de stockage choisi au constat et porté au lot, substitution par une autre denrée offerte par le fournisseur. Les photos de non-conformité (corps binaire) sont éprouvées par ReceptionCompleteControllerTest. Données fictives.",
+  "requetes": {
+    "le poulet livré à moitié": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 0.5,
+        "estConforme": true,
+        "peremptionLe": "${aujourdhui+5}"
+      }
+    },
+    "l'attestation avec le reliquat attendu": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/attestation",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "atteste": true,
+        "reliquatAttendu": true
+      }
+    },
+    "la réception du reliquat": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception",
+      "corps": {
+        "numeroBonLivraison": "BL-88413",
+        "livreeLe": "${aujourdhui}"
+      }
+    },
+    "le reliquat du poulet livré conforme": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 0.5,
+        "estConforme": true,
+        "peremptionLe": "${aujourdhui+6}"
+      }
+    },
+    "l'attestation de la réception du reliquat": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/attestation",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "atteste": true
+      }
+    },
+    "le solde du reliquat pour rupture chez le fournisseur": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/reliquat/solde",
+      "entetes": {
+        "If-Match": "\"2\""
+      },
+      "corps": {
+        "motif": "Rupture chez le fournisseur"
+      }
+    },
+    "le solde du reliquat sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/reliquat/solde",
+      "entetes": {
+        "If-Match": "\"2\""
+      },
+      "corps": {
+        "motif": " "
+      }
+    },
+    "le solde d'un reliquat qui n'est pas attendu": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/reliquat/solde",
+      "entetes": {
+        "If-Match": "\"2\""
+      },
+      "corps": {
+        "motif": "Rupture chez le fournisseur"
+      }
+    },
+    "la chambre froide du camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${camp}/lieux-stockage",
+      "corps": {
+        "code": "CF-1",
+        "nom": "Chambre froide 1"
+      },
+      "retenir": "chambre"
+    },
+    "les lieux de la réception": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lieux"
+    },
+    "le poulet livré conforme, lot L-2612 rangé à la chambre froide": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "peremptionLe": "${aujourdhui+20}",
+        "numeroLot": "L-2612",
+        "lieuStockageId": "${chambre}"
+      }
+    },
+    "le poulet rangé à la chambre froide sans lot ni péremption": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "lieuStockageId": "${chambre}"
+      }
+    },
+    "les lots du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots"
+    },
+    "les cuisses de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/catalogue/denrees",
+      "corps": {
+        "code": "pro-0002",
+        "nom": "Cuisses de poulet",
+        "categorieId": "${viandes}",
+        "unitePrincipaleId": "${kg}"
+      },
+      "retenir": "cuisses"
+    },
+    "l'article DN-45010 des cuisses": {
+      "methode": "POST",
+      "chemin": "/api/v1/catalogue/denrees/${cuisses}/articles",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "fournisseurId": "${fournisseur}",
+        "codeProduit": "DN-45010",
+        "format": "Caisse de 10 kg",
+        "uniteCommandeId": "${caisse}",
+        "facteur": 10
+      },
+      "retenir": "articleCuisses"
+    },
+    "la liste de prix des cuisses": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui-20}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code_produit;prix\nDN-44120;89,50\nDN-45010;60,00\n"
+    },
+    "la recherche des substituts cuisse": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/substituts?recherche=cuisse"
+    },
+    "le poulet remplacé par les cuisses, acceptées": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "substitution": {
+          "estAcceptee": true,
+          "denreeId": "${cuisses}",
+          "articleId": "${articleCuisses}"
+        }
+      }
+    },
+    "le poulet remplacé par les cuisses, sans article": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "substitution": {
+          "estAcceptee": true,
+          "denreeId": "${cuisses}"
+        }
+      }
+    }
+  }
+}

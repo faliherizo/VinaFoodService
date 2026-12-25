@@ -48,6 +48,24 @@ public class ConstatReceptionJpa {
 
     private String numeroLot;
 
+    private UUID lieuId;
+
+    private UUID substitutDenreeId;
+
+    private String substitutNom;
+
+    private UUID substitutUniteId;
+
+    private UUID substitutArticleId;
+
+    private String substitutCodeProduit;
+
+    private String substitutFormat;
+
+    private BigDecimal substitutFacteur;
+
+    private BigDecimal substitutPrix;
+
     private String saisiPar;
 
     private Instant saisiLe;
@@ -60,12 +78,39 @@ public class ConstatReceptionJpa {
     public record Quantites(BigDecimal livree, BigDecimal retournee, UUID motifRetourId) {
     }
 
-    /** Article livré à la place (nul sans substitution), son prix et son acceptation. */
-    public record Substitution(String description, BigDecimal prix, Boolean acceptee) {
+    /**
+     * Article livré à la place (nul sans substitution), son prix et son acceptation ; le produit d'une autre denrée, figé au constat
+     * (nul pour une substitution décrite seulement, VF-91).
+     */
+    public record Substitution(String description, BigDecimal prix, Boolean acceptee, Produit produit) {
     }
 
-    /** Péremption et numéro de lot du fournisseur (facultatifs), auteur et instant de la saisie. */
-    public record Saisie(LocalDate peremptionLe, String numeroLot, String par, Instant le) {
+    /** Produit d'une autre denrée livré à la place (VF-91) : denrée, nom, unité, article, code, format, facteur et prix convenu. */
+    public record Produit(UUID denreeId, String nom, UUID uniteId, Article article) {
+    }
+
+    /** Article du fournisseur substitué : identifiant, code, format, facteur et prix convenu. */
+    public record Article(UUID id, String code, String format, Facteur prix) {
+    }
+
+    /** Facteur de l'unité de commande et prix convenu par unité de commande. */
+    public record Facteur(BigDecimal facteur, BigDecimal prixConvenu) {
+    }
+
+    /** Péremption, numéro de lot du fournisseur et lieu de stockage (facultatifs), auteur et instant de la saisie. */
+    public record Saisie(LocalDate peremptionLe, String numeroLot, UUID lieuId, Acte acte) {
+
+        public String par() {
+            return acte.par();
+        }
+
+        public Instant le() {
+            return acte.le();
+        }
+    }
+
+    /** Auteur et instant d'une saisie. */
+    public record Acte(String par, Instant le) {
     }
 
     protected ConstatReceptionJpa() {
@@ -82,6 +127,18 @@ public class ConstatReceptionJpa {
         this.substitution = substitution.description();
         this.prixSubstitution = substitution.prix();
         this.substitutionAcceptee = substitution.acceptee();
+        Produit produit = substitution.produit();
+        if (produit != null) {
+            this.substitutDenreeId = produit.denreeId();
+            this.substitutNom = produit.nom();
+            this.substitutUniteId = produit.uniteId();
+            this.substitutArticleId = produit.article().id();
+            this.substitutCodeProduit = produit.article().code();
+            this.substitutFormat = produit.article().format();
+            this.substitutFacteur = produit.article().prix().facteur();
+            this.substitutPrix = produit.article().prix().prixConvenu();
+        }
+        this.lieuId = saisie.lieuId();
         this.peremptionLe = saisie.peremptionLe();
         this.numeroLot = saisie.numeroLot();
         this.saisiPar = saisie.par();
@@ -97,10 +154,12 @@ public class ConstatReceptionJpa {
     }
 
     public Substitution substitution() {
-        return new Substitution(substitution, prixSubstitution, substitutionAcceptee);
+        Produit produit = substitutDenreeId == null ? null : new Produit(substitutDenreeId, substitutNom, substitutUniteId,
+                new Article(substitutArticleId, substitutCodeProduit, substitutFormat, new Facteur(substitutFacteur, substitutPrix)));
+        return new Substitution(substitution, prixSubstitution, substitutionAcceptee, produit);
     }
 
     public Saisie saisie() {
-        return new Saisie(peremptionLe, numeroLot, saisiPar, saisiLe);
+        return new Saisie(peremptionLe, numeroLot, lieuId, new Acte(saisiPar, saisiLe));
     }
 }

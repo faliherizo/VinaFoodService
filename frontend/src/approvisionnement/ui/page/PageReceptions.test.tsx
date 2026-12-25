@@ -44,6 +44,21 @@ describe("PageReceptions", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("annonce un reliquat attendu et un reliquat soldé (VF-91)", async () => {
+    // Arrange
+    const attestee = { ...EN_COURS, etat: "ATTESTEE" as const, attestee: { par: "Alex Morin", le: "2026-12-07T15:00:00Z" } };
+    const approvisionnement = doublure({ receptions: [{ ...attestee, reliquat: "ATTENDU" }, { ...attestee, commande: AUTRE, reliquat: "SOLDE" }] });
+
+    // Act
+    const { container } = rendreRoute(CHEMIN, { approvisionnement, configuration: avec() });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Commandes envoyées et état de leur réception" });
+    expect(within(tableau).getByRole("row", { name: /C-2026-0002/ })).toHaveTextContent(/Reliquat attendu$/);
+    expect(within(tableau).getByRole("row", { name: /C-2026-0003/ })).toHaveTextContent(/Reliquat soldé$/);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("filtre par site puis par fournisseur du site, et annonce une liste vide", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

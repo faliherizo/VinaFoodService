@@ -20,30 +20,31 @@ import java.util.stream.Collectors;
 
 /**
  * Commandes envoyées et réceptions publiées : deux requêtes HQL paramétrées (ADR 0189) sous la RLS du tenant — en-têtes (commande et
- * réception), puis lignes avec le dernier constat de chaque denrée d'une réception attestée (livrée moins retournée).
+ * ses réceptions : jour de la livraison la plus récente, au moins une attestée), puis lignes avec la quantité gardée cumulée sur les
+ * réceptions attestées (dernier constat de chaque denrée de chacune, livrée moins retournée ; VF-91 : une réception par livraison).
  */
 @Component
 public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
 
     static final String ENTETES = """
-            select c.id, c.numero, c.siteId, c.fournisseurId, r.livreeLe, r.etat
+            select c.id, c.numero, c.siteId, c.fournisseurId, max(r.livreeLe), sum(case when r.etat = 'ATTESTEE' then 1 else 0 end)
             from CommandeJpa c left join ReceptionJpa r on r.locataireId = c.locataireId and r.commandeId = c.id
             where c.locataireId = :locataire and c.etat = 'ENVOYEE'\s""";
-    static final String PAR_NUMERO = ENTETES + "and c.numero = :numero";
-    static final String PAR_IDENTIFIANTS = ENTETES + "and c.id in (:commandes)";
-    /** Quantité gardée au dernier constat de chaque denrée, par sous-requête corrélée au lieu d'une sous-requête limitée (ADR 0189). */
+    static final String GROUPEMENT = " group by c.id, c.numero, c.siteId, c.fournisseurId";
+    static final String PAR_NUMERO = ENTETES + "and c.numero = :numero" + GROUPEMENT;
+    static final String PAR_IDENTIFIANTS = ENTETES + "and c.id in (:commandes)" + GROUPEMENT;
+    /** Quantité gardée au dernier constat de chaque denrée, cumulée sur les réceptions attestées, par sous-requêtes corrélées (ADR 0189). */
     static final String LIGNES = """
             select l.commandeId, l.denreeId, l.denreeNom, l.articleId, l.codeProduit, l.format, l.commandee, l.prix,
-              k.quantiteLivree - k.quantiteRetournee
-            from LigneCommandeJpa l left join ReceptionJpa r on r.locataireId = l.locataireId and r.commandeId = l.commandeId
-            left join ConstatReceptionJpa k on k.locataireId = r.locataireId and k.receptionId = r.id and k.denreeId = l.denreeId
-              and k.rang = (select max(d.rang) from ConstatReceptionJpa d
-                where d.locataireId = r.locataireId and d.receptionId = r.id and d.denreeId = l.denreeId)
+              (select sum(k.quantiteLivree - k.quantiteRetournee) from ConstatReceptionJpa k
+                join ReceptionJpa r on r.locataireId = k.locataireId and r.id = k.receptionId
+                where r.locataireId = l.locataireId and r.commandeId = l.commandeId and r.etat = 'ATTESTEE' and k.denreeId = l.denreeId
+                  and k.rang = (select max(d.rang) from ConstatReceptionJpa d
+                    where d.locataireId = k.locataireId and d.receptionId = k.receptionId and d.denreeId = k.denreeId))
+            from LigneCommandeJpa l
             where l.locataireId = :locataire and l.commandeId in (:commandes)
             order by l.commandeId, l.denreeNom, l.denreeId
             """;
-    private static final String ATTESTEE = "ATTESTEE";
-
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
@@ -82,7 +83,7 @@ public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
             return List.of();
         }
         Map<UUID, Boolean> attestees = entetes.stream()
-                .collect(Collectors.toMap(colonnes -> (UUID) colonnes[0], colonnes -> ATTESTEE.equals(colonnes[5])));
+                .collect(Collectors.toMap(colonnes -> (UUID) colonnes[0], ReceptionsPublieesAdaptateur::estAttestee));
         List<Object[]> lignes = entites.createQuery(LIGNES, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commandes", List.copyOf(attestees.keySet())).getResultList();
         Map<UUID, List<CommandeRecuePublieeVue.Article>> articles = lignes.stream()
@@ -91,8 +92,13 @@ public class ReceptionsPublieesAdaptateur implements ReceptionsPubliees {
         return entetes.stream().map(colonnes -> new CommandeRecuePublieeVue((UUID) colonnes[0],
                 (String) colonnes[1], new CommandeRecuePublieeVue.Destination((UUID) colonnes[2], (UUID) colonnes[3]),
                 Optional.ofNullable((LocalDate) colonnes[4])
-                        .map(jour -> new CommandeRecuePublieeVue.Livraison(jour, ATTESTEE.equals(colonnes[5]))),
+                        .map(jour -> new CommandeRecuePublieeVue.Livraison(jour, estAttestee(colonnes))),
                 articles.getOrDefault((UUID) colonnes[0], List.of()))).toList();
+    }
+
+    /** Nombre de réceptions attestées : la jointure externe rend au moins une ligne, la somme n'est jamais nulle. */
+    private static boolean estAttestee(Object[] colonnes) {
+        return ((Number) colonnes[5]).longValue() > 0;
     }
 
     private static CommandeRecuePublieeVue.Article article(Object[] colonnes, boolean estAttestee) {

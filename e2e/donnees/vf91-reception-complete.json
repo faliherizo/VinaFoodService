@@ -1,0 +1,48 @@
+{
+  "routeReception": "**/api/v1/approvisionnement/commandes/*/reception",
+  "routeLieux": "**/api/v1/approvisionnement/commandes/*/reception/lieux",
+  "routeSubstituts": "**/api/v1/approvisionnement/commandes/*/reception/substituts?**",
+  "acte": { "par": "Chef E2E-VF91", "le": "2026-12-07T14:00:00Z" },
+  "bonPrecedent": { "numero": "BL-E2E-91-1", "livreeLe": "2026-12-05" },
+  "bonCourant": { "numero": "BL-E2E-91-2", "livreeLe": "2026-12-07" },
+  "lieu": { "id": "6b2e0d7c-0000-4000-8000-0000000091a1", "code": "E2E-CF", "nom": "Chambre froide E2E" },
+  "substitut": {
+    "articleId": "6b2e0d7c-0000-4000-8000-0000000091b1",
+    "denreeId": "6b2e0d7c-0000-4000-8000-0000000091b2",
+    "denree": "Denrée substituée E2E",
+    "uniteId": "6b2e0d7c-0000-4000-8000-0000000091b3",
+    "codeProduit": "E2E-91",
+    "format": "Caisse E2E",
+    "facteur": 1,
+    "prix": 12.5
+  },
+  "recherche": "E2E",
+  "libelles": {
+    "livraisonSuivante": "Recevoir la livraison suivante",
+    "solder": "Solder le reliquat",
+    "titreSolde": "Solder le reliquat",
+    "motif": "Motif du solde",
+    "commencerSuivante": "Recevoir cette livraison",
+    "livraisonsPrecedentes": "Livraisons précédentes",
+    "estSubstitue": "Un autre produit a été livré à la place",
+    "recherche": "Rechercher une denrée du catalogue",
+    "lieu": "Lieu de stockage (facultatif)",
+    "joindre": "Joindre la photo",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "livraison": "Livraison 2",
+    "reliquatAttendu": "Reliquat attendu : le reste de la commande sera livré plus tard.",
+    "pastilleReliquat": "Reliquat attendu",
+    "motifInvalide": "Saisissez le motif du solde, de 1 à 500 caractères.",
+    "suivante": "Livraison 3 : saisissez le bon de la livraison du reliquat.",
+    "livraisonPrecedente": "Livraison 1 : bon BL-E2E-91-1, livrée le 5 décembre 2026",
+    "photos": "Photos de la non-conformité de ",
+    "constater": "Constater ",
+    "trouvee": "1 denrée trouvée.",
+    "choisir": "Choisir Denrée substituée E2E (E2E-91, Caisse E2E)",
+    "choisi": "Livré à la place : Denrée substituée E2E (E2E-91, Caisse E2E)",
+    "ecart": "Écart de prix avec l'article commandé : ",
+    "photoRequise": "Choisissez une photo."
+  }
+}

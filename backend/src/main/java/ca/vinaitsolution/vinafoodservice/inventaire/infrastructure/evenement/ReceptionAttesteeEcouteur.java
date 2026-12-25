@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.Enregis
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.EnregistrerMouvementGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.CaracteristiquesLot;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.LieuId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.QuantiteSaisie;
@@ -21,6 +22,7 @@ import java.util.Optional;
  * {@code RECEPTION}. Synchrone, dans la transaction de l'attestation : un refus de l'inventaire annule l'attestation ; un événement
  * rejoué n'écrit rien (idempotence du point d'entrée). Une ligne reçue avec une date de péremption ou un numéro de lot du fournisseur
  * crée son lot à l'entrée, qui porte l'un et l'autre (VF-12, VF-55 ; ADR 0132) : le lot se retrouve par son numéro lors d'un rappel.
+ * Le lieu de stockage choisi au constat range ce lot (VF-91) ; l'inventaire le vérifie de nouveau (lieu du site).
  */
 @Component
 public class ReceptionAttesteeEcouteur {
@@ -41,7 +43,7 @@ public class ReceptionAttesteeEcouteur {
     }
 
     private static EnregistrerMouvementCommande.Mouvement entree(ReceptionAttestee.Entree entree) {
-        CaracteristiquesLot lot = new CaracteristiquesLot(entree.peremption(), entree.numeroLot(), Optional.empty());
+        CaracteristiquesLot lot = new CaracteristiquesLot(entree.peremption(), entree.numeroLot(), entree.lieu().map(LieuId::new));
         return new EnregistrerMouvementCommande.Mouvement(new DenreeId(entree.denree()), NatureMouvement.ENTREE,
                 new QuantiteSaisie(Optional.of(entree.quantite()), Optional.of(new UniteId(entree.unite()))),
                 Optional.of(entree.coutUnitaire()), Optional.of(lot).filter(CaracteristiquesLot::estIdentifiable));

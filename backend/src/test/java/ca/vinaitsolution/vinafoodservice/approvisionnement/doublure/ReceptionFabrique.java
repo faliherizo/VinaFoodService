@@ -58,16 +58,17 @@ public final class ReceptionFabrique {
 
     public static ConstatArticle conforme(String livree) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.empty(), Optional.empty(),
-                Optional.of(LIVRAISON.plusDays(5)), Optional.of(LOT));
+                Optional.of(LIVRAISON.plusDays(5)), Optional.of(LOT), Optional.empty());
     }
 
     public static ConstatArticle nonConforme(String livree, String retournee) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.of(new Retour(QUALITE,
-                new QuantiteRecue(new BigDecimal(retournee)))), Optional.empty(), Optional.empty(), Optional.empty());
+                new QuantiteRecue(new BigDecimal(retournee)))), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     public static ConstatArticle substitue(String livree, String prix) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.empty(),
-                Optional.of(new Substitution("Lait 1 %", Optional.of(new BigDecimal(prix)), true)), Optional.empty(), Optional.empty());
+                Optional.of(new Substitution("Lait 1 %", Optional.of(new BigDecimal(prix)), true)), Optional.empty(), Optional.empty(),
+                Optional.empty());
     }
 }

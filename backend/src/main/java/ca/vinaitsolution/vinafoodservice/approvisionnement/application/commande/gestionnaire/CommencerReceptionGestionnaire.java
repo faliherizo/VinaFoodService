@@ -5,7 +5,6 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.A
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.ReceptionCommenceeVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.CommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.exception.ReceptionDejaCommencee;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
@@ -20,7 +19,8 @@ import java.util.Optional;
 
 /**
  * Commence la réception d'une commande envoyée d'un site de la portée de {@code approvisionnement.recevoir} (VF-10, EF-39, EF-41) :
- * numéro du bon de livraison et jour de la livraison (au plus aujourd'hui) ; une commande n'a qu'une réception.
+ * numéro du bon de livraison et jour de la livraison (au plus aujourd'hui). Une commande dont la dernière réception est attestée en
+ * gardant le reliquat attendu reçoit la livraison suivante par une réception de rang suivant (VF-91) ; sinon, elle n'en a qu'une.
  */
 public class CommencerReceptionGestionnaire {
 
@@ -43,11 +43,11 @@ public class CommencerReceptionGestionnaire {
     public ReceptionCommenceeVue traiter(CommencerReceptionCommande commande) {
         CommandeFournisseur trouvee = acces.exiger(commande.locataire(), commande.commande(), PermissionApprovisionnement.RECEVOIR);
         Reception.Bon bon = bon(commande.bon());
-        if (receptions.charger(commande.locataire(), commande.commande()).isPresent()) {
-            throw new ReceptionDejaCommencee();
-        }
-        Reception reception = Reception.commencer(new ReceptionId(services.identifiants().nouveau()), trouvee, bon,
-                new Acte(commande.auteur(), services.horloge().maintenant()));
+        ReceptionId id = new ReceptionId(services.identifiants().nouveau());
+        Acte par = new Acte(commande.auteur(), services.horloge().maintenant());
+        Reception reception = receptions.charger(commande.locataire(), commande.commande())
+                .map(precedente -> Reception.commencerSuivante(id, precedente, bon, par))
+                .orElseGet(() -> Reception.commencer(id, trouvee, bon, par));
         receptions.ajouter(reception);
         return new ReceptionCommenceeVue(reception.id().valeur(), reception.revision().version().numero());
     }

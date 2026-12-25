@@ -996,7 +996,23 @@
       "menu.variante.mets-absent": "La variante vise un mets qui n'est pas parmi les choix du repas.",
       "menu.cycle.variantes-trop-nombreuses": "Le cycle compte déjà 500 variantes servies distinctes.",
       "menu.variantes.selection-invalide": "Choisissez de 1 à 8 mets.",
-      "menu.parametres-cout.strategie-inconnue": "Cette stratégie du coût par convive n'est pas offerte."
+      "menu.parametres-cout.strategie-inconnue": "Cette stratégie du coût par convive n'est pas offerte.",
+      "approvisionnement.reception.lieu-inconnu": "Ce lieu de stockage n'existe pas ou n'est plus en vigueur.",
+      "approvisionnement.reception.lieu-sans-lot": "Un lieu de stockage exige une date de péremption ou un numéro de lot.",
+      "approvisionnement.reception.substitut-incomplet": "Choisissez la denrée livrée à la place, ou retirez-la.",
+      "approvisionnement.reception.substitut-inconnu": "Cette denrée n'est pas au catalogue du fournisseur.",
+      "approvisionnement.reception.sans-reliquat": "Tout est livré : il n'y a aucun reliquat à attendre.",
+      "approvisionnement.reception.motif-solde-invalide": "Saisissez le motif du solde, de 1 à 500 caractères.",
+      "approvisionnement.reception.aucun-reliquat": "Aucun reliquat n'est attendu pour cette commande.",
+      "approvisionnement.reception.photo-taille-invalide": "La photo dépasse 5 Mo ou est vide.",
+      "approvisionnement.reception.photo-format-invalide": "Choisissez une photo JPEG ou PNG.",
+      "approvisionnement.reception.photo-illisible": "Cette photo est illisible.",
+      "approvisionnement.reception.photo-sans-non-conformite": "Une photo ne se joint qu'à un article non conforme.",
+      "approvisionnement.reception.photo-dimensions-invalides": "Les dimensions de la photo dépassent 12 000 pixels de côté ou 50 mégapixels.",
+      "approvisionnement.reception.substitut-deja-attendu": "Ce produit est d'une denrée déjà attendue dans la réception : constatez-le sur son article.",
+      "approvisionnement.reception.plafond-photos": "Cet article a déjà 3 photos.",
+      "approvisionnement.reception.photo-requise": "Choisissez une photo.",
+      "approvisionnement.reception.photo-introuvable": "Cette photo est introuvable."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -6061,6 +6077,8 @@
         "A_RECEVOIR": "À recevoir",
         "EN_COURS": "En cours",
         "ATTESTEE": "Attestée",
+        "RELIQUAT_ATTENDU": "Reliquat attendu",
+        "RELIQUAT_SOLDE": "Reliquat soldé",
         "INCONNU": "État inconnu"
       }
     },
@@ -6087,7 +6105,9 @@
         "commencer": "Commencer la réception",
         "nonCommencee": "La réception n'est pas commencée.",
         "recu": "Bon {{numero}}, livré le {{jour}} ; réception commencée par {{auteur}}.",
-        "ecarts": "Écart au bon de commande : {{manquants}} article(s) manquant(s), {{enTrop}} article(s) en trop."
+        "ecarts": "Écart au bon de commande : {{manquants}} article(s) manquant(s), {{enTrop}} article(s) en trop.",
+        "commencerSuivante": "Recevoir cette livraison",
+        "suivante": "Livraison {{rang}} : saisissez le bon de la livraison du reliquat."
       },
       "article": {
         "liste": "Articles de la commande",
@@ -6108,7 +6128,13 @@
         "constater": "Constater {{denree}}",
         "precedent": "Article précédent",
         "suivant": "Article suivant",
-        "lot": "Lot du fournisseur : {{lot}}"
+        "lot": "Lot du fournisseur : {{lot}}",
+        "commandeeInitiale": "Commandé à l'origine : {{quantite}}",
+        "restante": "Reste à livrer : {{quantite}} × {{format}}",
+        "substitut": "Remplacé par {{denree}} ({{code}}, {{format}})",
+        "ecartPrix": "Écart de prix : {{ecart}} par unité de commande ({{substitut}} contre {{commande}} convenu) ; à l'unité, {{unitaireSubstitut}} pour {{facteurSubstitut}} contre {{unitaireCommande}} pour {{facteurCommande}}",
+        "lieu": "Rangé à : {{lieu}}",
+        "lieuNonNomme": "lieu de stockage choisi"
       },
       "constat": {
         "titre": "Constat de {{denree}}",
@@ -6131,7 +6157,11 @@
         "peremption": "Date de péremption (facultative)",
         "enregistrer": "Enregistrer le constat",
         "numeroLot": "Lot du fournisseur (facultatif)",
-        "aideNumeroLot": "Numéro inscrit sur l'emballage : 40 caractères au plus (lettres, chiffres, espace, . _ / -). Il suit la denrée dans l'inventaire."
+        "aideNumeroLot": "Numéro inscrit sur l'emballage : 40 caractères au plus (lettres, chiffres, espace, . _ / -). Il suit la denrée dans l'inventaire.",
+        "lieu": "Lieu de stockage (facultatif)",
+        "aideLieu": "Lieu où l'article gardé est rangé ; il suit le lot dans l'inventaire.",
+        "aucunLieu": "Aucun lieu choisi",
+        "aideDescription": "Précisions facultatives sur le produit livré à la place."
       },
       "retours": {
         "legende": "Articles retournés au fournisseur",
@@ -6154,7 +6184,9 @@
       "message": {
         "commencee": "Réception commencée.",
         "constat": "Constat de {{denree}} enregistré.",
-        "attestee": "Réception attestée."
+        "attestee": "Réception attestée.",
+        "photo": "Photo jointe au constat de {{denree}}.",
+        "soldee": "Reliquat soldé : la commande est close."
       },
       "avis": {
         "titre": "Avis de livraison du fournisseur",
@@ -6180,6 +6212,43 @@
           "NON_COMMANDE": "Non commandé",
           "INCONNU": "Écart inconnu"
         }
+      },
+      "livraisons": {
+        "titre": "Livraisons précédentes",
+        "livraison": "Livraison {{rang}} : bon {{numero}}, livrée le {{jour}}",
+        "rang": "Livraison {{rang}}"
+      },
+      "photo": {
+        "titre": "Photos de la non-conformité de {{denree}}",
+        "texte": "Photo {{rang}} de {{denree}}",
+        "fichier": "Photo de la non-conformité de {{denree}}",
+        "aide": "JPEG ou PNG, 5 Mo au plus ; 3 photos au plus par article.",
+        "joindre": "Joindre la photo"
+      },
+      "reliquat": {
+        "restants_one": "{{count}} article n'est pas livré en entier.",
+        "restants_other": "{{count}} articles ne sont pas livrés en entier.",
+        "attendre": "Attendre le reliquat : le fournisseur livrera le reste plus tard",
+        "attendu": "Reliquat attendu : le reste de la commande sera livré plus tard.",
+        "livraisonSuivante": "Recevoir la livraison suivante",
+        "solder": "Solder le reliquat",
+        "soldeTitre": "Solder le reliquat",
+        "soldeExplication": "Le reste ne sera pas livré : la commande est close et le reliquat n'est plus attendu.",
+        "motif": "Motif du solde",
+        "aideMotif": "De 1 à 500 caractères.",
+        "solde": "Reliquat soldé par {{auteur}} le {{jour}} : {{motif}}"
+      },
+      "substitut": {
+        "legende": "Autre denrée livrée à la place (facultatif)",
+        "recherche": "Rechercher une denrée du catalogue",
+        "aideRecherche": "Au moins 2 caractères : nom, code ou format.",
+        "tropCourt": "Saisissez au moins 2 caractères pour rechercher.",
+        "resultats_one": "{{count}} denrée trouvée.",
+        "resultats_other": "{{count}} denrées trouvées.",
+        "option": "Choisir {{denree}} ({{code}}, {{format}}) à {{prix}}",
+        "choisi": "Livré à la place : {{denree}} ({{code}}, {{format}}) à {{prix}}",
+        "ecart": "Écart de prix avec l'article commandé : {{ecart}}",
+        "retirer": "Retirer la denrée choisie"
       }
     }
   },

@@ -6,16 +6,21 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useActionReception, useMotifsRetour, useReception, type ActionReception } from "../../application/cas-utilisation/useReceptions";
+import {
+  useActionReception, useLieuxReception, useMotifsRetour, useReception, type ActionReception,
+} from "../../application/cas-utilisation/useReceptions";
 import type { ArticleReception, EtapeReception, MotifRetour, Reception } from "../../domaine/modele/Reception";
-import { estEnCours, etapeDeReprise, etapeVoisine, propositionAvis } from "../../domaine/regle/receptions";
-import { EtapeArticles } from "../composant/EtapeArticles";
+import {
+  estEnCours, etapeDeReprise, etapeVoisine, etatAffiche, peutJoindrePhoto, propositionAvis,
+} from "../../domaine/regle/receptions";
+import { EtapeArticles, type ContexteArticles } from "../composant/EtapeArticles";
 import { EtapeAttestation } from "../composant/EtapeAttestation";
 import { EtapeBon } from "../composant/EtapeBon";
 import { EtapeRetours } from "../composant/EtapeRetours";
 import { EtapesReception } from "../composant/EtapesReception";
 import { ResumeAvisLivraison } from "../composant/ResumeAvisLivraison";
 import { ModaleConstat } from "../modale/ModaleConstat";
+import { ModaleSoldeReliquat } from "../modale/ModaleSoldeReliquat";
 
 const RETOUR_LISTE = "/approvisionnement/receptions";
 
@@ -54,7 +59,7 @@ function NavigationEtapes({ etape, estCommencee, onChoisir }: { readonly etape: 
   );
 }
 
-/** En-tête : fournisseur, site, livraison prévue et état de la réception. */
+/** En-tête : fournisseur, site, livraison prévue, rang de la livraison (à partir de la deuxième, VF-91) et état de la réception. */
 function EnteteReception({ reception }: { readonly reception: Reception }) {
   const { t, i18n } = useTranslation();
   const commande = reception.commande;
@@ -62,7 +67,8 @@ function EnteteReception({ reception }: { readonly reception: Reception }) {
     <p className="sous-titre-recette">
       <span>{t("approvisionnement.commande.resume", { fournisseur: commande.fournisseur || t("approvisionnement.inconnu"),
         site: commande.site || t("approvisionnement.inconnu"), livraison: formaterDateCivile(commande.livraisonLe, i18n.language) })}</span>
-      <span className="pastille">{t(`approvisionnement.receptions.etat.${reception.etat}`)}</span>
+      {reception.rang > 1 && <span>{t("approvisionnement.reception.livraisons.rang", { rang: reception.rang })}</span>}
+      <span className="pastille">{t(`approvisionnement.receptions.etat.${etatAffiche(reception)}`)}</span>
     </p>
   );
 }
@@ -73,12 +79,15 @@ interface ProprietesEtape {
   readonly peutRecevoir: boolean;
   readonly motifs: readonly MotifRetour[];
   readonly action: UseMutationResult<void, Error, ActionReception>;
+  readonly contexte: ContexteArticles;
   readonly onAgir: (action: ActionReception) => void;
   readonly onConstater: (article: ArticleReception) => void;
+  readonly onEtape: (etape: EtapeReception) => void;
+  readonly onSolder: () => void;
 }
 
 /** Étape courante du parcours ; l'article courant se garde d'une visite à l'autre de l'étape des articles. */
-function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, onAgir, onConstater }: ProprietesEtape) {
+function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, contexte, onAgir, onConstater, onEtape, onSolder }: ProprietesEtape) {
   const { t } = useTranslation();
   const [rang, setRang] = useState(0);
   return (
@@ -86,11 +95,12 @@ function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, onAgir,
       <h2 id="titre-etape">{t(`approvisionnement.reception.etape.${etape}`)}</h2>
       {etape === "bon" && <EtapeBon reception={reception} peutRecevoir={peutRecevoir} erreur={action.error} enCours={action.isPending}
         onAgir={onAgir} />}
-      {etape === "articles" && <EtapeArticles articles={reception.articles} avis={reception.avis} rang={rang} onChoisir={setRang}
+      {etape === "articles" && <EtapeArticles articles={reception.articles} contexte={contexte} avis={reception.avis} rang={rang}
+        onChoisir={setRang}
         onConstater={peutRecevoir && estEnCours(reception) ? onConstater : undefined} />}
       {etape === "retours" && <EtapeRetours reception={reception} motifs={motifs} />}
       {etape === "attestation" && <EtapeAttestation reception={reception} peutRecevoir={peutRecevoir} enCours={action.isPending}
-        onAgir={onAgir} />}
+        onAgir={onAgir} onLivraisonSuivante={() => onEtape("bon")} onSolder={onSolder} />}
     </section>
   );
 }
@@ -101,8 +111,13 @@ function ContenuReception({ reception, peutRecevoir, enRechargement, onRecharger
   const [etape, setEtape] = useState<EtapeReception>(() => etapeDeReprise(reception));
   const [constate, setConstate] = useState<ArticleReception | null>(null);
   const [message, setMessage] = useState("");
+  const [solde, setSolde] = useState(false);
   const action = useActionReception(reception.commande.id);
   const motifs = useMotifsRetour().data ?? [];
+  const lieux = useLieuxReception(reception.commande.id, peutRecevoir).data ?? [];
+  const contexte: ContexteArticles = { commandeId: reception.commande.id, lieux,
+    peutJoindre: (article) => peutRecevoir && peutJoindrePhoto(reception, article),
+    onJointe: (article) => setMessage(t("approvisionnement.reception.message.photo", { denree: article.denree })) };
   const agir = (choisie: ActionReception) => action.mutate(choisie, { onSuccess: () => {
     setMessage(t(`approvisionnement.reception.message.${choisie.nature === "commencement" ? "commencee" : "attestee"}`));
     if (choisie.nature === "commencement") setEtape("articles");
@@ -116,12 +131,14 @@ function ContenuReception({ reception, peutRecevoir, enRechargement, onRecharger
       <EtapesReception courante={etape} estCommencee={estCommencee} onChoisir={setEtape} />
       {action.error !== null && <ErreurAction erreur={action.error} enRechargement={enRechargement}
         onRecharger={() => { onRecharger(); action.reset(); }} />}
-      <EtapeCourante etape={etape} reception={reception} peutRecevoir={peutRecevoir} motifs={motifs} action={action} onAgir={agir}
-        onConstater={setConstate} />
+      <EtapeCourante etape={etape} reception={reception} peutRecevoir={peutRecevoir} motifs={motifs} action={action} contexte={contexte}
+        onAgir={agir} onConstater={setConstate} onEtape={setEtape} onSolder={() => setSolde(true)} />
       <NavigationEtapes etape={etape} estCommencee={estCommencee} onChoisir={setEtape} />
       {constate !== null && <ModaleConstat reception={reception} article={constate} motifs={motifs}
         proposition={constate.constat === null ? propositionAvis(reception.avis, constate) : null} onFermer={() => setConstate(null)}
         onEnregistre={() => { setMessage(t("approvisionnement.reception.message.constat", { denree: constate.denree })); setConstate(null); }} />}
+      {solde && <ModaleSoldeReliquat reception={reception} onFermer={() => setSolde(false)}
+        onSolde={() => { setMessage(t("approvisionnement.reception.message.soldee")); setSolde(false); }} />}
     </>
   );
 }

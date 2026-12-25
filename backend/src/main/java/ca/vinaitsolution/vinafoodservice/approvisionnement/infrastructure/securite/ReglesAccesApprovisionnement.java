@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/** Matrice route × permission du module approvisionnement (ADR 0007, 0122, 0130). */
+/** Matrice route × permission du module approvisionnement (ADR 0007, 0122, 0130, 0203). */
 @Component
 public class ReglesAccesApprovisionnement implements ReglesAcces {
 
@@ -34,12 +34,15 @@ public class ReglesAccesApprovisionnement implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, RACINE + "/sites/*/besoins", RACINE + "/sites/*/fournisseurs", COMMANDES, COMMANDE,
-                        COMMANDE + "/bon", CANAL, RECEPTIONS, RECEPTIONS + "/references", RECEPTION).hasAuthority(LIRE)
+                        COMMANDE + "/bon", CANAL, RECEPTIONS, RECEPTIONS + "/references", RECEPTION, RECEPTION + "/photos/*/contenu")
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, RECEPTION + "/lieux", RECEPTION + "/substituts").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.POST, COMMANDES, COMMANDE + "/soumission").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, COMMANDE + "/lignes/*").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, COMMANDE + "/validation", COMMANDE + "/retour").hasAuthority(VALIDER)
                 .requestMatchers(HttpMethod.PUT, CANAL).hasAuthority(CONFIGURER)
-                .requestMatchers(HttpMethod.POST, RECEPTION, RECEPTION + "/attestation").hasAuthority(RECEVOIR)
+                .requestMatchers(HttpMethod.POST, RECEPTION, RECEPTION + "/attestation", RECEPTION + "/reliquat/solde",
+                        RECEPTION + "/lignes/*/photos").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.PUT, RECEPTION + "/lignes/*").hasAuthority(RECEVOIR);
     }
 }

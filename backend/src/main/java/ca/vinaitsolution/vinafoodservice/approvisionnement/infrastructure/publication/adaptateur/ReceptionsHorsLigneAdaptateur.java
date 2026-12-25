@@ -41,14 +41,20 @@ public class ReceptionsHorsLigneAdaptateur implements ReceptionsHorsLigne {
             from ReceptionJpa r join CommandeJpa c on c.locataireId = r.locataireId and c.id = r.commandeId
             where r.locataireId = :locataire and c.siteId = :site and r.etat = 'EN_COURS' order by r.commenceeLe, c.id
             """;
-    /** Dernier constat de chaque article par sous-requête corrélée, au lieu d'une jointure latérale (ADR 0189). */
+    /**
+     * Dernier constat de chaque article de la réception en cours par sous-requête corrélée, au lieu d'une jointure latérale (ADR 0189).
+     * Une réception suivante (VF-91) n'attend que son reliquat, à la quantité figée à son commencement.
+     */
     static final String ARTICLES = """
-            select l.commandeId, l.denreeId, l.denreeNom, l.format, l.commandee, k.quantiteLivree, l.codeProduit
+            select l.commandeId, l.denreeId, l.denreeNom, l.format, coalesce(a.quantite, l.commandee), k.quantiteLivree, l.codeProduit
             from LigneCommandeJpa l join ReceptionJpa r on r.locataireId = l.locataireId and r.commandeId = l.commandeId
+              and r.etat = 'EN_COURS'
+            left join ArticleAttenduJpa a on a.locataireId = r.locataireId and a.receptionId = r.id and a.denreeId = l.denreeId
             left join ConstatReceptionJpa k on k.locataireId = r.locataireId and k.receptionId = r.id and k.denreeId = l.denreeId
               and k.rang = (select max(d.rang) from ConstatReceptionJpa d
                 where d.locataireId = r.locataireId and d.receptionId = r.id and d.denreeId = l.denreeId)
             where l.locataireId = :locataire and l.commandeId in (:commandes) and l.commandee > 0
+              and (r.rang = 1 or a.denreeId is not null)
             order by l.denreeNom, l.denreeId
             """;
 

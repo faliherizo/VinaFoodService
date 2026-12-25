@@ -4,15 +4,20 @@ import type { ApprovisionnementGateway } from "../../application/port/Approvisio
 import type {
   Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
 } from "../../domaine/modele/Commande";
-import type { BonLivraison, FiltresReceptions, MotifRetour, Reception, ReceptionResume, SaisieConstat } from "../../domaine/modele/Reception";
 import type {
-  CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, PageCommandesDto, PageReceptionsDto, ReceptionDetailDto,
-  ReferencesReceptionDto, ReferencesRecetteDto, SiteDto,
+  BonLivraison, FiltresReceptions, LieuStockage, MotifRetour, Reception, ReceptionResume, SaisieConstat, Substitut,
+} from "../../domaine/modele/Reception";
+import { typePhoto } from "../../domaine/regle/receptions";
+import type {
+  CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, LieuxReceptionDto, PageCommandesDto, PageReceptionsDto,
+  ReceptionDetailDto, ReferencesReceptionDto, ReferencesRecetteDto, SiteDto, SubstitutsReceptionDto,
 } from "../dto/ApprovisionnementDto";
 import {
   versCanal, versCommande, versDemandePreparation, versFournisseur, versPageCommandes, versSite, versUnite,
 } from "../mappeur/mappeurApprovisionnement";
-import { versDemandeBon, versDemandeConstat, versMotifRetour, versPageReceptions, versReception } from "../mappeur/mappeurReception";
+import {
+  versDemandeBon, versDemandeConstat, versLieuStockage, versMotifRetour, versPageReceptions, versReception, versSubstitut,
+} from "../mappeur/mappeurReception";
 
 const RACINE = "/api/v1/approvisionnement";
 const COMMANDES = `${RACINE}/commandes`;
@@ -112,7 +117,28 @@ export class ApprovisionnementGatewayHttp implements ApprovisionnementGateway {
     await this.http.remplacer<unknown>(`${reception(commandeId)}/lignes/${encodeURIComponent(denreeId)}`, versDemandeConstat(saisie), version);
   }
 
-  async attesterReception(commandeId: string, version: number): Promise<void> {
-    await this.http.envoyer<unknown>(`${reception(commandeId)}/attestation`, { atteste: true }, version);
+  async attesterReception(commandeId: string, version: number, reliquatAttendu: boolean): Promise<void> {
+    await this.http.envoyer<unknown>(`${reception(commandeId)}/attestation`, { atteste: true, reliquatAttendu }, version);
+  }
+
+  async solderReliquat(commandeId: string, motif: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${reception(commandeId)}/reliquat/solde`, { motif }, version);
+  }
+
+  async joindrePhotoConstat(commandeId: string, denreeId: string, fichier: Blob): Promise<void> {
+    await this.http.deposer<unknown>(`${reception(commandeId)}/lignes/${encodeURIComponent(denreeId)}/photos`, fichier, typePhoto(fichier));
+  }
+
+  async lirePhotoConstat(commandeId: string, photoId: string): Promise<Blob> {
+    return (await this.http.telecharger(`${reception(commandeId)}/photos/${encodeURIComponent(photoId)}/contenu`)).contenu;
+  }
+
+  async listerLieuxReception(commandeId: string): Promise<readonly LieuStockage[]> {
+    return ((await this.http.lire<LieuxReceptionDto>(`${reception(commandeId)}/lieux`)).lieux ?? []).map(versLieuStockage);
+  }
+
+  async rechercherSubstituts(commandeId: string, recherche: string): Promise<readonly Substitut[]> {
+    const chemin = `${reception(commandeId)}/substituts?${requete({ recherche: recherche.trim() })}`;
+    return ((await this.http.lire<SubstitutsReceptionDto>(chemin)).substituts ?? []).map(versSubstitut);
   }
 }

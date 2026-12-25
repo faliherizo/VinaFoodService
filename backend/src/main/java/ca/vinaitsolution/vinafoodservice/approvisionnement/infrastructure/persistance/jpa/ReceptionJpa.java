@@ -47,12 +47,26 @@ public class ReceptionJpa {
 
     private Instant attesteeLe;
 
+    private int rang;
+
+    private String reliquat;
+
+    private String reliquatSoldePar;
+
+    private Instant reliquatSoldeLe;
+
+    private String motifSolde;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
-    /** Numéro du bon de livraison et jour de la livraison. */
-    public record Bon(String numero, LocalDate livreLe) {
+    /** Numéro du bon de livraison, jour de la livraison et rang de la livraison dans la commande (1 pour la première, VF-91). */
+    public record Bon(String numero, LocalDate livreLe, int rang) {
+    }
+
+    /** Reliquat de la réception attestée (VF-91) : AUCUN, ATTENDU ou SOLDE, et son solde (nuls tant qu'il n'est pas soldé). */
+    public record Reliquat(String etat, String motif, String par, Instant le) {
     }
 
     /** État, version, auteur et instant du début de la réception. */
@@ -69,6 +83,8 @@ public class ReceptionJpa {
         this.commandeId = commandeId;
         this.bonLivraison = bon.numero();
         this.livreeLe = bon.livreLe();
+        this.rang = bon.rang();
+        this.reliquat = "AUCUN";
         this.etat = debut.etat();
         this.version = debut.version();
         this.commenceePar = debut.par();
@@ -81,8 +97,16 @@ public class ReceptionJpa {
         return id;
     }
 
+    public UUID commandeId() {
+        return commandeId;
+    }
+
     public Bon bon() {
-        return new Bon(bonLivraison, livreeLe);
+        return new Bon(bonLivraison, livreeLe, rang);
+    }
+
+    public Reliquat reliquat() {
+        return new Reliquat(reliquat, motifSolde, reliquatSoldePar, reliquatSoldeLe);
     }
 
     public String etat() {
