@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.Defini
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.ProgrammerEnvoiBonCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.ReglerConnecteurCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.RelancerEnvoiCommande;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.RetirerEnvoisBonCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.ServirEchangesDusCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.TesterConnecteurCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.TirerListePrixCommande;
@@ -17,9 +18,11 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReprendreEnvoiBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReglerConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RelancerEnvoiGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RetirerEnvoisBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ServirEchangesDusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TesterConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TirerListePrixGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.SuiviEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.TirageListesPrix;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
@@ -53,6 +56,8 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.SanteConnect
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.TypeEchange;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesFabrique;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -64,6 +69,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
  * Gestionnaires des connecteurs fournisseurs (VF-28, EF-09, EF-37) : réglage validé et réservé à tout le tenant, hôtes autorisés,
@@ -581,6 +587,51 @@ class EchangesGestionnairesTest {
     }
 
     @Test
+    void doitRetirerLesEnvoisSansAccuseDesBonsRemplacesParUnAvenant() {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+        EnvoiBon accuse = EchangesFabrique.envoi(locataire, fournisseur, commande).reussir(EchangesFabrique.LE);
+        essai.memoire.programmer(accuse);
+        essai.memoire.programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 1));
+        essai.memoire.programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 2));
+
+        // Act
+        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire, commande, 2));
+
+        // Assert
+        assertThat(retires).isOne();
+        assertThat(List.of(0, 1, 2)).extracting(numero -> essai.memoire.charger(locataire, new ReferenceBon(commande, numero))
+                .orElseThrow().suivi().etat()).containsExactly(EtatEnvoi.ENVOYE, EtatEnvoi.RETIRE, EtatEnvoi.EN_ATTENTE);
+    }
+
+    @Test
+    void doitRetirerTousLesEnvoisDUneCommandeAnnulee() {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+        essai.memoire.programmer(EchangesFabrique.echoue(EchangesFabrique.envoi(locataire, fournisseur, commande),
+                PolitiqueResilience.PAR_DEFAUT.essaisMaximum()));
+
+        // Act
+        int retires = new RetirerEnvoisBonGestionnaire(essai.memoire).traiter(new RetirerEnvoisBonCommande(locataire, commande,
+                EnvoisBons.TOUS));
+
+        // Assert
+        assertThat(retires).isOne();
+        assertThat(essai.memoire.charger(locataire, new ReferenceBon(commande, 0)).orElseThrow().suivi().etat())
+                .isEqualTo(EtatEnvoi.RETIRE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, EnvoisBons.TOUS + 1})
+    void doitRefuserUnRetraitHorsBornes(int jusqua) {
+        // Arrange
+        UUID commande = UUID.randomUUID();
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new RetirerEnvoisBonCommande(locataire, commande, jusqua));
+    }
+
+    @Test
     void doitProgrammerALaRepriseUnBonJamaisProgramme() {
         // Arrange
         connecte("rest-json", Capacite.BONS);
@@ -617,7 +668,7 @@ class EchangesGestionnairesTest {
         servir().traiter(new ServirEchangesDusCommande(locataire));
 
         // Assert
-        assertThat(essai.publies).containsExactly(new EnvoiBonAccuse(locataire, envoi.destination().commande()));
+        assertThat(essai.publies).containsExactly(new EnvoiBonAccuse(locataire, envoi.destination().commande(), 0));
     }
 
     @Test
@@ -634,7 +685,7 @@ class EchangesGestionnairesTest {
         servir().traiter(new ServirEchangesDusCommande(locataire));
 
         // Assert
-        assertThat(essai.publies).containsExactly(new EnvoiBonAbandonne(locataire, presque.destination().commande()));
+        assertThat(essai.publies).containsExactly(new EnvoiBonAbandonne(locataire, presque.destination().commande(), 0));
     }
 
     @Test

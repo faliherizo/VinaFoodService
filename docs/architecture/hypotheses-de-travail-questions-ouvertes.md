@@ -106,7 +106,7 @@ La réception d'une livraison partielle, le lieu de stockage, la substitution pa
 
 ## Suite de l'audit du 24 décembre : cycle de vie des commandes (VF-92)
 
-L'annulation, l'avenant d'un bon envoyé, la confirmation et l'envoi en échec (EF-36, EF-37) sont livrés sur six hypothèses que
+L'annulation, l'avenant d'un bon envoyé, la confirmation et l'envoi en échec (EF-36, EF-37) sont livrés sur huit hypothèses que
 l'appel ne tranche pas.
 
 | Question | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
@@ -117,6 +117,8 @@ l'appel ne tranche pas.
 | Confirmation et avenant | Aucune confirmation n'existait | Une confirmation d'une version antérieure laisserait croire que l'avenant est accepté | Un avenant ramène la commande à **Envoyée** : le fournisseur confirme la nouvelle version ; la confirmation interne consigne un accord reçu hors plateforme (téléphone, courriel) | Confirmation maintenue après avenant : ne pas lever la confirmation dans `amender` | VF-92 · ADR 0206 |
 | Écritures comptables d'une annulation ou d'un avenant | Le connecteur comptable reçoit l'engagement d'une commande envoyée (ADR 0161), rien à la réception | L'ERP garde un engagement annulé | Le **journal budgétaire** libère et recalcule l'engagement ; **rien n'est envoyé à l'ERP** pour l'annulation ou l'avenant (comme pour la réception) | Contrepassation vers l'ERP : une nature `LIBERATION` au port `EnvoisComptables` et sa stratégie dans chaque connecteur | VF-92 · ADR 0206 |
 | Annulation par API | Les stratégies de connecteur n'envoient que des bons (`BONS`) | Un fournisseur relié par API ne reçoit l'annulation qu'au portail et par courriel | L'annulation n'est **pas transmise par API** ; l'avenant l'est (bon portant le numéro d'avenant) | Capacité `ANNULATIONS` de la stratégie `rest-json` et envoi programmé par `CommandeAnnulee` | VF-92 · ADR 0206 |
+| Bon dépassé encore en file d'envoi | Un envoi par API attend, ou est abandonné, quand un avenant ou une annulation survient | Le fournisseur recevrait l'ancien bon après l'avenant, ou un bon après l'avis d'annulation | Les envois **sans accusé** des bons dépassés sont **retirés** (`RETIRE`) dans la transaction de l'action ; un envoi déjà en vol peut partir, son accusé est sans effet sur la commande ; le sort (échec, accusé) d'un bon qui n'est plus en vigueur est ignoré, par canal | Rappel du bon par API : une capacité `ANNULATIONS` de la stratégie de connecteur | VF-92 · ADR 0206 |
+| Conflit lors de la consignation d'un échec | L'échec d'un courriel est signalé pendant le lot d'expédition du tenant | Un conflit de version annulerait le lot, et les courriels partis seraient renvoyés | Consignation **après la validation** du lot, dans une transaction propre, retentée trois fois sur la commande relue ; au-delà, l'échec reste visible dans la boîte d'envoi des notifications mais pas sur la commande | File de reprise des sorts non consignés (comme les imputations, ADR 0169) | VF-92 · ADR 0206 |
 
 ## Ce qui reste à confirmer avec le client
 

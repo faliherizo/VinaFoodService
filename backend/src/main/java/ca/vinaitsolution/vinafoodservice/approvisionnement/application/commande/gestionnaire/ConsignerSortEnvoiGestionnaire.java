@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * Consigne le sort de l'envoi d'un bon par un canal (VF-92, EF-37 ; ADR 0206), signalé par le module qui l'envoie : un échec définitif
  * sur une commande envoyée, ou un accusé qui lève l'échec. Sans portée d'utilisateur (aucune personne n'agit) ; une commande inconnue
- * ou d'un autre tenant, ou dont le sort ne change rien, n'est pas écrite.
+ * ou d'un autre tenant, un bon dépassé par un avenant, ou un sort qui ne change rien, n'est pas écrit.
  */
 public class ConsignerSortEnvoiGestionnaire {
 
@@ -31,7 +31,7 @@ public class ConsignerSortEnvoiGestionnaire {
     /** Vrai si la commande a changé. */
     public boolean traiter(ConsignerSortEnvoiCommande commande) {
         Optional<CommandeFournisseur> trouvee = commandes.charger(commande.locataire(), commande.commande());
-        if (trouvee.isEmpty()) {
+        if (trouvee.isEmpty() || trouvee.get().cycle().avenant() != commande.avenant()) {
             return false;
         }
         CommandeFournisseur suivie = trouvee.get();

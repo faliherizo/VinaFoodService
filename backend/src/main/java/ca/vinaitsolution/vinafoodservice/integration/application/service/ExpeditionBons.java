@@ -52,7 +52,8 @@ public class ExpeditionBons {
             suivi.echanges().executer(connecteur.get(), new SuiviEchanges.Appel<>(TypeEchange.BON, () -> envoyer(connecteur.get(), envoi),
                     envoye -> new Echange.Resume(1, 0, Optional.empty(), Optional.of(envoye.destination().numeroCommande()))));
             envois.enregistrer(envoi.reussir(suivi.horloge().maintenant()));
-            suivi.publicateur().publier(new EnvoiBonAccuse(envoi.locataire(), envoi.destination().commande()));
+            suivi.publicateur().publier(new EnvoiBonAccuse(envoi.locataire(), envoi.destination().commande(),
+                    envoi.destination().avenant()));
         } catch (EchangeEchoue echec) {
             consigner(EchangeEchoue.DISJONCTEUR.equals(echec.code())
                     ? envoi.differer(maintenant.plus(suivi.echanges().politique().pauseDisjoncteur()))
@@ -64,7 +65,8 @@ public class ExpeditionBons {
     private void consigner(EnvoiBon essai) {
         envois.enregistrer(essai);
         if (essai.estAbandonne()) {
-            suivi.publicateur().publier(new EnvoiBonAbandonne(essai.locataire(), essai.destination().commande()));
+            suivi.publicateur().publier(new EnvoiBonAbandonne(essai.locataire(), essai.destination().commande(),
+                    essai.destination().avenant()));
         }
     }
 

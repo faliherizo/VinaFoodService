@@ -18,7 +18,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Change
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Confirmation;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeAvenant;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EchecsEnvoi;
@@ -45,7 +45,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Commande d'un site à un fournisseur (EF-36, EF-37 ; ADR 0122) : préparée par le chef depuis les besoins calculés, ses quantités
@@ -66,7 +68,7 @@ public final class CommandeFournisseur {
     private final Entete entete;
     private final Acte preparation;
     private Suivi suivi;
-    private CycleCommande cycle;
+    private CycleCommandeFournisseur cycle;
     private List<LigneCommandeFournisseur> lignes;
 
     /** Numéro, site, fournisseur, jours de menus couverts et livraison prévue. */
@@ -101,7 +103,7 @@ public final class CommandeFournisseur {
     }
 
     /** Préparation (qui, quand), suivi, ce qui suit l'envoi et lignes : l'état d'une commande enregistrée. */
-    public record Contenu(Acte preparation, Suivi suivi, CycleCommande cycle, List<LigneCommandeFournisseur> lignes) {
+    public record Contenu(Acte preparation, Suivi suivi, CycleCommandeFournisseur cycle, List<LigneCommandeFournisseur> lignes) {
 
         public Contenu {
             Objects.requireNonNull(preparation, "preparation");
@@ -112,7 +114,7 @@ public final class CommandeFournisseur {
 
         /** Commande sans avenant, confirmation, annulation ni échec d'envoi. */
         public Contenu(Acte preparation, Suivi suivi, List<LigneCommandeFournisseur> lignes) {
-            this(preparation, suivi, CycleCommande.INITIAL, lignes);
+            this(preparation, suivi, CycleCommandeFournisseur.INITIAL, lignes);
         }
     }
 
@@ -267,9 +269,23 @@ public final class CommandeFournisseur {
             throw new AvenantsTropNombreux();
         }
         List<LigneCommandeFournisseur> nouvelles = new ArrayList<>(lignes);
+        List<ChangementAvenant> changements = changer(demande, nouvelles);
+        if (nouvelles.stream().allMatch(ligne -> ligne.commandee().estNulle())) {
+            throw new CommandeVide();
+        }
+        Avenant avenant = new Avenant(demande.id(), cycle.avenant() + 1, demande.motif(), new Acte(modification.auteur(), modification.le()),
+                changements);
+        lignes = List.copyOf(nouvelles);
+        suivi = new Suivi(EtatCommandeFournisseur.ENVOYEE, suivante, suivi.validation(), suivi.envoyeeLe());
+        cycle = cycle.amende(avenant.numero());
+        return avenant;
+    }
+
+    /** Applique les quantités demandées à {@code nouvelles} ; rend les changements effectifs, triés par denrée. */
+    private List<ChangementAvenant> changer(DemandeAvenant demande, List<LigneCommandeFournisseur> nouvelles) {
         List<ChangementAvenant> changements = new ArrayList<>();
         demande.quantites().forEach((denree, quantite) -> {
-            int rang = rangDansAvenant(denree);
+            int rang = rangDe(denree).orElseThrow(() -> ValidationEchouee.surLeChamp(CHAMP_LIGNES, AVENANT_LIGNE_INCONNUE));
             QuantiteCommandee avant = lignes.get(rang).commandee();
             if (avant.valeur().compareTo(quantite.valeur()) != 0) {
                 changements.add(new ChangementAvenant(denree, avant, quantite));
@@ -279,24 +295,8 @@ public final class CommandeFournisseur {
         if (changements.isEmpty()) {
             throw ValidationEchouee.surLeChamp(CHAMP_LIGNES, AVENANT_SANS_CHANGEMENT);
         }
-        if (nouvelles.stream().allMatch(ligne -> ligne.commandee().estNulle())) {
-            throw new CommandeVide();
-        }
-        Avenant avenant = new Avenant(demande.id(), cycle.avenant() + 1, demande.motif(), new Acte(modification.auteur(), modification.le()),
-                changements.stream().sorted(Comparator.comparing(changement -> changement.denree().valeur())).toList());
-        lignes = List.copyOf(nouvelles);
-        suivi = new Suivi(EtatCommandeFournisseur.ENVOYEE, suivante, suivi.validation(), suivi.envoyeeLe());
-        cycle = cycle.amende(avenant.numero());
-        return avenant;
-    }
-
-    private int rangDansAvenant(DenreeId denree) {
-        for (int rang = 0; rang < lignes.size(); rang++) {
-            if (lignes.get(rang).denree().equals(denree)) {
-                return rang;
-            }
-        }
-        throw ValidationEchouee.surLeChamp(CHAMP_LIGNES, AVENANT_LIGNE_INCONNUE);
+        changements.sort(Comparator.comparing(changement -> changement.denree().valeur()));
+        return changements;
     }
 
     /**
@@ -348,12 +348,11 @@ public final class CommandeFournisseur {
     }
 
     private int rang(DenreeId denree) {
-        for (int rang = 0; rang < lignes.size(); rang++) {
-            if (lignes.get(rang).denree().equals(denree)) {
-                return rang;
-            }
-        }
-        throw new LigneIntrouvable();
+        return rangDe(denree).orElseThrow(LigneIntrouvable::new);
+    }
+
+    private OptionalInt rangDe(DenreeId denree) {
+        return IntStream.range(0, lignes.size()).filter(rang -> lignes.get(rang).denree().equals(denree)).findFirst();
     }
 
     /** Somme des montants des lignes, au cent. */
@@ -389,7 +388,7 @@ public final class CommandeFournisseur {
         return suivi.revision();
     }
 
-    public CycleCommande cycle() {
+    public CycleCommandeFournisseur cycle() {
         return cycle;
     }
 

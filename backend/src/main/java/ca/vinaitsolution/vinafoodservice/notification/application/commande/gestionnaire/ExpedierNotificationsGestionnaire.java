@@ -65,8 +65,8 @@ public class ExpedierNotificationsGestionnaire {
         consignation.run();
         notifications.mettreAJour(notification);
         if (notification.estEnEchec()) {
-            notification.reference().ifPresent(objet -> suivi.echec(identite.locataire(), new AvisEnEchecVue(identite.type().name(), objet,
-                    notification.suivi().traitee().orElseGet(horloge::maintenant))));
+            notification.reference().ifPresent(objet -> suivi.echec(identite.locataire(), new AvisEnEchecVue(identite.type().name(),
+                    objet.objet(), objet.rang(), notification.suivi().traitee().orElseGet(horloge::maintenant))));
         }
     }
 }

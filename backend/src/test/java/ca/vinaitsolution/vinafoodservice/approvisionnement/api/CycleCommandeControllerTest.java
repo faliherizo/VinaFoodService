@@ -14,6 +14,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
@@ -102,6 +104,33 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isPreconditionRequired());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"confirmation", "annulation", "avenants", "renvoi"})
+    void doitRefuserUneActionSurUneVersionDepassee(String nom) throws Exception {
+        // Arrange
+        String commande = envoyee();
+
+        // Act
+        ResultActions reponse = action(commande + "/" + nom, "\"1\"", conseiller, corps(nom));
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("commun.conflit.modification-concurrente"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"confirmation", "annulation", "avenants", "renvoi"})
+    void doitRendreIntrouvableLaCommandeDUnAutreTenant(String nom) throws Exception {
+        // Arrange
+        String commande = envoyee();
+        String etranger = Jetons.porteur(UUID.randomUUID(), "approvisionnement.lire", "approvisionnement.valider");
+
+        // Act
+        ResultActions reponse = action(commande + "/" + nom, "\"2\"", etranger, corps(nom));
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test
@@ -293,7 +322,7 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
     void doitConsignerLEchecDuCourrielPuisRenvoyerLeBon() throws Exception {
         // Arrange
         String commande = envoyee();
-        sorts.echec(new LocataireId(jeu.locataire()), new SortEnvoiVue(UUID.fromString(commande), SortEnvoiVue.COURRIEL,
+        sorts.echec(new LocataireId(jeu.locataire()), new SortEnvoiVue(UUID.fromString(commande), SortEnvoiVue.COURRIEL, 0,
                 Instant.parse("2026-12-06T09:00:00Z")));
         envoyer(get(COMMANDES).param("statut", "ENVOI_EN_ECHEC"), lectrice).andExpect(jsonPath("$.elements[*].id").value(contains(commande)));
         envoyer(get(COMMANDES + "/" + commande), lectrice).andExpect(jsonPath("$.echecsEnvoi[0].canal").value("COURRIEL"));
@@ -312,11 +341,11 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
         // Arrange
         String commande = envoyee();
         LocataireId locataire = new LocataireId(jeu.locataire());
-        evenements.publishEvent(new EnvoiBonAbandonne(locataire, UUID.fromString(commande)));
+        evenements.publishEvent(new EnvoiBonAbandonne(locataire, UUID.fromString(commande), 0));
         envoyer(get(COMMANDES + "/" + commande), lectrice).andExpect(jsonPath("$.echecsEnvoi[0].canal").value("API"));
 
         // Act
-        evenements.publishEvent(new EnvoiBonAccuse(locataire, UUID.fromString(commande)));
+        evenements.publishEvent(new EnvoiBonAccuse(locataire, UUID.fromString(commande), 0));
 
         // Assert
         envoyer(get(COMMANDES + "/" + commande), lectrice).andExpect(jsonPath("$.commande.statut").value("ENVOYEE"))
@@ -327,7 +356,7 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
     void doitRenvoyerParLApiLeBonAbandonne() throws Exception {
         // Arrange
         String commande = envoyee();
-        evenements.publishEvent(new EnvoiBonAbandonne(new LocataireId(jeu.locataire()), UUID.fromString(commande)));
+        evenements.publishEvent(new EnvoiBonAbandonne(new LocataireId(jeu.locataire()), UUID.fromString(commande), 0));
 
         // Act
         ResultActions reponse = action(commande + "/renvoi", "\"3\"", conseiller);
@@ -352,13 +381,83 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
     @Test
     void doitIgnorerLEchecDUneCommandeInconnue() throws Exception {
         // Arrange
-        SortEnvoiVue inconnue = new SortEnvoiVue(UUID.randomUUID(), SortEnvoiVue.API, Instant.parse("2026-12-06T09:00:00Z"));
+        SortEnvoiVue inconnue = new SortEnvoiVue(UUID.randomUUID(), SortEnvoiVue.API, 0, Instant.parse("2026-12-06T09:00:00Z"));
 
         // Act
         sorts.echec(new LocataireId(jeu.locataire()), inconnue);
 
         // Assert
         envoyer(get(COMMANDES).param("statut", "ENVOI_EN_ECHEC"), lectrice).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitRetirerLEnvoiParApiEnAttenteDuBonRemplaceParLAvenant() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        envoiEnAttente(commande, 0);
+
+        // Act
+        action(commande + "/avenants", "\"2\"", conseiller, avenant("Hausse des présences", jeu.cout.poulet, "4"))
+                .andExpect(status().isCreated());
+
+        // Assert
+        assertThat(etatEnvoi(commande, 0)).isEqualTo("RETIRE");
+    }
+
+    @Test
+    void doitRetirerLEnvoiParApiEnAttenteDUneCommandeAnnulee() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        envoiEnAttente(commande, 0);
+
+        // Act
+        action(commande + "/annulation", "\"2\"", conseiller, "{\"motif\": \"Site fermé\"}").andExpect(status().isNoContent());
+
+        // Assert
+        assertThat(etatEnvoi(commande, 0)).isEqualTo("RETIRE");
+    }
+
+    @Test
+    void doitIgnorerLAbandonDUnBonRemplaceParUnAvenant() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        action(commande + "/avenants", "\"2\"", conseiller, avenant("Hausse des présences", jeu.cout.poulet, "4"))
+                .andExpect(status().isCreated());
+
+        // Act
+        evenements.publishEvent(new EnvoiBonAbandonne(new LocataireId(jeu.locataire()), UUID.fromString(commande), 0));
+
+        // Assert
+        envoyer(get(COMMANDES + "/" + commande), lectrice).andExpect(jsonPath("$.echecsEnvoi", hasSize(0)))
+                .andExpect(jsonPath("$.version").value(3));
+    }
+
+    @Test
+    void doitIgnorerLEchecDuCourrielDUnBonRemplaceParUnAvenant() throws Exception {
+        // Arrange
+        String commande = envoyee();
+        action(commande + "/avenants", "\"2\"", conseiller, avenant("Hausse des présences", jeu.cout.poulet, "4"))
+                .andExpect(status().isCreated());
+
+        // Act
+        sorts.echec(new LocataireId(jeu.locataire()), new SortEnvoiVue(UUID.fromString(commande), SortEnvoiVue.COURRIEL, 0,
+                Instant.parse("2026-12-06T09:00:00Z")));
+
+        // Assert
+        envoyer(get(COMMANDES + "/" + commande), lectrice).andExpect(jsonPath("$.echecsEnvoi", hasSize(0)));
+    }
+
+    /** Envoi par API du bon {@code avenant} de la commande, programmé et en attente de son premier essai. */
+    private void envoiEnAttente(String commande, int avenant) {
+        proprietaire().sql("INSERT INTO integration.envoi_bon (locataire_id, id, fournisseur_id, commande_id, numero_commande, contenu, "
+                + "etat, essais, prochain_essai, programme_le, avenant) VALUES (:t, :id, :f, :c, 'C-ESSAI', '{}', 'EN_ATTENTE', 0, now(), "
+                + "now(), :a)").param("t", jeu.locataire()).param("id", UUID.randomUUID()).param("f", jeu.cout.nord)
+                .param("c", UUID.fromString(commande)).param("a", avenant).update();
+    }
+
+    private String etatEnvoi(String commande, int avenant) {
+        return proprietaire().sql("SELECT etat FROM integration.envoi_bon WHERE locataire_id = :t AND commande_id = :c AND avenant = :a")
+                .param("t", jeu.locataire()).param("c", UUID.fromString(commande)).param("a", avenant).query(String.class).single();
     }
 
     private String envoyee() throws Exception {
@@ -373,6 +472,15 @@ class CycleCommandeControllerTest extends IntegrationPostgres {
                 + "\", \"au\": \"" + jour(2) + "\", \"livraisonLe\": \"" + jour(0) + "\"}";
         ResultActions preparee = envoyer(post(COMMANDES), chef, demande).andExpect(status().isCreated());
         return JsonPath.read(preparee.andReturn().getResponse().getContentAsString(), "$.id");
+    }
+
+    /** Corps valide de l'action nommée ({@code {}} pour celles qui n'en ont pas). */
+    private String corps(String nom) {
+        return switch (nom) {
+            case "annulation" -> "{\"motif\": \"Site fermé\"}";
+            case "avenants" -> avenant("Hausse des présences", jeu.cout.poulet, "4");
+            default -> "{}";
+        };
     }
 
     private static String avenant(String motif, UUID denree, String quantite) {

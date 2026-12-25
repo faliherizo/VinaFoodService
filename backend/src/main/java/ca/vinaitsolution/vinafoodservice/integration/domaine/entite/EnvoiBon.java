@@ -113,6 +113,18 @@ public record EnvoiBon(EnvoiBonId id, LocataireId locataire, Destination destina
         return avec(new Suivi(EtatEnvoi.EN_ATTENTE, 0, Optional.of(le), suivi.dernierCode(), suivi.programmeLe(), Optional.empty()));
     }
 
+    /**
+     * Retrait d'un bon remplacé par un avenant, ou d'une commande annulée (VF-92) : un envoi non accusé ne part plus et ne se relance
+     * plus ; vide s'il est déjà accusé ou retiré.
+     */
+    public Optional<EnvoiBon> retirer() {
+        if (suivi.etat() == EtatEnvoi.ENVOYE || suivi.etat() == EtatEnvoi.RETIRE) {
+            return Optional.empty();
+        }
+        return Optional.of(avec(new Suivi(EtatEnvoi.RETIRE, suivi.essais(), Optional.empty(), suivi.dernierCode(), suivi.programmeLe(),
+                Optional.empty())));
+    }
+
     /** Vrai si l'envoi est abandonné (relançable). */
     public boolean estAbandonne() {
         return suivi.etat() == EtatEnvoi.ABANDONNE;

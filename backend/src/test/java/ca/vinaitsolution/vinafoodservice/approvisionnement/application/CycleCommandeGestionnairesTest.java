@@ -240,8 +240,8 @@ class CycleCommandeGestionnairesTest {
         CommandeFournisseur commande = envoyee();
         canalAuCourriel(commande);
         ConsignerSortEnvoiGestionnaire sorts = new ConsignerSortEnvoiGestionnaire(commandes, horloge);
-        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.COURRIEL, false));
-        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, false));
+        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.COURRIEL, 0, false));
+        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, 0, false));
 
         // Act
         long version = new RenvoyerBonGestionnaire(acces(TOUT_LE_TENANT), services).traiter(new RenvoyerBonCommande(locataire,
@@ -259,7 +259,7 @@ class CycleCommandeGestionnairesTest {
         CommandeFournisseur commande = envoyee();
         canalAuCourriel(commande);
         new ConsignerSortEnvoiGestionnaire(commandes, horloge).traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(),
-                CanalEnvoi.API, false));
+                CanalEnvoi.API, 0, false));
 
         // Act
         new RenvoyerBonGestionnaire(acces(TOUT_LE_TENANT), services).traiter(new RenvoyerBonCommande(locataire, commande.id(),
@@ -274,10 +274,10 @@ class CycleCommandeGestionnairesTest {
         // Arrange
         CommandeFournisseur commande = envoyee();
         ConsignerSortEnvoiGestionnaire sorts = new ConsignerSortEnvoiGestionnaire(commandes, horloge);
-        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, false));
+        sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, 0, false));
 
         // Act
-        boolean change = sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, true));
+        boolean change = sorts.traiter(new ConsignerSortEnvoiCommande(locataire, commande.id(), CanalEnvoi.API, 0, true));
 
         // Assert
         assertThat(change).isTrue();
@@ -291,7 +291,7 @@ class CycleCommandeGestionnairesTest {
 
         // Act
         boolean change = new ConsignerSortEnvoiGestionnaire(commandes, horloge).traiter(new ConsignerSortEnvoiCommande(locataire,
-                commande.id(), CanalEnvoi.API, true));
+                commande.id(), CanalEnvoi.API, 0, true));
 
         // Assert
         assertThat(change).isFalse();
@@ -299,10 +299,24 @@ class CycleCommandeGestionnairesTest {
     }
 
     @Test
+    void doitIgnorerLEchecDUnBonDepasseParUnAvenant() {
+        // Arrange
+        CommandeFournisseur commande = envoyee();
+
+        // Act
+        boolean change = new ConsignerSortEnvoiGestionnaire(commandes, horloge).traiter(new ConsignerSortEnvoiCommande(locataire,
+                commande.id(), CanalEnvoi.API, 1, false));
+
+        // Assert
+        assertThat(change).isFalse();
+        assertThat(commandes.charger(locataire, commande.id()).orElseThrow().cycle().echecs().estVide()).isTrue();
+    }
+
+    @Test
     void doitIgnorerLEchecDUneCommandeInconnue() {
         // Act
         boolean change = new ConsignerSortEnvoiGestionnaire(commandes, horloge).traiter(new ConsignerSortEnvoiCommande(locataire,
-                new CommandeId(UUID.randomUUID()), CanalEnvoi.API, false));
+                new CommandeId(UUID.randomUUID()), CanalEnvoi.API, 0, false));
 
         // Assert
         assertThat(change).isFalse();

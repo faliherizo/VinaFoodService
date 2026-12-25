@@ -45,10 +45,16 @@ par un abonné de la finance qui recalcule les cibles d'une commande (ADR 0160) 
   après) en ajout seul (`avenant_commande`, `ligne_avenant`) ; la commande revient à `ENVOYEE` ; le déclencheur des lignes n'admet
   un changement d'une commande envoyée que s'il reprend la quantité « après » du dernier avenant. `AvenantEmis` avise le fournisseur,
   programme l'envoi API de l'avenant (`envoi_bon` unique par commande **et avenant**, clé `numéro-An`) et recalcule l'engagement.
-- **Sort des envois** : `integration` publie `EnvoiBonAbandonne` et `EnvoiBonAccuse` (événements de son domaine), écoutés par
-  l'approvisionnement ; `notification` garde la référence de la commande sur l'avis et, à son passage en échec, appelle le port
-  publié `SortEnvoisCommandes`. L'échec est daté par canal (`echec_courriel_le`, `echec_api_le`), consigné seulement sur une commande
-  `ENVOYEE`. « Renvoyer » lève l'échec et publie `BonDeCommandeRenvoye` pour les seuls canaux en échec ; `EnvoisBons.relancer`
+  Le bon JSON transmis porte `avenant` seulement pour un avenant : le bon d'origine garde le format d'ADR 0157.
+- **Bons dépassés** : un avenant retire (`RETIRE`) les envois sans accusé des bons précédents, une annulation tous ceux de la
+  commande (`EnvoisBons.retirer`, dans la transaction de l'action) : un bon remplacé ou annulé ne part plus. Un envoi déjà réservé
+  par l'expédition peut encore partir ; son accusé est alors sans effet sur la commande (voir le sort par avenant).
+- **Sort des envois** : `integration` publie `EnvoiBonAbandonne` et `EnvoiBonAccuse` (événements de son domaine, avec le numéro
+  d'avenant du bon), écoutés par l'approvisionnement ; `notification` garde la référence de la commande et le rang du bon (numéro
+  d'avenant) sur l'avis et, à son passage en échec, appelle le port publié `SortEnvoisCommandes`. Le sort d'un bon qui n'est plus en
+  vigueur est ignoré. L'échec est daté par canal (`echec_courriel_le`, `echec_api_le`), consigné seulement sur une commande
+  `ENVOYEE`, **après la validation** de la transaction de l'appelant et dans une transaction propre (conflit de version retenté
+  trois fois) : une écriture concurrente de la commande ne défait pas le lot d'expédition des courriels. « Renvoyer » lève l'échec et publie `BonDeCommandeRenvoye` pour les seuls canaux en échec ; `EnvoisBons.relancer`
   relance l'envoi abandonné ou le programme s'il manque.
 
 ## Conséquences

@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocatai
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.DefinirHotesAutorisesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ProgrammerEnvoiBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReprendreEnvoiBonGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RetirerEnvoisBonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RecevoirAvisGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReglerConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RelancerEnvoiGestionnaire;
@@ -228,8 +229,14 @@ public class ConfigurationEchanges {
 
     /** Port publié à l'approvisionnement (EF-37). */
     @Bean
-    EnvoisBons envoisBons(ProgrammerEnvoiBonGestionnaire programmation, ReprendreEnvoiBonGestionnaire reprise) {
-        return new EnvoisBonsAdaptateur(programmation, reprise);
+    EnvoisBons envoisBons(ProgrammerEnvoiBonGestionnaire programmation, ReprendreEnvoiBonGestionnaire reprise,
+                          RetirerEnvoisBonGestionnaire retrait) {
+        return new EnvoisBonsAdaptateur(programmation, reprise, retrait);
+    }
+
+    @Bean
+    RetirerEnvoisBonGestionnaire retirerEnvoisBonGestionnaire(EnvoiBonRepository envois) {
+        return new RetirerEnvoisBonGestionnaire(envois);
     }
 
     @Bean

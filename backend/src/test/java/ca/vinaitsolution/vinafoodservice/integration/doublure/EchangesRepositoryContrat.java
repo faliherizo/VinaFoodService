@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceBon;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ResultatEchange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.TypeEchange;
 import org.junit.jupiter.api.Test;
@@ -68,6 +69,55 @@ public interface EchangesRepositoryContrat {
 
         // Assert
         assertThat(List.of(premier, second, lectureEchanges().envois(locataire, Optional.empty(), premiere()).total())).containsExactly(true, false, 1L);
+    }
+
+    @Test
+    default void doitProgrammerUnEnvoiParAvenantDUneMemeCommande() {
+        // Arrange
+        LocataireId locataire = EchangesFabrique.locataire();
+        UUID commande = UUID.randomUUID();
+        FournisseurId fournisseur = EchangesFabrique.fournisseur();
+        boolean origine = envois().programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 0));
+        boolean avenant = envois().programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 1));
+
+        // Act
+        boolean rejoue = envois().programmer(EchangesFabrique.envoi(locataire, fournisseur, commande, 1));
+
+        // Assert
+        assertThat(List.of(origine, avenant, rejoue)).containsExactly(true, true, false);
+        assertThat(lectureEchanges().envois(locataire, Optional.empty(), premiere()).total()).isEqualTo(2L);
+    }
+
+    @Test
+    default void doitChargerLEnvoiDUnBonParCommandeEtAvenant() {
+        // Arrange
+        LocataireId locataire = EchangesFabrique.locataire();
+        UUID commande = UUID.randomUUID();
+        EnvoiBon avenant = EchangesFabrique.envoi(locataire, EchangesFabrique.fournisseur(), commande, 2);
+        envois().programmer(avenant);
+
+        // Act
+        Optional<EnvoiBon> relu = envois().charger(locataire, new ReferenceBon(commande, 2));
+
+        // Assert
+        assertThat(relu).contains(avenant);
+        assertThat(envois().charger(locataire, new ReferenceBon(commande, 1))).isEmpty();
+        assertThat(envois().charger(EchangesFabrique.locataire(), new ReferenceBon(commande, 2))).isEmpty();
+    }
+
+    @Test
+    default void doitEnregistrerLeRetraitDUnEnvoi() {
+        // Arrange
+        EnvoiBon envoi = EchangesFabrique.envoi(EchangesFabrique.locataire(), EchangesFabrique.fournisseur(), UUID.randomUUID());
+        envois().programmer(envoi);
+        EnvoiBon retire = envoi.retirer().orElseThrow();
+
+        // Act
+        envois().enregistrer(retire);
+
+        // Assert
+        assertThat(envois().charger(envoi.locataire(), envoi.id())).contains(retire);
+        assertThat(envois().reserver(envoi.locataire(), EchangesFabrique.LE.plusSeconds(3600), Duration.ofMinutes(5), 10)).isEmpty();
     }
 
     @Test

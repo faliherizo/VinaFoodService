@@ -13,8 +13,8 @@ const INVALIDE = "commun.validation.invalide";
 const MOTIF_INVALIDE = "approvisionnement.avenant.motif-invalide";
 const QUANTITE_INVALIDE = "approvisionnement.commande.quantite-invalide";
 
-/** Champ de la nouvelle quantité d'une ligne, la quantité en vigueur écrite à côté. */
-function ChampLigne({ ligne }: { readonly ligne: LigneCommande }) {
+/** Champ de la nouvelle quantité d'une ligne, la quantité en vigueur écrite à côté ; l'erreur des lignes, s'il y en a une, le décrit. */
+function ChampLigne({ ligne, erreur }: { readonly ligne: LigneCommande; readonly erreur: string | undefined }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   return (
@@ -23,7 +23,7 @@ function ChampLigne({ ligne }: { readonly ligne: LigneCommande }) {
       <p id={`${id}-actuelle`}>{t("approvisionnement.cycle.avenant.actuelle", { quantite: formaterNombre(ligne.quantite, i18n.language),
         format: ligne.format })}</p>
       <input id={id} name={`ligne-${ligne.denreeId}`} inputMode="decimal" defaultValue={String(ligne.quantite)}
-        aria-describedby={`${id}-actuelle`} />
+        aria-describedby={erreur === undefined ? `${id}-actuelle` : `${id}-actuelle ${erreur}`} aria-invalid={erreur !== undefined} />
     </div>
   );
 }
@@ -45,6 +45,7 @@ function refus(motif: string | null, lignes: unknown): ErreurApi | null {
  */
 export function ModaleAvenant({ commande, onFermer }: { readonly commande: Commande; readonly onFermer: () => void }) {
   const { t } = useTranslation();
+  const idErreurLignes = useId();
   const avenant = useTransitionCommande(commande.id);
   const [refusLocal, setRefusLocal] = useState<ErreurApi | null>(null);
   const erreur = refusLocal ?? avenant.error;
@@ -66,8 +67,9 @@ export function ModaleAvenant({ commande, onFermer }: { readonly commande: Comma
         <p>{t("approvisionnement.cycle.avenant.explication")}</p>
         <fieldset>
           <legend>{t("approvisionnement.cycle.avenant.lignes")}</legend>
-          {lignesCommandees.map((ligne) => <ChampLigne key={ligne.denreeId} ligne={ligne} />)}
-          {codeLignes !== undefined && <p className="erreur-champ">{t(`commun.erreur.${codeLignes}`)}</p>}
+          {lignesCommandees.map((ligne) => <ChampLigne key={ligne.denreeId} ligne={ligne}
+            erreur={codeLignes === undefined ? undefined : idErreurLignes} />)}
+          {codeLignes !== undefined && <p id={idErreurLignes} className="erreur-champ">{t(`commun.erreur.${codeLignes}`)}</p>}
         </fieldset>
         <ChampFormulaire libelle={t("approvisionnement.cycle.avenant.motif")} nom="motif" erreur={erreur}
           aide={t("approvisionnement.cycle.aideMotif")} />

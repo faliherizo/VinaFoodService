@@ -18,7 +18,7 @@ public enum StatutCommandeFournisseur {
      * Brouillon, à valider et annulée tels quels ; sinon reçue (une réception attestée sans reliquat attendu), reçue partiellement
      * (une réception attestée laisse un reliquat attendu), confirmée, envoi en échec, ou envoyée.
      */
-    public static StatutCommandeFournisseur de(EtatCommandeFournisseur etat, boolean envoiEnEchec, LivraisonsCommande livraisons) {
+    public static StatutCommandeFournisseur de(EtatCommandeFournisseur etat, boolean envoiEnEchec, LivraisonsRecues livraisons) {
         return switch (etat) {
             case BROUILLON -> BROUILLON;
             case A_VALIDER -> A_VALIDER;
@@ -27,7 +27,7 @@ public enum StatutCommandeFournisseur {
         };
     }
 
-    private static StatutCommandeFournisseur emis(EtatCommandeFournisseur etat, boolean envoiEnEchec, LivraisonsCommande livraisons) {
+    private static StatutCommandeFournisseur emis(EtatCommandeFournisseur etat, boolean envoiEnEchec, LivraisonsRecues livraisons) {
         if (livraisons.recue()) {
             return RECUE;
         }

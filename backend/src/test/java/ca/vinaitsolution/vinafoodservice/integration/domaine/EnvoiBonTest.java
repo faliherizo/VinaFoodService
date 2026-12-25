@@ -90,6 +90,54 @@ class EnvoiBonTest {
     }
 
     @Test
+    void doitRetirerUnEnvoiEnAttenteSansPlusLeRendreDu() {
+        // Act
+        Optional<EnvoiBon> retire = programme().retirer();
+
+        // Assert
+        assertThat(retire).hasValueSatisfying(envoi -> {
+            assertThat(envoi.suivi()).isEqualTo(new EnvoiBon.Suivi(EtatEnvoi.RETIRE, 0, Optional.empty(), Optional.empty(),
+                    EchangesFabrique.LE, Optional.empty()));
+            assertThat(envoi.estDu(EchangesFabrique.LE)).isFalse();
+            assertThat(envoi.estAbandonne()).isFalse();
+        });
+    }
+
+    @Test
+    void doitRetirerUnEnvoiAbandonne() {
+        // Arrange
+        EnvoiBon abandonne = EchangesFabrique.echoue(programme(), POLITIQUE.essaisMaximum());
+
+        // Act
+        Optional<EnvoiBon> retire = abandonne.retirer();
+
+        // Assert
+        assertThat(retire.map(envoi -> envoi.suivi().etat())).contains(EtatEnvoi.RETIRE);
+    }
+
+    @Test
+    void doitNeRetirerNiUnEnvoiAccuseNiUnEnvoiDejaRetire() {
+        // Arrange
+        EnvoiBon accuse = programme().reussir(EchangesFabrique.LE);
+        EnvoiBon retire = programme().retirer().orElseThrow();
+
+        // Act
+        List<Optional<EnvoiBon>> retraits = List.of(accuse.retirer(), retire.retirer());
+
+        // Assert
+        assertThat(retraits).containsExactly(Optional.empty(), Optional.empty());
+    }
+
+    @Test
+    void doitRefuserDeRelancerUnEnvoiRetire() {
+        // Arrange
+        EnvoiBon retire = programme().retirer().orElseThrow();
+
+        // Act & Assert
+        assertThatExceptionOfType(EnvoiNonRelancable.class).isThrownBy(() -> retire.relancer(EchangesFabrique.LE));
+    }
+
+    @Test
     void doitDiffererSansCompterDEssai() {
         // Arrange
         Instant jusqua = EchangesFabrique.LE.plusSeconds(900);

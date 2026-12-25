@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.notification.application.requete.gestio
 import ca.vinaitsolution.vinafoodservice.notification.application.vue.CourrielVue;
 import ca.vinaitsolution.vinafoodservice.notification.application.vue.DestinatairesVue;
 import ca.vinaitsolution.vinafoodservice.notification.application.vue.NotificationVue;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.doublure.DestinatairesMemoire;
 import ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique;
 import ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationMemoire;
@@ -194,7 +195,7 @@ class CommandesNotificationTest {
         // Arrange
         UUID commande = UUID.randomUUID();
         adresser(AdresserNotificationCommande.referencee(locataire, "AVENANT_DE_COMMANDE", "commandes@fournisseur-fictif.example",
-                commande));
+                new ReferenceAvis(commande, 2)));
         List<AvisEnEchecVue> echecs = new ArrayList<>();
         ExpedierNotificationsGestionnaire suivie = new ExpedierNotificationsGestionnaire(notifications, redaction,
                 courriel -> ExpediteurCourriel.Resultat.CANAL_NON_CONFIGURE, new ExpedierNotificationsGestionnaire.Services(
@@ -204,7 +205,7 @@ class CommandesNotificationTest {
         suivie.traiter(new ExpedierNotificationsCommande(locataire));
 
         // Assert
-        assertThat(echecs).containsExactly(new AvisEnEchecVue("AVENANT_DE_COMMANDE", commande, NotificationFabrique.MAINTENANT));
+        assertThat(echecs).containsExactly(new AvisEnEchecVue("AVENANT_DE_COMMANDE", commande, 2, NotificationFabrique.MAINTENANT));
     }
 
     @Test
@@ -228,7 +229,7 @@ class CommandesNotificationTest {
     void doitIgnorerLEchecDUnAvisReferenceSansSuivi() {
         // Arrange
         adresser(AdresserNotificationCommande.referencee(locataire, "BON_DE_COMMANDE", "commandes@fournisseur-fictif.example",
-                UUID.randomUUID()));
+                new ReferenceAvis(UUID.randomUUID(), 0)));
 
         // Act
         int traitees = expedition(ExpediteurCourriel.Resultat.CANAL_NON_CONFIGURE).traiter(new ExpedierNotificationsCommande(locataire));

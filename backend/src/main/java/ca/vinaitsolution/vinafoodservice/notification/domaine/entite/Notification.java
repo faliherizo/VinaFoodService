@@ -4,13 +4,13 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Notification de la boîte d'envoi (MT-08 a, règles 2 et 4) : type et destinataire seulement, jamais une donnée de l'événement.
@@ -24,7 +24,7 @@ public final class Notification {
 
     private final Identite identite;
     private final Optional<LangueCourriel> langue;
-    private final Optional<UUID> reference;
+    private final Optional<ReferenceAvis> reference;
     private Suivi suivi;
 
     /** Identifiant, tenant, type, destinataire et moment de la préparation. */
@@ -60,7 +60,7 @@ public final class Notification {
     }
 
     /** Notification qui garde la référence de l'objet qu'elle annonce (une commande, VF-92) pour en signaler l'échec. */
-    public Notification(Identite identite, Suivi suivi, Optional<LangueCourriel> langue, Optional<UUID> reference) {
+    public Notification(Identite identite, Suivi suivi, Optional<LangueCourriel> langue, Optional<ReferenceAvis> reference) {
         this.identite = Objects.requireNonNull(identite, "identite");
         this.suivi = Objects.requireNonNull(suivi, "suivi");
         this.langue = Objects.requireNonNull(langue, "langue");
@@ -109,12 +109,12 @@ public final class Notification {
     }
 
     /** Objet annoncé (identifiant seul, jamais son contenu) ; vide pour un avis sans objet suivi. */
-    public Optional<UUID> reference() {
+    public Optional<ReferenceAvis> reference() {
         return reference;
     }
 
     /** La même notification, référencée à l'objet qu'elle annonce. */
-    public Notification referencee(Optional<UUID> objet) {
+    public Notification referencee(Optional<ReferenceAvis> objet) {
         return new Notification(identite, suivi, langue, objet);
     }
 

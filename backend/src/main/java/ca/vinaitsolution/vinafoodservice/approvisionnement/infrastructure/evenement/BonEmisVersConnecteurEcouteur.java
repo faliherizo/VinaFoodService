@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.Ligne
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.AvenantEmis;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.BonDeCommandeEmis;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.BonDeCommandeRenvoye;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.CommandeAnnulee;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyerVue;
@@ -17,7 +18,8 @@ import org.springframework.stereotype.Component;
 /**
  * Bon de commande émis (VF-28, EF-37) ou avenant (VF-92) : le bon en vigueur entre dans la boîte d'envoi du module integration, dans
  * la transaction de l'action ; l'appel au fournisseur se fait plus tard, hors transaction (ADR 0157). Un renvoi par API reprend l'envoi
- * abandonné du bon en vigueur (ADR 0206). Aucun appel réseau ici.
+ * abandonné du bon en vigueur ; un avenant ou une annulation retire les envois sans accusé des bons dépassés (ADR 0206). Aucun appel
+ * réseau ici.
  */
 @Component
 public class BonEmisVersConnecteurEcouteur {
@@ -36,10 +38,19 @@ public class BonEmisVersConnecteurEcouteur {
                 .ifPresent(detail -> envois.programmer(evenement.locataire(), bon(detail)));
     }
 
+    /** L'avenant remplace les bons précédents : leurs envois sans accusé sont retirés avant que le sien soit programmé. */
     @EventListener
     public void programmer(AvenantEmis evenement) {
+        envois.retirer(evenement.locataire(), evenement.commande(), evenement.numero());
         commandes.commande(evenement.locataire(), new CommandeId(evenement.commande()))
                 .ifPresent(detail -> envois.programmer(evenement.locataire(), bon(detail)));
+    }
+
+    /** Commande annulée : aucun de ses bons (d'origine et avenants) sans accusé ne part plus. */
+    @EventListener
+    public void retirer(CommandeAnnulee evenement) {
+        commandes.commande(evenement.locataire(), new CommandeId(evenement.commande()))
+                .ifPresent(detail -> envois.retirer(evenement.locataire(), evenement.commande(), detail.cycle().avenant() + 1));
     }
 
     @EventListener

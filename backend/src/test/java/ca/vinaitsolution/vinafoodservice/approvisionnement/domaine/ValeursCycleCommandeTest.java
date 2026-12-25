@@ -5,11 +5,11 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Avenan
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.AvenantId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CanalEnvoi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ChangementAvenant;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EchecsEnvoi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsRecues;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifAnnulation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifAvenant;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.QuantiteCommandee;
@@ -52,7 +52,7 @@ class ValeursCycleCommandeTest {
             "ENVOYEE, false, false, false, ENVOYEE"})
     void doitDeriverLeStatutAffiche(ArgumentsAccessor cas) {
         // Arrange
-        LivraisonsCommande livraisons = new LivraisonsCommande(cas.getBoolean(2), cas.getBoolean(3));
+        LivraisonsRecues livraisons = new LivraisonsRecues(cas.getBoolean(2), cas.getBoolean(3));
 
         // Act
         StatutCommandeFournisseur statut = StatutCommandeFournisseur.de(cas.get(0, EtatCommandeFournisseur.class), cas.getBoolean(1),
@@ -167,7 +167,7 @@ class ValeursCycleCommandeTest {
     void doitRefuserUnCycleAuNumeroDAvenantHorsBornes(int numero) {
         // Act & Assert
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new CycleCommande(numero, Optional.empty(), Optional.empty(), EchecsEnvoi.AUCUN));
+                .isThrownBy(() -> new CycleCommandeFournisseur(numero, Optional.empty(), Optional.empty(), EchecsEnvoi.AUCUN));
     }
 
     @Test

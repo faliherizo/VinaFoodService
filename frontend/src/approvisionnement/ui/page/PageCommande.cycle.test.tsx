@@ -160,6 +160,28 @@ describe("PageCommande — cycle de vie (VF-92)", () => {
     expect(await within(modale).findByText(message, { exact: false })).toBeInTheDocument();
   });
 
+  it("signale sur chaque quantité une saisie invalide de l'avenant, sans rien envoyer", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const approvisionnement = doublure(ENVOYEE);
+    const { container } = rendre(ENVOYEE, approvisionnement, "approvisionnement.valider");
+    await utilisateur.click(await screen.findByRole("button", { name: "Établir un avenant" }));
+    const modale = screen.getByRole("dialog");
+    const lait = within(modale).getByLabelText("Nouvelle quantité de Lait 2 %");
+    await utilisateur.clear(lait);
+    await utilisateur.type(lait, "-1");
+    await utilisateur.type(within(modale).getByLabelText("Motif de l'avenant"), "Plus de travailleurs");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Établir l'avenant" }));
+
+    // Assert
+    expect(lait).toHaveAttribute("aria-invalid", "true");
+    expect(lait).toHaveAccessibleDescription(/Saisissez une quantité de 0 à 99 999, avec au plus 3 décimales\./);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("annonce un avenant qui viderait la commande", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

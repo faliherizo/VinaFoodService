@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCour
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.PermissionNotification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 import ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique;
@@ -243,7 +244,7 @@ class NotificationDomaineTest {
     @Test
     void doitGarderLaReferenceDeLObjetAnnonce() {
         // Arrange
-        UUID commande = UUID.randomUUID();
+        ReferenceAvis commande = new ReferenceAvis(UUID.randomUUID(), 2);
         Notification preparee = NotificationFabrique.preparee(LOCATAIRE, "fournisseur@exemple.ca", MAINTENANT);
 
         // Act

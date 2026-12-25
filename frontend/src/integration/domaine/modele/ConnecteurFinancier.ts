@@ -59,6 +59,7 @@ export interface ObjetInterne {
 }
 
 export type EtatEnvoiComptable = "EN_ATTENTE" | "ENVOYE" | "ABANDONNE";
+export const ETATS_ENVOI_COMPTABLE: readonly EtatEnvoiComptable[] = ["EN_ATTENTE", "ENVOYE", "ABANDONNE"];
 
 export interface EnvoiComptable {
   readonly id: string;

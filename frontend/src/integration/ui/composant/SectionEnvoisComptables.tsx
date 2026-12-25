@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useEnvoisComptables, useRelancerEnvoiComptable } from "../../application/cas-utilisation/useConnecteurFinancier";
-import type { EnvoiComptable, EtatEnvoiComptable } from "../../domaine/modele/ConnecteurFinancier";
-import { ETATS_ENVOI } from "../../domaine/modele/Echanges";
+import { ETATS_ENVOI_COMPTABLE, type EnvoiComptable, type EtatEnvoiComptable } from "../../domaine/modele/ConnecteurFinancier";
 import { estRelancable, instantDe } from "../../domaine/regle/echanges";
 
 const COLONNES: readonly string[] = ["type", "reference", "etat", "essais", "quand", "actions"];
@@ -54,7 +53,7 @@ export function SectionEnvoisComptables({ peutConnecter }: { readonly peutConnec
         <label htmlFor={id}>{t("integration.echanges.envois.filtre")}</label>
         <select id={id} value={etat} onChange={(evenement) => { setEtat(evenement.target.value as EtatEnvoiComptable | ""); setPage(1); }}>
           <option value="">{t("integration.echanges.envois.tous")}</option>
-          {ETATS_ENVOI.map((valeur) => <option key={valeur} value={valeur}>{t(`integration.echanges.envois.etat.${valeur}`)}</option>)}
+          {ETATS_ENVOI_COMPTABLE.map((valeur) => <option key={valeur} value={valeur}>{t(`integration.echanges.envois.etat.${valeur}`)}</option>)}
         </select>
       </div>
       <div role="status" aria-live="polite">

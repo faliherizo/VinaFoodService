@@ -69,7 +69,8 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
                 .doesNotContain(autre.locataire().toString());
         assertThat(fichiers).containsKey("notification.notification.csv");
         assertThat(new String(fichiers.get("notification.notification.csv"), java.nio.charset.StandardCharsets.UTF_8))
-                .startsWith("locataire_id,id,type,destinataire,statut,tentatives,motif,preparee,traitee,langue\r\n");
+                .startsWith("locataire_id,id,type,destinataire,statut,tentatives,motif,preparee,traitee,langue,reference_id,"
+                        + "reference_rang\r\n");
         JsonNode manifeste = json.readTree(fichiers.get("manifeste.json"));
         assertThat(manifeste.get("tenant").asString()).isEqualTo(tenant.locataire().toString());
         assertThat(manifeste.get("avertissement").asString()).contains("aucune valeur n'est neutralisée");

@@ -118,6 +118,41 @@ class CycleCommandeAdaptateurTest extends IntegrationPostgres implements CycleCo
                 .hasMessageContaining("ligne");
     }
 
+    @Test
+    void doitRefuserDeChangerUneCommandeAnnulee() {
+        // Arrange
+        CommandeFournisseur commande = envoyee(new LocataireId(UUID.randomUUID()));
+        modifier(commande, "etat = 'ANNULEE', annulee_par = 'conseiller', annulee_le = now(), motif_annulation = 'Site fermé'");
+
+        // Act & Assert
+        assertThatThrownBy(() -> modifier(commande, "motif_annulation = 'Autre motif'")).hasMessageContaining("ANNULEE → ANNULEE");
+    }
+
+    @Test
+    void doitRefuserDeReecrireUneCommandeConfirmeeSansLaRenvoyerNiLAnnuler() {
+        // Arrange
+        CommandeFournisseur commande = envoyee(new LocataireId(UUID.randomUUID()));
+        modifier(commande, "etat = 'CONFIRMEE', confirmee_par = 'conseiller', confirmee_le = now(), confirmation_origine = 'INTERNE'");
+
+        // Act & Assert
+        assertThatThrownBy(() -> modifier(commande, "confirmee_le = now()")).hasMessageContaining("CONFIRMEE → CONFIRMEE");
+    }
+
+    @Test
+    void doitRefuserDeSauterUnNumeroDAvenant() {
+        // Arrange
+        CommandeFournisseur commande = envoyee(new LocataireId(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> modifier(commande, "avenant = 2")).hasMessageContaining("avenant 0 → 2");
+    }
+
+    /** Écriture directe de la commande, hors du domaine : seuls les déclencheurs la gardent. */
+    private void modifier(CommandeFournisseur commande, String affectations) {
+        proprietaire().sql("UPDATE approvisionnement.commande SET " + affectations + " WHERE locataire_id = :t AND id = :c")
+                .param("t", commande.locataire().valeur()).param("c", commande.id().valeur()).update();
+    }
+
     private String statutDe(CommandeFournisseur commande) {
         return lecture.commande(commande.locataire(), commande.id()).orElseThrow().commande().bilan().statut();
     }

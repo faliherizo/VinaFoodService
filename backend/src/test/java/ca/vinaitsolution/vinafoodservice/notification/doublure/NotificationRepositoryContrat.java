@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationR
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.ReferenceAvis;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +71,21 @@ public interface NotificationRepositoryContrat {
             assertThat(vue.type()).isEqualTo("ALERTE_PORTEUR");
         });
         assertThat(lecture().lister(new LocataireId(UUID.randomUUID()), new Pagination(1, 10)).total()).isZero();
+    }
+
+    @Test
+    default void doitGarderLaReferenceDeLObjetAnnonce() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ReferenceAvis bon = new ReferenceAvis(UUID.randomUUID(), 3);
+        notifications().ajouter(NotificationFabrique.preparee(locataire, "fournisseur@exemple.ca", MAINTENANT).referencee(Optional.of(bon)));
+        notifications().ajouter(NotificationFabrique.preparee(locataire, "autre@exemple.ca", MAINTENANT.plusSeconds(60)));
+
+        // Act
+        List<Notification> enAttente = notifications().enAttente(locataire, 10);
+
+        // Assert
+        assertThat(enAttente).extracting(Notification::reference).containsExactly(Optional.of(bon), Optional.empty());
     }
 
     @Test

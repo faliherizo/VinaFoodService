@@ -12,7 +12,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Avenan
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CanalEnvoi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ChangementAvenant;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Confirmation;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeAvenant;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EchecsEnvoi;
@@ -212,7 +212,7 @@ class CycleCommandeDomaineTest {
     void doitRefuserUnCentiemeAvenant() {
         // Arrange
         CommandeFournisseur commande = avecCycle(EtatCommandeFournisseur.ENVOYEE,
-                new CycleCommande(Avenant.NUMERO_MAX, Optional.empty(), Optional.empty(), EchecsEnvoi.AUCUN));
+                new CycleCommandeFournisseur(Avenant.NUMERO_MAX, Optional.empty(), Optional.empty(), EchecsEnvoi.AUCUN));
 
         // Act & Assert
         assertThatExceptionOfType(AvenantsTropNombreux.class)
@@ -361,7 +361,7 @@ class CycleCommandeDomaineTest {
         return commande;
     }
 
-    private CommandeFournisseur avecCycle(EtatCommandeFournisseur etat, CycleCommande cycle) {
+    private CommandeFournisseur avecCycle(EtatCommandeFournisseur etat, CycleCommandeFournisseur cycle) {
         CommandeFournisseur envoyee = envoyee();
         return new CommandeFournisseur(envoyee.id(), envoyee.locataire(), envoyee.entete(), new CommandeFournisseur.Contenu(
                 envoyee.preparation(), new CommandeFournisseur.Suivi(etat, envoyee.revision(), envoyee.suivi().validation(),

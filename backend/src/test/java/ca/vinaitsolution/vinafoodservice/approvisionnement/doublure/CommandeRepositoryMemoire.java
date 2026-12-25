@@ -12,10 +12,10 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Avenant;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Commentaire;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LigneCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsRecues;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.StatutCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Validation;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
@@ -112,10 +112,10 @@ public final class CommandeRepositoryMemoire implements CommandeRepository, Comm
 
     /** Statut dérivé, sans réception (le double ne connaît pas les réceptions : la dérivation complète est éprouvée sur PostgreSQL). */
     private static StatutCommandeFournisseur statut(CommandeFournisseur commande) {
-        return StatutCommandeFournisseur.de(commande.etat(), !commande.cycle().echecs().estVide(), LivraisonsCommande.AUCUNE);
+        return StatutCommandeFournisseur.de(commande.etat(), !commande.cycle().echecs().estVide(), LivraisonsRecues.AUCUNE);
     }
 
-    private static CommandeDetailVue.Cycle cycle(CycleCommande cycle) {
+    private static CommandeDetailVue.Cycle cycle(CycleCommandeFournisseur cycle) {
         return new CommandeDetailVue.Cycle(cycle.avenant(),
                 cycle.confirmation().map(faite -> new CommandeDetailVue.Confirmation(faite.origine().name(), acte(faite.acte()))),
                 cycle.annulation().map(faite -> new CommandeDetailVue.Annulation(faite.motif().valeur(), acte(faite.acte()))),

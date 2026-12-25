@@ -1664,7 +1664,8 @@
         "etat": {
           "EN_ATTENTE": "Pending",
           "ENVOYE": "Sent",
-          "ABANDONNE": "Abandoned"
+          "ABANDONNE": "Abandoned",
+          "RETIRE": "Withdrawn (order superseded or cancelled)"
         },
         "colonne": {
           "commande": "Order",

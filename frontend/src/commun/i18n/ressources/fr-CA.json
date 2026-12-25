@@ -1664,7 +1664,8 @@
         "etat": {
           "EN_ATTENTE": "En attente",
           "ENVOYE": "Envoyé",
-          "ABANDONNE": "Abandonné"
+          "ABANDONNE": "Abandonné",
+          "RETIRE": "Retiré (bon remplacé ou commande annulée)"
         },
         "colonne": {
           "commande": "Commande",

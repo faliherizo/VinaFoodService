@@ -13,13 +13,13 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Comman
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Conditionnement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Confirmation;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EchecsEnvoi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LigneCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsRecues;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifAnnulation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.OrigineConfirmation;
@@ -89,12 +89,12 @@ public final class ApprovisionnementPersistanceMappeur {
     }
 
     /** Avenant courant, confirmation, annulation et échecs d'envoi lus de la ligne de la commande (VF-92). */
-    static CycleCommande cycle(CommandeJpa ligne) {
+    static CycleCommandeFournisseur cycle(CommandeJpa ligne) {
         Optional<Confirmation> confirmation = acte(ligne.confirmeePar(), ligne.confirmeeLe())
                 .map(acte -> new Confirmation(OrigineConfirmation.valueOf(ligne.confirmationOrigine()), acte));
         Optional<Annulation> annulation = acte(ligne.annuleePar(), ligne.annuleeLe())
                 .map(acte -> new Annulation(new MotifAnnulation(ligne.motifAnnulation()), acte));
-        return new CycleCommande(ligne.avenant(), confirmation, annulation,
+        return new CycleCommandeFournisseur(ligne.avenant(), confirmation, annulation,
                 new EchecsEnvoi(Optional.ofNullable(ligne.echecCourrielLe()), Optional.ofNullable(ligne.echecApiLe())));
     }
 
@@ -118,7 +118,7 @@ public final class ApprovisionnementPersistanceMappeur {
     }
 
     /** Nombre de lignes, montant et réceptions attestées d'une commande lue. */
-    public record Bilan(int lignes, BigDecimal montant, LivraisonsCommande livraisons) {
+    public record Bilan(int lignes, BigDecimal montant, LivraisonsRecues livraisons) {
     }
 
     public static CommandeVue vue(CommandeJpa ligne, Bilan bilan) {
@@ -129,7 +129,7 @@ public final class ApprovisionnementPersistanceMappeur {
                 new CommandeVue.Bilan(ligne.etat(), bilan.montant(), bilan.lignes(), statut.name()));
     }
 
-    public static CommandeDetailVue detail(CommandeJpa ligne, List<LigneCommandeJpa> lignes, LivraisonsCommande livraisons) {
+    public static CommandeDetailVue detail(CommandeJpa ligne, List<LigneCommandeJpa> lignes, LivraisonsRecues livraisons) {
         List<LigneCommandeVue> vues = lignes.stream().map(ApprovisionnementPersistanceMappeur::ligneVue).toList();
         BigDecimal montant = vues.stream().map(vue -> vue.commandee().montant()).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
         CommandeDetailVue.Decision decision = new CommandeDetailVue.Decision(acteVue(ligne.decidePar(), ligne.decideLe()),
@@ -142,7 +142,7 @@ public final class ApprovisionnementPersistanceMappeur {
 
     /** Avenant courant, confirmation, annulation et échecs d'envoi, tels que lus (l'historique s'ajoute ensuite). */
     static CommandeDetailVue.Cycle cycleVue(CommandeJpa ligne) {
-        CycleCommande cycle = cycle(ligne);
+        CycleCommandeFournisseur cycle = cycle(ligne);
         List<CommandeDetailVue.EchecEnvoi> echecs = cycle.echecs().canaux().stream().sorted()
                 .map(canal -> new CommandeDetailVue.EchecEnvoi(canal.name(), cycle.echecs().de(canal).orElseThrow())).toList();
         return new CommandeDetailVue.Cycle(cycle.avenant(),

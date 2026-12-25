@@ -12,18 +12,20 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.S
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.AvenantRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.CommandeRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.publication.adaptateur.SortEnvoisCommandesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * Assemblage du cycle de vie des commandes (VF-92, ADR 0206) : confirmation, annulation, avenant, renvoi d'un bon en échec, et
  * consignation du sort des envois signalé par les modules qui les font.
  */
 @Configuration
-public class ConfigurationCycleCommande {
+public class ConfigurationCycleDeVieCommandes {
 
     @Bean
     ServicesCycle servicesCycleCommande(Horloge horloge, GenerateurIdentifiant generateur, UniteDeTravail unite, ServicesCycle.Diffusion diffusion) {
@@ -54,6 +56,12 @@ public class ConfigurationCycleCommande {
     @Bean
     RenvoyerBonGestionnaire renvoyerBonGestionnaire(AccesCommandes acces, ServicesCycle services) {
         return new RenvoyerBonGestionnaire(acces, services);
+    }
+
+    /** Port publié aux modules qui envoient les bons (notification), et sort des envois par API. */
+    @Bean
+    SortEnvoisCommandesAdaptateur sortEnvoisCommandes(ConsignerSortEnvoiGestionnaire consignation, PlatformTransactionManager transactions) {
+        return new SortEnvoisCommandesAdaptateur(consignation::traiter, transactions);
     }
 
     @Bean

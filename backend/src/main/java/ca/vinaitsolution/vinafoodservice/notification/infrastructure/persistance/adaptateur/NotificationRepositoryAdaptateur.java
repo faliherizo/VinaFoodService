@@ -84,7 +84,7 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
                 TypeNotification.valueOf(jpa.type()), new AdresseCourriel(jpa.destinataire()), jpa.preparee()),
                 new Notification.Suivi(StatutNotification.valueOf(suivi.statut()), suivi.tentatives(), Optional.ofNullable(suivi.motif()),
                         Optional.ofNullable(suivi.traitee())), Optional.ofNullable(jpa.langue()).flatMap(LangueCourriel::parEtiquette),
-                Optional.ofNullable(jpa.referenceId()));
+                jpa.reference());
     }
 
     private static NotificationVue vue(NotificationJpa jpa) {

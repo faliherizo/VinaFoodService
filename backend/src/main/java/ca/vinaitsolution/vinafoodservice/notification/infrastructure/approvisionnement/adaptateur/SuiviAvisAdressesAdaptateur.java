@@ -29,7 +29,7 @@ public class SuiviAvisAdressesAdaptateur implements SuiviAvisAdresses {
     @Override
     public void echec(LocataireId locataire, AvisEnEchecVue avis) {
         if (AVIS_DE_BON.contains(avis.type())) {
-            sorts.echec(locataire, new SortEnvoiVue(avis.reference(), SortEnvoiVue.COURRIEL, avis.le()));
+            sorts.echec(locataire, new SortEnvoiVue(avis.reference(), SortEnvoiVue.COURRIEL, avis.rang(), avis.le()));
         }
     }
 }

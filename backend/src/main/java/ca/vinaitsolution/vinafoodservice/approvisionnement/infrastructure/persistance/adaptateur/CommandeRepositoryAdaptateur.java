@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Annula
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Confirmation;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CycleCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LigneCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Validation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
@@ -124,7 +124,7 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
     }
 
     /** Avenant courant, confirmation, annulation et échecs d'envoi (VF-92). */
-    private static Query lierCycle(Query requete, CycleCommande cycle) {
+    private static Query lierCycle(Query requete, CycleCommandeFournisseur cycle) {
         Optional<Confirmation> confirmation = cycle.confirmation();
         Optional<Annulation> annulation = cycle.annulation();
         return requete.setParameter("avenant", cycle.avenant())

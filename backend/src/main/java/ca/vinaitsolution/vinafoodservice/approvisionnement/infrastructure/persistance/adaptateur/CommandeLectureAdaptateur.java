@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Comm
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.CommandeDetailVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.CommandeVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsCommande;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LivraisonsRecues;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.StatutCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
@@ -98,7 +98,9 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
      */
     static String clauseStatut(StatutCommandeFournisseur statut) {
         return switch (statut) {
-            case BROUILLON, A_VALIDER, ANNULEE -> " and c.etat = '" + statut.name() + "'";
+            case BROUILLON -> " and c.etat = 'BROUILLON'";
+            case A_VALIDER -> " and c.etat = 'A_VALIDER'";
+            case ANNULEE -> " and c.etat = 'ANNULEE'";
             case RECUE -> EMISE + " and " + SOLDEE;
             case RECUE_PARTIELLEMENT -> EMISE + " and " + PARTIELLE + " and not " + SOLDEE;
             case CONFIRMEE -> " and c.etat = 'CONFIRMEE' and not " + ATTESTEE + ")";
@@ -119,25 +121,25 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
         List<CommandeJpa> page = requete.lier(entites.createQuery("select c " + requete.jpql() + ORDRE,
                 CommandeJpa.class)).setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         Map<UUID, Object[]> bilans = bilans(locataire, page);
-        Map<UUID, LivraisonsCommande> livraisons = livraisons(locataire, page.stream().map(CommandeJpa::id).toList());
+        Map<UUID, LivraisonsRecues> livraisons = livraisons(locataire, page.stream().map(CommandeJpa::id).toList());
         return new Page<>(page.stream().map(ligne -> vue(ligne, bilans.getOrDefault(ligne.id(), SANS_LIGNE),
-                livraisons.getOrDefault(ligne.id(), LivraisonsCommande.AUCUNE))).toList(), pagination.page(), pagination.taille(), total);
+                livraisons.getOrDefault(ligne.id(), LivraisonsRecues.AUCUNE))).toList(), pagination.page(), pagination.taille(), total);
     }
 
-    private static CommandeVue vue(CommandeJpa ligne, Object[] bilan, LivraisonsCommande livraisons) {
+    private static CommandeVue vue(CommandeJpa ligne, Object[] bilan, LivraisonsRecues livraisons) {
         return ApprovisionnementPersistanceMappeur.vue(ligne, new ApprovisionnementPersistanceMappeur.Bilan(((Number) bilan[1]).intValue(),
                 ((BigDecimal) bilan[2]).setScale(2), livraisons));
     }
 
     /** Réceptions attestées des commandes données (VF-91, VF-92) : reçue, partielle ; absentes sans réception attestée. */
-    private Map<UUID, LivraisonsCommande> livraisons(LocataireId locataire, List<UUID> commandes) {
-        Map<UUID, LivraisonsCommande> livraisons = new HashMap<>();
+    private Map<UUID, LivraisonsRecues> livraisons(LocataireId locataire, List<UUID> commandes) {
+        Map<UUID, LivraisonsRecues> livraisons = new HashMap<>();
         if (commandes.isEmpty()) {
             return livraisons;
         }
         for (Object[] colonnes : entites.createQuery(LIVRAISONS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commandes", commandes).getResultList()) {
-            livraisons.put((UUID) colonnes[0], new LivraisonsCommande(((Number) colonnes[1]).intValue() > 0,
+            livraisons.put((UUID) colonnes[0], new LivraisonsRecues(((Number) colonnes[1]).intValue() > 0,
                     ((Number) colonnes[2]).intValue() > 0));
         }
         return livraisons;
@@ -200,7 +202,7 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
             List<LigneCommandeJpa> contenu = lignes.findByLocataireIdAndCommandeIdOrderByDenreeNomAscDenreeIdAsc(locataire.valeur(),
                     commande.valeur());
             CommandeDetailVue detail = ApprovisionnementPersistanceMappeur.detail(ligne, contenu,
-                    livraisons(locataire, List.of(ligne.id())).getOrDefault(ligne.id(), LivraisonsCommande.AUCUNE));
+                    livraisons(locataire, List.of(ligne.id())).getOrDefault(ligne.id(), LivraisonsRecues.AUCUNE));
             return detail.avecHistorique(avenants(locataire, ligne.id(), contenu));
         });
     }
