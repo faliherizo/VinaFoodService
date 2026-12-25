@@ -5409,7 +5409,7 @@
                 }
               }
             },
-            "description" : "Réponse manquante ou refus sans motif"
+            "description" : "Réponse manquante, refus sans motif ou montant accepté invalide"
           },
           "403" : {
             "content" : {
@@ -31546,6 +31546,9 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "montantAccepte" : {
+            "type" : "number"
+          },
           "motifRefus" : {
             "type" : "string"
           },
@@ -31559,6 +31562,9 @@
         "properties" : {
           "acceptee" : {
             "type" : "boolean"
+          },
+          "montantAccepte" : {
+            "type" : "number"
           },
           "motif" : {
             "type" : "string"
