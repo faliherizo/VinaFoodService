@@ -21883,6 +21883,10 @@
           "repasExclus" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "tranches" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
