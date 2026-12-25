@@ -78,8 +78,8 @@ public class ValidationCycleController {
                                           @RequestBody RetourDemande demande) {
         return decider(id, siCorrespond, DeciderCycleCommande.Decision.retour(Optional.ofNullable(demande.commentaire()),
                 Optional.ofNullable(demande.commentaires()).orElse(List.of()).stream()
-                        .map(cellule -> cellule == null ? new DeciderCycleCommande.CelluleSaisie(null, null, null)
-                                : new DeciderCycleCommande.CelluleSaisie(cellule.jour(), cellule.typeRepasId(), cellule.commentaire()))
+                        // Un élément nul est écarté à la lecture du corps (ConfigurationCommune.elementsNulsIgnores).
+                        .map(cellule -> new DeciderCycleCommande.CelluleSaisie(cellule.jour(), cellule.typeRepasId(), cellule.commentaire()))
                         .toList()));
     }
 

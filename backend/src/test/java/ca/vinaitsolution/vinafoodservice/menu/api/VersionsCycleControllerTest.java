@@ -187,6 +187,19 @@ class VersionsCycleControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitEcarterUneCelluleNulleEtExigerAlorsLeCommentaireGeneral() throws Exception {
+        // Arrange
+        String cycle = cycleSoumis();
+
+        // Act
+        ResultActions reponse = envoyer(post(CYCLES + "/" + cycle + "/retour").header(SI_CORRESPOND, "\"2\""), validatrice,
+                "{\"commentaires\": [null]}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("commentaire"));
+    }
+
+    @Test
     void doitExigerUnCommentaireAuRetour() throws Exception {
         // Arrange
         String cycle = cycleSoumis();

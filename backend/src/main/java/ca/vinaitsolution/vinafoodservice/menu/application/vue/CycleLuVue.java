@@ -15,9 +15,4 @@ public record CycleLuVue(CycleDetailVue detail, Map<UUID, MetsVue> mets, Map<Str
         mets = Map.copyOf(mets);
         noms = Map.copyOf(noms);
     }
-
-    /** Cycle lu sans nom de personne résolu. */
-    public CycleLuVue(CycleDetailVue detail, Map<UUID, MetsVue> mets) {
-        this(detail, mets, Map.of());
-    }
 }

@@ -64,11 +64,6 @@ public class RepasCycleJpa {
     protected RepasCycleJpa() {
     }
 
-    /** Repas dont les mets sont servis selon les variantes données (VF-89), sans mets recommandé. */
-    public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes) {
-        this(cle, choix, variantes, List.of());
-    }
-
     /** Repas dont les mets sont servis selon les variantes données, et ceux qu'une recommandation acceptée y a placés (VF-90). */
     public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes, List<UUID> recommandes) {
         this.locataireId = cle.locataireId();

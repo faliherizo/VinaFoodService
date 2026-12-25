@@ -78,6 +78,20 @@ class ConfigurationCompositionTest {
     }
 
     @Test
+    void doitRestreindreUneRegleAUnTypeDeSiteEnVigueur() {
+        // Arrange
+        UUID camp = bottin.reference(ReferencesMenu.Usage.TYPES_SITE, "CAMP", true);
+        DefinirRegleCommande.Saisie saisie = new DefinirRegleCommande.Saisie("non-redondance", familles(Set.of(volaille)), "BLOQUANTE", true,
+                Optional.of(camp));
+
+        // Act
+        definition.traiter(regle(Optional.empty(), saisie));
+
+        // Assert
+        assertThat(regles.regles(locataire)).singleElement().extracting(RegleVue::typeSiteId).isEqualTo(Optional.of(camp));
+    }
+
+    @Test
     void doitIgnorerLesParametresQueLaStrategieNAdmetPas() {
         // Arrange
         DefinirRegleCommande.Parametres saisis = new DefinirRegleCommande.Parametres(Set.of(volaille), List.of(), Optional.of(5), Set.of(),

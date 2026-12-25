@@ -18,9 +18,4 @@ public record RapportControleVue(LocalDate date, RapportControle rapport, Option
         Objects.requireNonNull(rapport, "rapport");
         Objects.requireNonNull(reglesFigeesLe, "reglesFigeesLe");
     }
-
-    /** Contrôle par les règles actives. */
-    public RapportControleVue(LocalDate date, RapportControle rapport) {
-        this(date, rapport, Optional.empty());
-    }
 }
