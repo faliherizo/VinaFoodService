@@ -70,6 +70,10 @@ public class ModificationMenuJpa {
     @Column(name = "variantes_apres_denrees", nullable = false)
     private List<UUID> variantesApresDenrees;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "recommandes_ecartes", nullable = false)
+    private List<UUID> recommandesEcartes;
+
     private String motif;
 
     @Column(nullable = false)
@@ -82,8 +86,9 @@ public class ModificationMenuJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
-    /** Choix avant et après, motif, auteur et instant. */
-    public record Changement(List<UUID> avant, List<UUID> apres, Optional<String> motif, String auteur, Instant le) {
+    /** Choix avant et après, mets recommandés écartés (VF-90), motif, auteur et instant. */
+    public record Changement(List<UUID> avant, List<UUID> apres, List<UUID> recommandesEcartes, Optional<String> motif, String auteur,
+                             Instant le) {
     }
 
     /** Variantes servies avant et après (VF-89). */
@@ -104,6 +109,7 @@ public class ModificationMenuJpa {
         this.typeRepasId = repas.typeRepasId();
         this.avant = List.copyOf(changement.avant());
         this.apres = List.copyOf(changement.apres());
+        this.recommandesEcartes = List.copyOf(changement.recommandesEcartes());
         this.variantesAvantRecettes = variantes.avant().recettes();
         this.variantesAvantRangs = variantes.avant().rangs();
         this.variantesAvantDenrees = variantes.avant().denrees();
@@ -124,7 +130,7 @@ public class ModificationMenuJpa {
     }
 
     public Changement changement() {
-        return new Changement(avant, apres, Optional.ofNullable(motif), auteur, le);
+        return new Changement(avant, apres, recommandesEcartes, Optional.ofNullable(motif), auteur, le);
     }
 
     public Variantes variantes() {

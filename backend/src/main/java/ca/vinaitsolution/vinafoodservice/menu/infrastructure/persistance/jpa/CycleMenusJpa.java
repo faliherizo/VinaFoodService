@@ -41,6 +41,18 @@ public class CycleMenusJpa {
     @Column(nullable = false, updatable = false)
     private LocalDate debut;
 
+    @Column(name = "numero_version", nullable = false, updatable = false)
+    private int numeroVersion;
+
+    @Column(name = "precedente_id", updatable = false)
+    private UUID precedenteId;
+
+    @Column(name = "version_creee_par", updatable = false)
+    private String versionCreeePar;
+
+    @Column(name = "version_creee_le", updatable = false)
+    private Instant versionCreeeLe;
+
     // État, version et validation ne s'écrivent que par la mise à jour conditionnelle sur la version lue (ADR 0120) : le merge
     // des journées d'exception ne doit jamais écraser une version plus récente.
     @Column(nullable = false, updatable = false)
@@ -70,6 +82,9 @@ public class CycleMenusJpa {
     @Column(name = "commentaire_retour", updatable = false)
     private String commentaireRetour;
 
+    @Column(name = "regles_figees_le", updatable = false)
+    private Instant reglesFigeesLe;
+
     @ElementCollection
     @CollectionTable(schema = "menu", name = "journee_exception", joinColumns = @JoinColumn(name = "cycle_id"))
     private Set<JourneeExceptionJpa> exceptions = new HashSet<>();
@@ -81,13 +96,20 @@ public class CycleMenusJpa {
     public record Identite(UUID id, UUID locataireId, UUID siteId) {
     }
 
-    /** Nom, durée, premier jour et état. */
-    public record Description(String nom, int dureeJours, LocalDate debut, String etat) {
+    /** Nom, durée, premier jour, état et place dans la suite des versions (VF-90). */
+    public record Description(String nom, int dureeJours, LocalDate debut, String etat, Lignee lignee) {
     }
 
-    /** Version, dernière modification et validation ; les absents sont {@code null} en base. */
+    /** Numéro de version ; pour une nouvelle version, la précédente et sa création (VF-90). */
+    public record Lignee(int numero, Optional<UUID> precedente, Optional<Evenement> creation) {
+    }
+
+    /**
+     * Version, dernière modification et validation (commentaire général d'un retour, instant des règles figées à l'approbation,
+     * VF-90) ; les absents sont {@code null} en base.
+     */
     public record Suivi(long version, Optional<Evenement> modification, Optional<Evenement> soumission, Optional<Evenement> decision,
-                        Optional<String> commentaireRetour) {
+                        Optional<String> commentaireRetour, Optional<Instant> reglesFigeesLe) {
     }
 
     /** Auteur et instant d'un événement du cycle. */
@@ -102,6 +124,10 @@ public class CycleMenusJpa {
         this.dureeJours = description.dureeJours();
         this.debut = description.debut();
         this.etat = description.etat();
+        this.numeroVersion = description.lignee().numero();
+        this.precedenteId = description.lignee().precedente().orElse(null);
+        this.versionCreeePar = description.lignee().creation().map(Evenement::par).orElse(null);
+        this.versionCreeeLe = description.lignee().creation().map(Evenement::le).orElse(null);
         this.version = suivi.version();
         this.modifiePar = suivi.modification().map(Evenement::par).orElse(null);
         this.modifieLe = suivi.modification().map(Evenement::le).orElse(null);
@@ -110,12 +136,17 @@ public class CycleMenusJpa {
         this.decidePar = suivi.decision().map(Evenement::par).orElse(null);
         this.decideLe = suivi.decision().map(Evenement::le).orElse(null);
         this.commentaireRetour = suivi.commentaireRetour().orElse(null);
+        this.reglesFigeesLe = suivi.reglesFigeesLe().orElse(null);
         this.exceptions = new HashSet<>(exceptions);
     }
 
     public Suivi suivi() {
         return new Suivi(version, evenement(modifiePar, modifieLe), evenement(soumisPar, soumisLe), evenement(decidePar, decideLe),
-                Optional.ofNullable(commentaireRetour));
+                Optional.ofNullable(commentaireRetour), Optional.ofNullable(reglesFigeesLe));
+    }
+
+    public Lignee lignee() {
+        return new Lignee(numeroVersion, Optional.ofNullable(precedenteId), evenement(versionCreeePar, versionCreeeLe));
     }
 
     private static Optional<Evenement> evenement(String par, Instant le) {

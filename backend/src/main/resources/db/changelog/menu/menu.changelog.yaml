@@ -15,6 +15,9 @@ databaseChangeLog:
       file: schema-005-variantes-cout.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-006-versions-regles-figees.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

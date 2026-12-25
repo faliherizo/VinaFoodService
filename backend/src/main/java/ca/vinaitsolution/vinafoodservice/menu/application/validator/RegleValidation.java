@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeSiteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 
 import java.util.Arrays;
@@ -29,7 +30,8 @@ import java.util.stream.Stream;
 
 /**
  * Valide une règle saisie et la rend en définition du domaine (VF-08, CA-5) : stratégie offerte par le logiciel, sévérité, paramètres
- * exigés par la stratégie et références en vigueur du tenant ; toutes les erreurs sont rendues ensemble, par champ.
+ * exigés par la stratégie, références en vigueur du tenant et portée (un type de site en vigueur du tenant, VF-90) ; toutes les
+ * erreurs sont rendues ensemble, par champ.
  */
 public final class RegleValidation {
 
@@ -60,9 +62,13 @@ public final class RegleValidation {
         parametres.ifPresent(retenus -> verifierReferences(locataire, retenus, erreurs));
         politique.ifPresent(choisie -> parametres.ifPresent(retenus -> registre.erreurs(choisie, retenus)
                 .forEach(erreur -> erreurs.ajouter(erreur.champ(), erreur.code()))));
+        Optional<TypeSiteId> portee = saisie.typeSiteId().map(TypeSiteId::new);
+        if (portee.isPresent() && !references.enVigueur(locataire, ReferencesMenu.Usage.TYPES_SITE).contains(portee.get().valeur())) {
+            erreurs.ajouter("typeSiteId", REFERENCE_INCONNUE);
+        }
         erreurs.verifier();
         return new RegleComposition.Definition(politique.orElseThrow().code(), parametres.orElseThrow(), severite.orElseThrow(),
-                saisie.estActive());
+                saisie.estActive(), portee);
     }
 
     private static Optional<PolitiqueComposition> inconnue(ErreursValidation erreurs) {

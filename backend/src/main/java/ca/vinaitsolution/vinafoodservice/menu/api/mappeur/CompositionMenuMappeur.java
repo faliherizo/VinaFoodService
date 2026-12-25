@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.menu.api.dto.ValidationReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.VarianteServieDemande;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.ComposerRepasCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.HistoriqueCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsClasseVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
@@ -51,7 +52,8 @@ public final class CompositionMenuMappeur {
     public static RepasReponse repas(CycleDetailVue.RepasVue vue, Map<UUID, MetsVue> actifs) {
         return new RepasReponse(vue.jour(), vue.typeRepasId(), vue.choix().stream().map(id -> Optional.ofNullable(actifs.get(id))
                 .map(mets -> new MetsServiReponse(id, mets.nom(), mets.typePlatId(), true))
-                .orElseGet(() -> new MetsServiReponse(id, null, null, false))).toList(), CoutMenuMappeur.variantes(vue.variantes()));
+                .orElseGet(() -> new MetsServiReponse(id, null, null, false))).toList(), CoutMenuMappeur.variantes(vue.variantes()),
+                vue.choix().stream().filter(vue.recommandes()::contains).toList());
     }
 
     /** Variantes saisies d'un repas (VF-89) ; absentes : chaque mets selon sa composition prévue. Un élément nul reste nul pour être nommé. */
@@ -64,13 +66,19 @@ public final class CompositionMenuMappeur {
                 .toList();
     }
 
-    public static ValidationReponse validation(CycleDetailVue.ValidationVue vue) {
-        return new ValidationReponse(vue.soumisPar().orElse(null), vue.soumisLe().orElse(null), vue.decidePar().orElse(null),
-                vue.decideLe().orElse(null), vue.commentaire().orElse(null));
+    /** Validation du cycle ; chaque personne est nommée par son nom affiché quand l'annuaire la connaît (VF-90). */
+    public static ValidationReponse validation(CycleDetailVue.ValidationVue vue, List<CycleDetailVue.CommentaireCelluleVue> cellules,
+                                               Map<String, String> noms) {
+        return new ValidationReponse(vue.soumisPar().orElse(null), vue.soumisPar().map(noms::get).orElse(null),
+                vue.soumisLe().orElse(null), vue.decidePar().orElse(null), vue.decidePar().map(noms::get).orElse(null),
+                vue.decideLe().orElse(null), vue.commentaire().orElse(null), cellules.stream()
+                .map(cellule -> new ValidationReponse.CommentaireCelluleReponse(cellule.jour(), cellule.typeRepasId(),
+                        cellule.commentaire())).toList());
     }
 
     public static ReferencesMenuReponse references(ReferencesMenuVue vue) {
-        return new ReferencesMenuReponse(references(vue.typesRepas()), references(vue.familles()), references(vue.typesPlat()));
+        return new ReferencesMenuReponse(references(vue.typesRepas()), references(vue.familles()), references(vue.typesPlat()),
+                references(vue.typesSite()));
     }
 
     private static List<ReferenceMenuReponse> references(List<ReferenceMenuVue> vues) {
@@ -100,12 +108,12 @@ public final class CompositionMenuMappeur {
                         .toList(), parametres.seuil().orElse(null),
                 parametres.typesRepas().stream().map(TypeRepasId::valeur).sorted().toList(),
                 parametres.typesPlat().stream().map(TypePlatId::valeur).sorted().toList()),
-                vue.severite().name(), vue.estActive(), vue.version());
+                vue.severite().name(), vue.estActive(), vue.version(), vue.typeSiteId().orElse(null));
     }
 
     public static ControlesReponse controles(RapportControleVue vue) {
         return new ControlesReponse(vue.date(), vue.rapport().estBloquant(),
-                vue.rapport().resultats().stream().map(CompositionMenuMappeur::resultat).toList());
+                vue.rapport().resultats().stream().map(CompositionMenuMappeur::resultat).toList(), vue.reglesFigeesLe().orElse(null));
     }
 
     private static ControlesReponse.Regle resultat(ResultatRegle resultat) {
@@ -124,10 +132,14 @@ public final class CompositionMenuMappeur {
         return facteurs.stream().map(facteur -> new ControlesReponse.FacteurViolation(facteur.code(), facteur.valeur())).toList();
     }
 
-    public static PageReponse<ModificationMenuReponse> modifications(Page<ModificationMenuVue> page) {
+    /** Page de l'historique ; chaque auteur est nommé par son nom affiché quand l'annuaire le connaît (VF-90). */
+    public static PageReponse<ModificationMenuReponse> modifications(HistoriqueCycleVue historique) {
+        Page<ModificationMenuVue> page = historique.page();
         return new PageReponse<>(page.elements().stream().map(vue -> new ModificationMenuReponse(vue.jour(), vue.typeRepasId(),
                 vue.choix().avant(), vue.choix().apres(), CoutMenuMappeur.variantes(vue.choix().variantesAvant()),
-                CoutMenuMappeur.variantes(vue.choix().variantesApres()), vue.motif().orElse(null), vue.auteur(), vue.le())).toList(), page.page(),
-                page.taille(), page.total(), page.totalPages());
+                CoutMenuMappeur.variantes(vue.choix().variantesApres()),
+                vue.choix().avant().stream().filter(vue.choix().recommandesEcartes()::contains).toList(), vue.motif().orElse(null),
+                vue.auteur(), historique.noms().get(vue.auteur()), vue.le())).toList(), page.page(), page.taille(), page.total(),
+                page.totalPages());
     }
 }

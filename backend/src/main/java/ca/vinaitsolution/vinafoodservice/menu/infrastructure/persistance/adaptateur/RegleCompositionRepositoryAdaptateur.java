@@ -12,25 +12,20 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Accord;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleFigee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeSiteId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RegleCompositionDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RegleCompositionJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.ReglePersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * Règles de composition (ADR 0119) : insertion à la création, mise à jour conditionnelle sur la version lue (ADR 0040) ; 0 ligne
@@ -86,10 +81,10 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
 
     @Override
     @Transactional(readOnly = true)
-    public List<RegleAppliquee> actives(LocataireId locataire) {
+    public List<RegleFigee> enVigueur(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndEstActiveTrue(locataire.valeur()).stream().map(RegleCompositionRepositoryAdaptateur::regle)
-                .map(RegleComposition::appliquee).toList();
+                .map(RegleComposition::figee).toList();
     }
 
     @Override
@@ -98,38 +93,27 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
         portee.appliquer(locataire);
         return depot.findByLocataireIdOrderByStrategieAscIdAsc(locataire.valeur()).stream().map(RegleCompositionRepositoryAdaptateur::regle)
                 .map(regle -> new RegleVue(regle.id().valeur(), regle.definition().strategie().valeur(), regle.definition().parametres(),
-                        regle.definition().severite(), regle.definition().estActive(), regle.revision().version().numero()))
+                        regle.definition().severite(), regle.definition().estActive(), regle.revision().version().numero(),
+                        regle.definition().portee().map(TypeSiteId::valeur)))
                 .toList();
     }
 
     private static RegleCompositionJpa enregistrement(RegleComposition regle) {
         RegleComposition.Definition definition = regle.definition();
-        ParametresRegle parametres = definition.parametres();
         Revision revision = regle.revision();
         return new RegleCompositionJpa(new RegleCompositionJpa.Cle(regle.locataire().valeur(), regle.id().valeur()),
                 new RegleCompositionJpa.Definition(definition.strategie().valeur(), definition.severite().name(), definition.estActive(),
-                        new RegleCompositionJpa.Revision(revision.version().numero(), revision.auteur().map(Acteur::sujet).orElseThrow(),
-                                revision.le())),
-                new RegleCompositionJpa.Parametres(parametres.familles().stream().map(FamilleId::valeur).sorted().toList(),
-                        parametres.accords().stream().map(accord -> accord.premiere().valeur()).toList(),
-                        parametres.accords().stream().map(accord -> accord.seconde().valeur()).toList(), parametres.seuil(),
-                        parametres.typesRepas().stream().map(TypeRepasId::valeur).sorted().toList(),
-                        parametres.typesPlat().stream().map(TypePlatId::valeur).sorted().toList()));
+                        definition.portee().map(TypeSiteId::valeur), new RegleCompositionJpa.Revision(revision.version().numero(),
+                        revision.auteur().map(Acteur::sujet).orElseThrow(), revision.le())),
+                ReglePersistanceMappeur.colonnes(definition.parametres()));
     }
 
     static RegleComposition regle(RegleCompositionJpa ligne) {
         RegleCompositionJpa.Definition definition = ligne.definition();
-        RegleCompositionJpa.Parametres parametres = ligne.parametres();
-        List<Accord> accords = IntStream.range(0, parametres.accordsPremiere().size())
-                .mapToObj(rang -> new Accord(new FamilleId(parametres.accordsPremiere().get(rang)),
-                        new FamilleId(parametres.accordsSeconde().get(rang)))).toList();
-        ParametresRegle domaine = new ParametresRegle(parametres.familles().stream().map(FamilleId::new).collect(Collectors.toSet()),
-                accords, parametres.seuil(), parametres.typesRepas().stream().map(TypeRepasId::new).collect(Collectors.toSet()),
-                parametres.typesPlat().stream().map(TypePlatId::new).collect(Collectors.toSet()));
         RegleCompositionJpa.Revision revision = definition.revision();
         return new RegleComposition(new RegleId(ligne.id()), new LocataireId(ligne.locataireId()),
-                new RegleComposition.Definition(new CodeStrategie(definition.strategie()), domaine, Severite.valueOf(definition.severite()),
-                        definition.estActive()),
+                new RegleComposition.Definition(new CodeStrategie(definition.strategie()), ReglePersistanceMappeur.parametres(ligne.parametres()),
+                        Severite.valueOf(definition.severite()), definition.estActive(), definition.typeSiteId().map(TypeSiteId::new)),
                 new Revision(new VersionAgregat(revision.version()), Optional.of(new Acteur(revision.modifiePar())), revision.modifieLe()));
     }
 }

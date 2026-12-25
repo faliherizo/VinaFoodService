@@ -18,11 +18,12 @@ public interface ReferencesMenu {
     String ROLE_TYPES_REPAS = "menu.types-repas";
     String ROLE_FAMILLES = "menu.familles-aliments";
 
-    /** Types de repas et familles d'aliments (rôles du menu) ; types de plat du bottin. */
+    /** Types de repas et familles d'aliments (rôles du menu) ; types de plat du bottin ; types de site de la structure (VF-90). */
     enum Usage {
         TYPES_REPAS,
         FAMILLES,
-        TYPES_PLAT
+        TYPES_PLAT,
+        TYPES_SITE
     }
 
     @ReferentielBorne

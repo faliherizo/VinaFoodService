@@ -14,8 +14,8 @@ import java.util.UUID;
 
 /**
  * Entité JPA de {@code menu.repas_cycle} (ADR 0009) : choix ordonnés d'un repas d'un jour du cycle et variantes servies de ses mets
- * (VF-89). Une ligne remplacée est
- * supprimée puis insérée ; un repas sans choix n'a pas de ligne.
+ * (VF-89), et mets placés par une recommandation acceptée (VF-90). Une ligne remplacée est supprimée puis insérée ; un repas sans
+ * choix n'a pas de ligne.
  */
 @Entity
 @Table(schema = "menu", name = "repas_cycle")
@@ -53,6 +53,10 @@ public class RepasCycleJpa {
     @Column(name = "variante_denrees", nullable = false, updatable = false)
     private List<UUID> varianteDenrees;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false, updatable = false)
+    private List<UUID> recommandes;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID cycleId, int jour, UUID typeRepasId) implements Serializable {
     }
@@ -60,8 +64,13 @@ public class RepasCycleJpa {
     protected RepasCycleJpa() {
     }
 
-    /** Repas dont les mets sont servis selon les variantes données (VF-89). */
+    /** Repas dont les mets sont servis selon les variantes données (VF-89), sans mets recommandé. */
     public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes) {
+        this(cle, choix, variantes, List.of());
+    }
+
+    /** Repas dont les mets sont servis selon les variantes données, et ceux qu'une recommandation acceptée y a placés (VF-90). */
+    public RepasCycleJpa(Cle cle, List<UUID> choix, VariantesColonnesJpa variantes, List<UUID> recommandes) {
         this.locataireId = cle.locataireId();
         this.cycleId = cle.cycleId();
         this.jour = cle.jour();
@@ -70,6 +79,7 @@ public class RepasCycleJpa {
         this.varianteRecettes = variantes.recettes();
         this.varianteRangs = variantes.rangs();
         this.varianteDenrees = variantes.denrees();
+        this.recommandes = List.copyOf(recommandes);
     }
 
     public int jour() {
@@ -82,6 +92,10 @@ public class RepasCycleJpa {
 
     public List<UUID> choix() {
         return List.copyOf(choix);
+    }
+
+    public List<UUID> recommandes() {
+        return List.copyOf(recommandes);
     }
 
     public VariantesColonnesJpa variantes() {

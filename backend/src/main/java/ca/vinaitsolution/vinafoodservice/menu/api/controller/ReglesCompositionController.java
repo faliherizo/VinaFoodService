@@ -96,7 +96,8 @@ public class ReglesCompositionController {
                 new HashSet<>(liste(parametres.familles())),
                 liste(parametres.accords()).stream().map(ReglesCompositionController::accord).toList(),
                 Optional.ofNullable(parametres.seuil()), new HashSet<>(liste(parametres.typesRepas())),
-                new HashSet<>(liste(parametres.typesPlat()))), demande.severite(), demande.estActive());
+                new HashSet<>(liste(parametres.typesPlat()))), demande.severite(), demande.estActive(),
+                Optional.ofNullable(demande.typeSiteId()));
     }
 
     /**

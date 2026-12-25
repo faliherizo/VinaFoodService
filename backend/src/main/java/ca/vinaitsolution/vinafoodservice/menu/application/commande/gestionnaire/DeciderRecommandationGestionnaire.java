@@ -30,7 +30,8 @@ import java.util.Objects;
 /**
  * Décision sur une proposition (VF-19 ; EF-26, EF-48, EF-49 ; ADR 0104, 0143), sur la version lue du cycle : la proposition est
  * recalculée et doit être encore proposée (sinon 409, périmée). Acceptée et non datée, elle remplace les choix du repas par la
- * commande existante du cycle (brouillon ou retourné seulement, tracée, EF-27) ; un réemploi daté ou un refus n'écrit que la décision.
+ * commande existante du cycle (brouillon ou retourné seulement, tracée, EF-27) et le mets proposé devient « recommandé » : s'en écarter
+ * ensuite exige un motif (VF-90) ; un réemploi daté ou un refus n'écrit que la décision.
  * Le cycle et la décision s'enregistrent ensemble.
  */
 public class DeciderRecommandationGestionnaire {
@@ -85,8 +86,9 @@ public class DeciderRecommandationGestionnaire {
         DecisionRecommandation decision = new DecisionRecommandation(new DecisionRecommandationId(services.generateur().nouveau()),
                 commande.locataire(), commande.cycle(), proposition, noms, verdict, commande.versionLue().numero());
         if (decision.modifieLeCycle()) {
-            cycle.composer(proposition.repas().repas(), proposition.appliquer(cycle.menus().choix(proposition.repas().repas())),
-                    verdict.motif(), new Modification(commande.versionLue(), commande.auteur(), verdict.acte().le()));
+            cycle.accepter(proposition.repas().repas(), proposition.appliquer(cycle.menus().choix(proposition.repas().repas())),
+                    CycleMenus.Remplacement.recommandation(proposition.propose(), verdict.motif()),
+                    new Modification(commande.versionLue(), commande.auteur(), verdict.acte().le()));
             acces.cycles().enregistrer(cycle, commande.versionLue());
         }
         long version = cycle.revision().version().numero();
