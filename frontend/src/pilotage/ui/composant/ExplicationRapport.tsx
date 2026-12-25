@@ -22,7 +22,10 @@ function reference(type: TypeRapport, explication: Explication, formats: Formats
     : formats.t(`pilotage.explication.${cles[1]}`, { a, b: formats.date(explication.dateReferenceB) });
 }
 
-/** Ce qui n'a pu être chiffré, valorisé ou mesuré : mets sans coût, pertes non valorisées, jours estimés, repas écartés. */
+/**
+ * Ce qui n'a pu être chiffré, valorisé ou mesuré : mets sans coût, pertes non valorisées, jours estimés, repas écartés ; tranches de
+ * prestataire lues quand les faits sont attribués au prestataire de leur date (VF-98).
+ */
 function lacunes(rapport: RapportCouts, formats: FormatsRapport): readonly string[] {
   const { explication } = rapport;
   const cle = (nom: string, count: number) => formats.t(`pilotage.explication.${nom}`, { count });
@@ -31,6 +34,7 @@ function lacunes(rapport: RapportCouts, formats: FormatsRapport): readonly strin
     rapport.rapport === "PERTES" ? cle("pertesNonValorisees", explication.pertesNonValorisees) : null,
     explication.joursPresencesPrevues > 0 ? cle("joursPresencesPrevues", explication.joursPresencesPrevues) : null,
     explication.repasExclus > 0 ? cle("repasExclus", explication.repasExclus) : null,
+    explication.tranches > 0 ? cle("tranches", explication.tranches) : null,
   ].filter((ligne) => ligne !== null);
 }
 

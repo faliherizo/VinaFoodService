@@ -83,7 +83,7 @@ class RapportsPilotageTest {
         // Assert
         assertThat(references.organisationEntiere()).isFalse();
         assertThat(references.sites()).extracting(site -> site.id()).containsExactly(banc.camp);
-        assertThat(references.axes()).doesNotContain(AxeConsolidation.ORGANISATION).hasSize(6);
+        assertThat(references.axes()).doesNotContain(AxeConsolidation.ORGANISATION).hasSize(8);
     }
 
     @Test
@@ -270,7 +270,7 @@ class RapportsPilotageTest {
         banc.servir(banc.camp, OCTOBRE, poulet, "10");
         banc.servir(banc.cafeteria, OCTOBRE, pouding, "5");
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, OCTOBRE, Optional.empty(), pouding,
-                new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", BigDecimal.ONE, Optional.of(BigDecimal.ONE), false)));
+                new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", BigDecimal.ONE, Optional.of(BigDecimal.ONE), false), ProductionPilotageContrat.Perdu.COMMUN));
 
         // Act
         List<RapportCoutsVue> rapports = List.of(banc.rapport().traiter(requete("SERVI", "MENU", Optional.empty())),
@@ -290,9 +290,9 @@ class RapportsPilotageTest {
     void doitComparerLaValeurDesPertesSansAttribution() {
         // Arrange
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, OCTOBRE, Optional.of(banc.diner), pouding,
-                new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", new BigDecimal("4"), Optional.of(new BigDecimal("8")), false)));
+                new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", new BigDecimal("4"), Optional.of(new BigDecimal("8")), false), ProductionPilotageContrat.Perdu.COMMUN));
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, NOVEMBRE, Optional.empty(), poulet,
-                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false)));
+                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false), ProductionPilotageContrat.Perdu.COMMUN));
 
         // Act
         RapportCoutsVue rapport = banc.rapport().traiter(requete("PERTES", "RECETTE", Optional.of(NOVEMBRE)));
@@ -320,10 +320,11 @@ class RapportsPilotageTest {
             public List<PerteObjetVue> pertes(ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId locataire,
                                               CriteresFenetre fenetre) {
                 return Collections.nCopies(ProductionPilotage.FAITS_MAX + 1, new PerteObjetVue(UUID.randomUUID(), Optional.empty(),
-                        UUID.randomUUID(), "Perte", new PertesValorisees(Optional.empty(), BigDecimal.ZERO, false, 1)));
+                        UUID.randomUUID(), "Perte", new PertesValorisees(Optional.empty(), BigDecimal.ZERO, false, 1),
+                        new PerteObjetVue.Classement(UUID.randomUUID(), UUID.randomUUID())));
             }
         };
-        CalculRapport calcul = new CalculRapport(debordee, banc.couts, new DonneesExcluesMemoire());
+        CalculRapport calcul = new CalculRapport(debordee, banc.couts, new DonneesExcluesMemoire(), Map.of(), banc.decoupage());
         var parametres = ca.vinaitsolution.vinafoodservice.pilotage.application.validator.ParametresRapportValidation
                 .rapport(parametres("SERVI", "SITE", Optional.empty(), Optional.empty()));
         var pertes = ca.vinaitsolution.vinafoodservice.pilotage.application.validator.ParametresRapportValidation

@@ -7,8 +7,11 @@ export type TypeRapport = "SERVI" | "PERTES" | "ACHATS" | "VALEUR_INVENTAIRE" | 
 /** Périodicités du logiciel (invariants du domaine, EF-13) : la période est celle qui contient le jour choisi. */
 export type Periodicite = "QUOTIDIENNE" | "HEBDOMADAIRE" | "MENSUELLE" | "TRIMESTRIELLE" | "ANNUELLE";
 
-/** Axe de consolidation (EF-14) ; « ORGANISATION » n'est offert qu'à qui lit tout le tenant. */
-export type Axe = "RECETTE" | "MENU" | "SITE" | "PRESTATAIRE" | "ORGANISATION" | "FOURNISSEUR" | "FAMILLE";
+/**
+ * Axe de consolidation (EF-14) ; « ORGANISATION » n'est offert qu'à qui lit tout le tenant ; « CAUSE » et « CATEGORIE » (EF-50, VF-98)
+ * ne valent que pour les pertes.
+ */
+export type Axe = "RECETTE" | "MENU" | "SITE" | "PRESTATAIRE" | "ORGANISATION" | "FOURNISSEUR" | "FAMILLE" | "CAUSE" | "CATEGORIE";
 
 /** Site de la portée de l'utilisateur. */
 export interface SitePilotage {
@@ -85,6 +88,8 @@ export interface Explication {
   readonly repasExclus: number;
   /** Jours de site comptés en présences prévues faute de présences réelles (coût par convive, VF-51, ADR 0179). */
   readonly joursPresencesPrevues: number;
+  /** Tranches de prestataire lues avec attribution des faits au prestataire de leur date ; 0 sans attribution (VF-98, ADR 0207). */
+  readonly tranches: number;
 }
 
 export interface RapportCouts {

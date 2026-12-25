@@ -2,11 +2,13 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PartBudgetUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AchatsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BudgetsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CommandesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CompositionPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ClassementsPertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CyclesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DevisePilotage;
@@ -35,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculCout
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculFaits;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculValeurInventaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DecoupagePrestataires;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteeTableau;
@@ -81,16 +84,30 @@ public class ConfigurationPilotage {
                 TypeRapport.COUT_CONVIVE, new CalculCoutConvive(new CalculCoutConvive.Sources(valorisation, presences), journees)));
     }
 
-    @Bean
-    CalculRapport calculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions,
-                                RapportsComptables comptables) {
-        return new CalculRapport(production, couts, exclusions, comptables.calculs());
+    /** Sources des faits de la production : portions servies et pertes, coûts de revient, repas exclus des calculs. */
+    record SourcesFaits(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
     }
 
     @Bean
-    AssemblageRapport.Sources sourcesPilotage(PrestatairesPilotage prestataires, TypesRepasPilotage typesRepas,
-                                              FournisseursPilotage fournisseurs, FamillesPilotage familles) {
-        return new AssemblageRapport.Sources(prestataires, typesRepas, fournisseurs, familles);
+    SourcesFaits sourcesFaits(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
+        return new SourcesFaits(production, couts, exclusions);
+    }
+
+    /** Découpage des faits en tranches de prestataire, selon la part résolue côté serveur (VF-98, ADR 0207). */
+    @Bean
+    DecoupagePrestataires decoupagePrestataires(PrestatairesPilotage prestataires, PartBudgetUtilisateur parts) {
+        return new DecoupagePrestataires(prestataires, parts);
+    }
+
+    @Bean
+    CalculRapport calculRapport(SourcesFaits sources, RapportsComptables comptables, DecoupagePrestataires decoupage) {
+        return new CalculRapport(sources.production(), sources.couts(), sources.exclusions(), comptables.calculs(), decoupage);
+    }
+
+    @Bean
+    AssemblageRapport.Sources sourcesPilotage(TypesRepasPilotage typesRepas, FournisseursPilotage fournisseurs,
+                                              FamillesPilotage familles, ClassementsPertesPilotage classements) {
+        return new AssemblageRapport.Sources(typesRepas, fournisseurs, familles, classements);
     }
 
     @Bean

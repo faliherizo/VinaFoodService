@@ -51,14 +51,14 @@ public final class ProductionPilotageMemoire implements ProductionPilotage {
         Map<List<Object>, PerteObjetVue> agreges = new LinkedHashMap<>();
         pertes.stream().filter(ecriture -> ecriture.locataire().equals(locataire)).map(Ecriture::fait)
                 .filter(perdu -> fenetre.sites().contains(perdu.site()) && dans(fenetre, perdu.jour()))
-                .forEach(perdu -> agreges.merge(List.of(perdu.site(), perdu.typeRepas(), perdu.objet()), vue(perdu),
+                .forEach(perdu -> agreges.merge(List.of(perdu.site(), perdu.typeRepas(), perdu.objet(), perdu.classement()), vue(perdu),
                         ProductionPilotageMemoire::cumuler));
         return List.copyOf(agreges.values());
     }
 
     private static PerteObjetVue vue(ProductionPilotageContrat.Perdu perdu) {
         return new PerteObjetVue(perdu.site(), perdu.typeRepas(), perdu.objet(), perdu.nom(), new PertesValorisees(perdu.valeur(),
-                perdu.estUnMets() ? perdu.quantite() : BigDecimal.ZERO, perdu.estPartielle(), perdu.valeur().isEmpty() ? 1 : 0));
+                perdu.estUnMets() ? perdu.quantite() : BigDecimal.ZERO, perdu.estPartielle(), perdu.valeur().isEmpty() ? 1 : 0), perdu.vue());
     }
 
     private static PerteObjetVue cumuler(PerteObjetVue premiere, PerteObjetVue seconde) {
@@ -66,7 +66,8 @@ public final class ProductionPilotageMemoire implements ProductionPilotage {
         PertesValorisees b = seconde.pertes();
         Optional<BigDecimal> valeur = a.valeur().isEmpty() ? b.valeur() : Optional.of(a.valeur().get().add(b.valeur().orElse(BigDecimal.ZERO)));
         return new PerteObjetVue(premiere.siteId(), premiere.typeRepasId(), premiere.objetId(), premiere.nom(), new PertesValorisees(valeur,
-                a.portions().add(b.portions()), a.estPartielle() || b.estPartielle(), a.nonValorisees() + b.nonValorisees()));
+                a.portions().add(b.portions()), a.estPartielle() || b.estPartielle(), a.nonValorisees() + b.nonValorisees()),
+                premiere.classement());
     }
 
     private static boolean dans(CriteresFenetre fenetre, LocalDate jour) {

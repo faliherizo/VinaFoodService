@@ -78,7 +78,9 @@ class PilotageControllerTest extends IntegrationPostgres {
         entier.andExpect(status().isOk())
                 .andExpect(jsonPath("$.sites", hasSize(3)))
                 .andExpect(jsonPath("$.organisationEntiere").value(true))
-                .andExpect(jsonPath("$.axes", hasSize(7)))
+                .andExpect(jsonPath("$.axes", hasSize(9)))
+                .andExpect(jsonPath("$.axesParRapport.PERTES").value(contains("RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION",
+                        "CAUSE", "CATEGORIE")))
                 .andExpect(jsonPath("$.rapports", hasSize(5)))
                 .andExpect(jsonPath("$.axesParRapport.ACHATS").value(contains("RECETTE", "SITE", "PRESTATAIRE", "ORGANISATION",
                         "FOURNISSEUR", "FAMILLE")))
@@ -87,7 +89,7 @@ class PilotageControllerTest extends IntegrationPostgres {
         envoyer(get("/api/v1/pilotage/references"), gerant).andExpect(status().isOk())
                 .andExpect(jsonPath("$.sites[*].id").value(contains(jeu.site.toString())))
                 .andExpect(jsonPath("$.organisationEntiere").value(false))
-                .andExpect(jsonPath("$.axes", hasSize(6)));
+                .andExpect(jsonPath("$.axes", hasSize(8)));
     }
 
     @Test
@@ -242,6 +244,99 @@ class PilotageControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.axe").value("FOURNISSEUR"));
     }
 
+    @Test
+    void doitConsoliderLesPertesParCauseDuTenant() throws Exception {
+        // Arrange
+        String refus = valeurDesignee("production.causes-perte", "REFUS_USAGERS");
+        perdre(UUID.fromString(refus), 3, "7.50");
+
+        // Act
+        ResultActions parCause = envoyer(rapport("PERTES", "CAUSE", aujourdhui), pilote);
+
+        // Assert
+        parCause.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("CAUSE"))
+                .andExpect(jsonPath("$.lignes.elements[0].cle").value(refus))
+                .andExpect(jsonPath("$.lignes.elements[0].libelle").value("REFUS_USAGERS"))
+                .andExpect(jsonPath("$.lignes.elements[0].montantA").value(7.5))
+                .andExpect(jsonPath("$.lignes.elements[1].libelle").value(nullValue()))
+                .andExpect(jsonPath("$.total.montantA").value(19.5))
+                .andExpect(jsonPath("$.explication.tranches").value(0));
+    }
+
+    @Test
+    void doitExporterLesPertesParCategorie() throws Exception {
+        // Act
+        ResultActions csv = envoyer(get(RAPPORTS + "/export.csv").param("rapport", "PERTES").param("periodicite", "MENSUELLE")
+                .param("periodeA", aujourdhui.toString()).param("axe", "CATEGORIE"), pilote);
+
+        // Assert
+        String texte = csv.andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(texte).contains("Catégorie de perte", "Sans catégorie", "Tranches de prestataire");
+    }
+
+    @Test
+    void doitRefuserLaCauseAuxPortionsServies() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(rapport("SERVI", "CAUSE", aujourdhui), pilote);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("axe"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pilotage.rapport.axe-inapplicable"));
+    }
+
+    @Test
+    void doitAttribuerChaqueJourAuPrestataireQuiDessertLeSiteCeJourLa() throws Exception {
+        // Arrange
+        LocalDate debut = aujourdhui.minusMonths(2).withDayOfMonth(1);
+        UUID nordique = changerDePrestataire(debut.plusDays(15));
+        servir(debut.plusDays(2), jeu.pouletCreme, "Poulet à la crème", 3);
+        servir(debut.plusDays(19), jeu.pouletCreme, "Poulet à la crème", 7);
+
+        // Act
+        ResultActions parPrestataire = envoyer(rapport("SERVI", "PRESTATAIRE", debut), pilote);
+
+        // Assert
+        parPrestataire.andExpect(status().isOk())
+                .andExpect(jsonPath("$.lignes.elements[0].cle").value(nordique.toString()))
+                .andExpect(jsonPath("$.lignes.elements[0].libelle").value("Nordique"))
+                .andExpect(jsonPath("$.lignes.elements[0].quantiteA").value(7))
+                .andExpect(jsonPath("$.lignes.elements[1].libelle").value("Services Boréal"))
+                .andExpect(jsonPath("$.lignes.elements[1].quantiteA").value(3))
+                .andExpect(jsonPath("$.total.quantiteA").value(10))
+                .andExpect(jsonPath("$.explication.tranches").value(3));
+    }
+
+    @Test
+    void doitNeMontrerAuPrestataireQueLesFaitsDesJoursOuIlDessertLeSite() throws Exception {
+        // Arrange
+        LocalDate debut = aujourdhui.minusMonths(2).withDayOfMonth(1);
+        UUID nordique = changerDePrestataire(debut.plusDays(15));
+        servir(debut.plusDays(2), jeu.pouletCreme, "Poulet à la crème", 3);
+        servir(debut.plusDays(19), jeu.pouletCreme, "Poulet à la crème", 7);
+        String duPrestataire = Jetons.porteurRattache(jeu.locataire, nordique, "pilotage.lire", "cout.lire");
+
+        // Act
+        ResultActions parRecette = envoyer(rapport("SERVI", "RECETTE", debut), duPrestataire);
+
+        // Assert
+        parRecette.andExpect(status().isOk())
+                .andExpect(jsonPath("$.lignes.elements", hasSize(1)))
+                .andExpect(jsonPath("$.lignes.elements[0].quantiteA").value(7))
+                .andExpect(jsonPath("$.total.quantiteA").value(7));
+    }
+
+    private UUID changerDePrestataire(LocalDate jour) {
+        UUID nordique = UUID.randomUUID();
+        proprietaire().sql("UPDATE organisation.affectation_site SET fin = :jour WHERE locataire_id = :t AND installation_id = :s")
+                .param("jour", jour).param("t", jeu.locataire).param("s", jeu.site).update();
+        proprietaire().sql("INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:t, :id, 'PRESTATAIRE', "
+                + "'NORDIQUE', 'Nordique')").param("t", jeu.locataire).param("id", nordique).update();
+        proprietaire().sql("INSERT INTO organisation.affectation_site (locataire_id, id, partenaire_id, installation_id, debut) VALUES "
+                + "(:t, gen_random_uuid(), :p, :s, :jour)").param("t", jeu.locataire).param("p", nordique).param("s", jeu.site)
+                .param("jour", jour).update();
+        return nordique;
+    }
+
     private String comptable() {
         return Jetons.porteur(jeu.locataire, "pilotage.lire", "cout.lire", "inventaire.lire", "approvisionnement.lire");
     }
@@ -289,12 +384,17 @@ class PilotageControllerTest extends IntegrationPostgres {
     }
 
     private void perdre() {
+        perdre(UUID.randomUUID(), 4, "12.00");
+    }
+
+    private void perdre(UUID cause, int quantite, String valeur) {
         proprietaire().sql("""
                 INSERT INTO production.perte (locataire_id, id, site_id, jour, type_repas_id, objet_nature, objet_id, objet_nom, quantite,
                                               categorie_id, cause_id, valeur, valeur_partielle, depassement_confirme, saisie_par, saisie_le)
-                VALUES (:t, gen_random_uuid(), :site, :jour, NULL, 'METS', :objet, 'Pouding', 4, gen_random_uuid(), gen_random_uuid(),
-                        12.00, false, false, 'essai', now())
-                """).param("t", jeu.locataire).param("site", jeu.site).param("jour", aujourdhui).param("objet", jeu.pouding).update();
+                VALUES (:t, gen_random_uuid(), :site, :jour, NULL, 'METS', :objet, 'Pouding', :quantite, gen_random_uuid(), :cause,
+                        :valeur, false, false, 'essai', now())
+                """).param("t", jeu.locataire).param("site", jeu.site).param("jour", aujourdhui).param("objet", jeu.pouding)
+                .param("quantite", quantite).param("cause", cause).param("valeur", new BigDecimal(valeur)).update();
     }
 
     private String valeurDesignee(String role, String code) throws Exception {

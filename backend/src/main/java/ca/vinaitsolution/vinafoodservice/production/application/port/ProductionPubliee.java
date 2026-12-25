@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Port publié par la production (VF-24) : portions servies et pertes en vigueur, agrégées par site, repas et mets (ou objet perdu)
- * sur une fenêtre de jours, pour les rapports de coûts. Aucune portée d'utilisateur n'est appliquée : le lecteur ne demande que les
+ * Port publié par la production (VF-24) : portions servies et pertes en vigueur, agrégées par site, repas et mets (ou objet perdu,
+ * catégorie et cause, VF-98) sur une fenêtre de jours, pour les rapports de coûts. Aucune portée d'utilisateur n'est appliquée : le lecteur ne demande que les
  * sites de la sienne. Chaque lecture rend au plus {@value #FAITS_MAX} + 1 agrégats : un de plus signale un dépassement, que le
  * lecteur refuse plutôt que de tronquer.
  */
@@ -23,6 +23,12 @@ public interface ProductionPubliee {
 
     /** Rôle du catalogue des types de repas désigné par le tenant, dont les productions portent les valeurs. */
     String ROLE_TYPES_REPAS = ReferencesProduction.ROLE_REPAS;
+
+    /** Rôle du catalogue des catégories de pertes désigné par le tenant (EF-50, VF-98). */
+    String ROLE_CATEGORIES_PERTE = ReferencesProduction.ROLE_CATEGORIES;
+
+    /** Rôle du catalogue des causes de pertes désigné par le tenant (EF-50, VF-98). */
+    String ROLE_CAUSES_PERTE = ReferencesProduction.ROLE_CAUSES;
 
     /** Repas exclus au plus par lecture. */
     int EXCLUS_MAX = 20_000;
@@ -69,6 +75,9 @@ public interface ProductionPubliee {
      */
     List<PortionsServiesVue> portionsServies(LocataireId locataire, Fenetre fenetre);
 
-    /** Pertes en vigueur (non corrigées) par site, repas (facultatif) et objet ; une correction remplace la perte corrigée. */
+    /**
+     * Pertes en vigueur (non corrigées) par site, repas (facultatif), objet, catégorie et cause ; une correction remplace la perte
+     * corrigée, avec sa catégorie et sa cause.
+     */
     List<PertesAgregeesVue> pertes(LocataireId locataire, Fenetre fenetre);
 }

@@ -134,6 +134,19 @@ l'appel ne tranche pas.
 | Bon dépassé encore en file d'envoi | Un envoi par API attend, ou est abandonné, quand un avenant ou une annulation survient | Le fournisseur recevrait l'ancien bon après l'avenant, ou un bon après l'avis d'annulation | Les envois **sans accusé** des bons dépassés sont **retirés** (`RETIRE`) dans la transaction de l'action ; un envoi déjà en vol peut partir, son accusé est sans effet sur la commande ; le sort (échec, accusé) d'un bon qui n'est plus en vigueur est ignoré, par canal | Rappel du bon par API : une capacité `ANNULATIONS` de la stratégie de connecteur | VF-92 · ADR 0206 |
 | Conflit lors de la consignation d'un échec | L'échec d'un courriel est signalé pendant le lot d'expédition du tenant | Un conflit de version annulerait le lot, et les courriels partis seraient renvoyés | Consignation **après la validation** du lot, dans une transaction propre, retentée trois fois sur la commande relue ; au-delà, l'échec reste visible dans la boîte d'envoi des notifications mais pas sur la commande | File de reprise des sorts non consignés (comme les imputations, ADR 0169) | VF-92 · ADR 0206 |
 
+## Pertes par cause et prestataire à la date du fait (VF-98)
+
+EF-50 demande d'**analyser** les causes de pertes ; EF-14 de consolider les coûts par prestataire. L'appel ne dit ni quel
+classement d'une perte corrigée compte, ni à qui vont les faits d'une période où le prestataire change (Q-34).
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| « Analyser » les causes | Les pertes portent une catégorie et une cause du tenant (VF-13) ; le rapport des pertes ne les regroupait pas | EF-50 n'est servie qu'à moitié | L'analyse est le **rapport des pertes consolidé par cause ou par catégorie** (axes `CAUSE`, `CATEGORIE`), comparable entre deux périodes et exportable ; pas de filtre « une seule cause » ni de croisement cause × catégorie | Filtre par cause, ou tableau croisé : un paramètre de plus au même rapport | VF-98 · [ADR 0207](../adr/0207-faits-des-rapports-attribues-au-prestataire-en-vigueur-a-leur-date.md) |
+| Cause d'une perte corrigée | Une correction remplace la perte (ADR 0125) et porte sa propre catégorie et sa propre cause | Valeur comptée sous l'ancienne cause | La **cause et la catégorie de l'écriture en vigueur** (la correction) comptent | Classement d'origine : lire celui de la perte corrigée | VF-98 · ADR 0207 |
+| Prestataire d'un fait | Le rapport prenait le prestataire du jour de référence (ADR 0128) ; l'ADR 0173 a décidé la date du fait sans la livrer | Une période partagée va entière au dernier prestataire | Le prestataire **en vigueur à la date du fait** ; valeur d'inventaire : au jour de référence ; jours sans prestataire : « Sans prestataire » ; coût de revient du jour de référence de la période entière | Au dernier prestataire de la période : une tranche par période | VF-98 · ADR 0207 |
+| Ce qu'un prestataire lit sur un site partagé | Tous les rapports lui montraient les faits de son prédécesseur | Fuite entre organisations (ENF-24) | Seulement les faits des **jours où son organisation dessert le site** (affectations datées), dans les rapports, exports, évolution et indicateurs de coût | Site entier visible : part `SiteEntier` pour les rapports seulement | VF-98 · ADR 0207, [ADR 0195](../adr/0195-portee-publie-le-prestataire-rattache-part-du-budget.md) |
+| Plafond de tranches | Une tranche coûte une lecture par source | Rapport annuel trop lent si chaque site change à une date différente | Au plus **48 tranches par période**, sinon 422 `pilotage.rapport.trop-vaste` | Plafond relevé si le tir JMeter le permet ; traitement différé sinon | VF-98 · ADR 0207 |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33, Q-34, Q-38 et Q-39 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou

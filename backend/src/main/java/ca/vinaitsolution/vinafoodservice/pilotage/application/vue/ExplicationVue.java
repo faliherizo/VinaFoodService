@@ -8,9 +8,9 @@ import java.util.Optional;
  * Facteurs publiés d'un rapport (ADR 0104, 0128) : méthode d'attribution, jours de référence des coûts (version et prix), mets
  * servis sans coût et pertes non valorisées — ce qui rend un montant partiel —, repas dont la production, exclue des calculs par le
  * traitement d'une anomalie, est écartée (VF-39) ; jours de site dont les présences sont prévues faute de présences réelles (coût
- * par convive, VF-51, ADR 0179).
+ * par convive, VF-51, ADR 0179) ; nombre de tranches de prestataire lues avec attribution, 0 sans attribution (VF-98, ADR 0207).
  */
-public record ExplicationVue(String methode, LocalDate referenceA, Optional<LocalDate> referenceB, Lacunes lacunes) {
+public record ExplicationVue(String methode, LocalDate referenceA, Optional<LocalDate> referenceB, Lacunes lacunes, int tranches) {
 
     public static final String SEQUENTIELLE = "SEQUENTIELLE";
 

@@ -1,10 +1,7 @@
 {
   "id": "EF-50",
   "libelle": "Les causes de pertes sont identifiées, catégorisées et analysées",
-  "stories": ["VF-13"],
-  "ecarts": [
-    { "description": "L'analyse des pertes se lit par site, recette, menu, prestataire ou organisation (rapport des pertes valorisées) ; aucun axe ni tableau ne les regroupe encore par cause.", "story": "VF-24" }
-  ],
+  "stories": ["VF-13", "VF-98"],
   "scenarios": [
     {
       "titre": "chaque perte porte une cause du référentiel du tenant, distincte de sa catégorie, et entre au rapport des pertes",
@@ -32,6 +29,13 @@
           "statut": 200, "repeter": true,
           "verifier": [{ "chemin": "rapport", "egal": "PERTES" }, { "chemin": "total.quantiteA", "auMoins": 3 },
                        { "chemin": "lignes.elements", "longueurMin": 1 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=QUOTIDIENNE&periodeA={jour-84}&axe=CAUSE&siteId={siteCamp}&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "axe", "egal": "CAUSE" }, { "chemin": "lignes.elements[cle={refus}].quantiteA", "auMoins": 3 },
+                       { "chemin": "lignes.elements[cle={refus}].libelle", "existe": true }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=QUOTIDIENNE&periodeA={jour-84}&axe=CATEGORIE&siteId={siteCamp}&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "axe", "egal": "CATEGORIE" }, { "chemin": "lignes.elements[cle={categorie}].quantiteA", "auMoins": 3 }] },
         { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes/{perte}/corrections",
             "corps": { "quantite": 0, "categorieId": "{categorie}", "causeId": "{refus}", "motif": "Annulation de l'essai {code}", "confirmerDepassement": true } },
           "statut": 201 }

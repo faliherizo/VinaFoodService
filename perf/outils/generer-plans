@@ -1327,6 +1327,26 @@ VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références
 ])
 
 
+PERTES_VF98 = ("rapport=PERTES&periodicite=MENSUELLE&periodeA=${__timeShift(yyyy-MM-dd,,P-1M,,)}"
+               "&periodeB=${__timeShift(yyyy-MM-dd,,P-2M,,)}")
+VF98 = plan("VF-98 — pertes par cause et par catégorie ; faits attribués au prestataire en vigueur à leur date : lecture groupée "
+            "des affectations par paire de périodes, tranches de prestataire (≤ 48 par période), sans régression des axes qui ne "
+            "découpent pas (jeu « volume »)", [
+    groupe("Gestion de contrats (pertes par cause, catégorie, prestataire)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + PERTES_VF98 + "&axe=CAUSE", "200",
+                   enfants=contenu_attendu('"tranches":0'))
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + PERTES_VF98 + "&axe=CATEGORIE", "200")
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + PERTES_VF98 + "&axe=PRESTATAIRE", "200",
+                     enfants=contenu_attendu('"tranches"'))
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=PRESTATAIRE", "200")
+           + requete("GET /api/v1/pilotage/rapports/couts/evolution",
+                     RAPPORTS_VF24 + "/evolution?rapport=PERTES&periodicite=MENSUELLE&nombre=6", "200",
+                     enfants=contenu_attendu('"points"'))),
+    groupe("Gestion de contrats (export CSV des pertes par cause)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/rapports/couts/export.csv", RAPPORTS_VF24 + "/export.csv?" + PERTES_VF98 + "&axe=CAUSE",
+                   "200")),
+])
+
 TABLEAU_VF25 = "/api/v1/pilotage/tableau-de-bord"
 VF25 = plan("VF-25 — tableaux de bord par profil : profil proposé par le serveur, terrain d'un site, gestionnaire de la semaine, "
             "direction du mois comparé, organisation (jeu « volume »)", [
@@ -1904,6 +1924,7 @@ if __name__ == "__main__":
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
+    (PLANS / "vf98.jmx").write_text(VF98, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
     (PLANS / "vf27.jmx").write_text(VF27, encoding="utf-8")

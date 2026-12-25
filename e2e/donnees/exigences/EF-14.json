@@ -3,7 +3,8 @@
   "libelle": "Les coûts se consolident par recette, menu, site, prestataire et organisation",
   "stories": [
     "VF-24",
-    "VF-51"
+    "VF-51",
+    "VF-98"
   ],
   "scenarios": [
     {
@@ -117,6 +118,29 @@
       ]
     },
     {
+      "titre": "chaque jour de coût est attribué au prestataire qui dessert le site ce jour-là (VF-98)",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=PRESTATAIRE&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "explication.tranches",
+              "auMoins": 1
+            },
+            {
+              "chemin": "lignes.elements",
+              "longueurMin": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "titre": "le gérant du prestataire consolide ses seuls sites, jamais l'organisation",
       "etapes": [
         {
@@ -207,6 +231,22 @@
           "api": {
             "methode": "GET",
             "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA={jour-1}&axe=MENU"
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "axe",
+                "code": "pilotage.rapport.axe-inapplicable"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=CAUSE"
           },
           "statut": 400,
           "verifier": [

@@ -10,7 +10,6 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.ValeurPeriode;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,13 +17,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 /**
  * Faits du coût par convive (VF-51, ADR 0179) : par site et par période, valeur des denrées consommées (sorties de production et
  * pertes de l'inventaire, au coût moyen pondéré) et présences — réelles, prévues à défaut pour les jours sans présence réelle —, du
- * premier jour de la période à son jour de référence. Le coût par convive est leur quotient ; un site dont des jours sont prévus est
- * marqué estimé et ces jours sont comptés dans les facteurs publiés (ADR 0104).
+ * premier jour de la période à son jour de référence, sur les jours de la tranche lue (VF-98). Le coût par convive est leur quotient ;
+ * un site dont des jours sont prévus est marqué estimé et ces jours sont comptés dans les facteurs publiés (ADR 0104).
  */
 public record CalculCoutConvive(Sources sources, BornesJournee journees) implements CalculFaits {
 
@@ -47,18 +45,13 @@ public record CalculCoutConvive(Sources sources, BornesJournee journees) impleme
     }
 
     @Override
-    public CalculRapport.Faits expliques(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, LocalDate aujourdhui) {
-        Lus a = lire(locataire, sites, new Periode(parametres.a().debut(), parametres.a().dateReference(aujourdhui)), false);
-        Lus b = parametres.b().map(periode -> lire(locataire, sites, new Periode(periode.debut(), periode.dateReference(aujourdhui)), true))
-                .orElseGet(() -> new Lus(List.of(), 0));
-        return new CalculRapport.Faits(Stream.concat(a.faits().stream(), b.faits().stream()).toList(), 0,
-                a.joursPrevus() + b.joursPrevus());
+    public CalculRapport.Faits lire(LocataireId locataire, LectureTranche lecture) {
+        Lus lus = lecture.joursJusquALaReference().filter(jours -> !lecture.sites().isEmpty())
+                .map(jours -> lire(locataire, lecture.sites(), jours, lecture.enB())).orElseGet(() -> new Lus(List.of(), 0));
+        return new CalculRapport.Faits(lus.faits(), 0, lus.joursPrevus());
     }
 
     private Lus lire(LocataireId locataire, Set<UUID> sites, Periode jours, boolean enB) {
-        if (sites.isEmpty()) {
-            return new Lus(List.of(), 0);
-        }
         Map<UUID, BigDecimal> consommees = sources.valorisation().consommations(locataire, new CriteresSaisiesPilotage(sites,
                 journees.debutDu(jours.debut()), journees.finDu(jours.fin())));
         Map<UUID, PresencesConvivesPilotageVue> presences = sources.presences().presences(locataire,

@@ -73,3 +73,14 @@ Livrés avec [VF-24](../../stories/VF-24.md) ; chaque écart se referme avec la 
   par convive en « Présences » et « Coût par convive ». Le graphique compare le montant (achats, valeur) ou le coût par convive.
 - **Facteurs** : méthode de chaque rapport, jours de référence de la valeur ; pour le coût par convive, nombre de jours de site
   comptés en présences prévues (coûts marqués « ≥ »).
+
+## Écarts de la livraison VF-98
+
+- **« Consolider par »** offre, pour les pertes valorisées seulement, « Cause de perte » et « Catégorie de perte » : deux
+  référentiels du tenant publiés par la production ([VF-98](../../stories/VF-98.md),
+  [ADR 0207](../../adr/0207-faits-des-rapports-attribues-au-prestataire-en-vigueur-a-leur-date.md)). Une perte dont la valeur
+  n'a plus de libellé s'affiche « Sans cause » ou « Sans catégorie ». Le filtre par site et l'export suivent l'axe choisi.
+- **Prestataire à la date du fait** : consolidé par prestataire, ou lu par la personne d'un prestataire, chaque jour va au
+  prestataire qui desservait le site ce jour-là. Les facteurs ajoutent alors « Tranches de prestataire : n » (absent quand la
+  période n'est pas découpée) ; l'export porte la même ligne.
+- Aucun nouvel élément interactif : les cibles, la mise en page aux quatre largeurs et le parcours au clavier sont ceux de VF-24.

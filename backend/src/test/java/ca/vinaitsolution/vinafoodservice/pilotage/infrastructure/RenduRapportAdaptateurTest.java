@@ -9,9 +9,13 @@ import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LigneRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.export.adaptateur.RenduRapportAdaptateur;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -35,7 +39,7 @@ class RenduRapportAdaptateurTest {
     void doitComparerLesPertesSansColonnesDAttributionEtSignalerLeCoutPartielEnAnglais() {
         // Arrange
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, NOVEMBRE, Optional.empty(), poulet,
-                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false)));
+                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false), ProductionPilotageContrat.Perdu.COMMUN));
         RapportCoutsVue rapport = rapport("PERTES", "RECETTE", Optional.of(NOVEMBRE));
 
         // Act
@@ -104,6 +108,27 @@ class RenduRapportAdaptateurTest {
 
         // Assert
         assertThat(new String(pdf, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+    }
+
+    @Test
+    void doitNommerLaCauseDePerteDansLePdfEnAnglais() throws IOException {
+        // Arrange
+        banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, OCTOBRE, Optional.empty(), poulet,
+                new ProductionPilotageContrat.Perdu.Detail(true, "Poulet", BigDecimal.ONE, Optional.of(BigDecimal.TEN), false),
+                new ProductionPilotageContrat.Perdu.Classement(banc.retours, banc.refus)));
+        RapportCoutsVue rapport = rapport("PERTES", "CAUSE", Optional.empty());
+
+        // Act
+        byte[] pdf = rendu.pdf(rapport, "en-CA");
+
+        // Assert
+        assertThat(texte(pdf)).contains("Loss cause", "Refus des usagers fr-CA");
+    }
+
+    private static String texte(byte[] pdf) throws IOException {
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            return new PDFTextStripper().getText(document);
+        }
     }
 
     private RapportCoutsVue rapport(String type, String axe, Optional<LocalDate> periodeB) {

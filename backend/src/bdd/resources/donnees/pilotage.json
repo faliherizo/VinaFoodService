@@ -1,5 +1,5 @@
 {
-  "_description": "Rapports de coûts (VF-24) au camp ${camp} : portions servies du poulet à la crème (${recette}) inscrites par le jeu « production ». Dates relatives au jour d'exécution. Valeurs fictives ; rapports comptables (VF-51) : achats, valeur d'inventaire et coût par convive au camp.",
+  "_description": "Rapports de coûts (VF-24) au camp ${camp} : portions servies du poulet à la crème (${recette}) inscrites par le jeu « production ». Dates relatives au jour d'exécution. Valeurs fictives ; rapports comptables (VF-51) : achats, valeur d'inventaire et coût par convive au camp. Pertes par cause et prestataire à la date du fait (VF-98) : le camp passe d'Aurore traiteur à Relève du nord hier (${sortantCamp}, ${entrantCamp}).",
   "requetes": {
     "les références des rapports": {
       "methode": "GET",
@@ -128,6 +128,69 @@
     "la valeur d'inventaire du mois précédent comparée à ce mois": {
       "methode": "GET",
       "chemin": "/api/v1/pilotage/rapports/couts?rapport=VALEUR_INVENTAIRE&periodicite=MENSUELLE&periodeA=${aujourdhui-40}&periodeB=${aujourdhui}&axe=SITE"
+    },
+    "la relève du prestataire du camp hier": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "AURORE",
+          "nom": "Aurore traiteur",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "sortantCamp"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "RELEVE-NORD",
+          "nom": "Relève du nord",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "entrantCamp"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${sortantCamp}/affectations",
+        "corps": {
+          "installationId": "${camp}",
+          "debut": "2020-01-01",
+          "fin": "${aujourdhui-1}"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${entrantCamp}/affectations",
+        "corps": {
+          "installationId": "${camp}",
+          "debut": "${aujourdhui-1}"
+        }
+      }
+    ],
+    "les pertes du mois par cause": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=CAUSE"
+    },
+    "les pertes du mois par catégorie": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=CATEGORIE"
+    },
+    "l'export CSV des pertes par cause": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts/export.csv?rapport=PERTES&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=CAUSE"
+    },
+    "les portions servies du mois par cause": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=CAUSE"
+    },
+    "les pertes du mois par prestataire": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=PRESTATAIRE"
+    },
+    "les pertes du mois par site": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=SITE"
     }
   }
 }

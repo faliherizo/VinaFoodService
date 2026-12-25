@@ -2,12 +2,14 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.TableauDeBordRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.TableauDeBordGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCouts;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDenreesASurveiller;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceValeurInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.TableauDeBordValidation;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AffectationPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.CommandesSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.DecompteSitePilotageVue;
@@ -167,6 +169,31 @@ class TableauxDeBordPilotageTest {
         assertThat(indicateur(tableau, IndicateurPilotage.PRESENCES_PREVUES).bornes().periodeComparee()).isEmpty();
         assertThat(indicateur(tableau, IndicateurPilotage.COUTS_SERVIS).mesure()).get()
                 .satisfies(mesure -> assertThat(mesure.valeurs().valeur()).isEmpty());
+    }
+
+    @Test
+    void doitNeMesurerQueLesPertesDesJoursDuPrestataireDeLaPersonne() {
+        // Arrange
+        banc.toutLeTenant();
+        LocalDate releve = LocalDate.of(2026, 12, 3);
+        banc.rapports.affectations.clear();
+        banc.rapports.affectations.add(new AffectationPilotageVue(banc.rapports.camp, banc.rapports.prestataire, "Services Boréal",
+                LocalDate.of(2020, 1, 1), Optional.of(releve)));
+        banc.rapports.affectations.add(new AffectationPilotageVue(banc.rapports.camp, UUID.randomUUID(), "Nordique", releve,
+                Optional.empty()));
+        banc.rapports.part = new PartBudget.DuPrestataire(banc.rapports.prestataire);
+        perdre(releve.minusDays(1), "5.00");
+        perdre(AUJOURDHUI, "12.00");
+        perdre(NOVEMBRE, "8.00");
+
+        // Act
+        TableauDeBordPilotageVue tableau = lire(Optional.of("DIRECTION"), Optional.empty());
+
+        // Assert
+        assertThat(indicateur(tableau, IndicateurPilotage.PERTES).mesure()).get().satisfies(mesure -> {
+            assertThat(mesure.valeurs().valeur()).contains(montant("5.00"));
+            assertThat(mesure.valeurs().comparee()).contains(montant("8.00"));
+        });
     }
 
     @Test
@@ -374,7 +401,7 @@ class TableauxDeBordPilotageTest {
     private void perdre(LocalDate jour, String valeur) {
         banc.rapports.production.perdre(banc.rapports.locataire, new ProductionPilotageContrat.Perdu(banc.rapports.camp, jour,
                 Optional.empty(), pouding, new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", BigDecimal.ONE,
-                Optional.of(new BigDecimal(valeur)), false)));
+                Optional.of(new BigDecimal(valeur)), false), ProductionPilotageContrat.Perdu.COMMUN));
     }
 
     private static IndicateurTableauVue indicateur(TableauDeBordPilotageVue tableau, IndicateurPilotage code) {

@@ -294,6 +294,35 @@ describe("PageRapportsCouts", () => {
     expect(pilotage.demandes[0]?.parametres).toMatchObject({ rapport: "ACHATS", axe: "FOURNISSEUR" });
   });
 
+  it("consolide les pertes par cause, nomme les lignes sans cause et annonce les tranches de prestataire (VF-98)", async () => {
+    // Arrange
+    const sansCause: LigneRapport = { ...LIGNE_VIDE, montantA: 12, quantiteA: 4 };
+
+    // Act
+    const { container } = rendre("/finances/rapports?rapport=PERTES&periodicite=MENSUELLE&periodeA=2026-10-01&axe=CAUSE",
+      { lignes: [sansCause], total: sansCause, tranches: 3 });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Résultats, octobre 2026" });
+    expect(within(tableau).getAllByRole("columnheader")[0]).toHaveTextContent("Cause de perte");
+    expect(within(tableau).getByRole("row", { name: /Sans cause/ })).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Consolider par")).getByRole("option", { name: "Catégorie de perte" })).toBeInTheDocument();
+    expect(screen.getByText("Faits attribués au prestataire en vigueur à leur date : 3 tranches de jours lues.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("parle anglais pour les pertes par catégorie (VF-98)", async () => {
+    // Act
+    rendre("/finances/rapports?rapport=PERTES&periodicite=MENSUELLE&periodeA=2026-10-01&axe=CATEGORIE",
+      { lignes: [{ ...LIGNE_VIDE, montantA: 1 }], total: LIGNE_VIDE, tranches: 1 }, "en-CA");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Results, October 2026" });
+    expect(within(tableau).getAllByRole("columnheader")[0]).toHaveTextContent("Loss category");
+    expect(within(tableau).getByRole("row", { name: /No category/ })).toBeInTheDocument();
+    expect(screen.getByText("Facts attributed to the service provider in effect on their date: 1 slice of days read.")).toBeInTheDocument();
+  });
+
   it("présente les achats d'une période en montant seul, sans portions ni coût unitaire (VF-51)", async () => {
     // Arrange
     const sansFournisseur: LigneRapport = { ...LIGNE_VIDE, montantA: 480 };

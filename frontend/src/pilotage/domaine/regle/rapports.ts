@@ -2,7 +2,7 @@ import type { Axe, LigneRapport, ParametresRapport, Periode, Periodicite, Rappor
 
 export const RAPPORTS: readonly TypeRapport[] = ["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"];
 export const PERIODICITES: readonly Periodicite[] = ["QUOTIDIENNE", "HEBDOMADAIRE", "MENSUELLE", "TRIMESTRIELLE", "ANNUELLE"];
-export const AXES: readonly Axe[] = ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION", "FOURNISSEUR", "FAMILLE"];
+export const AXES: readonly Axe[] = ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION", "FOURNISSEUR", "FAMILLE", "CAUSE", "CATEGORIE"];
 const MOIS_PAR_TRIMESTRE = 3;
 const POURCENT = 100;
 

@@ -74,7 +74,7 @@ class SourcesSimulationAdaptateursTest {
     private static PertesAgregeesVue perte(String nature, UUID objet, String portions) {
         return new PertesAgregeesVue(new PertesAgregeesVue.Lieu(SITE.valeur(), Optional.of(DINER)),
                 new PertesAgregeesVue.Objet(nature, objet, "Objet"), new BigDecimal(portions),
-                new PertesAgregeesVue.Valeur(Optional.empty(), false, 0));
+                new PertesAgregeesVue.Valeur(Optional.empty(), false, 0), new PertesAgregeesVue.Classement(UUID.randomUUID(), UUID.randomUUID()));
     }
 
     @Test
