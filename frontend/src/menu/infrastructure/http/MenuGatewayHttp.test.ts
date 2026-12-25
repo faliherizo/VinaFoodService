@@ -22,6 +22,7 @@ function gateway() {
     "/api/v1/menu/cycles/c%2F3": () => ({ ...RESUME, id: "c/3", etat: "APPROUVE", numeroVersion: 2, reglesFigeesLe: "2027-01-02T09:00:00Z",
       lignee: { numero: 2, precedenteId: "c/1", creeePar: "sujet", creeeParNom: "Marie Tremblay", creeeLe: "2027-01-01T09:00:00Z" } }),
     "/api/v1/menu/cycles/c%2F3/nouvelle-version": () => ({ id: "c/4" }),
+    "/api/v1/menu/cycles/c%2F5": () => ({ ...RESUME, id: "c/5", lignee: { numero: 1 } }),
     "PUT /api/v1/menu/cycles/c%2F1/exceptions/3": () => undefined,
     "DELETE /api/v1/menu/cycles/c%2F1/exceptions/3": () => undefined,
     "/api/v1/menu/cycles/c%2F1/calendrier?du=2027-01-04&au=2027-01-31": () => ({ jours: [
@@ -144,6 +145,17 @@ describe("MenuGatewayHttp", () => {
     // Assert
     expect([cycle.lignee, cycle.validation.reglesFigeesLe]).toEqual([{ numero: 2, precedenteId: "c/1", creeePar: "sujet",
       creeeParNom: "Marie Tremblay", creeeLe: "2027-01-01T09:00:00Z", suivanteId: null }, "2027-01-02T09:00:00Z"]);
+  });
+
+  it("lit une lignée sans précédente ni auteur comme des absences", async () => {
+    // Arrange
+    const { menu } = gateway();
+
+    // Act
+    const cycle = await menu.lireCycle("c/5");
+
+    // Assert
+    expect(cycle.lignee).toEqual(LIGNEE_PREMIERE);
   });
 
   it("crée une nouvelle version d'un cycle approuvé et rend son identifiant", async () => {

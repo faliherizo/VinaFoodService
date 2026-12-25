@@ -78,19 +78,9 @@ class VersionsCycleControllerTest extends IntegrationPostgres {
     void doitNeCreerQuUneNouvelleVersionSousDeuxDemandesSimultanees() throws Exception {
         // Arrange
         String cycle = cycleApprouve();
-        CountDownLatch depart = new CountDownLatch(1);
-        Callable<Integer> demande = () -> {
-            depart.await();
-            return envoyer(post(CYCLES + "/" + cycle + "/nouvelle-version"), auteur).andReturn().getResponse().getStatus();
-        };
-        List<Integer> statuts;
-        try (ExecutorService fils = Executors.newFixedThreadPool(2)) {
-            List<Future<Integer>> reponses = List.of(fils.submit(demande), fils.submit(demande));
 
-            // Act
-            depart.countDown();
-            statuts = List.of(reponses.get(0).get(), reponses.get(1).get());
-        }
+        // Act
+        List<Integer> statuts = deuxPostsSimultanes(CYCLES + "/" + cycle + "/nouvelle-version");
 
         // Assert
         assertThat(statuts).containsExactlyInAnyOrder(201, 409);
@@ -312,6 +302,20 @@ class VersionsCycleControllerTest extends IntegrationPostgres {
 
     private ResultActions regle(String corps) throws Exception {
         return envoyer(post(REGLES), configuratrice, corps);
+    }
+
+    /** Statuts de deux POST de l'auteur sur le même chemin, lâchés ensemble sur deux fils. */
+    private List<Integer> deuxPostsSimultanes(String chemin) throws Exception {
+        CountDownLatch depart = new CountDownLatch(1);
+        Callable<Integer> demande = () -> {
+            depart.await();
+            return envoyer(post(chemin), auteur).andReturn().getResponse().getStatus();
+        };
+        try (ExecutorService fils = Executors.newFixedThreadPool(2)) {
+            List<Future<Integer>> reponses = List.of(fils.submit(demande), fils.submit(demande));
+            depart.countDown();
+            return List.of(reponses.get(0).get(), reponses.get(1).get());
+        }
     }
 
     private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {

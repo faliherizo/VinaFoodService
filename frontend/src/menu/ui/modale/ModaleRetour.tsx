@@ -81,9 +81,6 @@ function LigneCellule({ cycle, typesRepas, cellule, rang, erreur, onChanger, onR
   );
 }
 
-/** Borne publiée des commentaires par repas d'un retour (VF-90). */
-const CELLULES_MAX = 100;
-
 /** Commentaires saisis, prêts à l'envoi : le jour en nombre (le serveur juge s'il est dans le cycle). */
 function cellulesEnvoyees(cellules: readonly SaisieCellule[]): readonly CommentaireCellule[] {
   return cellules.map((cellule) => ({ jour: Number(cellule.jour), typeRepasId: cellule.typeRepasId, commentaire: cellule.commentaire }));
@@ -96,14 +93,19 @@ interface ProprietesCellules {
   readonly cellules: readonly SaisieCellule[];
   readonly erreur: unknown;
   readonly onChanger: (cellules: readonly SaisieCellule[]) => void;
-  readonly onAjouter: () => void;
+  /** Ajoute une cellule sur ce type de repas. */
+  readonly onAjouter: (typeRepasId: string) => void;
 }
 
-/** Commentaires par repas (VF-90) : une ligne par cellule commentée, ajout jusqu'à la borne publiée, retrait par ligne. */
+/**
+ * Commentaires par repas (VF-90) : une ligne par cellule commentée, ajout (sur le premier type de repas en vigueur ; aucun ajout sans
+ * type en vigueur), retrait par ligne. La borne de 100 est publiée par l'aide et vérifiée par le serveur.
+ */
 function SectionCellules({ cycle, typesRepas, cellules, erreur, onChanger, onAjouter }: ProprietesCellules) {
   const { t } = useTranslation();
   const id = useId();
   const code = erreurDuChamp(erreur, "commentaires");
+  const premier = typesRepas[0];
   return (
     <section aria-labelledby={`${id}-cellules`}>
       <h3 id={`${id}-cellules`}>{t("menu.retour.cellules")}</h3>
@@ -118,11 +120,11 @@ function SectionCellules({ cycle, typesRepas, cellules, erreur, onChanger, onAjo
         </ol>
       )}
       {code !== undefined && <p className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}
-      <div className="actions">
-        <button type="button" disabled={typesRepas.length === 0 || cellules.length >= CELLULES_MAX} onClick={onAjouter}>
-          {t("menu.retour.ajouterCellule")}
-        </button>
-      </div>
+      {premier !== undefined && (
+        <div className="actions">
+          <button type="button" onClick={() => onAjouter(premier.id)}>{t("menu.retour.ajouterCellule")}</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -144,9 +146,9 @@ export function ModaleRetour({ cycle, typesRepas, onFermer }: Proprietes) {
   const prochaineCle = useRef(0);
   const enVigueur = typesRepas.filter((type) => type.estEnVigueur);
   const code = erreurDuChamp(retour.error, "commentaire");
-  const ajouter = () => {
+  const ajouter = (typeRepasId: string) => {
     prochaineCle.current += 1;
-    setCellules([...cellules, { cle: prochaineCle.current, jour: "1", typeRepasId: enVigueur[0]?.id ?? "", commentaire: "" }]);
+    setCellules([...cellules, { cle: prochaineCle.current, jour: "1", typeRepasId, commentaire: "" }]);
   };
   const envoyer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();

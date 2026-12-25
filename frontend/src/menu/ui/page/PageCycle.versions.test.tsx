@@ -50,6 +50,14 @@ class MenuDejaRevise extends MenuMemoire {
   }
 }
 
+/** Doublure dont le retour est refusé sur ses commentaires par repas : cellule en double et trop de cellules. */
+class MenuRetourRefuse extends MenuMemoire {
+  override retournerCycle(): Promise<void> {
+    return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [
+      { champ: "commentaires[0]", code: "menu.retour.cellule-en-double" }, { champ: "commentaires", code: "menu.retour.cellules-trop-nombreuses" }]));
+  }
+}
+
 type Utilisateur = ReturnType<typeof userEvent.setup>;
 
 /** Ouvre le retour du cycle soumis et y ajoute une cellule, placée sur le souper du jour 2, sans commentaire. */
@@ -254,5 +262,48 @@ describe("PageCycle — versions, retours par cellule et règles figées (VF-90)
     // Assert
     expect(await within(modale()).findByText("Mets recommandés écartés : Pâté chinois")).toBeInTheDocument();
     expect(within(modale()).getByText(/^Par Alex Morin, le /)).toBeInTheDocument();
+  });
+
+  it("écrit sous la cellule et sous la section les refus des commentaires par repas, sans alerte", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: new MenuRetourRefuse([SOUMIS], { sites: [CAMP], references: REFERENCES }), configuration: avec("menu.valider") });
+    await commenterLeSouperDuJour2(utilisateur, "Doublon");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Retourner le cycle" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Ce repas est déjà commenté.")).toBeInTheDocument();
+    expect(within(modale()).getByText("Au plus 100 repas commentés par retour.")).toBeInTheDocument();
+    expect(within(modale()).queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("modifie une cellule sans toucher aux autres", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu([SOUMIS]), configuration: avec("menu.valider") });
+    await commenterLeSouperDuJour2(utilisateur, "Premier");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter un commentaire sur un repas" }));
+    const seconde = within(modale()).getByRole("group", { name: "Commentaire 2" });
+
+    // Act
+    await utilisateur.type(within(seconde).getByLabelText("Commentaire"), "Second");
+
+    // Assert
+    expect(within(within(modale()).getByRole("group", { name: "Commentaire 1" })).getByLabelText("Commentaire")).toHaveValue("Premier");
+  });
+
+  it("n'offre aucun commentaire par repas sans type de repas en vigueur", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const sansType: ReferencesMenu = { ...REFERENCES, typesRepas: [{ ...DINER, estEnVigueur: false }] };
+    rendreRoute(CHEMIN, { menu: menu([SOUMIS], { references: sansType }), configuration: avec("menu.valider") });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Retourner avec commentaires" }));
+
+    // Assert
+    expect(within(modale()).queryByRole("button", { name: "Ajouter un commentaire sur un repas" })).not.toBeInTheDocument();
   });
 });
