@@ -56,6 +56,23 @@ class RenduBonPdfAdaptateurTest {
     }
 
     @Test
+    void doitNommerLeSeulAvenantCourantEtSonMotifEnTeteDuBonAmende() throws IOException {
+        // Arrange
+        CommandeDetailVue.Acte acte = new CommandeDetailVue.Acte("chef-essai", Instant.parse("2026-12-06T14:00:00Z"));
+        CommandeDetailVue.Cycle cycle = new CommandeDetailVue.Cycle(2, Optional.empty(), Optional.empty(), List.of(),
+                List.of(new CommandeDetailVue.AvenantVue(1, "Prix revu", acte, List.of()),
+                        new CommandeDetailVue.AvenantVue(2, "Quantité corrigée", acte, List.of())));
+        CommandeDetailVue origine = commande(Optional.of("Distribution Nord"));
+        CommandeDetailVue amendee = new CommandeDetailVue(origine.commande(), origine.periode(), origine.suivi(), origine.lignes(), cycle);
+
+        // Act
+        byte[] pdf = rendu.rendre(new BonCommandeVue(amendee, "fr-CA"));
+
+        // Assert
+        assertThat(texte(pdf)).contains("Avenant 2", "Quantité corrigée").doesNotContain("Prix revu");
+    }
+
+    @Test
     void doitRendreLeMemeBonOctetPourOctet() {
         // Arrange
         BonCommandeVue bon = new BonCommandeVue(commande(Optional.of("Distribution Nord")), "fr-CA");

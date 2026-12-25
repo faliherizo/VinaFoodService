@@ -1,13 +1,21 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.application;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.DocumentBonVue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.SortEnvoiVue;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
-/** Vues de l'approvisionnement : le bon rendu protège ses octets et se compare par contenu. */
+/** Vues de l'approvisionnement : le bon rendu protège ses octets et se compare par contenu ; le sort d'un envoi garde ses bornes. */
 class VuesApprovisionnementTest {
+
+    private static final UUID COMMANDE = UUID.randomUUID();
+    private static final Instant LE = Instant.parse("2026-12-07T14:00:00Z");
 
     @Test
     void doitCopierLesOctetsRecusALaConstruction() {
@@ -66,5 +74,29 @@ class VuesApprovisionnementTest {
     void doitExigerUnNumero() {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> new DocumentBonVue(null, new byte[0]));
+    }
+
+    @Test
+    void doitDecrireLeSortDUnEnvoiParLApi() {
+        // Act
+        SortEnvoiVue sort = new SortEnvoiVue(COMMANDE, SortEnvoiVue.API, 2, LE);
+
+        // Assert
+        assertThat(sort.canal()).isEqualTo("API");
+        assertThat(sort.avenant()).isEqualTo(2);
+    }
+
+    @Test
+    void doitRefuserLeSortDUnCanalInconnu() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new SortEnvoiVue(COMMANDE, "TELECOPIE", 0, LE))
+                .withMessage("Canal d'envoi inconnu");
+    }
+
+    @Test
+    void doitRefuserLeSortDUnAvenantNegatif() {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new SortEnvoiVue(COMMANDE, SortEnvoiVue.COURRIEL, -1, LE))
+                .withMessage("Avenant négatif");
     }
 }

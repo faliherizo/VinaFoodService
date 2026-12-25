@@ -111,8 +111,9 @@ public class CycleCommandeController {
 
     private static EtablirAvenantCommande.Demande demande(AvenantDemande demande) {
         List<EtablirAvenantCommande.Ligne> lignes = Objects.requireNonNullElse(demande.lignes(), List.<AvenantDemande.LigneAvenantDemande>of())
-                .stream().map(ligne -> ligne == null ? new EtablirAvenantCommande.Ligne(Optional.empty(), Optional.empty())
-                        : new EtablirAvenantCommande.Ligne(Optional.ofNullable(ligne.denreeId()), Optional.ofNullable(ligne.quantite())))
+                // Les éléments nuls d'une liste sont écartés à la lecture du JSON (ConfigurationCommune).
+                .stream().map(ligne -> new EtablirAvenantCommande.Ligne(Optional.ofNullable(ligne.denreeId()),
+                        Optional.ofNullable(ligne.quantite())))
                 .toList();
         return new EtablirAvenantCommande.Demande(Optional.ofNullable(demande.motif()), lignes);
     }

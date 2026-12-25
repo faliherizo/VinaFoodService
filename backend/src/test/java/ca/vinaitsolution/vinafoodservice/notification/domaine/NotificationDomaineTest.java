@@ -118,6 +118,21 @@ class NotificationDomaineTest {
     }
 
     @Test
+    void doitRefuserUneReferenceDAvisDeRangNegatif() {
+        // Arrange
+        UUID objet = UUID.randomUUID();
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new ReferenceAvis(objet, -1)).withMessage("Rang négatif");
+    }
+
+    @Test
+    void doitRefuserUneReferenceDAvisSansObjet() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new ReferenceAvis(null, 0)).withMessage("objet");
+    }
+
+    @Test
     void doitRefuserDesDestinatairesSansTenant() {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> Destinataires.aucun(null));

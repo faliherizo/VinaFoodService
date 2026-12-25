@@ -64,10 +64,6 @@ public class AvenantCommandeJpa {
         return id;
     }
 
-    public UUID commandeId() {
-        return commandeId;
-    }
-
     public int numero() {
         return numero;
     }
