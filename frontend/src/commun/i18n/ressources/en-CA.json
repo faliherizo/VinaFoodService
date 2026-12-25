@@ -6335,7 +6335,9 @@
       "PRESTATAIRE": "Service provider",
       "ORGANISATION": "Organization",
       "FOURNISSEUR": "Supplier",
-      "FAMILLE": "Food family"
+      "FAMILLE": "Food family",
+      "CAUSE": "Loss cause",
+      "CATEGORIE": "Loss category"
     },
     "periode": {
       "jour": "{{date}}",
@@ -6350,7 +6352,9 @@
         "PRESTATAIRE": "No service provider",
         "ORGANISATION": "Organization",
         "FOURNISSEUR": "Unnamed supplier",
-        "FAMILLE": "No family"
+        "FAMILLE": "No family",
+        "CAUSE": "No cause",
+        "CATEGORIE": "No category"
       }
     },
     "titreRapport": {
@@ -6423,7 +6427,9 @@
       "referenceInventaireAB": "Reference days of the value: {{a}} (period A) and {{b}} (period B).",
       "methodeCoutConvive": "Cost per diner: value of food consumed (production issues and losses, at weighted average cost) divided by meal attendance.",
       "joursPresencesPrevues_one": "{{count}} site day without actual attendance counts the attendance forecast by the schedules: costs marked “≥” are estimates.",
-      "joursPresencesPrevues_other": "{{count}} site days without actual attendance count the attendance forecast by the schedules: costs marked “≥” are estimates."
+      "joursPresencesPrevues_other": "{{count}} site days without actual attendance count the attendance forecast by the schedules: costs marked “≥” are estimates.",
+      "tranches_one": "Facts attributed to the service provider in effect on their date: {{count}} slice of days read.",
+      "tranches_other": "Facts attributed to the service provider in effect on their date: {{count}} slices of days read."
     },
     "export": {
       "csv": "Export as CSV",

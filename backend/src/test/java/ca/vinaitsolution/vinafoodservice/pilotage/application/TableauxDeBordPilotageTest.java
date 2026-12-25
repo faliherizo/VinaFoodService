@@ -374,7 +374,7 @@ class TableauxDeBordPilotageTest {
     private void perdre(LocalDate jour, String valeur) {
         banc.rapports.production.perdre(banc.rapports.locataire, new ProductionPilotageContrat.Perdu(banc.rapports.camp, jour,
                 Optional.empty(), pouding, new ProductionPilotageContrat.Perdu.Detail(true, "Pouding", BigDecimal.ONE,
-                Optional.of(new BigDecimal(valeur)), false)));
+                Optional.of(new BigDecimal(valeur)), false), ProductionPilotageContrat.Perdu.COMMUN));
     }
 
     private static IndicateurTableauVue indicateur(TableauDeBordPilotageVue tableau, IndicateurPilotage code) {

@@ -28,8 +28,16 @@ public interface ProductionPilotageContrat {
     record Servi(UUID site, LocalDate jour, UUID typeRepas, UUID recette, String nom, BigDecimal portions) {
     }
 
-    /** Perte en vigueur d'un mets ou d'une denrée, avec sa valeur figée facultative. */
-    record Perdu(UUID site, LocalDate jour, Optional<UUID> typeRepas, UUID objet, Detail detail) {
+    /** Perte en vigueur d'un mets ou d'une denrée, avec sa valeur figée facultative, sa catégorie et sa cause (VF-98). */
+    record Perdu(UUID site, LocalDate jour, Optional<UUID> typeRepas, UUID objet, Detail detail, Classement classement) {
+
+        /** Catégorie et cause des essais qui ne les distinguent pas. */
+        public static final Classement COMMUN = new Classement(UUID.fromString("00000000-0000-0000-0000-00000000ca7e"),
+                UUID.fromString("00000000-0000-0000-0000-0000000ca05e"));
+
+        /** Catégorie et cause de la perte. */
+        public record Classement(UUID categorie, UUID cause) {
+        }
 
         /** Nature, nom, quantité, valeur et valeur partielle. */
         public record Detail(boolean estUnMets, String nom, BigDecimal quantite, Optional<BigDecimal> valeur, boolean estPartielle) {
@@ -37,6 +45,10 @@ public interface ProductionPilotageContrat {
 
         boolean estUnMets() {
             return detail.estUnMets();
+        }
+
+        PerteObjetVue.Classement vue() {
+            return new PerteObjetVue.Classement(classement.categorie(), classement.cause());
         }
 
         String nom() {
@@ -99,11 +111,11 @@ public interface ProductionPilotageContrat {
         UUID denree = UUID.randomUUID();
         LocataireId locataire = tenant(Set.of(site));
         perdre(locataire, new Perdu(site, JOUR, Optional.empty(), mets, new Perdu.Detail(true, "Pouding", new BigDecimal("3"),
-                Optional.of(new BigDecimal("4.50")), false)));
+                Optional.of(new BigDecimal("4.50")), false), Perdu.COMMUN));
         perdre(locataire, new Perdu(site, JOUR.plusDays(2), Optional.empty(), mets, new Perdu.Detail(true, "Pouding", new BigDecimal("2"),
-                Optional.of(new BigDecimal("3.00")), true)));
+                Optional.of(new BigDecimal("3.00")), true), Perdu.COMMUN));
         perdre(locataire, new Perdu(site, JOUR, Optional.empty(), denree, new Perdu.Detail(false, "Tofu", new BigDecimal("1.5"),
-                Optional.empty(), false)));
+                Optional.empty(), false), Perdu.COMMUN));
 
         // Act
         List<PerteObjetVue> pertes = production().pertes(locataire, new CriteresFenetre(Set.of(site), OCTOBRE));
@@ -141,5 +153,29 @@ public interface ProductionPilotageContrat {
         // Assert
         assertThat(servis).extracting(MetsServiVue::typeRepasId, servi -> servi.portions().intValueExact())
                 .containsExactlyInAnyOrder(tuple(diner, 40), tuple(souper, 30));
+    }
+
+    @Test
+    default void doitAgregerLesPertesParCategorieEtParCause() {
+        // Arrange
+        UUID site = UUID.randomUUID();
+        UUID mets = UUID.randomUUID();
+        UUID refus = UUID.randomUUID();
+        Perdu.Classement retours = new Perdu.Classement(Perdu.COMMUN.categorie(), refus);
+        LocataireId locataire = tenant(Set.of(site));
+        perdre(locataire, new Perdu(site, JOUR, Optional.empty(), mets, new Perdu.Detail(true, "Pouding", new BigDecimal("3"),
+                Optional.of(new BigDecimal("4.50")), false), Perdu.COMMUN));
+        perdre(locataire, new Perdu(site, JOUR.plusDays(1), Optional.empty(), mets, new Perdu.Detail(true, "Pouding", new BigDecimal("2"),
+                Optional.of(new BigDecimal("3.00")), false), retours));
+        perdre(locataire, new Perdu(site, JOUR.plusDays(2), Optional.empty(), mets, new Perdu.Detail(true, "Pouding", new BigDecimal("1"),
+                Optional.of(new BigDecimal("1.50")), false), retours));
+
+        // Act
+        List<PerteObjetVue> pertes = production().pertes(locataire, new CriteresFenetre(Set.of(site), OCTOBRE));
+
+        // Assert
+        assertThat(pertes).extracting(perte -> perte.classement().causeId(), perte -> perte.pertes().portions().intValueExact())
+                .containsExactlyInAnyOrder(tuple(Perdu.COMMUN.cause(), 3), tuple(refus, 3));
+        assertThat(pertes).allSatisfy(perte -> assertThat(perte.classement().categorieId()).isEqualTo(Perdu.COMMUN.categorie()));
     }
 }

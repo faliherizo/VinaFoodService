@@ -86,6 +86,7 @@ public class RenduRapportAdaptateur implements RenduRapport {
         lignes.add(List.of(textes.texte("repasExclus"), String.valueOf(rapport.explication().lacunes().repasExclus())));
         lignes.add(List.of(textes.texte("joursPresencesPrevues"),
                 String.valueOf(rapport.explication().lacunes().joursPresencesPrevues())));
+        lignes.add(List.of(textes.texte("tranches"), String.valueOf(rapport.explication().tranches())));
         return lignes;
     }
 

@@ -2,7 +2,9 @@ package ca.vinaitsolution.vinafoodservice.pilotage.doublure;
 
 import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.PartBudget;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ClassementsPertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.EvolutionCoutsGestionnaire;
@@ -15,8 +17,9 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAcha
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculCoutConvive;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculValeurInventaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DecoupagePrestataires;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PrestatairePilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AffectationPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutUnitaire;
@@ -49,6 +52,10 @@ public final class BancPilotage {
     public final UUID prestataire = UUID.randomUUID();
     public final UUID fournisseur = UUID.randomUUID();
     public final UUID farineux = UUID.randomUUID();
+    /** Causes et catégories de pertes du tenant (VF-98). */
+    public final UUID refus = UUID.randomUUID();
+    public final UUID retours = UUID.randomUUID();
+    public final ClassementsPertesMemoire classements = new ClassementsPertesMemoire();
     /** Fuseau du tenant : une journée commence à minuit à Toronto (VF-51). */
     public final BornesJournee journees = new BornesJournee(ZoneId.of("America/Toronto"));
     public final AchatsPilotageMemoire achats = new AchatsPilotageMemoire();
@@ -66,6 +73,15 @@ public final class BancPilotage {
     public Optional<Set<UUID>> sitesCout = Optional.empty();
     /** Sites où valent les lectures des modules sources (approvisionnement, inventaire) ; vide : tout le tenant (VF-51). */
     public Optional<Set<UUID>> sitesSource = Optional.empty();
+    /** Part de la personne (ADR 0195) : le site entier par défaut, comme le donneur d'ordre. */
+    public PartBudget part = new PartBudget.SiteEntier();
+    /** Affectations datées des prestataires (VF-98) : Services Boréal dessert le camp depuis 2020 ; intervalles demandés retenus. */
+    public final List<AffectationPilotageVue> affectations = new ArrayList<>();
+    public final List<List<LocalDate>> intervallesAffectations = new ArrayList<>();
+
+    public BancPilotage() {
+        affectations.add(new AffectationPilotageVue(camp, prestataire, "Services Boréal", LocalDate.of(2020, 1, 1), Optional.empty()));
+    }
 
     /** Coûts par portion fixés par site, jour de version, jour des prix et recette ; demandes retenues. */
     public static final class Couts implements CoutsPilotage {
@@ -89,6 +105,20 @@ public final class BancPilotage {
                     demande.jourVersion(), demande.jourPrix(), recette))).ifPresent(cout -> rendus.computeIfAbsent(site,
                     cle -> new HashMap<>()).put(recette, cout))));
             return rendus;
+        }
+    }
+
+    /** Libellés des causes et des catégories de pertes, par langue (VF-98). */
+    public final class ClassementsPertesMemoire implements ClassementsPertesPilotage {
+
+        @Override
+        public Map<UUID, String> causes(LocataireId locataire, String langue) {
+            return Map.of(refus, "Refus des usagers " + langue);
+        }
+
+        @Override
+        public Map<UUID, String> categories(LocataireId locataire, String langue) {
+            return Map.of(retours, "Retours de cabarets " + langue);
         }
     }
 
@@ -124,16 +154,24 @@ public final class BancPilotage {
     }
 
     public AssemblageRapport assemblage() {
-        return new AssemblageRapport(portee(), calcul(), new AssemblageRapport.Sources((locataire, jour) ->
-                List.of(new PrestatairePilotageVue(camp, prestataire, "Services Boréal")),
+        return new AssemblageRapport(portee(), calcul(), new AssemblageRapport.Sources(
                 (locataire, langue) -> Map.of(diner, "Dîner " + langue), locataire -> Map.of(fournisseur, "Fournisseur Nord"),
-                (locataire, langue) -> Map.of(farineux, "Farineux " + langue)), horloge);
+                (locataire, langue) -> Map.of(farineux, "Farineux " + langue), classements), horloge);
     }
 
     public CalculRapport calcul() {
         return new CalculRapport(production, couts, exclusions, Map.of(TypeRapport.ACHATS, new CalculAchats(achats),
                 TypeRapport.VALEUR_INVENTAIRE, new CalculValeurInventaire(valorisation, journees),
-                TypeRapport.COUT_CONVIVE, new CalculCoutConvive(new CalculCoutConvive.Sources(valorisation, presences), journees)));
+                TypeRapport.COUT_CONVIVE, new CalculCoutConvive(new CalculCoutConvive.Sources(valorisation, presences), journees)),
+                decoupage());
+    }
+
+    /** Découpage par prestataire sur les affectations et la part du banc (VF-98). */
+    public DecoupagePrestataires decoupage() {
+        return new DecoupagePrestataires((locataire, du, au) -> {
+            intervallesAffectations.add(List.of(du, au));
+            return List.copyOf(affectations);
+        }, () -> part);
     }
 
     public ReferencesPilotageGestionnaire references() {

@@ -3,19 +3,17 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ClassementsPertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.FamillesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.FournisseursPilotage;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrestatairesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TypesRepasPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExplicationVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.LigneRapportVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PrestatairePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AxeConsolidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Contribution;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LigneRapport;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,12 +30,15 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
 
     public static final String AXE_HORS_PORTEE = "pilotage.rapport.axe-hors-portee";
 
-    /** Prestataires des sites, libellés des types de repas ; noms des fournisseurs et libellés des familles d'aliments (VF-51). */
-    public record Sources(PrestatairesPilotage prestataires, TypesRepasPilotage typesRepas, FournisseursPilotage fournisseurs,
-                          FamillesPilotage familles) {
+    /**
+     * Libellés des types de repas ; noms des fournisseurs et libellés des familles d'aliments (VF-51) ; libellés des causes et des
+     * catégories de pertes (VF-98). Les noms des prestataires viennent du découpage des faits (ADR 0207).
+     */
+    public record Sources(TypesRepasPilotage typesRepas, FournisseursPilotage fournisseurs, FamillesPilotage familles,
+                          ClassementsPertesPilotage classements) {
 
         public Sources {
-            Objects.requireNonNull(prestataires, "prestataires");
+            Objects.requireNonNull(classements, "classements");
             Objects.requireNonNull(typesRepas, "typesRepas");
             Objects.requireNonNull(fournisseurs, "fournisseurs");
             Objects.requireNonNull(familles, "familles");
@@ -60,8 +61,8 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
         CalculRapport.Jours jours = CalculRapport.Jours.de(parametres, horloge.aujourdhui());
         CalculRapport.Faits expliques = calcul.expliques(locataire, parametres, identifiants(sites), horloge.aujourdhui());
         List<FaitRapport> faits = expliques.faits();
-        Map<CleLigne, Contribution> lignes = new Consolidation(parametres.axe(), libelles(locataire, parametres, sites, langue))
-                .consolider(faits);
+        Map<CleLigne, Contribution> lignes = new Consolidation(parametres.axe(), libelles(locataire, parametres, sites, langue,
+                expliques.prestataires())).consolider(faits);
         LigneRapport total = ligne(faits.stream().map(FaitRapport::contribution).reduce(Contribution.NULLE, Contribution::plus),
                 parametres);
         return new RapportProduit(parametres, new LigneRapportVue(CleLigne.AUCUNE.id(), CleLigne.AUCUNE.libelle(), total,
@@ -70,23 +71,20 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
     }
 
     private Consolidation.Libelles libelles(LocataireId locataire, ParametresRapport parametres, List<SitePilotageVue> sites,
-                                            String langue) {
+                                            String langue, Map<UUID, String> prestataires) {
         Map<UUID, String> noms = sites.stream().collect(Collectors.toMap(SitePilotageVue::id, SitePilotageVue::nom));
-        Map<UUID, PrestatairePilotageVue> prestataires = parametres.axe() == AxeConsolidation.PRESTATAIRE
-                ? sources.prestataires().prestataires(locataire, jourAffiche(parametres)).stream()
-                .collect(Collectors.toMap(PrestatairePilotageVue::siteId, prestataire -> prestataire, (premier, second) -> premier))
-                : Map.of();
         Map<UUID, String> typesRepas = parametres.axe() == AxeConsolidation.MENU ? sources.typesRepas().libelles(locataire, langue)
                 : Map.of();
         Map<UUID, String> fournisseurs = parametres.axe() == AxeConsolidation.FOURNISSEUR ? sources.fournisseurs().noms(locataire)
                 : Map.of();
         Map<UUID, String> familles = parametres.axe() == AxeConsolidation.FAMILLE ? sources.familles().libelles(locataire, langue)
                 : Map.of();
-        return new Consolidation.Libelles(noms, prestataires, typesRepas, new Consolidation.Achats(fournisseurs, familles));
-    }
-
-    private LocalDate jourAffiche(ParametresRapport parametres) {
-        return parametres.b().orElse(parametres.a()).dateReference(horloge.aujourdhui());
+        Map<UUID, String> causes = parametres.axe() == AxeConsolidation.CAUSE ? sources.classements().causes(locataire, langue)
+                : Map.of();
+        Map<UUID, String> categories = parametres.axe() == AxeConsolidation.CATEGORIE
+                ? sources.classements().categories(locataire, langue) : Map.of();
+        return new Consolidation.Libelles(noms, prestataires, typesRepas, new Consolidation.Achats(fournisseurs, familles),
+                new Consolidation.Pertes(causes, categories));
     }
 
     private static LigneRapportVue vue(Map.Entry<CleLigne, Contribution> entree, ParametresRapport parametres, LigneRapport total) {
@@ -103,7 +101,7 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
                 .reduce(Contribution.Lacunes.AUCUNE, Contribution.Lacunes::plus);
         return new ExplicationVue(ExplicationVue.SEQUENTIELLE, jours.a(), jours.b(),
                 new ExplicationVue.Lacunes(lacunes.metsNonChiffres(), lacunes.pertesNonValorisees(), faits.repasExclus(),
-                        faits.joursEstimes()));
+                        faits.joursEstimes()), faits.tranches());
     }
 
     private static Set<UUID> identifiants(List<SitePilotageVue> sites) {

@@ -157,6 +157,15 @@ describe("règles des rapports de coûts", () => {
     expect(achats).toEqual(["RECETTE", "SITE", "PRESTATAIRE", "FOURNISSEUR", "FAMILLE"]);
   });
 
+  it("n'offre la cause et la catégorie qu'au rapport des pertes (VF-98)", () => {
+    // Act
+    const pertes = axesDu(REFERENCES_PILOTAGE, "PERTES");
+
+    // Assert
+    expect(pertes).toEqual(["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION", "CAUSE", "CATEGORIE"]);
+    expect(axesDu(REFERENCES_PILOTAGE, "SERVI")).not.toContain("CAUSE");
+  });
+
   it("n'offre à la valeur de l'inventaire que les axes d'un site (VF-51)", () => {
     // Act
     const valeur = axesDu(REFERENCES_PILOTAGE, "VALEUR_INVENTAIRE");

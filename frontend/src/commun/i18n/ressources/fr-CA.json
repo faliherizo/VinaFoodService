@@ -6335,7 +6335,9 @@
       "PRESTATAIRE": "Prestataire",
       "ORGANISATION": "Organisation",
       "FOURNISSEUR": "Fournisseur",
-      "FAMILLE": "Famille d'aliments"
+      "FAMILLE": "Famille d'aliments",
+      "CAUSE": "Cause de perte",
+      "CATEGORIE": "Catégorie de perte"
     },
     "periode": {
       "jour": "{{date}}",
@@ -6350,7 +6352,9 @@
         "PRESTATAIRE": "Sans prestataire",
         "ORGANISATION": "Organisation",
         "FOURNISSEUR": "Fournisseur sans nom",
-        "FAMILLE": "Sans famille"
+        "FAMILLE": "Sans famille",
+        "CAUSE": "Sans cause",
+        "CATEGORIE": "Sans catégorie"
       }
     },
     "titreRapport": {
@@ -6423,7 +6427,9 @@
       "referenceInventaireAB": "Jours de référence de la valeur : {{a}} (période A) et {{b}} (période B).",
       "methodeCoutConvive": "Coût par convive : valeur des denrées consommées (sorties de production et pertes, au coût moyen pondéré) divisée par les présences des repas.",
       "joursPresencesPrevues_one": "{{count}} jour de site sans présence réelle compte les présences prévues par les cédules : les coûts marqués « ≥ » sont estimés.",
-      "joursPresencesPrevues_other": "{{count}} jours de site sans présence réelle comptent les présences prévues par les cédules : les coûts marqués « ≥ » sont estimés."
+      "joursPresencesPrevues_other": "{{count}} jours de site sans présence réelle comptent les présences prévues par les cédules : les coûts marqués « ≥ » sont estimés.",
+      "tranches_one": "Faits attribués au prestataire en vigueur à leur date : {{count}} tranche de jours lue.",
+      "tranches_other": "Faits attribués au prestataire en vigueur à leur date : {{count}} tranches de jours lues."
     },
     "export": {
       "csv": "Exporter en CSV",

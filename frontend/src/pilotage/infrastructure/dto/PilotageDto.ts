@@ -52,6 +52,7 @@ export interface RapportCoutsDto {
     readonly pertesNonValorisees: number;
     readonly repasExclus?: number;
     readonly joursPresencesPrevues?: number;
+    readonly tranches?: number;
   };
 }
 

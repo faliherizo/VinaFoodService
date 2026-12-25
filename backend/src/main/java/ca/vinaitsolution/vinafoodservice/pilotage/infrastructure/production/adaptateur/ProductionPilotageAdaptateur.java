@@ -38,7 +38,8 @@ public class ProductionPilotageAdaptateur implements ProductionPilotage {
     static PerteObjetVue perte(PertesAgregeesVue pertes) {
         return new PerteObjetVue(pertes.lieu().siteId(), pertes.lieu().typeRepasId(), pertes.objet().id(), pertes.objet().nom(),
                 new PertesValorisees(pertes.valeur().somme(), pertes.portions(), pertes.valeur().estPartielle(),
-                        pertes.valeur().nonValorisees()));
+                        pertes.valeur().nonValorisees()), new PerteObjetVue.Classement(pertes.classement().categorieId(),
+                pertes.classement().causeId()));
     }
 
     private static ProductionPubliee.Fenetre fenetre(CriteresFenetre fenetre) {

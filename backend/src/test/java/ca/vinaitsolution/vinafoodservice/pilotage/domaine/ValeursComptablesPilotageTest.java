@@ -37,7 +37,8 @@ class ValeursComptablesPilotageTest {
         assertThat(axes.get(TypeRapport.VALEUR_INVENTAIRE)).containsExactly(AxeConsolidation.SITE, AxeConsolidation.PRESTATAIRE,
                 AxeConsolidation.ORGANISATION);
         assertThat(axes.get(TypeRapport.COUT_CONVIVE)).isEqualTo(axes.get(TypeRapport.VALEUR_INVENTAIRE));
-        assertThat(axes.get(TypeRapport.PERTES)).isEqualTo(axes.get(TypeRapport.SERVI));
+        assertThat(axes.get(TypeRapport.PERTES)).containsExactly(AxeConsolidation.RECETTE, AxeConsolidation.MENU, AxeConsolidation.SITE,
+                AxeConsolidation.PRESTATAIRE, AxeConsolidation.ORGANISATION, AxeConsolidation.CAUSE, AxeConsolidation.CATEGORIE);
     }
 
     @ParameterizedTest

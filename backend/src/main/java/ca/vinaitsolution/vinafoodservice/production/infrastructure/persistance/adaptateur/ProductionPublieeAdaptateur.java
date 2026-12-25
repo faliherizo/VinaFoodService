@@ -28,10 +28,12 @@ public class ProductionPublieeAdaptateur implements ProductionPubliee {
             + " group by p.siteId, p.typeRepasId, p.recetteId order by p.siteId, p.typeRepasId, p.recetteId";
     private static final String PERTES = "select p.siteId, p.typeRepasId, p.objetNature, p.objetId, max(p.objetNom),"
             + " sum(case when p.objetNature = 'METS' then p.quantite else 0 end), sum(p.valeur),"
-            + " max(case when p.valeurPartielle = true then 1 else 0 end), sum(case when p.valeur is null then 1 else 0 end)"
+            + " max(case when p.valeurPartielle = true then 1 else 0 end), sum(case when p.valeur is null then 1 else 0 end),"
+            + " p.categorieId, p.causeId"
             + " from PerteJpa p where p.locataireId = :locataire and p.siteId in :sites and p.jour between :du and :au"
             + " and not exists (select c.id from PerteJpa c where c.locataireId = p.locataireId and c.corrigeId = p.id)"
-            + " group by p.siteId, p.typeRepasId, p.objetNature, p.objetId order by p.siteId, p.objetNature, p.objetId";
+            + " group by p.siteId, p.typeRepasId, p.objetNature, p.objetId, p.categorieId, p.causeId"
+            + " order by p.siteId, p.objetNature, p.objetId, p.categorieId, p.causeId";
 
     private static final String AUCUN_EXCLU = "-";
 
@@ -76,7 +78,7 @@ public class ProductionPublieeAdaptateur implements ProductionPubliee {
         return new PertesAgregeesVue(new PertesAgregeesVue.Lieu((UUID) ligne[0], Optional.ofNullable((UUID) ligne[1])),
                 new PertesAgregeesVue.Objet((String) ligne[2], (UUID) ligne[3], (String) ligne[4]), (BigDecimal) ligne[5],
                 new PertesAgregeesVue.Valeur(Optional.ofNullable((BigDecimal) ligne[6]), ((Number) ligne[7]).intValue() > 0,
-                        ((Number) ligne[8]).intValue()));
+                        ((Number) ligne[8]).intValue()), new PertesAgregeesVue.Classement((UUID) ligne[9], (UUID) ligne[10]));
     }
 
     private static <T> TypedQuery<T> parametrer(TypedQuery<T> requete, LocataireId locataire, Fenetre fenetre) {

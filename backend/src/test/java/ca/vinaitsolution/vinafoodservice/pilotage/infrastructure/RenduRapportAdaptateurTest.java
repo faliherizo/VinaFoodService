@@ -35,7 +35,7 @@ class RenduRapportAdaptateurTest {
     void doitComparerLesPertesSansColonnesDAttributionEtSignalerLeCoutPartielEnAnglais() {
         // Arrange
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(banc.camp, NOVEMBRE, Optional.empty(), poulet,
-                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false)));
+                new ProductionPilotageContrat.Perdu.Detail(false, "Poulet cru", new BigDecimal("2"), Optional.empty(), false), ProductionPilotageContrat.Perdu.COMMUN));
         RapportCoutsVue rapport = rapport("PERTES", "RECETTE", Optional.of(NOVEMBRE));
 
         // Act

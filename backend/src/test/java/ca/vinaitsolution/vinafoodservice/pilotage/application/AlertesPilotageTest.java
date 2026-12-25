@@ -530,6 +530,6 @@ class AlertesPilotageTest {
     private void perdre(UUID site, String portions) {
         banc.production.perdre(banc.locataire, new ProductionPilotageContrat.Perdu(site, AUJOURDHUI.minusDays(1), Optional.empty(),
                 UUID.randomUUID(), new ProductionPilotageContrat.Perdu.Detail(true, "Poulet", new BigDecimal(portions), Optional.empty(),
-                false)));
+                false), ProductionPilotageContrat.Perdu.COMMUN));
     }
 }

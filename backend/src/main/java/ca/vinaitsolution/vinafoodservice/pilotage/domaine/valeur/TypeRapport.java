@@ -8,11 +8,13 @@ import java.util.Set;
  * valeur des pertes (figée à l'écriture, ADR 0125), achats reçus (réceptions attestées au prix de la réception), valeur de
  * l'inventaire théorique en fin de période (coût moyen pondéré, ADR 0124) et coût des denrées consommées par convive (ADR 0179).
  * Seul le coût servi s'attribue aux prix, aux ingrédients et aux recettes. Chaque rapport n'admet que les axes qui ont un sens pour
- * ses faits : un achat n'a pas de repas, une valeur d'inventaire n'est connue que par site.
+ * ses faits : un achat n'a pas de repas, une valeur d'inventaire n'est connue que par site ; seule une perte a une cause et une
+ * catégorie (VF-98).
  */
 public enum TypeRapport {
     SERVI(Lecture.PRODUCTION, Mesure.PORTIONS, EnumSet.of(AxeConsolidation.RECETTE, AxeConsolidation.MENU)),
-    PERTES(Lecture.PRODUCTION, Mesure.PORTIONS, EnumSet.of(AxeConsolidation.RECETTE, AxeConsolidation.MENU)),
+    PERTES(Lecture.PRODUCTION, Mesure.PORTIONS, EnumSet.of(AxeConsolidation.RECETTE, AxeConsolidation.MENU, AxeConsolidation.CAUSE,
+            AxeConsolidation.CATEGORIE)),
     ACHATS(Lecture.COMPTABLE, Mesure.AUCUNE, EnumSet.of(AxeConsolidation.RECETTE, AxeConsolidation.FOURNISSEUR,
             AxeConsolidation.FAMILLE)),
     VALEUR_INVENTAIRE(Lecture.COMPTABLE, Mesure.AUCUNE, EnumSet.noneOf(AxeConsolidation.class)),

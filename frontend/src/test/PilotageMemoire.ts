@@ -27,8 +27,8 @@ const AXES_SITE = ["SITE", "PRESTATAIRE", "ORGANISATION"] as const;
 export const REFERENCES_PILOTAGE: ReferencesPilotage = { sites: [{ id: "s-camp", nom: "Camp Lac-Vert" }, { id: "s-caf", nom: "Cafétéria" }],
   organisationEntiere: true, rapports: ["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"],
   periodicites: ["QUOTIDIENNE", "HEBDOMADAIRE", "MENSUELLE", "TRIMESTRIELLE", "ANNUELLE"],
-  axes: [...AXES_PRODUCTION, "FOURNISSEUR", "FAMILLE"],
-  axesParRapport: { SERVI: AXES_PRODUCTION, PERTES: AXES_PRODUCTION,
+  axes: [...AXES_PRODUCTION, "FOURNISSEUR", "FAMILLE", "CAUSE", "CATEGORIE"],
+  axesParRapport: { SERVI: AXES_PRODUCTION, PERTES: [...AXES_PRODUCTION, "CAUSE", "CATEGORIE"],
     ACHATS: ["RECETTE", "SITE", "PRESTATAIRE", "ORGANISATION", "FOURNISSEUR", "FAMILLE"], VALEUR_INVENTAIRE: AXES_SITE,
     COUT_CONVIVE: AXES_SITE } };
 
@@ -171,6 +171,8 @@ export interface DonneesPilotage {
   readonly repasExclus?: number;
   /** Jours de site comptés en présences prévues, annoncés par l'explication du coût par convive (VF-51). */
   readonly joursPresencesPrevues?: number;
+  /** Tranches de prestataire lues, annoncées par l'explication du rapport (VF-98). */
+  readonly tranches?: number;
   readonly panneParametresAnomalies?: Error;
   readonly refusParametresAnomalies?: Error;
 }
@@ -248,7 +250,7 @@ export class PilotageMemoire implements PilotageGateway {
       explication: { methode: "SEQUENTIELLE", dateReferenceA: periodeDe(parametres.periodicite, parametres.periodeA).fin,
         dateReferenceB: compare ? periodeDe(parametres.periodicite, parametres.periodeB).fin : null, metsNonChiffres: 1,
         pertesNonValorisees: 2, repasExclus: this.donnees.repasExclus ?? 0,
-        joursPresencesPrevues: this.donnees.joursPresencesPrevues ?? 0 },
+        joursPresencesPrevues: this.donnees.joursPresencesPrevues ?? 0, tranches: this.donnees.tranches ?? 0 },
     });
   }
 

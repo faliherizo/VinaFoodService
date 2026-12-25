@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapp
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CleLigne;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.Consolidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FaitRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LectureTranche;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ParametresRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AchatPilotageVue;
@@ -26,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AxeConsolidatio
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Contribution;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periodicite;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Tranche;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.AchatsPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
@@ -97,7 +99,7 @@ class RapportsComptablesPilotageTest {
         CalculAchats debordee = debordee();
 
         // Act & Assert
-        assertThatThrownBy(() -> debordee.expliques(banc.locataire, achatsDOctobre(), Set.of(banc.camp), BancPilotage.AUJOURDHUI))
+        assertThatThrownBy(() -> debordee.lire(banc.locataire, trancheDOctobre(Set.of(banc.camp))))
                 .isInstanceOf(RapportTropVaste.class);
     }
 
@@ -107,7 +109,7 @@ class RapportsComptablesPilotageTest {
         CalculAchats debordee = debordee();
 
         // Act
-        CalculRapport.Faits faits = debordee.expliques(banc.locataire, achatsDOctobre(), Set.of(), BancPilotage.AUJOURDHUI);
+        CalculRapport.Faits faits = debordee.lire(banc.locataire, trancheDOctobre(Set.of()));
 
         // Assert
         assertThat(faits.faits()).isEmpty();
@@ -235,7 +237,7 @@ class RapportsComptablesPilotageTest {
     @Test
     void doitSignalerUnRapportComptableSansCalculInscrit() {
         // Arrange
-        CalculRapport incomplet = new CalculRapport(banc.production, banc.couts, new DonneesExcluesMemoire());
+        CalculRapport incomplet = new CalculRapport(banc.production, banc.couts, new DonneesExcluesMemoire(), Map.of(), banc.decoupage());
         ParametresRapport parametres = new ParametresRapport(TypeRapport.ACHATS, Periodicite.MENSUELLE,
                 new ParametresRapport.Periodes(new Periode(OCTOBRE, OCTOBRE), Optional.empty()), AxeConsolidation.SITE, Optional.empty());
 
@@ -296,10 +298,9 @@ class RapportsComptablesPilotageTest {
         return new CalculAchats((locataire, fenetre) -> trop);
     }
 
-    private static ParametresRapport achatsDOctobre() {
-        return new ParametresRapport(TypeRapport.ACHATS, Periodicite.MENSUELLE,
-                new ParametresRapport.Periodes(new Periode(OCTOBRE.withDayOfMonth(1), OCTOBRE.withDayOfMonth(31)), Optional.empty()),
-                AxeConsolidation.SITE, Optional.empty());
+    private static LectureTranche trancheDOctobre(Set<UUID> sites) {
+        return new LectureTranche(Tranche.entiere(new Periode(OCTOBRE.withDayOfMonth(1), OCTOBRE.withDayOfMonth(31)), sites),
+                OCTOBRE.withDayOfMonth(31), false);
     }
 
     private void recevoir(UUID site, UUID denree, LocalDate jour, String montant) {

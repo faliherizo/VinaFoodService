@@ -5,17 +5,16 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ValorisationI
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.ValeurPeriode;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 /**
  * Faits du rapport de la valeur d'inventaire (VF-51, EF-31) : valeur théorique de chaque site à la fin du jour de référence de chaque
  * période — son dernier jour, ramené à aujourd'hui pour la période en cours —, somme des valeurs figées au coût moyen pondéré
- * (ADR 0124). La comparaison de deux périodes en donne la variation. Un site sans mouvement n'a pas de ligne.
+ * (ADR 0124). La comparaison de deux périodes en donne la variation. Un site sans mouvement n'a pas de ligne. La valeur est un stock
+ * au jour de référence : seule la tranche qui contient ce jour la lit (VF-98).
  */
 public record CalculValeurInventaire(ValorisationInventairePilotage valorisation, BornesJournee journees) implements CalculFaits {
 
@@ -25,19 +24,12 @@ public record CalculValeurInventaire(ValorisationInventairePilotage valorisation
     }
 
     @Override
-    public CalculRapport.Faits expliques(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, LocalDate aujourdhui) {
-        CalculRapport.Jours jours = CalculRapport.Jours.de(parametres, aujourdhui);
-        Stream<FaitRapport> a = faits(locataire, sites, jours.a(), false);
-        Stream<FaitRapport> b = jours.b().map(jour -> faits(locataire, sites, jour, true)).orElseGet(Stream::empty);
-        return new CalculRapport.Faits(Stream.concat(a, b).toList(), 0);
-    }
-
-    private Stream<FaitRapport> faits(LocataireId locataire, Set<UUID> sites, LocalDate jour, boolean enB) {
-        if (sites.isEmpty()) {
-            return Stream.empty();
+    public CalculRapport.Faits lire(LocataireId locataire, LectureTranche lecture) {
+        if (lecture.sites().isEmpty() || !lecture.contientLaReference()) {
+            return new CalculRapport.Faits(List.of(), 0);
         }
-        return valorisation.valeurs(locataire, sites, journees.finDu(jour)).entrySet().stream()
-                .map(valeur -> fait(valeur.getKey(), valeur.getValue(), enB));
+        return new CalculRapport.Faits(valorisation.valeurs(locataire, lecture.sites(), journees.finDu(lecture.reference())).entrySet()
+                .stream().map(valeur -> fait(valeur.getKey(), valeur.getValue(), lecture.enB())).toList(), 0);
     }
 
     private static FaitRapport fait(UUID site, BigDecimal valeur, boolean enB) {
