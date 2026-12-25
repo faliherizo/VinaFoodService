@@ -16,10 +16,10 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`catalogue`](catalogue.md) | 5 | 10 | 1 | 14 |
 | [`configuration`](configuration.md) | 5 | 14 | 1 | 6 |
 | [`cout`](cout.md) | 1 | 6 | 4 | 19 |
-| [`finance`](finance.md) | 22 | 46 | 3 | 16 |
+| [`finance`](finance.md) | 22 | 46 | 3 | 18 |
 | [`identite`](identite.md) | 25 | 67 | 2 | 12 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
-| [`integration`](integration.md) | 16 | 38 | 4 | 12 |
+| [`integration`](integration.md) | 16 | 38 | 4 | 13 |
 | [`inventaire`](inventaire.md) | 8 | 21 | 3 | 26 |
 | [`locataire`](locataire.md) | 5 | 30 | 0 | 0 |
 | [`menu`](menu.md) | 11 | 38 | 4 | 19 |

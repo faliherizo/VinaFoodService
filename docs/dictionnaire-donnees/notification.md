@@ -7,8 +7,8 @@
 ## Exigences servies
 
 - EF-33 — VF-10
-- EF-36 — VF-09
-- EF-37 — VF-09
+- EF-36 — VF-09, VF-92
+- EF-37 — VF-09, VF-92
 - EF-39 — VF-10
 - EF-40 — VF-10
 - EF-41 — VF-10
